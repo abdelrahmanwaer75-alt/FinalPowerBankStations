@@ -1,17 +1,26 @@
 package com.powerbank.admin;
 
-import com.powerbank.dto.AdminReturnRow;
-import com.powerbank.entity.*;
-import com.powerbank.exception.ApiException;
-import com.powerbank.repository.*;
-import com.powerbank.service.WaitingListService;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
+import com.powerbank.dto.AdminReturnRow;
+import com.powerbank.entity.ImageOwnerType;
+import com.powerbank.entity.ManualReview;
+import com.powerbank.entity.PowerBank;
+import com.powerbank.entity.PowerBankStatus;
+import com.powerbank.entity.RentalReturn;
+import com.powerbank.entity.ReturnStatus;
+import com.powerbank.entity.ReviewDecision;
+import com.powerbank.exception.ApiException;
+import com.powerbank.repository.InspectionImageRepository;
+import com.powerbank.repository.ManualReviewRepository;
+import com.powerbank.repository.RentalReturnRepository;
+import com.powerbank.service.WaitingListService;
 
 /** Staff decisions on returns. Only an approved return makes its PowerBank available again. */
 @Service

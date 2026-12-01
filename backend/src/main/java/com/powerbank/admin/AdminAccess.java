@@ -1,9 +1,10 @@
 package com.powerbank.admin;
 
-import com.powerbank.exception.ApiException;
-import com.powerbank.repository.AdminRoleRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+
+import com.powerbank.exception.ApiException;
+import com.powerbank.repository.AdminRoleRepository;
 
 /** Every admin action calls requireStaff first. The check is on the server, not only in the page. */
 @Component
