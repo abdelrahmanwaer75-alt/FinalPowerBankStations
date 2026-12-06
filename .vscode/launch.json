@@ -6,6 +6,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "DataStructureGUI",
+      "request": "launch",
+      "mainClass": "datastructure.DataStructureGUI",
+      "projectName": "powerbank-stations"
+    },
+    {
+      "type": "java",
       "name": "DatabaseMain",
       "request": "launch",
       "mainClass": "datastructure.DatabaseMain",

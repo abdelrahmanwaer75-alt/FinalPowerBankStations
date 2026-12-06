@@ -25,30 +25,30 @@ import datastructure.utils.InputHelper;
 
 /**
  * Database-backed Data Structures console. It loads a fresh in-memory snapshot
- * from the project's MySQL database whenever the user chooses Reload.
- * Configure DB_URL, DB_USER and DB_PASSWORD as environment variables.
+ * from the isolated Data Structures MySQL database whenever the user chooses Reload.
+ * Configure DS_DB_HOST, DS_DB_PORT, DS_DB_NAME, DS_DB_USER and DS_DB_PASSWORD.
  */
 public final class DatabaseMain {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    private static final String DEFAULT_URL =
-            "jdbc:mysql://localhost:3306/powerbank_stations?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Africa/Cairo";
+    private static final String DEFAULT_DATABASE = "powerbank_data_structures";
 
     private DatabaseMain() { }
 
     public static void main(String[] args) {
-        String url = env("DB_URL", DEFAULT_URL);
-        String user = env("DB_USER", "root");
-        String password = env("DB_PASSWORD", "");
+        String url = env("DS_DB_URL", "jdbc:mysql://" + env("DS_DB_HOST","localhost") + ":"
+                + env("DS_DB_PORT","3306") + "/" + env("DS_DB_NAME",DEFAULT_DATABASE)
+                + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Africa/Cairo");
+        String user = env("DS_DB_USER", "root");
+        String password = env("DS_DB_PASSWORD", "");
         Scanner scanner = new Scanner(System.in);
         InputHelper input = new InputHelper(scanner);
         Snapshot snapshot;
 
         try {
             snapshot = loadSnapshot(url, user, password);
-            System.out.println("Connected to MySQL. Loaded current project data.");
+            System.out.println("Connected to the separate Data Structures database. Loaded its current data.");
         } catch (SQLException exception) {
-            System.err.println("Could not load the project database: " + exception.getMessage());
-            System.err.println("Check MySQL, DB_URL/DB_USER/DB_PASSWORD, and run the status-history migration if it is an older database.");
+            System.err.println("Could not load the Data Structures database: " + friendlyDatabaseError(exception));
             scanner.close();
             return;
         }
@@ -86,7 +86,7 @@ public final class DatabaseMain {
                         snapshot = loadSnapshot(url, user, password);
                         System.out.println("Database snapshot refreshed.");
                     } catch (SQLException exception) {
-                        System.err.println("Reload failed: " + exception.getMessage());
+                        System.err.println("Reload failed: " + friendlyDatabaseError(exception));
                     }
                 }
                 case 9 -> {
@@ -124,8 +124,7 @@ public final class DatabaseMain {
         String sql = "SELECT s.id, s.name, s.status, s.total_capacity, "
                 + "COUNT(p.id) AS bank_count, "
                 + "SUM(CASE WHEN p.status='AVAILABLE' THEN 1 ELSE 0 END) AS available_count, "
-                + "COALESCE((SELECT pp.price_per_minute FROM pricing_plans pp WHERE pp.is_active=TRUE "
-                + "ORDER BY pp.effective_from DESC, pp.id DESC LIMIT 1), 0) AS price_per_minute "
+                + "COALESCE((SELECT ds.price_per_minute FROM ds_settings ds WHERE ds.id=1), 0) AS price_per_minute "
                 + "FROM stations s LEFT JOIN powerbanks p ON p.station_id=s.id "
                 + "GROUP BY s.id, s.name, s.status, s.total_capacity ORDER BY s.id";
         try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet rows = statement.executeQuery()) {
@@ -151,7 +150,7 @@ public final class DatabaseMain {
 
     private static void loadReservations(Connection connection, Snapshot data) throws SQLException {
         String sql = "SELECT id, user_id, station_id, powerbank_id, created_at, status FROM reservations "
-                + "WHERE status IN ('PENDING','CONFIRMED','ACTIVE') ORDER BY created_at, id";
+                + "WHERE status IN ('PENDING','CONFIRMED') ORDER BY created_at, id";
         try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet rows = statement.executeQuery()) {
             while (rows.next()) {
                 long bankId = rows.getLong("powerbank_id");
@@ -185,7 +184,7 @@ public final class DatabaseMain {
 
         String historySql = "SELECT r.id,r.user_id,r.powerbank_id,r.pickup_station_id,ret.return_station_id,"
                 + "r.start_time,r.end_time,COALESCE(ret.final_cost,r.final_cost,0) AS cost "
-                + "FROM rentals r LEFT JOIN returns ret ON ret.rental_id=r.id "
+                + "FROM rentals r LEFT JOIN ds_returns ret ON ret.rental_id=r.id "
                 + "WHERE r.status='COMPLETED' ORDER BY r.end_time,r.id";
         try (PreparedStatement statement = connection.prepareStatement(historySql); ResultSet rows = statement.executeQuery()) {
             while (rows.next()) {
@@ -204,9 +203,9 @@ public final class DatabaseMain {
     }
 
     private static void loadStatusHistory(Connection connection, Snapshot data) throws SQLException {
-        String sql = "SELECT powerbank_id,old_status,new_status,changed_at FROM powerbank_status_history ORDER BY changed_at,id";
+        String sql = "SELECT id,powerbank_id,old_status,new_status,changed_at FROM powerbank_status_history ORDER BY changed_at,id";
         try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet rows = statement.executeQuery()) {
-            while (rows.next()) data.statusHistory.insert(new StatusHistory(rows.getLong("powerbank_id"),
+            while (rows.next()) data.statusHistory.insert(new StatusHistory(rows.getLong("id"),rows.getLong("powerbank_id"),
                     rows.getString("old_status"), rows.getString("new_status"), date(rows, "changed_at")));
         }
     }
@@ -219,6 +218,15 @@ public final class DatabaseMain {
     private static String env(String name, String fallback) {
         String value = System.getenv(name);
         return value == null || value.isBlank() ? fallback : value;
+    }
+
+    private static String friendlyDatabaseError(SQLException error) {
+        String message=error.getMessage()==null?"":error.getMessage().toLowerCase(java.util.Locale.ROOT);
+        if(message.contains("unknown database"))return "The separate database '"+DEFAULT_DATABASE+"' has not been created. Run src/main/java/datastructure/database/schema.sql in MySQL.";
+        if(message.contains("access denied"))return "MySQL rejected DS_DB_USER or DS_DB_PASSWORD. Check the saved Data Structures database credentials.";
+        if(message.contains("communications link failure")||message.contains("connection refused"))return "MySQL is not reachable. Start the MySQL service and check DS_DB_HOST and DS_DB_PORT.";
+        if(error.getErrorCode()==1146||message.contains("doesn't exist"))return "A required Data Structures table is missing. Apply src/main/java/datastructure/database/schema.sql.";
+        return "Check that MySQL is running, DS_DB settings are correct, and the Data Structures schema is installed.";
     }
 
     private static void print(Station[] stations) {

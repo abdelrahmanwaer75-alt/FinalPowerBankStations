@@ -17,7 +17,7 @@ import datastructure.queue.ReservationQueue;
 import datastructure.queue.GlobalWaitingQueue;
 import datastructure.sorting.Sorting;
 
-public class PowerBankService {
+public final class PowerBankService {
     private final PowerBankBST powerBanks = new PowerBankBST();
     private final ReservationQueue reservations = new ReservationQueue();
     private final GlobalWaitingQueue waitingRequests = new GlobalWaitingQueue();
@@ -30,7 +30,7 @@ public class PowerBankService {
     private int nextReservationId = 1;
     private int nextRentalId = 1;
     private int nextWaitingRequestId = 1;
-    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public PowerBankService() {
         this(true);
@@ -59,7 +59,7 @@ public class PowerBankService {
 
     public boolean addStation(Station station) {
         if (station == null || station.getId() <= 0 || station.getName() == null
-                || station.getName().trim().isEmpty() || station.getPricePerMinute() < 0
+                || station.getName().trim().isEmpty() || !Double.isFinite(station.getPricePerMinute()) || station.getPricePerMinute() < 0
                 || findStation(station.getId()) != null) return false;
         ensureStationCapacity();
         stations[stationCount++] = station;
@@ -74,7 +74,7 @@ public class PowerBankService {
 
     public boolean updateStation(long id, String name, double price) {
         Station station = findStation(id);
-        if (station == null || name == null || name.trim().isEmpty() || price < 0) return false;
+        if (station == null || name == null || name.trim().isEmpty() || !Double.isFinite(price) || price < 0) return false;
         station.setName(name);
         station.setPricePerMinute(price);
         return true;
@@ -105,6 +105,9 @@ public class PowerBankService {
         powerBanks.insert(new PowerBank(id, "AVAILABLE", stationId));
         station.setTotalPowerBanks(station.getTotalPowerBanks() + 1);
         station.setAvailablePowerBanks(station.getAvailablePowerBanks() + 1);
+        PowerBank added=powerBanks.search(id);
+        statusHistory.insert(new StatusHistory(id,null,"AVAILABLE",LocalDateTime.now().format(formatter)));
+        processNextWaiter(added);
         return true;
     }
 
@@ -114,7 +117,7 @@ public class PowerBankService {
 
     public boolean deletePowerBank(long id) {
         PowerBank bank = powerBanks.search(id);
-        if (bank == null || "RENTED".equals(bank.getStatus()) || "RESERVED".equals(bank.getStatus())) return false;
+        if (bank == null || java.util.Set.of("RENTED","RESERVED","RETURNED_PENDING_REVIEW").contains(bank.getStatus())) return false;
         Station station = findStation(bank.getStationId());
         if (station != null) {
             station.setTotalPowerBanks(Math.max(0, station.getTotalPowerBanks() - 1));
@@ -128,14 +131,15 @@ public class PowerBankService {
         PowerBank bank = powerBanks.search(id);
         if (bank == null || newStatus == null) return false;
         String status = newStatus.trim().toUpperCase();
-        if (!status.equals("AVAILABLE") && !status.equals("MAINTENANCE")) return false;
-        if (bank.getStatus().equals("RENTED") || bank.getStatus().equals("RESERVED")) return false;
+        if (status.equals("MAINTENANCE")) status = "UNDER_MAINTENANCE";
+        if (!java.util.Set.of("AVAILABLE", "UNDER_MAINTENANCE", "UNAVAILABLE", "RETIRED").contains(status)) return false;
+        if (java.util.Set.of("RENTED", "RESERVED", "RETURNED_PENDING_REVIEW").contains(bank.getStatus())) return false;
         if (bank.getStatus().equals(status)) return true;
         Station station = findStation(bank.getStationId());
         if (station != null) {
-            if (bank.getStatus().equals("AVAILABLE") && status.equals("MAINTENANCE"))
+            if (bank.getStatus().equals("AVAILABLE") && !status.equals("AVAILABLE"))
                 station.setAvailablePowerBanks(Math.max(0, station.getAvailablePowerBanks() - 1));
-            else if (bank.getStatus().equals("MAINTENANCE") && status.equals("AVAILABLE"))
+            else if (!bank.getStatus().equals("AVAILABLE") && status.equals("AVAILABLE"))
                 station.setAvailablePowerBanks(station.getAvailablePowerBanks() + 1);
         }
         changeStatus(bank, status);
@@ -169,19 +173,14 @@ public class PowerBankService {
         PowerBank bank = powerBanks.search(powerBankId);
         if (bank == null || customerId <= 0) return false;
         Reservation reservation = reservations.findByPowerBank(customerId, powerBankId);
-        if ("RESERVED".equals(bank.getStatus())) {
-            if (reservation == null) return false;
-            reservation.setStatus("COMPLETED");
-            reservations.removeById(reservation.getId());
-        } else if (!"AVAILABLE".equals(bank.getStatus())) {
-            return false;
-        } else {
-            Station station = findStation(bank.getStationId());
-            if (station != null) station.setAvailablePowerBanks(Math.max(0, station.getAvailablePowerBanks() - 1));
-        }
+        if (!"RESERVED".equals(bank.getStatus()) || reservation == null) return false;
+        reservation.setStatus("ACTIVE");
+        reservations.removeById(reservation.getId());
         changeStatus(bank, "RENTED");
+        Station pickupStation=findStation(bank.getStationId());
+        double rate=pickupStation==null?0:pickupStation.getPricePerMinute();
         activeRentals.insert(new RentalRecord(nextRentalId++, customerId, powerBankId,
-                bank.getStationId(), bank.getStationId(), LocalDateTime.now().format(formatter), null, 0));
+                bank.getStationId(), bank.getStationId(), LocalDateTime.now().format(formatter), null, 0,rate));
         return true;
     }
 
@@ -194,9 +193,10 @@ public class PowerBankService {
 
         LocalDateTime end = LocalDateTime.now();
         LocalDateTime start = LocalDateTime.parse(active.getStartTime(), formatter);
-        long minutes = Math.max(1, Duration.between(start, end).toMinutes());
+        long seconds = Math.max(0, Duration.between(start, end).getSeconds());
+        long minutes = Math.max(1, (seconds + 59) / 60);
         Station startStation = findStation(active.getStartStationId());
-        double rate = startStation == null ? returnStation.getPricePerMinute() : startStation.getPricePerMinute();
+        double rate = active.getPricePerMinute();
         double cost = minutes * rate;
 
         active.complete(returnStationId, end.format(formatter), cost);
@@ -278,7 +278,7 @@ public class PowerBankService {
             if ("AVAILABLE".equals(bank.getStatus())) available++;
             else if ("RENTED".equals(bank.getStatus())) rented++;
             else if ("RESERVED".equals(bank.getStatus())) reserved++;
-            else if ("MAINTENANCE".equals(bank.getStatus())) maintenance++;
+            else if ("UNDER_MAINTENANCE".equals(bank.getStatus())) maintenance++;
         }
         System.out.println("Stations: " + stationCount);
         System.out.println("Total PowerBanks: " + total);

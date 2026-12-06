@@ -16,7 +16,7 @@ public class Main {
         int choice;
 
         do {
-            System.out.println("\\n========== POWERBANK STATIONS ==========");
+            System.out.println("\n========== POWERBANK STATIONS ==========");
             System.out.println("1. PowerBank Management");
             System.out.println("2. Reservation Management");
             System.out.println("3. Rental Management");
@@ -45,7 +45,7 @@ public class Main {
     private static void powerBankMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
-            System.out.println("\\n--- POWERBANKS ---");
+            System.out.println("\n--- POWERBANKS ---");
             System.out.println("1. Display all (BST InOrder)");
             System.out.println("2. Search by ID");
             System.out.println("3. Add PowerBank");
@@ -68,13 +68,13 @@ public class Main {
                 }
                 case 4: {
                     long id = in.readLong("PowerBank ID: ");
-                    String status = in.readLine("New status (AVAILABLE/MAINTENANCE): ");
+                    String status = in.readLine("New status (AVAILABLE/UNDER_MAINTENANCE/UNAVAILABLE/RETIRED): ");
                     System.out.println(service.updatePowerBankStatus(id, status) ? "Updated." : "Could not update.");
                     break;
                 }
                 case 5: {
                     long id = in.readLong("PowerBank ID: ");
-                    System.out.println(service.deletePowerBank(id) ? "Deleted." : "Could not delete (not found or currently reserved/rented).");
+                    System.out.println(service.deletePowerBank(id) ? "Deleted from the inventory; status history is retained." : "Could not delete: not found or currently reserved, rented, or awaiting inspection.");
                     break;
                 }
                 case 0: break;
@@ -86,7 +86,7 @@ public class Main {
     private static void reservationMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
-            System.out.println("\\n--- RESERVATIONS (FIFO QUEUE) ---");
+            System.out.println("\n--- RESERVATIONS (FIFO QUEUE) ---");
             System.out.println("1. Make reservation");
             System.out.println("2. Display queue");
             System.out.println("3. Cancel reservation by ID");
@@ -98,10 +98,9 @@ public class Main {
                 case 1: {
                     long customer = in.readLong("Customer ID: ");
                     long station = in.readLong("Station ID: ");
-                    int waitingBefore = service.getWaitingRequests().count();
                     boolean reserved = service.reservePowerBank(customer, station);
                     if (reserved) System.out.println("Reservation created.");
-                    else if (service.getWaitingRequests().count() > waitingBefore)
+                    else if (service.getWaitingRequests().searchByCustomerId(customer) != null)
                         System.out.println("No device is available at this station. Customer added to the global waiting queue.");
                     else System.out.println("Could not reserve: check customer and station IDs.");
                     break;
@@ -123,7 +122,7 @@ public class Main {
     private static void rentalMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
-            System.out.println("\\n--- RENTALS ---");
+            System.out.println("\n--- RENTALS ---");
             System.out.println("1. Start rental");
             System.out.println("2. Return PowerBank");
             System.out.println("3. Display active rentals");
@@ -155,7 +154,7 @@ public class Main {
     private static void stationMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
-            System.out.println("\\n--- STATIONS ---");
+            System.out.println("\n--- STATIONS ---");
             System.out.println("1. Display stations");
             System.out.println("2. Add station");
             System.out.println("3. Update station name and price");
@@ -196,7 +195,7 @@ public class Main {
     private static void historyMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
-            System.out.println("\\n--- HISTORY ---");
+            System.out.println("\n--- HISTORY ---");
             System.out.println("1. Rental history");
             System.out.println("2. Status change history");
             System.out.println("0. Back");
@@ -209,7 +208,7 @@ public class Main {
 
     private static void sortingMenu(InputHelper input, PowerBankService service) {
         int choice;
-        System.out.println("\\n--- SORTING (INSERTION SORT) ---");
+        System.out.println("\n--- SORTING (INSERTION SORT) ---");
         System.out.println("1. PowerBanks by ID");
         System.out.println("2. Stations by availability");
         System.out.println("3. Reservations by date");

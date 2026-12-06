@@ -10,6 +10,29 @@ public class PowerBankBST {
         root = insertNode(root, bank);
     }
 
+    /** Rebuilds the tree from a PowerBank array already sorted by ID in O(n). */
+    public void buildFromSorted(PowerBank[] banks) {
+        if (banks == null) { root = null; return; }
+        if (banks.length > 0 && banks[0] == null) {
+            throw new IllegalArgumentException("PowerBanks must be non-null and strictly sorted by ID.");
+        }
+        for (int i = 1; i < banks.length; i++) {
+            if (banks[i - 1] == null || banks[i] == null || banks[i - 1].getId() >= banks[i].getId()) {
+                throw new IllegalArgumentException("PowerBanks must be non-null and strictly sorted by ID.");
+            }
+        }
+        root = buildBalanced(banks, 0, banks.length - 1);
+    }
+
+    private TreeNode buildBalanced(PowerBank[] banks, int first, int last) {
+        if (first > last) return null;
+        int middle = first + (last - first) / 2;
+        TreeNode node = new TreeNode(banks[middle]);
+        node.left = buildBalanced(banks, first, middle - 1);
+        node.right = buildBalanced(banks, middle + 1, last);
+        return node;
+    }
+
     private TreeNode insertNode(TreeNode node, PowerBank bank) {
         if (node == null) return new TreeNode(bank);
         if (bank.getId() < node.data.getId()) node.left = insertNode(node.left, bank);

@@ -4,26 +4,27 @@ import datastructure.models.StatusHistory;
 
 public class StatusHistoryList {
     private ListNode head;
+    private ListNode tail;
     private int size;
 
     public void insert(StatusHistory history) {
         if (history == null) return;
         ListNode node = new ListNode(history);
-        if (head == null) { head = node; size++; return; }
-        ListNode current = head;
-        while (current.next != null) current = current.next;
-        current.next = node;
+        if (head == null) head = tail = node;
+        else { tail.next = node; tail = node; }
         size++;
     }
 
+    /** Returns the latest recorded status event for this PowerBank, or null. */
     public StatusHistory search(long powerBankId) {
+        StatusHistory latest = null;
         ListNode current = head;
         while (current != null) {
             StatusHistory item = (StatusHistory) current.data;
-            if (item.getPowerBankId() == powerBankId) return item;
+            if (item.getPowerBankId() == powerBankId) latest = item;
             current = current.next;
         }
-        return null;
+        return latest;
     }
 
     /** Returns every status change for this device, in insertion/time order. */

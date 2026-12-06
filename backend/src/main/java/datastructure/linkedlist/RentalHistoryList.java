@@ -4,15 +4,14 @@ import datastructure.models.RentalRecord;
 
 public class RentalHistoryList {
     private ListNode head;
+    private ListNode tail;
     private int size;
 
     public void insert(RentalRecord record) {
         if (record == null) return;
         ListNode node = new ListNode(record);
-        if (head == null) { head = node; size++; return; }
-        ListNode current = head;
-        while (current.next != null) current = current.next;
-        current.next = node;
+        if (head == null) head = tail = node;
+        else { tail.next = node; tail = node; }
         size++;
     }
 

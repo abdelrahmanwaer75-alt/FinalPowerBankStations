@@ -5,17 +5,14 @@ import datastructure.models.RentalRecord;
 /** Linked list of rentals currently in progress. */
 public class ActiveRentalList {
     private ListNode head;
+    private ListNode tail;
     private int size;
 
     public void insert(RentalRecord rental) {
         if (rental == null) return;
         ListNode node = new ListNode(rental);
-        if (head == null) head = node;
-        else {
-            ListNode current = head;
-            while (current.next != null) current = current.next;
-            current.next = node;
-        }
+        if (head == null) head = tail = node;
+        else { tail.next = node; tail = node; }
         size++;
     }
 
@@ -42,6 +39,8 @@ public class ActiveRentalList {
             if (((RentalRecord) current.data).getId() == rentalId) {
                 if (previous == null) head = current.next;
                 else previous.next = current.next;
+                if (current == tail) tail = previous;
+                if (head == null) tail = null;
                 size--;
                 return true;
             }

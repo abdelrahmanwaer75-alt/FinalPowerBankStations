@@ -29,8 +29,27 @@ if (-not (Test-LocalPort $MySqlPort)) {
     }
     if ($mysqlService.Status -ne 'Running') {
         Write-Host "Starting MySQL service '$($mysqlService.Name)'..." -ForegroundColor Cyan
-        try { Start-Service -Name $mysqlService.Name }
-        catch { throw "Could not start MySQL service '$($mysqlService.Name)'. Open PowerShell as Administrator, run this script again, or start the MySQL service manually. $($_.Exception.Message)" }
+        try {
+            Start-Service -Name $mysqlService.Name
+        }
+        catch {
+            # Starting a Windows service often needs an elevated token even when the
+            # current account belongs to Administrators. Ask through the normal UAC prompt.
+            $serviceNameForCommand = $mysqlService.Name.Replace("'", "''")
+            $adminCommand = "Start-Service -Name '$serviceNameForCommand'; if ((Get-Service -Name '$serviceNameForCommand').Status -ne 'Running') { exit 1 }"
+            $encodedAdminCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($adminCommand))
+            try {
+                $elevatedStart = Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -ArgumentList @(
+                    '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $encodedAdminCommand
+                )
+                if ($elevatedStart.ExitCode -ne 0) {
+                    throw "The elevated PowerShell process exited with code $($elevatedStart.ExitCode)."
+                }
+            }
+            catch {
+                throw "Could not start MySQL service '$($mysqlService.Name)'. Approve the Windows Administrator prompt, or start the service manually. $($_.Exception.Message)"
+            }
+        }
     }
     $deadline = (Get-Date).AddSeconds(30)
     while (-not (Test-LocalPort $MySqlPort) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
