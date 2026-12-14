@@ -26,6 +26,7 @@ public class WaitingRequest {
     public Long getAssignedPowerBankId() { return assignedPowerBankId; }
     public void setStatus(String status) { this.status = status; }
     public void assign(long powerBankId) { this.assignedPowerBankId = powerBankId; this.status = "FULFILLED"; }
+    public void requeue() { this.assignedPowerBankId = null; this.status = "WAITING"; }
 
     @Override public String toString() {
         return "WaitingRequest{id=" + requestId + ", customer=" + customerId

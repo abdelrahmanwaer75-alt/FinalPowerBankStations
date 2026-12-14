@@ -8,12 +8,15 @@ public class ActiveRentalList {
     private ListNode tail;
     private int size;
 
-    public void insert(RentalRecord rental) {
-        if (rental == null) return;
+    public boolean insert(RentalRecord rental) {
+        if (rental == null || rental.getId() <= 0 || rental.getPowerBankId() <= 0
+                || rental.isCompleted() || search(rental.getId()) != null
+                || searchByPowerBank(rental.getPowerBankId()) != null) return false;
         ListNode node = new ListNode(rental);
         if (head == null) head = tail = node;
         else { tail.next = node; tail = node; }
         size++;
+        return true;
     }
 
     public RentalRecord search(long rentalId) {
@@ -28,6 +31,14 @@ public class ActiveRentalList {
         for (ListNode node = head; node != null; node = node.next) {
             RentalRecord rental = (RentalRecord) node.data;
             if (rental.getCustomerId() == customerId && rental.getPowerBankId() == powerBankId) return rental;
+        }
+        return null;
+    }
+
+    public RentalRecord searchByPowerBank(long powerBankId) {
+        for (ListNode node = head; node != null; node = node.next) {
+            RentalRecord rental = (RentalRecord) node.data;
+            if (rental.getPowerBankId() == powerBankId) return rental;
         }
         return null;
     }

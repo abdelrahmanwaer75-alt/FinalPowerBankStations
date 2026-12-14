@@ -5,19 +5,34 @@ import datastructure.models.PowerBank;
 public class PowerBankBST {
     private TreeNode root;
 
-    public void insert(PowerBank bank) {
-        if (bank == null || search(bank.getId()) != null) return;
-        root = insertNode(root, bank);
+    public boolean insert(PowerBank bank) {
+        if (bank == null || bank.getId() <= 0) return false;
+        if (root == null) {
+            root = new TreeNode(bank);
+            return true;
+        }
+        TreeNode current = root;
+        while (true) {
+            if (bank.getId() == current.data.getId()) return false;
+            if (bank.getId() < current.data.getId()) {
+                if (current.left == null) { current.left = new TreeNode(bank); return true; }
+                current = current.left;
+            } else {
+                if (current.right == null) { current.right = new TreeNode(bank); return true; }
+                current = current.right;
+            }
+        }
     }
 
     /** Rebuilds the tree from a PowerBank array already sorted by ID in O(n). */
     public void buildFromSorted(PowerBank[] banks) {
         if (banks == null) { root = null; return; }
-        if (banks.length > 0 && banks[0] == null) {
+        if (banks.length > 0 && (banks[0] == null || banks[0].getId() <= 0)) {
             throw new IllegalArgumentException("PowerBanks must be non-null and strictly sorted by ID.");
         }
         for (int i = 1; i < banks.length; i++) {
-            if (banks[i - 1] == null || banks[i] == null || banks[i - 1].getId() >= banks[i].getId()) {
+            if (banks[i - 1] == null || banks[i] == null || banks[i].getId() <= 0
+                    || banks[i - 1].getId() >= banks[i].getId()) {
                 throw new IllegalArgumentException("PowerBanks must be non-null and strictly sorted by ID.");
             }
         }
@@ -33,13 +48,6 @@ public class PowerBankBST {
         return node;
     }
 
-    private TreeNode insertNode(TreeNode node, PowerBank bank) {
-        if (node == null) return new TreeNode(bank);
-        if (bank.getId() < node.data.getId()) node.left = insertNode(node.left, bank);
-        else if (bank.getId() > node.data.getId()) node.right = insertNode(node.right, bank);
-        return node;
-    }
-
     public PowerBank search(long id) {
         TreeNode current = root;
         while (current != null) {
@@ -51,11 +59,17 @@ public class PowerBankBST {
     }
 
     public boolean update(long id, PowerBank updated) {
-        if (updated == null || search(id) == null) return false;
+        if (updated == null || updated.getId() <= 0 || search(id) == null) return false;
         if (id != updated.getId() && search(updated.getId()) != null) return false;
+        if (id == updated.getId()) {
+            TreeNode current = root;
+            while (current.data.getId() != id)
+                current = id < current.data.getId() ? current.left : current.right;
+            current.data = updated;
+            return true;
+        }
         root = deleteNode(root, id);
-        root = insertNode(root, updated);
-        return true;
+        return insert(updated);
     }
 
     public boolean delete(long id) {
@@ -125,6 +139,7 @@ public class PowerBankBST {
     }
 
     public void copyToArray(PowerBank[] array, int[] index) {
+        if (array == null || index == null || index.length == 0) return;
         copyToArray(root, array, index);
     }
 

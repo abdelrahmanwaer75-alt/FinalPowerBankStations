@@ -13,6 +13,7 @@ import datastructure.models.WaitingRequest;
 import datastructure.queue.GlobalWaitingQueue;
 import datastructure.queue.ReservationQueue;
 import datastructure.sorting.Sorting;
+import datastructure.services.PowerBankService;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -99,7 +100,7 @@ public final class DataStructureGUI {
         specs.put("PowerBanks (BST)", new TableSpec("powerbanks",
                 "SELECT id,station_id,status FROM powerbanks ORDER BY id",
                 new String[]{"ID", "Station ID", "Status"}, 0,
-                new Field[]{Field.number("station_id", "Station ID (blank = unassigned)", 1, true),
+                new Field[]{Field.station("station_id", "Station", 1),
                         Field.choice("status", "Status", 2, "AVAILABLE", "RESERVED", "RENTED",
                                 "RETURNED_PENDING_REVIEW", "UNDER_MAINTENANCE", "UNAVAILABLE", "RETIRED")}));
         specs.put("Reservations (Queue)", new TableSpec("reservations",
@@ -283,6 +284,10 @@ public final class DataStructureGUI {
             executeAddCustomerRecord(title, values);
             return;
         }
+        if (title.equals("Stations")) {
+            executeAddStation(values);
+            return;
+        }
         if(title.equals("PowerBanks (BST)")) {
             executeAddPowerBank(values);
             return;
@@ -351,16 +356,20 @@ public final class DataStructureGUI {
 
     private Object[] showEditor(String title, TableSpec spec, Integer modelRow) {
         JPanel form = new JPanel(new java.awt.GridLayout(0, 2, 8, 8));
-        JComponent[] editors = new JComponent[spec.fields.length];
+        Field[] fields = editorFields(title, spec, modelRow);
+        JComponent[] editors = new JComponent[fields.length];
         DefaultTableModel model = modelRow == null ? null : tableModels.get(title);
-        for (int i = 0; i < spec.fields.length; i++) {
-            Field field = spec.fields[i];
+        for (int i = 0; i < fields.length; i++) {
+            Field field = fields[i];
             form.add(new JLabel(field.label));
             if (field.options != null) {
-                String[] options = title.equals("Reservations (Queue)") && model == null
-                        ? new String[]{"PENDING", "CONFIRMED"} : field.options;
+                String[] options;
+                if (title.equals("Reservations (Queue)") && model == null)
+                    options = new String[]{"PENDING", "CONFIRMED"};
+                else if (title.equals("PowerBanks (BST)") && model == null && field.column.equals("status"))
+                    options = new String[]{"AVAILABLE", "UNDER_MAINTENANCE", "UNAVAILABLE"};
+                else options = field.options;
                 JComboBox<String> combo = new JComboBox<>(options);
-                if(title.equals("PowerBanks (BST)")&&model==null&&field.column.equals("status"))combo.setEnabled(false);
                 if (title.equals("Active Rentals (Linked List)") && model == null && field.column.equals("status"))
                     combo.setEnabled(false);
                 if (model != null) combo.setSelectedItem(String.valueOf(model.getValueAt(modelRow, field.displayIndex)));
@@ -387,12 +396,12 @@ public final class DataStructureGUI {
         int result = JOptionPane.showConfirmDialog(frame, form, modelRow == null ? "Add " + title : "Edit " + title,
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result != JOptionPane.OK_OPTION) return null;
-        Object[] values = new Object[spec.fields.length];
+        Object[] values = new Object[fields.length];
         try {
-            for (int i = 0; i < spec.fields.length; i++) {
-                Field field = spec.fields[i];
+            for (int i = 0; i < fields.length; i++) {
+                Field field = fields[i];
                 String value;
-                if (editors[i] instanceof JComboBox<?> combo && spec.fields[i].stationReference) {
+                if (editors[i] instanceof JComboBox<?> combo && field.stationReference) {
                     StationChoice station = (StationChoice) combo.getSelectedItem();
                     if (station == null) throw new IllegalArgumentException("Add a station first, then try again.");
                     values[i] = station.id;
@@ -418,6 +427,21 @@ public final class DataStructureGUI {
             showError("Check the entered values. " + exception.getMessage());
             return null;
         }
+    }
+
+    private Field[] editorFields(String title, TableSpec spec, Integer modelRow) {
+        if (modelRow != null) return spec.fields;
+        if (title.equals("Stations")) {
+            return new Field[]{spec.fields[0], spec.fields[1], spec.fields[2],
+                    new Field("initial_available", "Initial available PowerBanks", -1,
+                            true, false, false, null, "0", false)};
+        }
+        if (title.equals("PowerBanks (BST)")) {
+            return new Field[]{spec.fields[0], spec.fields[1],
+                    new Field("quantity", "Number of PowerBanks to add", -1,
+                            true, false, false, null, "1", false)};
+        }
+        return spec.fields;
     }
 
     private void executeChange(String title, String sql, Object[] params) {
@@ -487,15 +511,18 @@ public final class DataStructureGUI {
 
     private static boolean promoteWaitingForStation(Connection db,long stationId,long bankId)throws SQLException {
         GlobalWaitingQueue queue=new GlobalWaitingQueue();
-        try(PreparedStatement q=db.prepareStatement("SELECT id,user_id,station_id,created_at,status FROM waiting_list WHERE status='WAITING' ORDER BY created_at,id")) {
+        try(PreparedStatement q=db.prepareStatement("SELECT id,user_id,station_id,created_at,status FROM waiting_list WHERE status='WAITING' ORDER BY created_at,id FOR UPDATE")) {
             try(ResultSet r=q.executeQuery()) {
                 while(r.next())queue.enqueue(new WaitingRequest(r.getLong("id"),r.getLong("user_id"),r.getLong("station_id"),r.getString("created_at"),r.getString("status")));
             }
         }
         PowerBank available=new PowerBank(bankId,"AVAILABLE",stationId);
-        WaitingRequest next=queue.processNext(available);
+        WaitingRequest next=PowerBankService.assignNextWaitingRequest(queue,available);
         if(next==null)return false;
-        try(PreparedStatement update=db.prepareStatement("UPDATE waiting_list SET status='FULFILLED' WHERE id=? AND status='WAITING'")) {update.setLong(1,next.getRequestId());update.executeUpdate();}
+        try(PreparedStatement update=db.prepareStatement("UPDATE waiting_list SET status='FULFILLED' WHERE id=? AND status='WAITING'")) {
+            update.setLong(1,next.getRequestId());
+            if(update.executeUpdate()!=1)throw new SQLException("The selected waiting request changed before it could be assigned.");
+        }
         try(PreparedStatement reservation=db.prepareStatement("INSERT INTO reservations (user_id,station_id,powerbank_id,status,expires_at) VALUES (?,?,?,'PENDING',DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 15 MINUTE))")) {
             reservation.setLong(1,next.getCustomerId());reservation.setLong(2,stationId);reservation.setLong(3,bankId);reservation.executeUpdate();
         }
@@ -622,7 +649,9 @@ public final class DataStructureGUI {
         activePricing=new HashMap<>(s.activePricing);
         reservationDeadlines=new HashMap<>(s.reservationDeadlines);
         stationChoices = new ArrayList<>();
-        for (Station station : s.stations) stationChoices.add(new StationChoice(station.getId(), station.getName()));
+        for (Station station : s.stations) {
+            if (station.isActive()) stationChoices.add(new StationChoice(station.getId(), station.getName()));
+        }
         setRows("Stations", s.stationRows); setRows("PowerBanks (BST)", s.powerBankRows);
         setRows("Reservations (Queue)", s.reservationRows); setRows("Global Waiting Queue", s.waitingRows);
         setRows("Active Rentals (Linked List)", s.activeRows); setRows("Rental History (Linked List)", s.historyRows);
@@ -803,29 +832,76 @@ public final class DataStructureGUI {
         });
     }
 
+    private void executeAddStation(Object[] values) {
+        runLifecycleAction("Station",db->{
+            String name=String.valueOf(values[0]).trim();
+            long capacity=((Number)values[1]).longValue();
+            String stationStatus=String.valueOf(values[2]);
+            long initialAvailable=((Number)values[3]).longValue();
+            if(name.isEmpty())throw new FriendlyOperationException("Enter a station name.");
+            if(capacity>Integer.MAX_VALUE)throw new FriendlyOperationException("Capacity is too large. Use a value up to 2,147,483,647.");
+            if(initialAvailable>10_000)throw new FriendlyOperationException("Add at most 10,000 initial PowerBanks at a time.");
+            if(initialAvailable>capacity)throw new FriendlyOperationException("Initial available PowerBanks cannot exceed station capacity.");
+            if(initialAvailable>0&&!stationStatus.equals("ACTIVE"))
+                throw new FriendlyOperationException("Initial available PowerBanks can only be added to an active station.");
+            long stationId;
+            try(PreparedStatement insert=db.prepareStatement("INSERT INTO stations (name,total_capacity,status) VALUES (?,?,?)",Statement.RETURN_GENERATED_KEYS)) {
+                insert.setString(1,name);insert.setLong(2,capacity);insert.setString(3,stationStatus);insert.executeUpdate();
+                try(ResultSet keys=insert.getGeneratedKeys()) {
+                    if(!keys.next())throw new SQLException("MySQL did not return the new station ID.");
+                    stationId=keys.getLong(1);
+                }
+            }
+            if(initialAvailable>0) {
+                try(PreparedStatement bank=db.prepareStatement("INSERT INTO powerbanks (station_id,status) VALUES (?,'AVAILABLE')")) {
+                    for(long i=0;i<initialAvailable;i++){bank.setLong(1,stationId);bank.addBatch();}
+                    bank.executeBatch();
+                }
+            }
+            return "Station "+stationId+" created with capacity "+capacity+" and "+initialAvailable+" available PowerBank(s).";
+        });
+    }
+
     private void executeAddPowerBank(Object[] values) {
         runLifecycleAction("PowerBank",db->{
-            Long station=values[0]==null?null:((Number)values[0]).longValue();
+            long stationId=((Number)values[0]).longValue();
             String status=String.valueOf(values[1]);
-            if(station==null)throw new FriendlyOperationException("Choose a station for the new PowerBank.");
-            ensureActiveStation(db,station);
-            if(!Set.of("AVAILABLE","UNAVAILABLE","UNDER_MAINTENANCE").contains(status))throw new FriendlyOperationException("New PowerBanks must be added as available stock. Reservation and rental states are assigned by the workflow.");
-            ensureStationHasDockingSlot(db,station,null);
-            long id;
-            try(PreparedStatement insert=db.prepareStatement("INSERT INTO powerbanks (station_id,status) VALUES (?,?)",Statement.RETURN_GENERATED_KEYS)) {
-                if(station==null)insert.setNull(1,Types.BIGINT);else insert.setLong(1,station);
-                insert.setString(2,status);insert.executeUpdate();
-                try(ResultSet keys=insert.getGeneratedKeys()){if(!keys.next())throw new SQLException("MySQL did not return the new PowerBank ID.");id=keys.getLong(1);}
+            long quantity=((Number)values[2]).longValue();
+            if(quantity<1||quantity>10_000)throw new FriendlyOperationException("Choose a quantity between 1 and 10,000.");
+            ensureActiveStation(db,stationId);
+            if(!Set.of("AVAILABLE","UNAVAILABLE","UNDER_MAINTENANCE").contains(status))
+                throw new FriendlyOperationException("Choose Available, Under Maintenance, or Unavailable. Reserved and rented states are assigned by their workflows.");
+            ensureStationHasDockingSlots(db,stationId,quantity,null);
+
+            long promotedCount=0;
+            if(status.equals("AVAILABLE")) {
+                for(long i=0;i<quantity;i++) {
+                    long id;
+                    try(PreparedStatement insert=db.prepareStatement("INSERT INTO powerbanks (station_id,status) VALUES (?,'AVAILABLE')",Statement.RETURN_GENERATED_KEYS)) {
+                        insert.setLong(1,stationId);insert.executeUpdate();
+                        try(ResultSet keys=insert.getGeneratedKeys()) {
+                            if(!keys.next())throw new SQLException("MySQL did not return the new PowerBank ID.");
+                            id=keys.getLong(1);
+                        }
+                    }
+                    if(promoteWaitingForStation(db,stationId,id))promotedCount++;
+                }
+            } else {
+                try(PreparedStatement insert=db.prepareStatement("INSERT INTO powerbanks (station_id,status) VALUES (?,?)")) {
+                    for(long i=0;i<quantity;i++){insert.setLong(1,stationId);insert.setString(2,status);insert.addBatch();}
+                    insert.executeBatch();
+                }
             }
-            boolean promoted=station!=null&&status.equals("AVAILABLE")&&promoteWaitingForStation(db,station,id);
-            return promoted?"PowerBank "+id+" added and reserved for the oldest eligible waiting customer.":"PowerBank "+id+" added successfully.";
+            if(status.equals("AVAILABLE")&&promotedCount>0)
+                return quantity+" PowerBanks added. "+promotedCount+" were assigned to the oldest eligible waiting customer(s) and therefore show RESERVED; "+(quantity-promotedCount)+" remain AVAILABLE.";
+            return quantity+" PowerBanks added to station "+stationId+" with status "+status+".";
         });
     }
 
     private void executeEditStation(Object stationId,Object[] values) {
         runLifecycleAction("Station",db->{
             long id=((Number)stationId).longValue();long capacity=((Number)values[1]).longValue();String status=String.valueOf(values[2]);
-            try(PreparedStatement q=db.prepareStatement("SELECT COUNT(*) FROM powerbanks WHERE station_id=? AND status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW')")) {
+            try(PreparedStatement q=db.prepareStatement("SELECT COUNT(*) FROM powerbanks WHERE station_id=? AND status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW','UNDER_MAINTENANCE','UNAVAILABLE')")) {
                 q.setLong(1,id);try(ResultSet r=q.executeQuery()){r.next();if(capacity<r.getLong(1))throw new FriendlyOperationException("Capacity cannot be lower than the "+r.getLong(1)+" PowerBanks currently docked at this station.");}
             }
             if(status.equals("INACTIVE")) {
@@ -860,7 +936,8 @@ public final class DataStructureGUI {
                 throw new FriendlyOperationException("This PowerBank is part of an active reservation, rental, or return review. Complete that workflow before editing it.");
             if(Set.of("RESERVED","RENTED","RETURNED_PENDING_REVIEW").contains(newStatus)&&!oldStatus.equals(newStatus))
                 throw new FriendlyOperationException("Reservation, rental, and return states are assigned by their workflow actions. Choose Available, Under Maintenance, Unavailable, or Retired.");
-            if(newStatus.equals("AVAILABLE")&&(!Objects.equals(oldStation,newStation)||!oldStatus.equals("AVAILABLE")))
+            if(Set.of("AVAILABLE","UNDER_MAINTENANCE","UNAVAILABLE").contains(newStatus)
+                    &&(!Objects.equals(oldStation,newStation)||!oldStatus.equals(newStatus)))
                 ensureStationHasDockingSlot(db,newStation,id);
             try(PreparedStatement update=db.prepareStatement("UPDATE powerbanks SET station_id=?,status=? WHERE id=?")) {
                 update.setLong(1,newStation);update.setString(2,newStatus);update.setLong(3,id);update.executeUpdate();
@@ -871,11 +948,17 @@ public final class DataStructureGUI {
     }
 
     private static void ensureStationHasDockingSlot(Connection db,long stationId,Long excludedBank)throws SQLException,FriendlyOperationException {
-        try(PreparedStatement q=db.prepareStatement("SELECT s.total_capacity,(SELECT COUNT(*) FROM powerbanks p WHERE p.station_id=s.id AND p.status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW') AND (? IS NULL OR p.id<>?)) AS docked FROM stations s WHERE s.id=? FOR UPDATE")) {
+        ensureStationHasDockingSlots(db,stationId,1,excludedBank);
+    }
+
+    private static void ensureStationHasDockingSlots(Connection db,long stationId,long requiredSlots,Long excludedBank)throws SQLException,FriendlyOperationException {
+        if(requiredSlots<1)throw new FriendlyOperationException("Add at least one PowerBank.");
+        try(PreparedStatement q=db.prepareStatement("SELECT s.total_capacity,(SELECT COUNT(*) FROM powerbanks p WHERE p.station_id=s.id AND p.status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW','UNDER_MAINTENANCE','UNAVAILABLE') AND (? IS NULL OR p.id<>?)) AS docked FROM stations s WHERE s.id=? FOR UPDATE")) {
             if(excludedBank==null){q.setNull(1,Types.BIGINT);q.setNull(2,Types.BIGINT);}else{q.setLong(1,excludedBank);q.setLong(2,excludedBank);}q.setLong(3,stationId);
             try(ResultSet r=q.executeQuery()) {
                 if(!r.next())throw new FriendlyOperationException("That station does not exist.");
-                if(r.getInt("docked")>=r.getInt("total_capacity"))throw new FriendlyOperationException("Station "+stationId+" is full. Increase its capacity or choose another station.");
+                long docked=r.getLong("docked"),capacity=r.getLong("total_capacity");
+                if(docked+requiredSlots>capacity)throw new FriendlyOperationException("Station "+stationId+" has only "+Math.max(0,capacity-docked)+" free slot(s), but "+requiredSlots+" PowerBanks were requested.");
             }
         }
     }
@@ -886,7 +969,7 @@ public final class DataStructureGUI {
         new SwingWorker<List<StationChoice>,Void>() {
             @Override protected List<StationChoice> doInBackground()throws Exception {
                 List<StationChoice> choices=new ArrayList<>();
-                String sql="SELECT s.id,s.name,s.total_capacity,COALESCE(SUM(CASE WHEN p.status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW') THEN 1 ELSE 0 END),0) docked FROM stations s LEFT JOIN powerbanks p ON p.station_id=s.id WHERE s.status='ACTIVE' GROUP BY s.id,s.name,s.total_capacity HAVING docked<s.total_capacity ORDER BY s.id";
+                String sql="SELECT s.id,s.name,s.total_capacity,COALESCE(SUM(CASE WHEN p.status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW','UNDER_MAINTENANCE','UNAVAILABLE') THEN 1 ELSE 0 END),0) docked FROM stations s LEFT JOIN powerbanks p ON p.station_id=s.id WHERE s.status='ACTIVE' GROUP BY s.id,s.name,s.total_capacity HAVING docked<s.total_capacity ORDER BY s.id";
                 try(Connection db=connect();Statement q=db.createStatement();ResultSet rows=q.executeQuery(sql)) {
                     while(rows.next()) {
                         int free=rows.getInt("total_capacity")-rows.getInt("docked");
@@ -933,7 +1016,7 @@ public final class DataStructureGUI {
             }
             if(!"ACTIVE".equals(stationStatus))throw new FriendlyOperationException("This station is not accepting returns right now.");
             int docked;
-            try(PreparedStatement q=db.prepareStatement("SELECT COUNT(*) FROM powerbanks WHERE station_id=? AND status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW')")) {
+            try(PreparedStatement q=db.prepareStatement("SELECT COUNT(*) FROM powerbanks WHERE station_id=? AND status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW','UNDER_MAINTENANCE','UNAVAILABLE')")) {
                 q.setLong(1,stationId);try(ResultSet r=q.executeQuery()){r.next();docked=r.getInt(1);}
             }
             if(docked>=capacity)throw new FriendlyOperationException("This station is full. Choose a station with an empty return slot.");
@@ -946,7 +1029,8 @@ public final class DataStructureGUI {
             try(PreparedStatement update=db.prepareStatement("UPDATE rentals SET status='COMPLETED',end_time=?,duration_minutes=?,final_cost=? WHERE id=?")) {
                 update.setTimestamp(1,now);update.setInt(2,minutes);update.setBigDecimal(3,cost);update.setObject(4,rentalId);update.executeUpdate();
             }
-            try(PreparedStatement update=db.prepareStatement("UPDATE powerbanks SET station_id=?,status='RETURNED_PENDING_REVIEW' WHERE id=?")) {
+            setPowerBankStatus(db,bankId,"RETURNED_PENDING_REVIEW");
+            try(PreparedStatement update=db.prepareStatement("UPDATE powerbanks SET station_id=? WHERE id=?")) {
                 update.setLong(1,stationId);update.setLong(2,bankId);update.executeUpdate();
             }
             try(PreparedStatement insert=db.prepareStatement("INSERT INTO ds_returns (rental_id,powerbank_id,return_station_id,returned_at,duration_minutes,final_cost,status) VALUES (?,?,?,?,?,?,'PENDING_REVIEW')")) {
@@ -1010,8 +1094,10 @@ public final class DataStructureGUI {
                             try (PreparedStatement insert = db.prepareStatement("INSERT INTO waiting_list (user_id,station_id,status) VALUES (?,?,'WAITING')")) {
                                 insert.setLong(1, userId); insert.setLong(2, stationId); insert.executeUpdate();
                             }
+                            long availableBank = findAvailablePowerBank(db, stationId);
+                            if (availableBank >= 0) promoteWaitingForStation(db, stationId, availableBank);
                             db.commit();
-                            return "Customer " + userId + " joined the waiting queue for " + stationChoices.stream().filter(s->s.id==stationId).map(StationChoice::name).findFirst().orElse("station " + stationId) + ".";
+                            return "Customer " + userId + " joined the global waiting queue for " + stationChoices.stream().filter(s->s.id==stationId).map(StationChoice::name).findFirst().orElse("station " + stationId) + ". Any available unit was assigned to the oldest eligible request.";
                         } else {
                             long bankId = findAvailablePowerBank(db, stationId);
                             if(bankId>=0 && promoteWaitingForStation(db,stationId,bankId)) bankId=-1;
@@ -1048,14 +1134,14 @@ public final class DataStructureGUI {
     }
 
     private static long findAvailablePowerBank(Connection db, long stationId) throws SQLException {
-        try (PreparedStatement query = db.prepareStatement("SELECT id,station_id,status FROM powerbanks WHERE station_id=? AND status='AVAILABLE' ORDER BY id")) {
+        try (PreparedStatement query = db.prepareStatement("SELECT id,station_id,status FROM powerbanks WHERE station_id=? AND status='AVAILABLE' ORDER BY id FOR UPDATE")) {
             query.setLong(1, stationId);
             try (ResultSet rows=query.executeQuery()) {
                 List<PowerBank> choices=new ArrayList<>();
                 while(rows.next()) choices.add(new PowerBank(rows.getLong("id"),rows.getString("status"),rows.getLong("station_id")));
                 if(choices.isEmpty()) return -1;
                 PowerBankBST tree=new PowerBankBST(); tree.buildFromSorted(choices.toArray(PowerBank[]::new));
-                PowerBank available=tree.findAvailable(stationId);
+                PowerBank available=PowerBankService.selectAvailablePowerBank(tree,stationId);
                 return available==null?-1:available.getId();
             }
         }
@@ -1072,9 +1158,20 @@ public final class DataStructureGUI {
     }
 
     private static void setPowerBankStatus(Connection db,long bankId,String status)throws SQLException {
-        try(PreparedStatement update=db.prepareStatement("UPDATE powerbanks SET status=? WHERE id=?")) {
-            update.setString(1,status); update.setLong(2,bankId);
-            if(update.executeUpdate()==0) throw new SQLException("The assigned PowerBank no longer exists.");
+        String current;
+        try(PreparedStatement query=db.prepareStatement("SELECT status FROM powerbanks WHERE id=? FOR UPDATE")) {
+            query.setLong(1,bankId);
+            try(ResultSet row=query.executeQuery()) {
+                if(!row.next()) throw new SQLException("The assigned PowerBank no longer exists.");
+                current=row.getString(1);
+            }
+        }
+        if(!PowerBankService.canTransitionPowerBankStatus(current,status))
+            throw new SQLException("Invalid PowerBank status transition from " + current + " to " + status + ".");
+        if(current.equals(status)) return;
+        try(PreparedStatement update=db.prepareStatement("UPDATE powerbanks SET status=? WHERE id=? AND status=?")) {
+            update.setString(1,status); update.setLong(2,bankId); update.setString(3,current);
+            if(update.executeUpdate()!=1) throw new SQLException("The PowerBank status changed before the update could be saved.");
         }
     }
 

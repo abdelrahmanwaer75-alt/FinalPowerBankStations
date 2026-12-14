@@ -7,12 +7,14 @@ public class RentalHistoryList {
     private ListNode tail;
     private int size;
 
-    public void insert(RentalRecord record) {
-        if (record == null) return;
+    public boolean insert(RentalRecord record) {
+        if (record == null || record.getId() <= 0 || record.getPowerBankId() <= 0
+                || !record.isCompleted() || search(record.getId()) != null) return false;
         ListNode node = new ListNode(record);
         if (head == null) head = tail = node;
         else { tail.next = node; tail = node; }
         size++;
+        return true;
     }
 
     public RentalRecord search(long id) {

@@ -21,7 +21,7 @@ public class Main {
             System.out.println("2. Reservation Management");
             System.out.println("3. Rental Management");
             System.out.println("4. Station Management");
-            System.out.println("5. History");
+            System.out.println("5. History (rental and status)");
             System.out.println("6. Sorting");
             System.out.println("7. Reports");
             System.out.println("0. Exit");
@@ -48,7 +48,7 @@ public class Main {
             System.out.println("\n--- POWERBANKS ---");
             System.out.println("1. Display all (BST InOrder)");
             System.out.println("2. Search by ID");
-            System.out.println("3. Add PowerBank");
+            System.out.println("3. Add PowerBank(s)");
             System.out.println("4. Change status (Available / Maintenance)");
             System.out.println("5. Delete PowerBank");
             System.out.println("0. Back");
@@ -61,9 +61,16 @@ public class Main {
                     break;
                 }
                 case 3: {
-                    long id = in.readLong("PowerBank ID: ");
+                    service.displayStations();
                     long station = in.readLong("Station ID: ");
-                    System.out.println(service.addPowerBank(id, station) ? "Added." : "Could not add.");
+                    int quantity = in.readInt("Number of PowerBanks to add: ");
+                    String status = in.readLine("Initial status (AVAILABLE/UNDER_MAINTENANCE/UNAVAILABLE): ");
+                    int added = service.addPowerBanks(station, quantity, status);
+                    if (added == quantity && quantity > 0) {
+                        System.out.println(added + " PowerBank(s) added with generated IDs.");
+                        if ("AVAILABLE".equalsIgnoreCase(status.trim()))
+                            System.out.println("Any eligible waiting customers were served automatically; check the inventory for current statuses.");
+                    } else System.out.println("Could not add the requested quantity. Check the station, status, and quantity.");
                     break;
                 }
                 case 4: {
@@ -92,17 +99,25 @@ public class Main {
             System.out.println("3. Cancel reservation by ID");
             System.out.println("4. Cancel next reservation");
             System.out.println("5. Display global waiting queue");
+            System.out.println("6. Cancel waiting request by ID");
             System.out.println("0. Back");
             choice = in.readInt("Choose: ");
             switch (choice) {
                 case 1: {
                     long customer = in.readLong("Customer ID: ");
                     long station = in.readLong("Station ID: ");
+                    if (service.getWaitingRequests().searchByCustomerAndStation(customer, station) != null) {
+                        System.out.println("This customer already has an active waiting request for that station.");
+                        break;
+                    }
                     boolean reserved = service.reservePowerBank(customer, station);
                     if (reserved) System.out.println("Reservation created.");
-                    else if (service.getWaitingRequests().searchByCustomerId(customer) != null)
-                        System.out.println("No device is available at this station. Customer added to the global waiting queue.");
-                    else System.out.println("Could not reserve: check customer and station IDs.");
+                    else {
+                        var request = service.getWaitingRequests().searchByCustomerAndStation(customer, station);
+                        if (request != null)
+                            System.out.println("No device was immediately available. Waiting request " + request.getRequestId() + " was added.");
+                        else System.out.println("Could not reserve: check that the customer ID is positive and the station exists and is active.");
+                    }
                     break;
                 }
                 case 2: service.displayReservations(); break;
@@ -113,6 +128,13 @@ public class Main {
                 }
                 case 4: System.out.println(service.cancelNextReservation() ? "Next reservation cancelled." : "Queue is empty."); break;
                 case 5: service.displayWaitingQueue(); break;
+                case 6: {
+                    long requestId = in.readLong("Waiting request ID: ");
+                    System.out.println(service.cancelWaitingRequest(requestId)
+                            ? "Waiting request " + requestId + " cancelled."
+                            : "No active waiting request was found with ID " + requestId + ".");
+                    break;
+                }
                 case 0: break;
                 default: System.out.println("Invalid choice.");
             }
@@ -127,6 +149,7 @@ public class Main {
             System.out.println("2. Return PowerBank");
             System.out.println("3. Display active rentals");
             System.out.println("4. Display rental history");
+            System.out.println("5. Review returned PowerBank");
             System.out.println("0. Back");
             choice = in.readInt("Choose: ");
             switch (choice) {
@@ -145,6 +168,27 @@ public class Main {
                 }
                 case 3: service.displayActiveRentals(); break;
                 case 4: service.displayRentalHistory(); break;
+                case 5: {
+                    PowerBank[] pending = service.getPowerBanksByStatus("RETURNED_PENDING_REVIEW");
+                    if (pending.length == 0) {
+                        System.out.println("No returned PowerBanks are waiting for inspection.");
+                        break;
+                    }
+                    System.out.println("Returned PowerBanks awaiting inspection:");
+                    for (PowerBank bank : pending) System.out.println(bank);
+                    long bankId = in.readLong("PowerBank ID to review: ");
+                    String decision = in.readLine("Inspection result (APPROVE/REJECT): ").trim();
+                    if ("APPROVE".equalsIgnoreCase(decision)) {
+                        System.out.println(service.reviewReturnedPowerBank(bankId, true)
+                                ? "Inspection approved. The PowerBank is available or reserved for the oldest eligible waiter."
+                                : "Could not approve: this PowerBank is not awaiting inspection or its station inventory is inconsistent.");
+                    } else if ("REJECT".equalsIgnoreCase(decision)) {
+                        System.out.println(service.reviewReturnedPowerBank(bankId, false)
+                                ? "Inspection rejected. The PowerBank is unavailable until repaired."
+                                : "Could not reject: this PowerBank is not awaiting inspection.");
+                    } else System.out.println("Invalid decision. Enter APPROVE or REJECT.");
+                    break;
+                }
                 case 0: break;
                 default: System.out.println("Invalid choice.");
             }
@@ -168,7 +212,11 @@ public class Main {
                     long id = in.readLong("Station ID: ");
                     String name = in.readLine("Station name: ");
                     double price = in.readDouble("Price per minute (EGP): ");
-                    System.out.println(service.addStation(new Station(id, name, 0, 0, true, price)) ? "Added." : "Could not add.");
+                    int initialAvailable = in.readInt("Initial available PowerBanks: ");
+                    System.out.println(service.addStationWithInitialPowerBanks(
+                            new Station(id, name, 0, 0, true, price), initialAvailable)
+                            ? "Station and its initial available PowerBanks added."
+                            : "Could not add the station. Check its ID, name, price, and initial quantity.");
                     break;
                 }
                 case 3: {

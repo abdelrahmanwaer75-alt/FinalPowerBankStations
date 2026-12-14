@@ -5,17 +5,20 @@ import datastructure.models.Reservation;
 public class ReservationQueue {
     private QueueNode front;
     private QueueNode rear;
+    private int size;
 
     public boolean isEmpty() { return front == null; }
 
-    public void enqueue(Reservation reservation) {
-        if (reservation == null) return;
+    public boolean enqueue(Reservation reservation) {
+        if (reservation == null || reservation.getId() <= 0 || containsId(reservation.getId())) return false;
         QueueNode node = new QueueNode(reservation);
         if (isEmpty()) front = rear = node;
         else {
             rear.next = node;
             rear = node;
         }
+        size++;
+        return true;
     }
 
     public Reservation dequeue() {
@@ -23,6 +26,7 @@ public class ReservationQueue {
         Reservation result = (Reservation) front.data;
         front = front.next;
         if (front == null) rear = null;
+        size--;
         return result;
     }
 
@@ -55,6 +59,7 @@ public class ReservationQueue {
             if (reservation.getId() == reservationId) {
                 previous.next = current.next;
                 if (current == rear) rear = previous;
+                size--;
                 return true;
             }
             previous = current;
@@ -63,12 +68,7 @@ public class ReservationQueue {
         return false;
     }
 
-    public int count() {
-        int count = 0;
-        QueueNode current = front;
-        while (current != null) { count++; current = current.next; }
-        return count;
-    }
+    public int count() { return size; }
 
     public Reservation[] toArray() {
         Reservation[] result = new Reservation[count()];
@@ -91,5 +91,11 @@ public class ReservationQueue {
             System.out.println(current.data);
             current = current.next;
         }
+    }
+
+    private boolean containsId(long reservationId) {
+        for (QueueNode current = front; current != null; current = current.next)
+            if (((Reservation) current.data).getId() == reservationId) return true;
+        return false;
     }
 }

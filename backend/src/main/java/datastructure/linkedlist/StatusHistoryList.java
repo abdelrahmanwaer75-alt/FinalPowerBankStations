@@ -1,18 +1,36 @@
 package datastructure.linkedlist;
 
 import datastructure.models.StatusHistory;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class StatusHistoryList {
+    private static final DateTimeFormatter[] DATE_FORMATS = {
+            DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss"),
+            DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm"),
+            DateTimeFormatter.ISO_LOCAL_DATE_TIME
+    };
     private ListNode head;
     private ListNode tail;
     private int size;
 
-    public void insert(StatusHistory history) {
-        if (history == null) return;
+    public boolean insert(StatusHistory history) {
+        if (history == null || history.getPowerBankId() <= 0) return false;
         ListNode node = new ListNode(history);
-        if (head == null) head = tail = node;
-        else { tail.next = node; tail = node; }
+        if (head == null) { head = tail = node; size++; return true; }
+        ListNode previous = null;
+        ListNode current = head;
+        while (current != null && compareDates(((StatusHistory) current.data).getChangeDate(), history.getChangeDate()) <= 0) {
+            previous = current;
+            current = current.next;
+        }
+        if (previous == null) { node.next = head; head = node; }
+        else { previous.next = node; node.next = current; }
+        if (current == null) tail = node;
         size++;
+        return true;
     }
 
     /** Returns the latest recorded status event for this PowerBank, or null. */
@@ -26,6 +44,8 @@ public class StatusHistoryList {
         }
         return latest;
     }
+
+    public StatusHistory searchLatestByPowerBankId(long powerBankId) { return search(powerBankId); }
 
     /** Returns every status change for this device, in insertion/time order. */
     public StatusHistory[] searchByPowerBankId(long powerBankId) {
@@ -58,5 +78,28 @@ public class StatusHistoryList {
             System.out.println(current.data);
             current = current.next;
         }
+    }
+
+    private static int compareDates(String left, String right) {
+        LocalDateTime leftDate = parseDate(left);
+        LocalDateTime rightDate = parseDate(right);
+        if (leftDate != null && rightDate != null) return leftDate.compareTo(rightDate);
+        if (leftDate != null) return -1;
+        if (rightDate != null) return 1;
+        if (left == null) return right == null ? 0 : -1;
+        if (right == null) return 1;
+        return left.compareTo(right);
+    }
+
+    private static LocalDateTime parseDate(String value) {
+        if (value == null) return null;
+        try { return LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME); }
+        catch (DateTimeParseException ignored) { }
+        for (DateTimeFormatter format : DATE_FORMATS) {
+            try { return LocalDateTime.parse(value, format); }
+            catch (DateTimeParseException ignored) { }
+        }
+        try { return LocalDate.parse(value, DateTimeFormatter.ISO_LOCAL_DATE).atStartOfDay(); }
+        catch (DateTimeParseException ignored) { return null; }
     }
 }

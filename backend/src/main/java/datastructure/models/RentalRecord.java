@@ -39,7 +39,11 @@ public class RentalRecord {
     public String getEndTime() { return endTime; }
     public double getCost() { return cost; }
     public double getPricePerMinute() { return pricePerMinute; }
+    public boolean isCompleted() { return endTime != null && !endTime.isBlank(); }
     public void complete(long returnedTo, String end, double finalCost) {
+        if (isCompleted()) throw new IllegalStateException("This rental has already been completed.");
+        if (returnedTo <= 0 || end == null || end.isBlank() || !Double.isFinite(finalCost) || finalCost < 0)
+            throw new IllegalArgumentException("A valid return station, end time, and non-negative cost are required.");
         this.returnStationId = returnedTo;
         this.endTime = end;
         this.cost = finalCost;
