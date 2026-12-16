@@ -458,9 +458,8 @@ export function ForgotPasswordPage() {
             </label>
 
             <p className="flow-note">
-              Email codes are sent to your inbox when mail
-              delivery is configured. Otherwise, check the
-              backend console for the code.
+              We’ll send a six-digit recovery code to the email
+              address on your account.
             </p>
 
             <p

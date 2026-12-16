@@ -527,7 +527,25 @@ body.map-page .map-canvas {
 @media (max-width: 900px) {
   .customer-toolbar {
     min-height: 60px;
-    padding-inline: 16px;
+    gap: 10px;
+    padding-inline: max(12px, env(safe-area-inset-left));
+    background: var(--color-surface);
+    /* Keep fixed drawer/backdrop positioned against the viewport. */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .customer-brand {
+    min-width: 0;
+    flex: 0 1 auto;
+    gap: 8px;
+    font-size: clamp(13px, 3.6vw, 16px);
+  }
+
+  .customer-brand > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .customer-account-group,
@@ -555,17 +573,18 @@ body.map-page .map-canvas {
     inset-inline-start: auto;
     inset-inline-end: 0;
     display: flex;
-    width: min(84vw, 320px);
+    width: min(88vw, 360px);
     min-width: 0;
     flex-direction: column;
     align-items: stretch;
     gap: 5px;
-    padding: 16px;
+    padding: max(16px, env(safe-area-inset-top)) 16px
+      max(16px, env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--color-surface);
     color: var(--color-ink);
-    border-left: 1px solid var(--color-border);
+    border-inline-start: 1px solid var(--color-border);
     box-shadow: var(--shadow-float);
     transform: translateX(105%);
     visibility: hidden;
@@ -577,6 +596,14 @@ body.map-page .map-canvas {
   .customer-navigation.is-open {
     transform: translateX(0);
     visibility: visible;
+  }
+
+  :dir(rtl) .customer-navigation {
+    transform: translateX(-105%);
+  }
+
+  :dir(rtl) .customer-navigation.is-open {
+    transform: translateX(0);
   }
 
   .customer-drawer-heading {
@@ -665,5 +692,15 @@ body.map-page .map-canvas {
   body.map-page .map-layout {
     flex-direction: column;
     height: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  body.customer-shell-active #root .details-main {
+    padding-inline: 12px;
+  }
+
+  body.customer-shell-active #root .card {
+    padding: 18px;
   }
 }

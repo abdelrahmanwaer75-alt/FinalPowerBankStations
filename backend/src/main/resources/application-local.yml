@@ -8,4 +8,4 @@ app:
   jwt:
     secret: ${JWT_SECRET}
   mail:
-    dev-console-fallback: true
+    dev-console-fallback: ${MAIL_DEV_CONSOLE_FALLBACK:true}

@@ -1,0 +1,6 @@
+.git
+.idea
+target
+uploads
+*.log
+.datastructure-db-password.xml

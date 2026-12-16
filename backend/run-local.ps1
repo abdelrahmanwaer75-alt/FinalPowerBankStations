@@ -10,7 +10,8 @@ param(
     [string]$DbHost = "localhost",
     [string]$DbUser = "root",
     [int]$DbPort = 3306,
-    [string]$JwtSecret = $env:JWT_SECRET
+    [string]$JwtSecret = $env:JWT_SECRET,
+    [switch]$UseEmailDelivery
 )
 
 $ErrorActionPreference = "Stop"
@@ -56,22 +57,35 @@ $env:DB_URL = "jdbc:mysql://$DbHost`:$DbPort/powerbank_stations?useSSL=false&all
 $env:DB_USER = $DbUser
 $env:DB_PASSWORD = $password
 $env:JWT_SECRET = $JwtSecret
+$env:SPRING_PROFILES_ACTIVE = "local"
 
-# Optional transactional email. The API key is entered as a secure prompt and
-# is passed only to this Maven process; it is not written to a project file.
-if ([string]::IsNullOrWhiteSpace($env:BREVO_API_KEY)) {
-    $secureMailKey = Read-Host "Brevo API key (press Enter to skip email setup)" -AsSecureString
-    if ($secureMailKey.Length -gt 0) {
-        $mailKeyBstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureMailKey)
-        try { $env:BREVO_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($mailKeyBstr) }
-        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($mailKeyBstr) }
+# Local debugging defaults to printing OTPs in this terminal, without calling Mailjet.
+# Pass -UseEmailDelivery to disable console OTP output and use the Mailjet REST API.
+if ($UseEmailDelivery) {
+    $env:MAIL_DEV_CONSOLE_FALLBACK = "false"
+    if ([string]::IsNullOrWhiteSpace($env:MAILJET_API_KEY)) {
+        $env:MAILJET_API_KEY = Read-Host "Mailjet API key (public key)"
     }
-}
-if (-not [string]::IsNullOrWhiteSpace($env:BREVO_API_KEY) -and [string]::IsNullOrWhiteSpace($env:MAIL_FROM)) {
-    $env:MAIL_FROM = Read-Host "Verified Brevo sender email"
-}
-if ([string]::IsNullOrWhiteSpace($env:BREVO_API_KEY) -or [string]::IsNullOrWhiteSpace($env:MAIL_FROM) -or $env:MAIL_ENABLED -eq "false") {
-    Write-Host "Email delivery is disabled until BREVO_API_KEY and MAIL_FROM are configured for a verified sender." -ForegroundColor Yellow
+    $secretPrompt = if ([string]::IsNullOrWhiteSpace($env:MAILJET_SECRET_KEY)) {
+        "Mailjet API secret"
+    } else {
+        "Mailjet API secret (press Enter to keep current secret, or enter a replacement)"
+    }
+    $secureMailSecret = Read-Host $secretPrompt -AsSecureString
+    if ($secureMailSecret.Length -gt 0) {
+        $mailSecretBstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureMailSecret)
+        try { $env:MAILJET_SECRET_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($mailSecretBstr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($mailSecretBstr) }
+    }
+    if ([string]::IsNullOrWhiteSpace($env:MAIL_FROM)) {
+        $env:MAIL_FROM = Read-Host "Validated Mailjet sender email"
+    }
+    if ([string]::IsNullOrWhiteSpace($env:MAILJET_API_KEY) -or [string]::IsNullOrWhiteSpace($env:MAILJET_SECRET_KEY) -or [string]::IsNullOrWhiteSpace($env:MAIL_FROM) -or $env:MAIL_ENABLED -eq "false") {
+        Write-Host "Email delivery is disabled until Mailjet API credentials and a validated sender are configured." -ForegroundColor Yellow
+    }
+} else {
+    $env:MAIL_DEV_CONSOLE_FALLBACK = "true"
+    Write-Host "Local OTP console mode enabled. Codes will appear in this terminal; Mailjet will not be called." -ForegroundColor Yellow
 }
 
 # 4) Start the backend

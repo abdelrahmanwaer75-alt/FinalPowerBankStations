@@ -29,9 +29,10 @@ app:
   uploads:
     dir: ${UPLOAD_DIR:./uploads}
   mail:
-    provider: brevo
     enabled: ${MAIL_ENABLED:true}
-    dev-console-fallback: ${MAIL_DEV_CONSOLE_FALLBACK:true}
-    api-key: ${BREVO_API_KEY:}
+    # Never expose one-time codes in production logs. Local profile can opt in.
+    dev-console-fallback: ${MAIL_DEV_CONSOLE_FALLBACK:false}
+    api-key: ${MAILJET_API_KEY:}
+    secret-key: ${MAILJET_SECRET_KEY:}
     from: ${MAIL_FROM:}
     sender-name: ${MAIL_SENDER_NAME:PowerBank Stations}
