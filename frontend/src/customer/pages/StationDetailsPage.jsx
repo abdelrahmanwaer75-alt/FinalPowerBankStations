@@ -1,0 +1,563 @@
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import "../styles/details.css";
+import { api } from "../../shared/services/api.js";
+import { useApp } from "../../shared/context/AppContext.jsx";
+import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
+
+const cash = (value) =>
+  new Intl.NumberFormat("en-EG", {
+    style: "currency",
+    currency: "EGP",
+    maximumFractionDigits: 2,
+  }).format(Number(value || 0));
+
+export default function StationDetailsPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { signedIn } = useApp();
+  const stationId = Number(searchParams.get("id"));
+
+  const [station, setStation] = useState(null);
+  const [availability, setAvailability] = useState(null);
+  const [pricing, setPricing] = useState(null);
+  const [entry, setEntry] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [duration, setDuration] = useState("15");
+  const mapElRef = useRef(null);
+
+  const load = useCallback(async () => {
+    if (!stationId) {
+      setError(
+        "No station selected. Go back to the map and choose a station.",
+      );
+      setLoading(false);
+      return;
+    }
+    try {
+      const [s, a, p] = await Promise.all([
+        api.stations.get(stationId),
+        api.stations.availability(stationId),
+        api.pricing.active().catch(() => null),
+      ]);
+      setStation(s);
+      setAvailability(a);
+      setPricing(p);
+      if (api.hasToken()) {
+        const entries = await api.waitlist
+          .mine()
+          .catch(() => []);
+        setEntry(
+          (Array.isArray(entries) ? entries : []).find(
+            (item) => Number(item.stationId) === stationId,
+          ) || null,
+        );
+      } else {
+        setEntry(null);
+      }
+      setError("");
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [stationId]);
+
+  useEffect(() => {
+    setLoading(true);
+    load();
+  }, [load, signedIn]);
+
+  useEffect(() => {
+    if (!signedIn || !stationId) return undefined;
+    const timer = window.setInterval(async () => {
+      try {
+        const [a, entries] = await Promise.all([
+          api.stations.availability(stationId),
+          api.waitlist.mine().catch(() => []),
+        ]);
+        setAvailability(a);
+        setEntry(
+          (Array.isArray(entries) ? entries : []).find(
+            (item) => Number(item.stationId) === stationId,
+          ) || null,
+        );
+      } catch {
+        // Keep last live snapshot during a brief outage.
+      }
+    }, 20000);
+    return () => window.clearInterval(timer);
+  }, [stationId, signedIn]);
+
+  useEffect(() => {
+    const mapEl = mapElRef.current;
+    if (!station || !mapEl) return undefined;
+    const lat = Number(station.latitude);
+    const lng = Number(station.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng))
+      return undefined;
+    const map = L.map(mapEl, {
+      scrollWheelZoom: false,
+    }).setView([lat, lng], 16);
+    L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      },
+    ).addTo(map);
+    L.marker([lat, lng])
+      .addTo(map)
+      .bindPopup(station.name)
+      .openPopup();
+    const stopObserving = observeLeafletSize(map, mapEl);
+    return () => {
+      stopObserving();
+      map.remove();
+    };
+  }, [station]);
+
+  async function reserve() {
+    if (!station || busy) return;
+    if (!signedIn) {
+      try {
+        sessionStorage.setItem(
+          "pb_pending_reservation",
+          JSON.stringify({
+            stationId: station.id,
+            stationName: station.name,
+            durationMinutes: Number(duration),
+            createdAt: Date.now(),
+          }),
+        );
+      } catch {
+        // Login can continue without persisted intent.
+      }
+      navigate(
+        `/pages/customer/login.html?next=${encodeURIComponent(`/pages/customer/station-details.html?id=${station.id}`)}`,
+      );
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await api.reservations.create(
+        station.id,
+        Number(duration),
+      );
+      navigate("/pages/customer/active-rental.html");
+    } catch (cause) {
+      if (
+        cause.code === "NO_POWER_BANK_AVAILABLE" ||
+        cause.code === "POWERBANK_JUST_TAKEN"
+      ) {
+        try {
+          setEntry(await api.waitlist.join(station.id));
+          setError(
+            "No PowerBanks are available now. You joined this station’s waiting list.",
+          );
+        } catch (waitError) {
+          setError(waitError.message);
+        }
+      } else {
+        setError(cause.message);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function joinWaitlist() {
+    if (!station || busy) return;
+    if (!signedIn) {
+      try {
+        sessionStorage.setItem(
+          "pb_pending_waitlist",
+          JSON.stringify({
+            stationId: station.id,
+            stationName: station.name,
+            createdAt: Date.now(),
+          }),
+        );
+      } catch {
+        // Sign in can continue without persisted intent.
+      }
+      navigate(
+        `/pages/customer/login.html?next=${encodeURIComponent(`/pages/customer/station-details.html?id=${station.id}`)}`,
+      );
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      setEntry(await api.waitlist.join(station.id));
+    } catch (cause) {
+      setError(cause.message);
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function leaveWaitlist() {
+    if (!entry || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.waitlist.leave(entry.id);
+      setEntry(null);
+      await load();
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const available = Number(availability?.available || 0);
+  const isOpen = station?.status === "ACTIVE";
+  const hasUnits = available > 0;
+  const capacity = Number(availability?.totalCapacity || 0);
+  const hasCoords =
+    station &&
+    Number.isFinite(Number(station.latitude)) &&
+    Number.isFinite(Number(station.longitude));
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      <main id="main-content" className="details-main">
+        <p className="crumbs">
+          <Link to="/pages/customer/map.html">
+            ← Back to map
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link to="/pages/customer/map.html">
+            Stations
+          </Link>
+          <span aria-hidden="true">/</span>
+          <strong id="crumb-name">
+            {station?.name ||
+              (loading ? "Loading…" : "Station")}
+          </strong>
+        </p>
+
+        {error && (
+          <div
+            id="banner"
+            className="data-banner is-error"
+            role="alert"
+          >
+            {error}
+          </div>
+        )}
+
+        <section className="card hero">
+          <div className="hero-main">
+            {station && (
+              <div className="chips" id="chips">
+                <span className="chip">
+                  Station #{station.id}
+                </span>
+                <span
+                  className={`chip ${isOpen ? "ok" : "bad"}`}
+                >
+                  {isOpen ? "Open" : "Closed"}
+                </span>
+                {!hasUnits && (
+                  <span className="chip warn">
+                    No units available
+                  </span>
+                )}
+              </div>
+            )}
+
+            <h1 id="station-name">
+              {station?.name ||
+                (loading
+                  ? "Loading station…"
+                  : "Station not available")}
+            </h1>
+            {station && (
+              <p className="address" id="station-address">
+                {station.address}, {station.city}
+              </p>
+            )}
+            {station?.description && (
+              <p className="meta" id="station-meta">
+                {station.description}
+              </p>
+            )}
+
+            <div className="stats">
+              <div className="stat">
+                <span>Available units</span>
+                <strong id="stat-available">
+                  {availability?.available ?? "—"}
+                </strong>
+                <small id="stat-available-note">
+                  {availability
+                    ? hasUnits
+                      ? "Ready to rent"
+                      : "Empty"
+                    : "—"}
+                </small>
+              </div>
+              <div className="stat">
+                <span>Return slots</span>
+                <strong id="stat-slots">
+                  {availability?.returnSlotsLeft ?? "—"}
+                </strong>
+                <small>Empty bays</small>
+              </div>
+              <div className="stat">
+                <span>Total capacity</span>
+                <strong id="stat-capacity">
+                  {availability?.totalCapacity ?? "—"}
+                </strong>
+                <small id="stat-capacity-note">
+                  {availability?.rented ?? 0} rented right
+                  now
+                </small>
+              </div>
+            </div>
+
+            <div className="actions">
+              <label className="duration">
+                <span>Hold for</span>
+                <select
+                  id="duration"
+                  name="duration"
+                  value={duration}
+                  onChange={(event) =>
+                    setDuration(event.target.value)
+                  }
+                >
+                  <option value="5">5 minutes</option>
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="120">2 hours</option>
+                </select>
+              </label>
+
+              <button
+                className="btn-primary"
+                type="button"
+                id="reserve-btn"
+                disabled={busy || !isOpen || !hasUnits}
+                onClick={reserve}
+              >
+                {busy
+                  ? "Please wait…"
+                  : !isOpen
+                    ? "Station closed"
+                    : hasUnits
+                      ? "Reserve a PowerBank"
+                      : "No units available"}
+              </button>
+
+              {isOpen && !hasUnits && !entry && (
+                <button
+                  className="btn-secondary"
+                  type="button"
+                  id="waitlist-btn"
+                  disabled={busy}
+                  onClick={joinWaitlist}
+                >
+                  Join waiting list
+                </button>
+              )}
+
+              {hasCoords && (
+                <a
+                  className="btn-secondary"
+                  id="directions"
+                  href={`https://www.openstreetmap.org/?mlat=${station.latitude}&mlon=${station.longitude}#map=17/${station.latitude}/${station.longitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open in OpenStreetMap
+                </a>
+              )}
+
+              {station && (
+                <Link
+                  className="btn-secondary"
+                  id="route-link"
+                  to={`/pages/customer/route.html?station=${station.id}`}
+                >
+                  Plan route
+                </Link>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {entry && (
+          <section
+            className="card waitlist-panel"
+            id="waitlist-panel"
+            aria-live="polite"
+          >
+            <div>
+              <span className="label">
+                Station waitlist
+              </span>
+              <p id="waitlist-copy">
+                {entry.status === "NOTIFIED" && hasUnits
+                  ? "A PowerBank was released at this station. Check the live availability above and reserve it while it is available."
+                  : `You are in the waiting list${entry.queuePosition ? ` at position ${entry.queuePosition}` : ""}. We will update this page when stock is released.`}
+              </p>
+            </div>
+            <button
+              className="btn-secondary"
+              type="button"
+              id="waitlist-leave"
+              disabled={busy}
+              onClick={leaveWaitlist}
+            >
+              Leave waiting list
+            </button>
+          </section>
+        )}
+
+        <div className="grid-two">
+          <section className="card">
+            <h2>Availability</h2>
+            <p className="muted">
+              Live counts from the backend. Individual
+              device IDs are not shown to customers.
+            </p>
+            <div
+              className="bays"
+              id="bays"
+              aria-label={`${capacity} station slots`}
+            >
+              {Array.from(
+                { length: capacity },
+                (_, index) => (
+                  <div
+                    key={index}
+                    className={`bay ${index < available ? "on" : "off"}`}
+                  >
+                    {index + 1}
+                  </div>
+                ),
+              )}
+            </div>
+            <div className="legend">
+              <span>
+                <i
+                  className="sw sw-green"
+                  aria-hidden="true"
+                />{" "}
+                Available PowerBank
+              </span>
+              <span>
+                <i
+                  className="sw sw-grey"
+                  aria-hidden="true"
+                />{" "}
+                Empty slot
+              </span>
+            </div>
+          </section>
+
+          <section className="card">
+            <h2>Location</h2>
+            <div
+              className="map-box"
+              id="map"
+              ref={mapElRef}
+            >
+              {!hasCoords && (
+                <p className="map-note" id="map-note">
+                  {station
+                    ? "Station coordinates are not available."
+                    : "Loading map…"}
+                </p>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <section className="card">
+          <h2>Rental rates and terms</h2>
+          <div className="rates">
+            <div className="rate">
+              <span>Per-minute rate</span>
+              <strong id="rate-hour">
+                {pricing
+                  ? cash(pricing.pricePerMinute)
+                  : "—"}
+              </strong>
+              <small id="rate-unit">
+                {pricing
+                  ? `per minute${pricing.freeMinutes ? `, after ${pricing.freeMinutes} free minutes` : ""}`
+                  : ""}
+              </small>
+            </div>
+            <div className="rate">
+              <span>Daily maximum</span>
+              <strong id="rate-daily">
+                {pricing?.dailyMaxFee != null
+                  ? cash(pricing.dailyMaxFee)
+                  : "—"}
+              </strong>
+              <small id="rate-free">
+                {pricing?.freeMinutes
+                  ? `${pricing.freeMinutes} minutes free`
+                  : ""}
+              </small>
+            </div>
+            <div className="rate">
+              <span>Reservation fee</span>
+              <strong id="rate-reserve">
+                {pricing
+                  ? cash(pricing.reservationFee)
+                  : "—"}
+              </strong>
+              <small>
+                Selected hold: {duration} minutes
+              </small>
+            </div>
+          </div>
+          <p className="muted">
+            Return the PowerBank to any active station with
+            a free slot. Rates come from the active pricing
+            plan.
+          </p>
+        </section>
+
+        <p className="muted small">
+          Opening hours:{" "}
+          <span id="hours">
+            {station?.openingHours || "—"}
+          </span>{" "}
+          · Contact:{" "}
+          <span id="contact">
+            {station?.contactPhone || "—"}
+          </span>
+        </p>
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,75 @@
+:root {
+  caret-color: var(--color-primary);
+}
+
+::selection {
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 22%,
+    transparent
+  );
+  color: var(--color-ink);
+}
+
+a,
+button,
+input,
+select,
+textarea,
+[role="radio"],
+[role="button"] {
+  touch-action: manipulation;
+}
+
+:is(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [tabindex]
+):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pb-icon {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 15000;
+  inset-block-start: 12px;
+  inset-inline-start: -10000px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-float);
+}
+
+.skip-link:focus {
+  inset-inline-start: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -34,6 +34,9 @@ public class UserAccount {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    @Column(name = "auth_version", nullable = false)
+    private int authVersion;
+
     // Defaults match the database defaults. They must be set here, because Hibernate writes NULL
     // explicitly for unset fields and the database rejects NULL in these columns.
     @Column(name = "language_preference", nullable = false, length = 2)
@@ -64,6 +67,8 @@ public class UserAccount {
     public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
     public void setEmailVerifiedAt(Instant t) { this.emailVerifiedAt = t; }
     public Instant getLastLoginAt() { return lastLoginAt; }
+    public int getAuthVersion() { return authVersion; }
+    public void revokeSessions() { this.authVersion++; }
     public void setLastLoginAt(Instant t) { this.lastLoginAt = t; }
     public Instant getCreatedAt() { return createdAt; }
     public String getLanguagePreference() { return languagePreference; }

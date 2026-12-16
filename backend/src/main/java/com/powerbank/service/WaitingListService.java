@@ -29,13 +29,16 @@ public class WaitingListService {
     private final StationRepository stations;
     private final PowerBankRepository powerBanks;
     private final UserAccountRepository users;
+    private final NotificationService notifications;
 
     public WaitingListService(WaitingListRepository entries, StationRepository stations,
-                              PowerBankRepository powerBanks, UserAccountRepository users) {
+                              PowerBankRepository powerBanks, UserAccountRepository users,
+                              NotificationService notifications) {
         this.entries = entries;
         this.stations = stations;
         this.powerBanks = powerBanks;
         this.users = users;
+        this.notifications = notifications;
     }
 
     public WaitingListResponse join(long userId, long stationId) {
@@ -116,6 +119,9 @@ public class WaitingListService {
                 WaitingListEntry entry = entriesById.get(next.getRequestId());
                 if (entry != null) {
                     entry.setStatus(WaitingListStatus.NOTIFIED);
+                    notifications.notifyUser(entry.getUser().getId(), "A PowerBank is available",
+                            "A PowerBank is now available at " + entry.getStation().getName()
+                                    + ". Sign in and reserve it from the stations page.");
                     promoted++;
                 }
             }

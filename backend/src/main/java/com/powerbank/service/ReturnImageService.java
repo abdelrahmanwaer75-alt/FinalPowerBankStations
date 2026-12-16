@@ -13,8 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -63,6 +63,7 @@ public class ReturnImageService {
         }
 
         List<ImageResponse> saved = new ArrayList<>();
+        List<Path> written = new ArrayList<>();
         Path dir = root.resolve("returns").resolve(String.valueOf(returnId));
         try {
             Files.createDirectories(dir);
@@ -75,6 +76,7 @@ public class ReturnImageService {
                     throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PATH", "Invalid file path");
                 }
                 Files.write(target, contents.get(i));
+                written.add(target);
 
                 String relative = "returns/" + returnId + "/" + name;
                 InspectionImage img = new InspectionImage(ImageOwnerType.RETURN, returnId, relative,
@@ -85,10 +87,37 @@ public class ReturnImageService {
                         isPng(contents.get(i)) ? "image/png" : "image/jpeg", contents.get(i).length));
             }
         } catch (IOException e) {
+            deleteQuietly(written);
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "UPLOAD_FAILED", "The photos could not be saved");
+        } catch (RuntimeException e) {
+            deleteQuietly(written);
+            throw e;
         }
         return saved;
     }
+
+    public StoredImage readForStaff(long returnId, long imageId) {
+        returns.ownedForStaff(returnId);
+        InspectionImage image = images.findByIdAndOwnerTypeAndOwnerId(imageId, ImageOwnerType.RETURN, returnId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "IMAGE_NOT_FOUND", "Photo not found"));
+        Path file = root.resolve(image.getFilePath()).normalize();
+        if (!file.startsWith(root)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "IMAGE_NOT_FOUND", "Photo not found");
+        }
+        try {
+            return new StoredImage(image.getMimeType(), image.getOriginalName(), Files.readAllBytes(file));
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "IMAGE_FILE_MISSING", "The stored photo is not available");
+        }
+    }
+
+    private static void deleteQuietly(List<Path> paths) {
+        for (Path path : paths) {
+            try { Files.deleteIfExists(path); } catch (IOException ignored) { /* best effort cleanup */ }
+        }
+    }
+
+    public record StoredImage(String mimeType, String originalName, byte[] content) {}
 
     private byte[] validate(MultipartFile f) {
         if (f == null || f.isEmpty()) {

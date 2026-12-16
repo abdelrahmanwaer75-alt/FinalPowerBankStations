@@ -2,6 +2,7 @@ param(
     [int]$MySqlPort = 3306,
     [int]$BackendPort = 8080,
     [int]$FrontendPort = 3000,
+    [int]$AdminFrontendPort = 3001,
     [string]$DbHost = 'localhost',
     [string]$DbUser = 'root',
     [string]$MySqlExe = ''
@@ -56,8 +57,11 @@ if (-not (Test-LocalPort $MySqlPort)) {
     if (-not (Test-LocalPort $MySqlPort)) { throw "MySQL did not start listening on port $MySqlPort within 30 seconds." }
 }
 
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-    throw 'Python was not found. Install Python 3 and make sure python.exe is on PATH.'
+if (-not (Get-Command node -ErrorAction SilentlyContinue) -or -not (Get-Command npm -ErrorAction SilentlyContinue)) {
+    throw 'Node.js and npm were not found. Install Node.js 20.19 or later and make sure node.exe and npm.cmd are on PATH.'
+}
+if (-not (Test-Path (Join-Path $frontendDir 'node_modules\vite\bin\vite.js'))) {
+    throw "Frontend dependencies are missing. Run 'npm ci' in '$frontendDir' before starting the project."
 }
 
 $backendAlreadyRunning = Test-LocalPort $BackendPort
@@ -91,15 +95,22 @@ try {
 }
 
 if (-not (Test-LocalPort $FrontendPort)) {
-    Write-Host "Opening frontend console on port $FrontendPort..." -ForegroundColor Cyan
+    Write-Host "Opening customer frontend console on port $FrontendPort..." -ForegroundColor Cyan
     Start-Process -FilePath 'powershell.exe' -WorkingDirectory $frontendDir -ArgumentList @(
-        '-NoExit', '-Command', "python -m http.server $FrontendPort --bind 127.0.0.1"
+        '-NoExit', '-Command', "npm run dev -- --host localhost --port $FrontendPort"
     )
 } else { Write-Host "Port $FrontendPort is already in use; leaving the existing process alone." -ForegroundColor Yellow }
 
+if (-not (Test-LocalPort $AdminFrontendPort)) {
+    Write-Host "Opening admin frontend console on port $AdminFrontendPort..." -ForegroundColor Cyan
+    Start-Process -FilePath 'powershell.exe' -WorkingDirectory $frontendDir -ArgumentList @(
+        '-NoExit', '-Command', "npm run dev:admin -- --host localhost --port $AdminFrontendPort"
+    )
+} else { Write-Host "Port $AdminFrontendPort is already in use; leaving the existing process alone." -ForegroundColor Yellow }
+
 Write-Host ''
-Write-Host 'Startup requested. Check both new PowerShell windows for errors.' -ForegroundColor Green
-Write-Host "Customer site: http://localhost:$FrontendPort/pages/customer/index.html"
-Write-Host "Admin login:   http://localhost:$FrontendPort/pages/customer/login.html?mode=admin"
+Write-Host 'Startup requested. Check the new PowerShell windows for errors.' -ForegroundColor Green
+Write-Host "Customer site: http://localhost:$FrontendPort/"
+Write-Host "Admin portal:  http://localhost:$AdminFrontendPort/"
 Write-Host "Backend API:   http://localhost:$BackendPort"
 Write-Host 'MySQL data is not reinitialized or deleted by this script.' -ForegroundColor Green

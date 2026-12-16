@@ -41,8 +41,10 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/verify",
-                        "/api/auth/resend-verification", "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
+                        "/api/auth/resend-verification", "/api/auth/forgot-password", "/api/auth/reset-password",
+                        "/api/auth/admin-request").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/stations", "/api/stations/**", "/api/pricing/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/settings/public").permitAll()
                 .anyRequest().authenticated())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

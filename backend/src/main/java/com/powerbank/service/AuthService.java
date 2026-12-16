@@ -95,10 +95,9 @@ public class AuthService {
 
     @Transactional
     public ActionResponse resendVerification(IdentifierRequest request) {
-        UserAccount user = userFor(request.identifier());
-        if (user.getAccountStatus() == AccountStatus.ACTIVE) {
-            return new ActionResponse("This account is already verified.");
-        }
+        UserAccount user = findUser(request.identifier()).orElse(null);
+        if (user == null || user.getAccountStatus() == AccountStatus.ACTIVE)
+            return new ActionResponse("If this account needs verification, a code was issued.");
         Instant now = Instant.now();
         authTokens.findFirstByUserAndPurposeOrderByCreatedAtDesc(user, AuthTokenPurpose.VERIFY_ACCOUNT)
                 .map(AuthToken::getCreatedAt)
@@ -131,12 +130,20 @@ public class AuthService {
         UserAccount user = userFor(request.identifier());
         consumeCode(user, AuthTokenPurpose.RESET_PASSWORD, request.code());
         user.setPasswordHash(encoder.encode(request.newPassword()));
+        user.revokeSessions();
         return new ActionResponse("Your password was updated. You can now sign in.");
     }
 
+    @Transactional
+    public void logout(long userId) {
+        users.findById(userId).ifPresent(UserAccount::revokeSessions);
+    }
+
     private void issueCode(UserAccount user, AuthTokenPurpose purpose) {
+        Instant now = Instant.now();
+        authTokens.findAllByUserAndPurposeAndUsedAtIsNull(user, purpose).forEach(token -> token.markUsed(now));
         String code = String.format("%06d", new SecureRandom().nextInt(1_000_000));
-        authTokens.save(new AuthToken(user, purpose, hash(code), Instant.now().plus(Duration.ofMinutes(10))));
+        authTokens.save(new AuthToken(user, purpose, hash(code), now.plus(Duration.ofMinutes(10))));
         codeDelivery.deliver(user, purpose, code);
     }
 

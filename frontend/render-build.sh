@@ -13,4 +13,8 @@ if [[ ! "$API_BASE_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$ ]]; then
 fi
 
 api_origin="${API_BASE_URL%/}"
-printf "window.APP_CONFIG = { API_BASE_URL: '%s/api' };\n" "$api_origin" > "$frontend_dir/js/config.js"
+printf "VITE_API_BASE_URL=%s\n" "$api_origin" > "$frontend_dir/.env.production.local"
+cd "$frontend_dir"
+npm ci
+npm run build
+cp "$frontend_dir/dist/index.html" "$frontend_dir/dist/404.html"

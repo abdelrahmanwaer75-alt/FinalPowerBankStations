@@ -1,0 +1,187 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const read = (rel) =>
+  fs.readFileSync(path.join(root, rel), "utf8");
+
+test("App.jsx routes all customer, admin, and redirect paths directly without bindPage", () => {
+  const app = read("src/App.jsx");
+  for (const route of [
+    "/pages/customer/index.html",
+    "/pages/customer/map.html",
+    "/pages/customer/login.html",
+    "/pages/customer/register.html",
+    "/pages/customer/verify.html",
+    "/pages/customer/forgot-password.html",
+    "/pages/customer/reset-password.html",
+    "/pages/customer/profile.html",
+    "/pages/customer/rentals.html",
+    "/pages/customer/active-rental.html",
+    "/pages/customer/station-details.html",
+    "/pages/customer/route.html",
+    "/pages/customer/return.html",
+    "/pages/customer/return-photos.html",
+    "/pages/customer/return-inspection.html",
+    "/pages/customer/return-confirmation.html",
+    "/pages/customer/notifications.html",
+  ]) {
+    assert.ok(
+      app.includes(`"${route}"`),
+      `App.jsx routes ${route}`,
+    );
+  }
+  for (const adminKind of [
+    "admin",
+    "admin-dashboard",
+    "admin-inventory",
+    "admin-pricing",
+    "admin-returns",
+    "admin-users",
+    "admin-audit",
+    "admin-maintenance",
+    "admin-reports",
+    "admin-settings",
+  ]) {
+    assert.ok(
+      app.includes(`"${adminKind}"`),
+      `App.jsx routes ${adminKind}`,
+    );
+  }
+  assert.match(
+    app,
+    /Navigate to=\{redirects\[pathname\]\} replace/,
+  );
+  assert.doesNotMatch(app, /dangerouslySetInnerHTML/);
+  assert.doesNotMatch(app, /bindPage/);
+});
+
+test("Map, StationDetails, and Route pages import Leaflet and observe container size", () => {
+  for (const file of [
+    "src/customer/pages/MapPage.jsx",
+    "src/customer/pages/StationDetailsPage.jsx",
+    "src/customer/pages/RoutePage.jsx",
+  ]) {
+    const src = read(file);
+    assert.match(src, /from "leaflet"/);
+    assert.match(src, /leaflet\/dist\/leaflet\.css/);
+    assert.match(src, /observeLeafletSize/);
+  }
+  assert.equal(
+    fs.existsSync(
+      path.join(root, "public/vendor/leaflet/leaflet.js"),
+    ),
+    false,
+  );
+});
+
+test("Theme and Auth state are centralized in AppContext and persisted before paint", () => {
+  const html = read("index.html");
+  const main = read("src/main.jsx");
+  const ctx = read("src/shared/context/AppContext.jsx");
+  const tokens = read("src/shared/styles/tokens.css");
+
+  assert.match(html, /pb_theme/);
+  assert.match(html, /dataset\.theme/);
+  assert.match(main, /<AppProvider>/);
+  assert.match(ctx, /onAuthChange/);
+  assert.match(ctx, /toggleTheme/);
+  assert.match(tokens, /:root\[data-theme="dark"\]/);
+});
+
+test("CustomerHeader provides accessible drawer, theme toggle, notifications, and auth controls", () => {
+  const header = read(
+    "src/customer/components/CustomerHeader.jsx",
+  );
+  const shell = read("src/shared/styles/site-shell.css");
+
+  assert.match(
+    header,
+    /aria-controls="customer-navigation"/,
+  );
+  assert.match(header, /toggleTheme/);
+  assert.match(header, /notifications\.html/);
+  assert.match(header, /Sign out/);
+  assert.match(header, /Sign in/);
+  assert.match(shell, /@media \(max-width: 900px\)/);
+  assert.match(shell, /@media \(max-width: 860px\)/);
+  assert.match(shell, /\.customer-navigation\.is-open/);
+});
+
+test("HomePage uses unified site design system and absolute SPA links", () => {
+  const home = read("src/customer/pages/HomePage.jsx");
+  const homeCss = read("src/customer/styles/home.css");
+
+  assert.match(home, /api\.stations\.list/);
+  assert.match(home, /\/images\/home-hero\.png/);
+  assert.match(home, /to="\/pages\/customer\/map\.html"/);
+  assert.match(homeCss, /var\(--color-border\)/);
+  assert.match(homeCss, /var\(--color-surface\)/);
+  assert.match(homeCss, /var\(--color-primary\)/);
+});
+
+test("Customer and Admin pages avoid window.confirm/window.prompt and support return photo review", () => {
+  const admin = read(
+    "src/admin/pages/AdminManagementPages.jsx",
+  );
+  const auth = read("src/customer/pages/AuthPages.jsx");
+  const ret = read(
+    "src/customer/pages/ReturnActionPages.jsx",
+  );
+  const flow = read("src/customer/pages/AuthFlowPages.jsx");
+
+  for (const src of [admin, auth, ret]) {
+    assert.doesNotMatch(src, /window\.confirm\(/);
+    assert.doesNotMatch(src, /window\.prompt\(/);
+  }
+  assert.match(admin, /returnImageBlob/);
+  assert.match(admin, /ConfirmDialog/);
+  assert.match(flow, /useSearchParams/);
+  assert.match(
+    read("src/shared/services/api.js"),
+    /returnImageBlob/,
+  );
+});
+
+test("Customer pages include skip links and explicit button types", () => {
+  const files = [
+    "src/customer/pages/HomePage.jsx",
+    "src/customer/pages/MapPage.jsx",
+    "src/customer/pages/StationDetailsPage.jsx",
+    "src/customer/pages/RoutePage.jsx",
+    "src/customer/pages/AuthPages.jsx",
+    "src/customer/pages/AuthFlowPages.jsx",
+    "src/customer/pages/CustomerAccountPages.jsx",
+    "src/customer/pages/ActiveRentalPage.jsx",
+    "src/customer/pages/ReturnActionPages.jsx",
+    "src/customer/pages/ReturnPages.jsx",
+  ];
+  for (const file of files) {
+    const src = read(file);
+    assert.match(
+      src,
+      /className="skip-link"/,
+      `${file} has skip-link`,
+    );
+    assert.match(
+      src,
+      /id="main-content"/,
+      `${file} has main-content target`,
+    );
+    for (const button of src.matchAll(
+      /<button\b([^>]*)>/gi,
+    )) {
+      assert.match(
+        button[1],
+        /\btype=/i,
+        `${file} button declares type`,
+      );
+    }
+  }
+});

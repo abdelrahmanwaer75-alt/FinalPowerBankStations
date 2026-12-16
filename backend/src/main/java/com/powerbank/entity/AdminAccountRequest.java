@@ -24,6 +24,9 @@ public class AdminAccountRequest {
     @Column(name = "requested_role", nullable = false, length = 30)
     private String requestedRole;
 
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private AdminAccountRequestStatus status = AdminAccountRequestStatus.PENDING;
@@ -80,6 +83,8 @@ public class AdminAccountRequest {
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
     public String getRequestedRole() { return requestedRole; }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
     public AdminAccountRequestStatus getStatus() { return status; }
     public UserAccount getRequestedBy() { return requestedBy; }
     public UserAccount getReviewedBy() { return reviewedBy; }

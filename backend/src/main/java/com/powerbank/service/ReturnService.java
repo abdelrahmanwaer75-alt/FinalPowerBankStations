@@ -97,6 +97,11 @@ public class ReturnService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RETURN_NOT_FOUND", "Return not found"));
     }
 
+    public RentalReturn ownedForStaff(long id) {
+        return returns.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RETURN_NOT_FOUND", "Return not found"));
+    }
+
     List<ImageResponse> imagesOf(long returnId) {
         return images.findByOwnerTypeAndOwnerIdOrderByIdAsc(ImageOwnerType.RETURN, returnId).stream()
                 .map(i -> new ImageResponse(i.getId(), i.getOriginalName(), i.getMimeType(), i.getFileSize()))

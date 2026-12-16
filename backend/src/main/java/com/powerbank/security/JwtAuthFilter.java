@@ -6,6 +6,8 @@ import java.util.List;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import com.powerbank.entity.AccountStatus;
+import com.powerbank.repository.UserAccountRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -18,9 +20,11 @@ import jakarta.servlet.http.HttpServletResponse;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserAccountRepository users;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, UserAccountRepository users) {
         this.jwtService = jwtService;
+        this.users = users;
     }
 
     @Override
@@ -30,6 +34,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             try {
                 long userId = jwtService.userIdFrom(header.substring(7));
+                int tokenVersion = jwtService.authVersionFrom(header.substring(7));
+                var user = users.findById(userId).orElse(null);
+                if (user == null || user.getAccountStatus() != AccountStatus.ACTIVE
+                        || user.getAuthVersion() != tokenVersion) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
+                }
                 var auth = new UsernamePasswordAuthenticationToken(userId, null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(auth);
             } catch (RuntimeException ignored) {

@@ -5,8 +5,10 @@ import com.powerbank.entity.InspectionImage;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface InspectionImageRepository extends JpaRepository<InspectionImage, Long> {
     List<InspectionImage> findByOwnerTypeAndOwnerIdOrderByIdAsc(ImageOwnerType type, Long ownerId);
+    Optional<InspectionImage> findByIdAndOwnerTypeAndOwnerId(Long id, ImageOwnerType type, Long ownerId);
     long countByOwnerTypeAndOwnerId(ImageOwnerType type, Long ownerId);
 }

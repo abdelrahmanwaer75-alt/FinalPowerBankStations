@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -44,6 +45,19 @@ public class AdminAccountService {
         this.auth = auth;
     }
 
+    @PostConstruct
+    void ensurePasswordHashColumn() {
+        try {
+            jdbc.queryForList("SELECT password_hash FROM admin_account_requests LIMIT 1");
+        } catch (Exception ignored) {
+            try {
+                jdbc.execute("ALTER TABLE admin_account_requests ADD COLUMN password_hash VARCHAR(255) NULL");
+            } catch (Exception alsoIgnored) {
+                /* column may already exist */
+            }
+        }
+    }
+
     @Transactional(readOnly = true)
     public AdminAccountRequestsResponse list(long actorId) {
         boolean canApprove = access.isSuperAdmin(actorId);
@@ -51,6 +65,16 @@ public class AdminAccountService {
                 ? requests.findAllByOrderByRequestedAtDescIdDesc()
                 : requests.findAllByRequestedBy_IdOrderByRequestedAtDescIdDesc(actorId);
         return new AdminAccountRequestsResponse(canApprove, entries.stream().map(this::toRow).toList());
+    }
+
+    @Transactional
+    public AdminAccountRequestRow createPublicRequest(AdminAccountRequestCreate request) {
+        Long superAdminId = jdbc.query(
+                "SELECT ur.user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.name = 'SUPER_ADMIN' ORDER BY ur.user_id LIMIT 1",
+                (rs, i) -> rs.getLong("user_id")
+        ).stream().findFirst().orElseThrow(() -> new ApiException(
+                HttpStatus.SERVICE_UNAVAILABLE, "NO_SUPER_ADMIN", "No Super Admin is configured to review requests."));
+        return create(superAdminId, request);
     }
 
     @Transactional
@@ -76,8 +100,12 @@ public class AdminAccountService {
 
         UserAccount requester = requireUser(actorId);
         try {
-            AdminAccountRequest created = requests.saveAndFlush(new AdminAccountRequest(
-                    request.fullName().trim(), email, phone, role, requester));
+            AdminAccountRequest entity = new AdminAccountRequest(
+                    request.fullName().trim(), email, phone, role, requester);
+            if (request.password() != null && !request.password().isBlank()) {
+                entity.setPasswordHash(passwordEncoder.encode(request.password()));
+            }
+            AdminAccountRequest created = requests.saveAndFlush(entity);
             return toRow(created);
         } catch (DataIntegrityViolationException error) {
             throw new ApiException(HttpStatus.CONFLICT, "ADMIN_REQUEST_EXISTS",
@@ -104,9 +132,11 @@ public class AdminAccountService {
         }
 
         UserAccount reviewer = requireUser(reviewerId);
-        String unusableUntilPasswordReset = UUID.randomUUID().toString() + "-Aa1!";
+        String passwordHash = request.getPasswordHash() != null
+                ? request.getPasswordHash()
+                : passwordEncoder.encode(UUID.randomUUID().toString() + "-Aa1!");
         UserAccount account = new UserAccount(request.getFullName(), request.getEmail(), request.getPhone(),
-                passwordEncoder.encode(unusableUntilPasswordReset));
+                passwordHash);
         account.setAccountStatus(AccountStatus.ACTIVE);
         account.setEmailVerifiedAt(Instant.now());
         account = users.saveAndFlush(account);
@@ -122,7 +152,9 @@ public class AdminAccountService {
         }
 
         request.approve(reviewer, account, notes == null || notes.isBlank() ? null : notes.trim());
-        auth.issuePasswordSetupCode(account.getId());
+        if (request.getPasswordHash() == null) {
+            auth.issuePasswordSetupCode(account.getId());
+        }
         return toRow(request);
     }
 

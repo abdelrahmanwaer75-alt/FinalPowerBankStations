@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,10 +51,12 @@ public class AdminController {
     private final AuditService audit;
     private final AdminAccountService adminAccounts;
     private final PowerBankStatusHistoryService statusHistory;
+    private final com.powerbank.service.ReturnImageService returnImages;
 
     public AdminController(AdminAccess access, ReturnReviewService reviews, AdminStationService stations,
                            PricingAdminService pricing, AuditService audit, AdminAccountService adminAccounts,
-                           PowerBankStatusHistoryService statusHistory) {
+                           PowerBankStatusHistoryService statusHistory,
+                           com.powerbank.service.ReturnImageService returnImages) {
         this.access = access;
         this.reviews = reviews;
         this.stations = stations;
@@ -60,6 +64,7 @@ public class AdminController {
         this.audit = audit;
         this.adminAccounts = adminAccounts;
         this.statusHistory = statusHistory;
+        this.returnImages = returnImages;
     }
 
     private long staff(Authentication auth) {
@@ -115,6 +120,16 @@ public class AdminController {
                                      @RequestParam(defaultValue = "PENDING_REVIEW") ReturnStatus status) {
         staff(auth);
         return reviews.queue(status);
+    }
+
+    @GetMapping("/returns/{id}/images/{imageId}")
+    ResponseEntity<byte[]> returnPhoto(Authentication auth, @PathVariable Long id, @PathVariable Long imageId) {
+        staff(auth);
+        var image = returnImages.readForStaff(id, imageId);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"photo\"")
+                .contentType(MediaType.parseMediaType(image.mimeType()))
+                .body(image.content());
     }
 
     @PostMapping("/returns/{id}/approve")

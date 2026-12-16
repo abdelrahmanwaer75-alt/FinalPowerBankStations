@@ -21,6 +21,7 @@ import com.powerbank.repository.InspectionImageRepository;
 import com.powerbank.repository.ManualReviewRepository;
 import com.powerbank.repository.RentalReturnRepository;
 import com.powerbank.service.WaitingListService;
+import com.powerbank.service.NotificationService;
 
 /** Staff decisions on returns. Only an approved return makes its PowerBank available again. */
 @Service
@@ -34,13 +35,16 @@ public class ReturnReviewService {
     private final ManualReviewRepository reviews;
     private final InspectionImageRepository images;
     private final WaitingListService waitingList;
+    private final NotificationService notifications;
 
     public ReturnReviewService(RentalReturnRepository returns, ManualReviewRepository reviews,
-                               InspectionImageRepository images, WaitingListService waitingList) {
+                               InspectionImageRepository images, WaitingListService waitingList,
+                               NotificationService notifications) {
         this.returns = returns;
         this.reviews = reviews;
         this.images = images;
         this.waitingList = waitingList;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true)
@@ -56,6 +60,8 @@ public class ReturnReviewService {
         bank.setStatus(PowerBankStatus.AVAILABLE);
         if (bank.getStation() != null) waitingList.promoteForAvailableStock(bank.getStation().getId(), 1);
         reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.APPROVED, notes));
+        notifications.notifyUser(ret.getRental().getUser().getId(), "Return approved",
+                "Your PowerBank return " + ret.getReference() + " was approved.");
     }
 
     /** The device is taken out of service until it is repaired. */
@@ -65,6 +71,8 @@ public class ReturnReviewService {
         ret.setStatus(ReturnStatus.REJECTED);
         ret.getRental().getPowerBank().setStatus(PowerBankStatus.UNAVAILABLE);
         reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.REJECTED, reason));
+        notifications.notifyUser(ret.getRental().getUser().getId(), "Return needs attention",
+                "Your PowerBank return " + ret.getReference() + " was rejected. Please contact support.");
     }
 
     /** Keeps the device out of the pool until a person has looked at the photos. */
@@ -93,6 +101,10 @@ public class ReturnReviewService {
                 r.getRental().getPowerBank().getSerialNumber(), r.getReturnStation().getName(),
                 r.getReturnedAt(), r.getFinalDurationMinutes(),
                 r.getFinalCost() == null ? null : r.getFinalCost().toPlainString(),
-                (int) images.countByOwnerTypeAndOwnerId(ImageOwnerType.RETURN, r.getId()));
+                (int) images.countByOwnerTypeAndOwnerId(ImageOwnerType.RETURN, r.getId()),
+                images.findByOwnerTypeAndOwnerIdOrderByIdAsc(ImageOwnerType.RETURN, r.getId()).stream()
+                        .map(image -> new com.powerbank.dto.ImageResponse(image.getId(), image.getOriginalName(),
+                                image.getMimeType(), image.getFileSize()))
+                        .toList());
     }
 }

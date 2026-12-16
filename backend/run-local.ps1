@@ -10,7 +10,7 @@ param(
     [string]$DbHost = "localhost",
     [string]$DbUser = "root",
     [int]$DbPort = 3306,
-    [string]$JwtSecret = "AbdelrahmanMohamedAhmedElsayedWaer_abcXYZ123secretKey2026_dev_only"
+    [string]$JwtSecret = $env:JWT_SECRET
 )
 
 $ErrorActionPreference = "Stop"
@@ -25,6 +25,15 @@ if ([string]::IsNullOrWhiteSpace($password)) {
     finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
 }
 if ([string]::IsNullOrWhiteSpace($password)) { Write-Host "Password is empty." -ForegroundColor Red; exit 1 }
+
+# Use an ephemeral local key if none was supplied; production must provide JWT_SECRET explicitly.
+if ([string]::IsNullOrWhiteSpace($JwtSecret)) {
+    $jwtBytes = [byte[]]::new(48)
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($jwtBytes) }
+    finally { $rng.Dispose() }
+    $JwtSecret = [Convert]::ToBase64String($jwtBytes)
+}
 
 # 2) Network check before starting Maven
 Write-Host "Checking $DbHost`:$DbPort ..." -ForegroundColor Cyan
@@ -47,6 +56,23 @@ $env:DB_URL = "jdbc:mysql://$DbHost`:$DbPort/powerbank_stations?useSSL=false&all
 $env:DB_USER = $DbUser
 $env:DB_PASSWORD = $password
 $env:JWT_SECRET = $JwtSecret
+
+# Optional transactional email. The API key is entered as a secure prompt and
+# is passed only to this Maven process; it is not written to a project file.
+if ([string]::IsNullOrWhiteSpace($env:BREVO_API_KEY)) {
+    $secureMailKey = Read-Host "Brevo API key (press Enter to skip email setup)" -AsSecureString
+    if ($secureMailKey.Length -gt 0) {
+        $mailKeyBstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureMailKey)
+        try { $env:BREVO_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($mailKeyBstr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($mailKeyBstr) }
+    }
+}
+if (-not [string]::IsNullOrWhiteSpace($env:BREVO_API_KEY) -and [string]::IsNullOrWhiteSpace($env:MAIL_FROM)) {
+    $env:MAIL_FROM = Read-Host "Verified Brevo sender email"
+}
+if ([string]::IsNullOrWhiteSpace($env:BREVO_API_KEY) -or [string]::IsNullOrWhiteSpace($env:MAIL_FROM) -or $env:MAIL_ENABLED -eq "false") {
+    Write-Host "Email delivery is disabled until BREVO_API_KEY and MAIL_FROM are configured for a verified sender." -ForegroundColor Yellow
+}
 
 # 4) Start the backend
 Write-Host "Starting backend on http://localhost:8080 ..." -ForegroundColor Cyan

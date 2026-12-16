@@ -24,6 +24,7 @@ CREATE TABLE users (
     account_status      ENUM('PENDING_VERIFICATION','ACTIVE','SUSPENDED') NOT NULL DEFAULT 'PENDING_VERIFICATION',
     email_verified_at   TIMESTAMP     NULL,
     last_login_at       TIMESTAMP     NULL,
+    auth_version        INT UNSIGNED  NOT NULL DEFAULT 0,
     profile_image_path  VARCHAR(255)  NULL,
     language_preference ENUM('AR','EN') NOT NULL DEFAULT 'EN',
     theme_preference    ENUM('LIGHT','DARK') NOT NULL DEFAULT 'LIGHT',

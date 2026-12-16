@@ -33,6 +33,7 @@ public class JwtService {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(user.getId()))
+                .claim("ver", user.getAuthVersion())
                 .claim("email", user.getEmail())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plus(Duration.ofMinutes(ttlMinutes))))
@@ -45,5 +46,11 @@ public class JwtService {
         Claims claims = Jwts.parser().verifyWith(key).build()
                 .parseSignedClaims(token).getPayload();
         return Long.parseLong(claims.getSubject());
+    }
+
+    public int authVersionFrom(String token) {
+        Claims claims = Jwts.parser().verifyWith(key).build()
+                .parseSignedClaims(token).getPayload();
+        return claims.get("ver", Integer.class) == null ? -1 : claims.get("ver", Integer.class);
     }
 }

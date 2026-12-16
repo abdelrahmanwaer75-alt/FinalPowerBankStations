@@ -41,7 +41,7 @@ public class CustomerService {
         return toResponse(u);
     }
 
-    /** Checks the current password first. Sessions are stateless, so existing tokens stay valid until they expire. */
+    /** Checks the current password first, then invalidates every token issued before the change. */
     public void changePassword(long userId, ChangePasswordRequest req) {
         UserAccount u = load(userId);
         if (!encoder.matches(req.currentPassword(), u.getPasswordHash())) {
@@ -51,6 +51,7 @@ public class CustomerService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "SAME_PASSWORD", "Choose a password you have not used before");
         }
         u.setPasswordHash(encoder.encode(req.newPassword()));
+        u.revokeSessions();
     }
 
     private UserAccount load(long userId) {

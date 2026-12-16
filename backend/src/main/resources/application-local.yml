@@ -6,4 +6,6 @@ spring:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:local-dev-secret-change-before-deploy-2026}
+    secret: ${JWT_SECRET}
+  mail:
+    dev-console-fallback: true

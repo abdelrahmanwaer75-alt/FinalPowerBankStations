@@ -1,0 +1,321 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import "../styles/home.css";
+import { api } from "../../shared/services/api.js";
+import { useApp } from "../../shared/context/AppContext.jsx";
+import {
+  ArrowRightIcon,
+  BatteryIcon,
+  BoltIcon,
+  MapPinIcon,
+  ReturnIcon,
+} from "../../shared/components/Icons.jsx";
+
+export default function HomePage() {
+  const { signedIn } = useApp();
+  const [summary, setSummary] = useState({
+    stations: "—",
+    available: "—",
+    price: "Check map",
+    status: "Connecting to the station network…",
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const stations = await api.stations.list({
+          signal: controller.signal,
+        });
+        if (!Array.isArray(stations))
+          throw new Error("Invalid station response");
+        const pricing = await api.pricing
+          .active({ signal: controller.signal })
+          .catch(() => null);
+        if (controller.signal.aborted) return;
+        const available = stations.reduce(
+          (sum, station) =>
+            sum +
+            Number(
+              station.availableCount ??
+                station.available ??
+                0,
+            ),
+          0,
+        );
+        const rate = Number(pricing?.pricePerMinute);
+        const displayRate = Number.isFinite(rate)
+          ? `EGP ${rate.toFixed(6).replace(/0+$/, "").replace(/\.$/, "")} / min`
+          : "Check map";
+        setSummary({
+          stations: String(stations.length),
+          available: String(available),
+          price: displayRate,
+          status: stations.length
+            ? "Live station availability from the network"
+            : "No active stations are listed right now",
+        });
+      } catch (error) {
+        if (
+          controller.signal.aborted ||
+          error?.name === "AbortError"
+        )
+          return;
+        setSummary({
+          stations: "—",
+          available: "—",
+          price: "Check map",
+          status:
+            "Station data is unavailable. Open the map to retry when the service is online.",
+        });
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      <main id="main-content" className="home-main">
+        <section
+          className="home-hero"
+          aria-labelledby="home-title"
+        >
+          <div className="home-hero-copy">
+            <span className="home-status-pill">
+              <span
+                className="home-live-dot"
+                aria-hidden="true"
+              />
+              Network across Cairo, Giza &amp; Alexandria
+            </span>
+
+            <h1 id="home-title">
+              A little more power. A lot more freedom.
+            </h1>
+
+            <p className="home-lead">
+              Find a nearby station, reserve a PowerBank in
+              seconds, and return it to any active station
+              when you’re done.
+            </p>
+
+            <div className="home-actions">
+              <Link
+                className="home-button home-button-primary"
+                to="/pages/customer/map.html"
+              >
+                <span>Find a station</span>
+                <ArrowRightIcon size={16} />
+              </Link>
+
+              <Link
+                id="home-account-action"
+                className="home-button home-button-secondary"
+                to={
+                  signedIn
+                    ? "/pages/customer/map.html"
+                    : "/pages/customer/register.html"
+                }
+              >
+                {signedIn
+                  ? "Open my dashboard"
+                  : "Create an account"}
+              </Link>
+            </div>
+
+            {!signedIn && (
+              <p className="home-signin-note">
+                Already have an account?
+                <Link to="/pages/customer/login.html">
+                  Log in
+                </Link>
+              </p>
+            )}
+          </div>
+
+          <div
+            className="home-hero-art"
+            aria-label="PowerBank charging station overview"
+          >
+            <img
+              className="home-hero-image"
+              src="/images/home-hero.png"
+              alt="A smartphone and PowerBank surrounded by charging indicator lights"
+              width="1536"
+              height="1024"
+              fetchPriority="high"
+            />
+            <div
+              className="home-art-overlay"
+              aria-hidden="true"
+            />
+
+            <div className="home-floating-card home-card-top">
+              <span
+                className="home-card-icon"
+                aria-hidden="true"
+              >
+                <MapPinIcon size={20} />
+              </span>
+              <div>
+                <strong id="home-stations">
+                  {summary.stations}
+                </strong>
+                <small>Stations in network</small>
+              </div>
+            </div>
+
+            <div className="home-floating-card home-card-bottom">
+              <span
+                className="home-card-icon green"
+                aria-hidden="true"
+              >
+                <BatteryIcon size={20} />
+              </span>
+              <div>
+                <strong id="home-available">
+                  {summary.available}
+                </strong>
+                <small>Available to rent</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="home-live-band"
+          aria-label="Live pricing and hold terms"
+        >
+          <div className="home-live-info">
+            <p
+              id="home-status"
+              role="status"
+              aria-live="polite"
+            >
+              {summary.status}
+            </p>
+            <div className="home-network-stats">
+              <div>
+                <strong id="home-price">
+                  {summary.price}
+                </strong>
+                <small>Per-minute rate</small>
+              </div>
+              <div>
+                <strong>15 min</strong>
+                <small>Standard hold</small>
+              </div>
+              <div>
+                <strong>Any station</strong>
+                <small>Flexible return network</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="home-how" id="how-it-works">
+          <div className="home-section-heading">
+            <h2>Charge in three simple steps</h2>
+            <p>
+              Everything you need is in one place, from
+              finding a nearby bay to checking your return
+              receipt.
+            </p>
+          </div>
+
+          <div className="home-steps">
+            <article className="home-step">
+              <span
+                className="home-step-icon"
+                aria-hidden="true"
+              >
+                <MapPinIcon size={22} />
+              </span>
+              <h3>Find a station</h3>
+              <p>
+                Browse nearby stations on the live map and
+                check unit and return bay availability
+                before you go.
+              </p>
+            </article>
+
+            <article className="home-step">
+              <span
+                className="home-step-icon"
+                aria-hidden="true"
+              >
+                <BoltIcon size={22} />
+              </span>
+              <h3>Reserve and rent</h3>
+              <p>
+                Hold an available PowerBank for 5 to 120
+                minutes, then start your session when you
+                pick it up.
+              </p>
+            </article>
+
+            <article className="home-step">
+              <span
+                className="home-step-icon"
+                aria-hidden="true"
+              >
+                <ReturnIcon size={22} />
+              </span>
+              <h3>Return anywhere</h3>
+              <p>
+                Dock your PowerBank at any active station
+                with an open slot, add photos, and follow
+                the inspection status.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="home-bottom-cta">
+          <div>
+            <h2>Keep your day moving.</h2>
+            <p>
+              View real-time availability and walking or
+              driving routes to the closest station.
+            </p>
+          </div>
+          <Link
+            className="home-button home-button-primary"
+            to="/pages/customer/map.html"
+          >
+            <span>Explore the map</span>
+            <ArrowRightIcon size={16} />
+          </Link>
+        </section>
+      </main>
+
+      <footer className="home-footer">
+        <Link
+          className="home-footer-brand"
+          to="/pages/customer/index.html"
+        >
+          <span
+            className="home-footer-mark"
+            aria-hidden="true"
+          >
+            <BoltIcon size={15} />
+          </span>
+          <span translate="no">PowerBank Stations</span>
+        </Link>
+        <div className="home-footer-links">
+          <Link to="/pages/customer/map.html">
+            Find a station
+          </Link>
+          <Link to="/pages/customer/rentals.html">
+            Rental history
+          </Link>
+        </div>
+      </footer>
+    </>
+  );
+}
