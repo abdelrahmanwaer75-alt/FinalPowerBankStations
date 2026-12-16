@@ -14,5 +14,6 @@ public record StationResponse(
         String status,
         String openingHours,
         String contactPhone,
-        String description
+        String description,
+        int returnSlotsLeft
 ) {}

@@ -55,25 +55,16 @@ function SignedOutCard({ title, description, nextPath }) {
 }
 
 async function stationSummary() {
-  const stations = await api.stations.list();
-  const [pricing, availability] = await Promise.all([
+  const [stations, pricing] = await Promise.all([
+    api.stations.list(),
     api.pricing.active().catch(() => null),
-    Promise.all(
-      stations.map((station) =>
-        api.stations
-          .availability(station.id)
-          .catch(() => null),
-      ),
-    ),
   ]);
-  return stations.map((station, index) => ({
+  return stations.map((station) => ({
     id: station.id,
     name: station.name,
     address: station.address,
     available: Number(station.availableCount || 0),
-    returnSlots: Number(
-      availability[index]?.returnSlotsLeft || 0,
-    ),
+    returnSlots: Number(station.returnSlotsLeft || 0),
     price: pricing?.pricePerMinute ?? null,
   }));
 }

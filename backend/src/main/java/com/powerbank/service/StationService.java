@@ -33,27 +33,29 @@ public class StationService {
 
     /** Active stations. Availability comes from one grouped query, not one query per station. */
     public List<StationResponse> listActive() {
-        Map<Long, Long> available = availableByStation();
+        Map<Long, StockCounts> stock = stockByStation();
         List<StationResponse> list = stations.findByStatusOrderByNameAsc(StationStatus.ACTIVE).stream()
-                .map(s -> toResponse(s, available.getOrDefault(s.getId(), 0L)))
+                .map(s -> toResponse(s, stock.getOrDefault(s.getId(), StockCounts.EMPTY)))
                 .toList();
         // Most available units first, using the course's sorting code (see com.powerbank.ds.StationRanking).
         return com.powerbank.ds.StationRanking.byAvailability(list);
     }
 
     public List<StationResponse> nearby(double lat, double lng, double radiusKm) {
-        Map<Long, Long> available = availableByStation();
+        Map<Long, StockCounts> stock = stockByStation();
         return stations.findByStatusOrderByNameAsc(StationStatus.ACTIVE).stream()
                 .filter(s -> distanceKm(lat, lng, s.getLatitude().doubleValue(), s.getLongitude().doubleValue()) <= radiusKm)
                 .sorted(Comparator.comparingDouble(s ->
                         distanceKm(lat, lng, s.getLatitude().doubleValue(), s.getLongitude().doubleValue())))
-                .map(s -> toResponse(s, available.getOrDefault(s.getId(), 0L)))
+                .map(s -> toResponse(s, stock.getOrDefault(s.getId(), StockCounts.EMPTY)))
                 .toList();
     }
 
     public StationResponse getActive(Long id) {
         Station s = activeOrNotFound(id);
-        return toResponse(s, powerBanks.countByStationIdAndStatus(id, PowerBankStatus.AVAILABLE));
+        long available = powerBanks.countByStationIdAndStatus(id, PowerBankStatus.AVAILABLE);
+        long docked = powerBanks.countDockedAt(id, DOCKED);
+        return toResponse(s, new StockCounts(available, docked));
     }
 
     public AvailabilityResponse availability(Long id) {
@@ -71,12 +73,13 @@ public class StationService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "STATION_NOT_FOUND", "Station not found"));
     }
 
-    private Map<Long, Long> availableByStation() {
-        Map<Long, Long> map = new HashMap<>();
-        for (Object[] row : powerBanks.countAvailableGroupedByStation(PowerBankStatus.AVAILABLE)) {
-            map.put((Long) row[0], (Long) row[1]);
+    private Map<Long, StockCounts> stockByStation() {
+        Map<Long, StockCounts> counts = new HashMap<>();
+        for (Object[] row : powerBanks.countStationStockGrouped(PowerBankStatus.AVAILABLE, DOCKED)) {
+            long stationId = ((Number) row[0]).longValue();
+            counts.put(stationId, new StockCounts(((Number) row[1]).longValue(), ((Number) row[2]).longValue()));
         }
-        return map;
+        return counts;
     }
 
     private static double distanceKm(double lat1, double lng1, double lat2, double lng2) {
@@ -89,10 +92,15 @@ public class StationService {
         return 2 * r * Math.asin(Math.sqrt(a));
     }
 
-    private StationResponse toResponse(Station s, long available) {
+    private StationResponse toResponse(Station s, StockCounts stock) {
         return new StationResponse(
                 s.getId(), s.getName(), s.getAddress(), s.getCity(),
-                s.getLatitude(), s.getLongitude(), s.getTotalCapacity(), available,
-                s.getStatus().name(), s.getOpeningHours(), s.getContactPhone(), s.getDescription());
+                s.getLatitude(), s.getLongitude(), s.getTotalCapacity(), stock.available(),
+                s.getStatus().name(), s.getOpeningHours(), s.getContactPhone(), s.getDescription(),
+                Math.max(0, s.getTotalCapacity() - (int) stock.docked()));
+    }
+
+    private record StockCounts(long available, long docked) {
+        private static final StockCounts EMPTY = new StockCounts(0, 0);
     }
 }

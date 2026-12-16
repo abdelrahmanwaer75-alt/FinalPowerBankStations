@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
@@ -23,7 +22,7 @@ import static com.powerbank.service.ReservationService.ref;
 public class ReturnService {
 
     /** Devices physically docked at a station. These count against its capacity. */
-    static final Set<PowerBankStatus> DOCKED = EnumSet.of(
+    public static final Set<PowerBankStatus> DOCKED = Set.of(
             PowerBankStatus.AVAILABLE, PowerBankStatus.RESERVED, PowerBankStatus.RETURNED_PENDING_REVIEW);
 
     private final RentalRepository rentals;

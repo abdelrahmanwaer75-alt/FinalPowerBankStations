@@ -62,21 +62,10 @@ export default function ActiveRentalPage() {
       const stationsList = Array.isArray(stationResponse)
         ? stationResponse
         : stationResponse?.content || [];
-      const stationsWithSlots = await Promise.all(
-        stationsList.map(async (station) => {
-          const avail = await api.stations
-            .availability(station.id)
-            .catch(() => null);
-          return {
-            ...station,
-            returnSlots: Number(
-              avail?.returnSlotsLeft ??
-                station.returnSlots ??
-                0,
-            ),
-          };
-        }),
-      );
+      const stationsWithSlots = stationsList.map((station) => ({
+        ...station,
+        returnSlots: Number(station.returnSlotsLeft ?? station.returnSlots ?? 0),
+      }));
       setRecords({
         active: active || [],
         holds: holds || [],

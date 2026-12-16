@@ -27,6 +27,14 @@ public interface PowerBankRepository extends JpaRepository<PowerBank, Long> {
     @Query("select p.station.id, count(p) from PowerBank p where p.status = :status group by p.station.id")
     List<Object[]> countAvailableGroupedByStation(@Param("status") PowerBankStatus status);
 
+    /** Availability and docked stock for every station in one round trip. */
+    @Query("select p.station.id, " +
+            "sum(case when p.status = :available then 1 else 0 end), " +
+            "sum(case when p.status in :docked then 1 else 0 end) " +
+            "from PowerBank p where p.station is not null group by p.station.id")
+    List<Object[]> countStationStockGrouped(@Param("available") PowerBankStatus available,
+                                            @Param("docked") Collection<PowerBankStatus> docked);
+
     /** Devices physically docked at a station. They count against the station's capacity. */
     @Query("select count(p) from PowerBank p where p.station.id = :stationId and p.status in :statuses")
     long countDockedAt(@Param("stationId") Long stationId, @Param("statuses") Collection<PowerBankStatus> statuses);

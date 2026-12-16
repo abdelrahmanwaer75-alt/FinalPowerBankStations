@@ -24,14 +24,12 @@ export default function HomePage() {
     const controller = new AbortController();
     async function load() {
       try {
-        const stations = await api.stations.list({
-          signal: controller.signal,
-        });
+        const [stations, pricing] = await Promise.all([
+          api.stations.list({ signal: controller.signal }),
+          api.pricing.active({ signal: controller.signal }).catch(() => null),
+        ]);
         if (!Array.isArray(stations))
           throw new Error("Invalid station response");
-        const pricing = await api.pricing
-          .active({ signal: controller.signal })
-          .catch(() => null);
         if (controller.signal.aborted) return;
         const available = stations.reduce(
           (sum, station) =>

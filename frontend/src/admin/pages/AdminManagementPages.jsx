@@ -1027,18 +1027,10 @@ function DashboardPage() {
         api.admin.stations(),
         api.admin.returns("PENDING_REVIEW"),
       ]);
-      const availability = await Promise.all(
-        stations.map((station) =>
-          api.stations
-            .availability(station.id)
-            .catch(() => null),
-        ),
-      );
-      return { stations, returns, availability };
+      return { stations, returns };
     }, []);
 
   const stations = data?.stations || [];
-  const availability = data?.availability || [];
   const active = stations.filter(
     (station) => station.status === "ACTIVE",
   ).length;
@@ -1047,8 +1039,8 @@ function DashboardPage() {
       sum + Number(station.availableCount || 0),
     0,
   );
-  const freeSlots = availability.reduce(
-    (sum, item) => sum + Number(item?.returnSlotsLeft || 0),
+  const freeSlots = stations.reduce(
+    (sum, station) => sum + Number(station.returnSlotsLeft || 0),
     0,
   );
 
@@ -1159,9 +1151,7 @@ function DashboardPage() {
                       {
                         key: "returnSlotsLeft",
                         label: "Return capacity",
-                        render: (_, index) =>
-                          availability[index]
-                            ?.returnSlotsLeft ?? "—",
+                        render: (row) => row.returnSlotsLeft ?? "—",
                       },
                       { key: "status", label: "Status" },
                     ]}
@@ -1180,14 +1170,7 @@ function InventoryPage() {
   const { data, loading, error, forbidden, refresh } =
     useAdminData(async () => {
       const stations = await api.admin.stations();
-      const availability = await Promise.all(
-        stations.map((station) =>
-          api.stations
-            .availability(station.id)
-            .catch(() => null),
-        ),
-      );
-      return { stations, availability };
+      return { stations };
     }, []);
   const [search, setSearch] = useState("");
   const [addBanksTarget, setAddBanksTarget] =
@@ -1230,7 +1213,6 @@ function InventoryPage() {
   };
 
   const stations = data?.stations || [];
-  const availability = data?.availability || [];
   const available = stations.reduce(
     (sum, station) =>
       sum + Number(station.availableCount || 0),
@@ -1241,14 +1223,14 @@ function InventoryPage() {
       sum + Number(station.totalCapacity || 0),
     0,
   );
-  const free = availability.reduce(
-    (sum, item) => sum + Number(item?.returnSlotsLeft || 0),
+  const free = stations.reduce(
+    (sum, station) => sum + Number(station.returnSlotsLeft || 0),
     0,
   );
   const rows = stations
-    .map((station, index) => ({
+    .map((station) => ({
       station,
-      slots: availability[index]?.returnSlotsLeft,
+      slots: station.returnSlotsLeft,
     }))
     .filter(({ station }) =>
       `${station.name} ${station.city} ${station.address}`

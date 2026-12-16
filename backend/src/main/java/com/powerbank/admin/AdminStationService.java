@@ -1,6 +1,8 @@
 package com.powerbank.admin;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,8 @@ import com.powerbank.repository.PowerBankRepository;
 import com.powerbank.repository.StationRepository;
 import com.powerbank.service.WaitingListService;
 
+import static com.powerbank.service.ReturnService.DOCKED;
+
 @Service
 @Transactional
 public class AdminStationService {
@@ -36,8 +40,13 @@ public class AdminStationService {
 
     @Transactional(readOnly = true)
     public List<StationResponse> all() {
+        Map<Long, StockCounts> stock = new HashMap<>();
+        for (Object[] row : powerBanks.countStationStockGrouped(PowerBankStatus.AVAILABLE, DOCKED)) {
+            stock.put(((Number) row[0]).longValue(),
+                    new StockCounts(((Number) row[1]).longValue(), ((Number) row[2]).longValue()));
+        }
         return stations.findAll().stream()
-                .map(s -> toResponse(s, powerBanks.countByStationIdAndStatus(s.getId(), PowerBankStatus.AVAILABLE)))
+                .map(s -> toResponse(s, stock.getOrDefault(s.getId(), StockCounts.EMPTY)))
                 .toList();
     }
 
@@ -47,7 +56,7 @@ public class AdminStationService {
                 req.openingHours(), req.contactPhone(), req.description());
         s.setStatus(parseStatus(req.status()));
         stations.save(s);
-        return toResponse(s, 0);
+        return toResponse(s, new StockCounts(0, 0));
     }
 
     public StationResponse update(long id, StationUpsertRequest req) {
@@ -68,7 +77,9 @@ public class AdminStationService {
             waitingList.promoteForAvailableStock(id,
                     (int) powerBanks.countByStationIdAndStatus(id, PowerBankStatus.AVAILABLE));
         }
-        return toResponse(s, powerBanks.countByStationIdAndStatus(id, PowerBankStatus.AVAILABLE));
+        return toResponse(s, new StockCounts(
+                powerBanks.countByStationIdAndStatus(id, PowerBankStatus.AVAILABLE),
+                powerBanks.countDockedAt(id, DOCKED)));
     }
 
     /** Adds devices to a station. They start AVAILABLE and count against capacity. */
@@ -82,7 +93,9 @@ public class AdminStationService {
             powerBanks.save(bank);
         }
         waitingList.promoteForAvailableStock(stationId, req.count());
-        return toResponse(s, powerBanks.countByStationIdAndStatus(stationId, PowerBankStatus.AVAILABLE));
+        return toResponse(s, new StockCounts(
+                powerBanks.countByStationIdAndStatus(stationId, PowerBankStatus.AVAILABLE),
+                powerBanks.countDockedAt(stationId, DOCKED)));
     }
 
     private static StationStatus parseStatus(String value) {
@@ -93,9 +106,17 @@ public class AdminStationService {
         }
     }
 
-    private StationResponse toResponse(Station s, long available) {
+    private StationResponse toResponse(Station s, StockCounts stock) {
+        int returnSlotsLeft = s.getStatus() == StationStatus.ACTIVE
+                ? Math.max(0, s.getTotalCapacity() - (int) stock.docked())
+                : 0;
         return new StationResponse(s.getId(), s.getName(), s.getAddress(), s.getCity(),
-                s.getLatitude(), s.getLongitude(), s.getTotalCapacity(), available,
-                s.getStatus().name(), s.getOpeningHours(), s.getContactPhone(), s.getDescription());
+                s.getLatitude(), s.getLongitude(), s.getTotalCapacity(), stock.available(),
+                s.getStatus().name(), s.getOpeningHours(), s.getContactPhone(), s.getDescription(),
+                returnSlotsLeft);
+    }
+
+    private record StockCounts(long available, long docked) {
+        private static final StockCounts EMPTY = new StockCounts(0, 0);
     }
 }

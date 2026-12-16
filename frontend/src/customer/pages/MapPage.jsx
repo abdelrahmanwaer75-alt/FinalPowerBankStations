@@ -73,45 +73,28 @@ export default function MapPage() {
 
   const refresh = useCallback(async () => {
     try {
-      const list = await api.stations.list();
+      const [list, pricing] = await Promise.all([
+        api.stations.list(),
+        api.pricing.active().catch(() => null),
+      ]);
       if (!Array.isArray(list)) {
         throw new Error(
           "The stations API did not return a station list.",
         );
       }
-      const [pricing, availability] = await Promise.all([
-        api.pricing.active().catch(() => null),
-        Promise.all(
-          list.map((station) =>
-            api.stations
-              .availability(station.id)
-              .catch(() => null),
-          ),
-        ),
-      ]);
       setStations(
-        list.map((station, index) => {
-          const a = availability[index];
-          return {
-            id: station.id,
-            name: station.name,
-            address: station.address,
-            lat: Number(station.latitude),
-            lng: Number(station.longitude),
-            hours: station.openingHours || "—",
-            total:
-              a?.totalCapacity ?? station.totalCapacity,
-            available: Number(
-              a?.available ?? station.availableCount ?? 0,
-            ),
-            returnSlots: a
-              ? Number(a.returnSlotsLeft)
-              : null,
-            price: pricing
-              ? Number(pricing.pricePerMinute)
-              : null,
-          };
-        }),
+        list.map((station) => ({
+          id: station.id,
+          name: station.name,
+          address: station.address,
+          lat: Number(station.latitude),
+          lng: Number(station.longitude),
+          hours: station.openingHours || "—",
+          total: station.totalCapacity,
+          available: Number(station.availableCount ?? 0),
+          returnSlots: Number(station.returnSlotsLeft ?? 0),
+          price: pricing ? Number(pricing.pricePerMinute) : null,
+        })),
       );
       setUpdatedAt(new Date().toLocaleTimeString());
       setError("");

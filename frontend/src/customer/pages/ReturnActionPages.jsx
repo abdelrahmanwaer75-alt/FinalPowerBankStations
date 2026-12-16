@@ -66,26 +66,15 @@ function LoginGate({ title, message, nextPath }) {
 }
 
 async function getStations() {
-  const rows = await api.stations.list();
-  const [pricing, slots] = await Promise.all([
+  const [rows, pricing] = await Promise.all([
+    api.stations.list(),
     api.pricing.active().catch(() => null),
-    Promise.all(
-      rows.map((station) =>
-        api.stations
-          .availability(station.id)
-          .catch(() => null),
-      ),
-    ),
   ]);
-  return rows.map((station, index) => ({
+  return rows.map((station) => ({
     id: station.id,
     name: station.name,
     address: station.address,
-    returnSlots: Number(
-      slots[index]?.returnSlotsLeft ??
-        station.returnSlots ??
-        0,
-    ),
+    returnSlots: Number(station.returnSlotsLeft ?? station.returnSlots ?? 0),
     price: pricing?.pricePerMinute ?? null,
   }));
 }
