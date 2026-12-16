@@ -144,23 +144,41 @@ export default function CustomerHeader({ pathname }) {
 
         <div className="customer-drawer-footer">
           {signedIn ? (
-            <button
-              type="button"
-              className="customer-drawer-auth"
-              onClick={handleLogout}
-            >
-              <LogOutIcon size={16} />
-              <span>Sign out</span>
-            </button>
+            <div className="customer-drawer-auth-links">
+              <button
+                type="button"
+                className="customer-drawer-auth"
+                onClick={handleLogout}
+              >
+                <LogOutIcon size={16} />
+                <span>Sign out</span>
+              </button>
+              <Link
+                to="/pages/admin/admin-login.html"
+                className="customer-admin-signin-link"
+                onClick={() => setOpen(false)}
+              >
+                Admin sign in
+              </Link>
+            </div>
           ) : (
-            <Link
-              to="/pages/customer/login.html"
-              className="customer-drawer-auth is-primary"
-              onClick={() => setOpen(false)}
-            >
-              <UserIcon size={16} />
-              <span>Sign in</span>
-            </Link>
+            <div className="customer-drawer-auth-links">
+              <Link
+                to="/pages/customer/login.html"
+                className="customer-drawer-auth is-primary"
+                onClick={() => setOpen(false)}
+              >
+                <UserIcon size={16} />
+                <span>Sign in</span>
+              </Link>
+              <Link
+                to="/pages/admin/admin-login.html"
+                className="customer-admin-signin-link"
+                onClick={() => setOpen(false)}
+              >
+                Admin sign in
+              </Link>
+            </div>
           )}
         </div>
       </nav>
@@ -214,40 +232,56 @@ export default function CustomerHeader({ pathname }) {
         )}
 
         {signedIn ? (
-          <div className="customer-account-group">
-            <Link
-              to="/pages/customer/profile.html"
-              className="customer-account-chip"
-              title={profile?.email || "Account profile"}
-            >
-              <span
-                className="customer-account-avatar"
-                aria-hidden="true"
+          <div className="customer-auth-links customer-auth-links-signed-in">
+            <div className="customer-account-group">
+              <Link
+                to="/pages/customer/profile.html"
+                className="customer-account-chip"
+                title={profile?.email || "Account profile"}
               >
-                <UserIcon size={15} />
-              </span>
-              <span className="customer-account-name">
-                {profile?.fullName?.split(" ")[0] ||
-                  "Account"}
-              </span>
-            </Link>
-            <button
-              type="button"
-              className="customer-signout-btn"
-              onClick={handleLogout}
-              aria-label="Sign out"
-              title="Sign out"
+                <span
+                  className="customer-account-avatar"
+                  aria-hidden="true"
+                >
+                  <UserIcon size={15} />
+                </span>
+                <span className="customer-account-name">
+                  {profile?.fullName?.split(" ")[0] ||
+                    "Account"}
+                </span>
+              </Link>
+              <button
+                type="button"
+                className="customer-signout-btn"
+                onClick={handleLogout}
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOutIcon size={16} />
+              </button>
+            </div>
+            <Link
+              to="/pages/admin/admin-login.html"
+              className="customer-admin-signin-link"
             >
-              <LogOutIcon size={16} />
-            </button>
+              Admin sign in
+            </Link>
           </div>
         ) : (
-          <Link
-            to="/pages/customer/login.html"
-            className="customer-signin-btn"
-          >
-            Sign in
-          </Link>
+          <div className="customer-auth-links">
+            <Link
+              to="/pages/customer/login.html"
+              className="customer-signin-btn"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/pages/admin/admin-login.html"
+              className="customer-admin-signin-link"
+            >
+              Admin sign in
+            </Link>
+          </div>
         )}
 
         <button

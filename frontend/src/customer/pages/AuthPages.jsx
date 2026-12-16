@@ -62,8 +62,6 @@ const safeNext = (value, fallback, denyAdmin = false) => {
 export function AuthPage({ register = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { refreshSession } = useApp();
-
   const isAdminHost =
     import.meta.env.VITE_APP_MODE === "admin" ||
     (typeof window !== "undefined" &&
@@ -160,14 +158,19 @@ export function AuthPage({ register = false }) {
     setBusy(true);
     try {
       if (register) {
-        await api.auth.register({
+        const result = await api.auth.register({
           fullName: name.trim(),
           email: email.trim(),
           phone: phone.trim(),
           password,
         });
+        api.setToken(result.token);
         navigate(
-          `/pages/customer/verify.html?identifier=${encodeURIComponent(email.trim())}`,
+          safeNext(
+            searchParams.get("next"),
+            "/pages/customer/map.html",
+            true,
+          ),
         );
         return;
       }
@@ -192,7 +195,6 @@ export function AuthPage({ register = false }) {
           }
           throw cause;
         }
-        await refreshSession();
         navigate(
           safeNext(
             searchParams.get("next"),
@@ -200,7 +202,6 @@ export function AuthPage({ register = false }) {
           ),
         );
       } else {
-        await refreshSession();
         try {
           const pendingReservation = JSON.parse(
             sessionStorage.getItem(

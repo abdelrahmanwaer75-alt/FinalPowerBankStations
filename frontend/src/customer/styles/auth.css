@@ -3,6 +3,7 @@
 body.auth-page {
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   background: var(--color-bg);
@@ -29,21 +30,6 @@ body.auth-page {
   padding: 34px 34px 0;
   box-shadow: var(--shadow-float);
   overflow: hidden;
-}
-
-.auth-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 5px;
-  background: linear-gradient(
-    90deg,
-    var(--color-primary-strong) 0%,
-    var(--color-primary) 55%,
-    var(--color-green) 100%
-  );
 }
 
 .auth-role-switch {
@@ -433,6 +419,12 @@ body.auth-page {
 }
 
 @media (max-width: 520px) {
+  .input-wrap input,
+  .input-wrap select,
+  .input-wrap textarea {
+    font-size: 16px;
+  }
+
   .auth-card {
     padding: 26px 20px 0;
   }
@@ -444,6 +436,13 @@ body.auth-page {
   .auth-footer {
     justify-content: center;
     text-align: center;
+  }
+}
+
+@media (max-width: 520px) and (max-height: 720px) {
+  .auth-main {
+    align-items: flex-start;
+    padding-block: 12px;
   }
 }
 

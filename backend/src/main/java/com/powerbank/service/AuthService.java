@@ -58,11 +58,10 @@ public class AuthService {
         }
 
         UserAccount user = new UserAccount(req.fullName().trim(), email, phone, encoder.encode(req.password()));
-        user.setAccountStatus(AccountStatus.PENDING_VERIFICATION);
+        user.setAccountStatus(AccountStatus.ACTIVE);
         users.save(user);
-        issueCode(user, AuthTokenPurpose.VERIFY_ACCOUNT);
 
-        return new AuthResponse(null, summary(user));
+        return new AuthResponse(jwt.issue(user), summary(user));
     }
 
     @Transactional
@@ -75,6 +74,11 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS",
                         "Incorrect email or phone number, or password"));
 
+        if (user.getAccountStatus() == AccountStatus.PENDING_VERIFICATION) {
+            // Older accounts were created before email verification was removed.
+            // A successful password check is sufficient to activate them now.
+            user.setAccountStatus(AccountStatus.ACTIVE);
+        }
         if (user.getAccountStatus() != AccountStatus.ACTIVE) {
             throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_NOT_ACTIVE",
                     "This account is not active. Contact support.");
