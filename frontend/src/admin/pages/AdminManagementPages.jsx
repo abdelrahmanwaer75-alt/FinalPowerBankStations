@@ -1433,6 +1433,8 @@ function PricingPage() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
   const [activateId, setActivateId] = useState(null);
+  const [editId, setEditId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [values, setValues] = useState({
     name: "",
     baseFee: "0",
@@ -1479,7 +1481,12 @@ function PricingPage() {
     setSaving(true);
     setNotice(null);
     try {
-      await api.admin.createPricing(payload);
+      if (editId) {
+        await api.admin.updatePricing(editId, payload);
+      } else {
+        await api.admin.createPricing(payload);
+      }
+      setEditId(null);
       setValues({
         name: "",
         baseFee: "0",
@@ -1492,11 +1499,33 @@ function PricingPage() {
       setShowForm(false);
       setNotice({
         type: "success",
-        text: t("Pricing plan saved. Activate it when ready."),
+        text: editId
+          ? t("Pricing plan updated.")
+          : t("Pricing plan saved. Activate it when ready."),
       });
       await refresh();
     } catch (cause) {
       setNotice({ type: "error", text: cause.message });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setSaving(true);
+    setNotice(null);
+    try {
+      await api.admin.deletePricing(deleteTarget.id);
+      setDeleteTarget(null);
+      setNotice({
+        type: "success",
+        text: t("Pricing plan deleted."),
+      });
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: t(cause.message) });
+      setDeleteTarget(null);
     } finally {
       setSaving(false);
     }
@@ -1602,7 +1631,11 @@ function PricingPage() {
                     </label>
                   ))}
                   <button type="submit" disabled={saving}>
-                    {saving ? t("Saving…") : t("Save plan")}
+                    {saving
+                      ? t("Saving…")
+                      : editId
+                        ? t("Save changes")
+                        : t("Save plan")}
                   </button>
                 </form>
               </Card>
@@ -1664,6 +1697,7 @@ function PricingPage() {
                             type="button"
                             disabled={saving}
                             onClick={() => {
+                              setEditId(row.id);
                               setValues({
                                 name: row.name || "",
                                 baseFee: String(
@@ -1700,6 +1734,16 @@ function PricingPage() {
                               }
                             >{t("Activate")}</button>
                           )}
+                          {!row.active && (
+                            <button
+                              type="button"
+                              className="danger"
+                              disabled={saving}
+                              onClick={() =>
+                                setDeleteTarget(row)
+                              }
+                            >{t("Delete")}</button>
+                          )}
                         </div>
                       ),
                     },
@@ -1709,6 +1753,19 @@ function PricingPage() {
             </Card>
           </>
         )}
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title={t("Delete pricing plan")}
+          message={t("Delete plan #{id}? This cannot be undone.", {
+            id: deleteTarget?.id ?? "",
+          })}
+          confirmLabel={t("Delete plan")}
+          danger
+          busy={saving}
+          onConfirm={confirmDelete}
+          onCancel={() => !saving && setDeleteTarget(null)}
+        />
 
         <ConfirmDialog
           open={Boolean(activateId)}

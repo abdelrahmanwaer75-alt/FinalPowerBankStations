@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -213,6 +214,23 @@ public class AdminController {
         PricingResponse created = pricing.create(req);
         audit.success(actor, "PRICING_CREATED", "pricing_plan", req.name(), null);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @PutMapping("/pricing/{id}")
+    PricingResponse updatePlan(Authentication auth, @PathVariable Integer id,
+                               @Valid @RequestBody PricingUpsertRequest req) {
+        long actor = staff(auth);
+        PricingResponse updated = pricing.update(id, req);
+        audit.success(actor, "PRICING_UPDATED", "pricing_plan", id, null);
+        return updated;
+    }
+
+    @DeleteMapping("/pricing/{id}")
+    ResponseEntity<Void> deletePlan(Authentication auth, @PathVariable Integer id) {
+        long actor = staff(auth);
+        pricing.delete(id);
+        audit.success(actor, "PRICING_DELETED", "pricing_plan", id, null);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/pricing/{id}/activate")

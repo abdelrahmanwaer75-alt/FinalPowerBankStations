@@ -52,6 +52,19 @@ public class PricingPlan {
 
     public void setActive(boolean active) { this.active = active; }
 
+    /** Copies edited values onto an existing plan so past rentals keep their snapshot. */
+    public void apply(String name, java.math.BigDecimal baseFee, java.math.BigDecimal pricePerMinute,
+                      java.math.BigDecimal dailyMaxFee, int freeMinutes, java.math.BigDecimal lateFee,
+                      java.math.BigDecimal reservationFee) {
+        this.name = name;
+        this.baseFee = baseFee;
+        this.pricePerMinute = pricePerMinute;
+        this.dailyMaxFee = dailyMaxFee;
+        this.freeMinutes = freeMinutes;
+        this.lateFee = lateFee;
+        this.reservationFee = reservationFee;
+    }
+
     public Integer getId() { return id; }
     public String getName() { return name; }
     public BigDecimal getBaseFee() { return baseFee; }

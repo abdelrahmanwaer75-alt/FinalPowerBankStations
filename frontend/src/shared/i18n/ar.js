@@ -961,4 +961,13 @@ export const ar = {
   "Disabled": "معطل",
   "Retired": "خارج الخدمة",
   "ASSIGNED": "مُسند",
+  "Delete": "حذف",
+  "Delete plan": "حذف الخطة",
+  "Delete pricing plan": "حذف خطة تسعير",
+  "Delete plan #{id}? This cannot be undone.": "حذف الخطة #{id}؟ مش هينفع نرجعها.",
+  "Pricing plan updated.": "تم تحديث خطة التسعير.",
+  "Pricing plan deleted.": "تم حذف خطة التسعير.",
+  "Activate another plan before deleting this one": "فعّل خطة تانية قبل ما تحذف دي",
+  "A rental already uses this plan, so it has to stay": "فيه إيجار مستخدم الخطة دي، فلازم تفضل",
+  "Pricing plan not found": "خطة التسعير مش موجودة",
 };

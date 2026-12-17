@@ -237,8 +237,8 @@ body.admin-page {
     display: flex;
     position: fixed;
     inset-block: 0;
-    left: 0;
-    right: auto;
+    left: auto;
+    right: 0;
     z-index: 1600;
     width: min(86vw, 320px);
     height: auto;
@@ -252,8 +252,8 @@ body.admin-page {
   }
 
   [dir="rtl"] .admin-sidebar {
-    left: auto;
-    right: 0;
+    left: 0;
+    right: auto;
     transform: translateX(105%);
   }
 

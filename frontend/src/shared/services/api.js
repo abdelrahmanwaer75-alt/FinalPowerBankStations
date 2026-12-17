@@ -275,6 +275,10 @@ export const api = {
       post(`/admin/returns/${id}/${action}`, { notes }),
     pricing: () => get("/admin/pricing"),
     createPricing: (body) => post("/admin/pricing", body),
+    updatePricing: (id, body) =>
+      put(`/admin/pricing/${id}`, body),
+    deletePricing: (id) =>
+      request(`/admin/pricing/${id}`, { method: "DELETE" }),
     activatePricing: (id) =>
       post(`/admin/pricing/${id}/activate`),
     requests: () => get("/admin/account-requests"),
