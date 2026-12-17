@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { humanizeCode } from "../auditLabels.js";
+import { useI18n } from "../../shared/i18n/index.jsx";
 
 /**
  * Searchable, grouped picker for maintenance targets.
@@ -15,6 +16,7 @@ export default function TargetPicker({
   value,
   onChange,
 }) {
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
 
   // After the form is submitted the parent clears the value; start the next search clean too.
@@ -82,20 +84,18 @@ export default function TargetPicker({
       <input
         type="search"
         className="target-picker__search"
-        placeholder="Search a station or PowerBank…"
-        aria-label="Search a station or PowerBank"
+        placeholder={t("Search a station or PowerBank…")}
+        aria-label={t("Search a station or PowerBank")}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         autoComplete="off"
       />
       <p className="target-picker__value" aria-live="polite">
-        {selected || "Nothing selected yet"}
+        {selected || t("Nothing selected yet")}
       </p>
-      <div className="target-picker__list" role="listbox" aria-label="Maintenance targets">
+      <div className="target-picker__list" role="listbox" aria-label={t("Maintenance targets")}>
         {shown === 0 ? (
-          <p className="target-picker__empty">
-            No station or PowerBank matches that search.
-          </p>
+          <p className="target-picker__empty">{t("No station or PowerBank matches that search.")}</p>
         ) : null}
         {groups.map((group) => (
           <div className="target-picker__group" key={group.key}>
@@ -110,10 +110,10 @@ export default function TargetPicker({
                 onClick={() => onChange(`station:${group.station.id}`)}
               >
                 <strong>{group.station.name}</strong>
-                <span>{group.station.city || "Station"}</span>
+                <span>{group.station.city || t("Station")}</span>
               </button>
             ) : (
-              <p className="target-picker__heading">PowerBanks with no station</p>
+              <p className="target-picker__heading">{t("PowerBanks with no station")}</p>
             )}
             {group.banks.map((bank) => (
               <button

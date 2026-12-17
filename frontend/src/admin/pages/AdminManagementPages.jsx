@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "../styles/admin-shell.css";
 import "../styles/admin-management.css";
 import { api } from "../../shared/services/api.js";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   actionLabel,
   detailsLabel,
@@ -38,21 +39,21 @@ const AdminNetworkMap = lazy(
 );
 
 const links = [
-  { slug: "admin-dashboard", label: "Dashboard" },
-  { group: "Operations" },
-  { slug: "admin", label: "Stations" },
-  { slug: "admin-map", label: "Stations map" },
-  { slug: "admin-inventory", label: "Inventory" },
-  { slug: "admin-maintenance", label: "Maintenance" },
-  { group: "Bookings" },
-  { slug: "admin-returns", label: "Returns" },
-  { group: "Business" },
-  { slug: "admin-pricing", label: "Pricing" },
-  { slug: "admin-users", label: "Users & access" },
-  { group: "System" },
-  { slug: "admin-audit", label: "Audit log" },
-  { slug: "admin-reports", label: "Reports" },
-  { slug: "admin-settings", label: "Settings" },
+  { slug: "admin-dashboard", label: t("Dashboard") },
+  { group: t("Operations") },
+  { slug: "admin", label: t("Stations") },
+  { slug: "admin-map", label: t("Stations map") },
+  { slug: "admin-inventory", label: t("Inventory") },
+  { slug: "admin-maintenance", label: t("Maintenance") },
+  { group: t("Bookings") },
+  { slug: "admin-returns", label: t("Returns") },
+  { group: t("Business") },
+  { slug: "admin-pricing", label: t("Pricing") },
+  { slug: "admin-users", label: t("Users & access") },
+  { group: t("System") },
+  { slug: "admin-audit", label: t("Audit log") },
+  { slug: "admin-reports", label: t("Reports") },
+  { slug: "admin-settings", label: t("Settings") },
 ];
 
 const money = (value) =>
@@ -71,6 +72,7 @@ const rowsOf = (value) =>
     : value?.content || value?.items || [];
 
 function Shell({ kind, children }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { signedIn, theme, toggleTheme, logout } = useApp();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -93,17 +95,12 @@ function Shell({ kind, children }) {
           >
             <LockIcon size={22} />
           </span>
-          <h1>Staff sign in required</h1>
-          <p>
-            Sign in with an assigned staff account to access
-            the PowerBank Stations operations console.
-          </p>
+          <h1>{t("Staff sign in required")}</h1>
+          <p>{t("Sign in with an assigned staff account to access the PowerBank Stations operations console.")}</p>
           <Link
             className="login-required-button"
             to={`/pages/admin/admin-login.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}
-          >
-            Sign in as staff
-          </Link>
+          >{t("Sign in as staff")}</Link>
         </section>
       </main>
     );
@@ -111,9 +108,7 @@ function Shell({ kind, children }) {
 
   return (
     <div className="admin-layout">
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <aside className="admin-sidebar">
         <Link
@@ -123,15 +118,14 @@ function Shell({ kind, children }) {
           <span className="bolt" aria-hidden="true">
             <BoltIcon size={18} />
           </span>
-          <span>
-            PowerBank Stations<small>NETWORK OS</small>
+          <span>{t("PowerBank Stations")}<small>NETWORK OS</small>
           </span>
         </Link>
 
         <button
           type="button"
           className="admin-menu-toggle"
-          aria-label={mobileNavOpen ? "Close administration menu" : "Open administration menu"}
+          aria-label={mobileNavOpen ? t("Close administration menu") : t("Open administration menu")}
           aria-expanded={mobileNavOpen}
           aria-controls="admin-navigation"
           onClick={() => setMobileNavOpen((open) => !open)}
@@ -139,7 +133,7 @@ function Shell({ kind, children }) {
           <MenuIcon size={20} />
         </button>
 
-        <nav id="admin-navigation" className={mobileNavOpen ? "is-open" : ""} aria-label="Administration">
+        <nav id="admin-navigation" className={mobileNavOpen ? "is-open" : ""} aria-label={t("Administration")}>
           {links.map((item) =>
             item.group ? (
               <span className="nav-group" key={item.group}>
@@ -166,23 +160,21 @@ function Shell({ kind, children }) {
 
       <div className="admin-main">
         <header className="admin-topbar">
-          <span className="admin-kicker">
-            Staff console
-          </span>
+          <span className="admin-kicker">{t("Staff console")}</span>
           <div className="admin-topbar-actions">
             <button
               type="button"
               className="customer-icon-btn"
               aria-label={
                 theme === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
+                  ? t("Switch to light mode")
+                  : t("Switch to dark mode")
               }
               aria-pressed={theme === "dark"}
               title={
                 theme === "dark"
-                  ? "Light mode"
-                  : "Dark mode"
+                  ? t("Light mode")
+                  : t("Dark mode")
               }
               onClick={toggleTheme}
             >
@@ -195,14 +187,12 @@ function Shell({ kind, children }) {
             <Link
               className="admin-user"
               to="/pages/admin/admin-profile.html"
-            >
-              My profile
-            </Link>
+            >{t("My profile")}</Link>
             <button
               type="button"
               className="customer-signout-btn"
-              aria-label="Sign out"
-              title="Sign out"
+              aria-label={t("Sign out")}
+              title={t("Sign out")}
               onClick={handleLogout}
             >
               <LogOutIcon size={16} />
@@ -259,8 +249,9 @@ function Notice({
 }
 
 function Table({ columns, rows }) {
+  const { t } = useI18n();
   if (!rows.length)
-    return <Notice>No records found.</Notice>;
+    return <Notice>{t("No records found.")}</Notice>;
   return (
     <div className="admin-table-wrap">
       <table className="admin-data-table">
@@ -355,25 +346,22 @@ function useAdminData(loader, deps = []) {
 }
 
 function ForbiddenNotice() {
+  const { t } = useI18n();
   return (
-    <Card title="Staff access required">
-      <Notice error>
-        Your signed-in account does not have staff
-        permissions for this page.
-      </Notice>
+    <Card title={t("Staff access required")}>
+      <Notice error>{t("Your signed-in account does not have staff permissions for this page.")}</Notice>
       <div className="admin-row-actions">
         <Link
           className="admin-btn"
           to="/pages/admin/admin-login.html"
-        >
-          Switch to staff account
-        </Link>
+        >{t("Switch to staff account")}</Link>
       </div>
     </Card>
   );
 }
 
 function AuditPage() {
+  const { t } = useI18n();
   const [filters, setFilters] = useState({
     page: 0,
     size: 25,
@@ -395,14 +383,14 @@ function AuditPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="System history"
-          title="Audit log"
+          title={t("Audit log")}
           description="Review administrative changes and service activity."
         />
         {forbidden ? (
           <ForbiddenNotice />
         ) : (
           <>
-            <Card title="Filter activity">
+            <Card title={t("Filter activity")}>
               <form
                 className="admin-filter"
                 onSubmit={(e) => {
@@ -411,11 +399,11 @@ function AuditPage() {
                 }}
               >
                 {[
-                  { key: "actor", label: "Actor name" },
-                  { key: "action", label: "Action" },
+                  { key: "actor", label: t("Actor name") },
+                  { key: "action", label: t("Action") },
                   {
                     key: "entityType",
-                    label: "Record type",
+                    label: t("Record type"),
                   },
                 ].map((f) => (
                   <label key={f.key}>
@@ -431,12 +419,12 @@ function AuditPage() {
                     />
                   </label>
                 ))}
-                <button type="submit">Apply filters</button>
+                <button type="submit">{t("Apply filters")}</button>
               </form>
             </Card>
-            <Card title="Recent activity">
+            <Card title={t("Recent activity")}>
               {loading ? (
-                <Notice>Loading audit entries…</Notice>
+                <Notice>{t("Loading audit entries…")}</Notice>
               ) : error ? (
                 <Notice error>{error}</Notice>
               ) : (
@@ -445,32 +433,32 @@ function AuditPage() {
                   columns={[
                     {
                       key: "createdAt",
-                      label: "Date",
+                      label: t("Date"),
                       render: (r) => date(r.createdAt),
                     },
                     {
                       key: "actorName",
-                      label: "Staff member",
+                      label: t("Staff member"),
                     },
                     {
                       key: "action",
-                      label: "Action",
+                      label: t("Action"),
                       render: (r) => actionLabel(r.action),
                     },
                     {
                       key: "entityType",
-                      label: "Record",
+                      label: t("Record"),
                       render: (r) => entityLabel(r.entityType),
                     },
-                    { key: "entityId", label: "Reference" },
+                    { key: "entityId", label: t("Reference") },
                     {
                       key: "result",
-                      label: "Result",
+                      label: t("Result"),
                       render: (r) => resultLabel(r.result),
                     },
                     {
                       key: "details",
-                      label: "Details",
+                      label: t("Details"),
                       render: (r) => detailsLabel(r.details),
                     },
                   ]}
@@ -493,9 +481,7 @@ function AuditPage() {
                         page: Math.max(0, q.page - 1),
                       }))
                     }
-                  >
-                    Previous
-                  </button>
+                  >{t("Previous")}</button>
                   <button
                     type="button"
                     className="secondary"
@@ -509,9 +495,7 @@ function AuditPage() {
                         page: q.page + 1,
                       }))
                     }
-                  >
-                    Next
-                  </button>
+                  >{t("Next")}</button>
                 </div>
               </div>
             </Card>
@@ -523,6 +507,7 @@ function AuditPage() {
 }
 
 function MaintenancePage() {
+  const { t } = useI18n();
   const { signedIn } = useApp();
   const [filters, setFilters] = useState({
     status: "",
@@ -568,7 +553,7 @@ function MaintenancePage() {
     if (!target) {
       setNotice({
         type: "error",
-        text: "Select a station or PowerBank.",
+        text: t("Select a station or PowerBank."),
       });
       return;
     }
@@ -590,7 +575,7 @@ function MaintenancePage() {
       setTarget("");
       setNotice({
         type: "success",
-        text: "Maintenance request created.",
+        text: t("Maintenance request created."),
       });
       refresh();
     } catch (err) {
@@ -615,7 +600,7 @@ function MaintenancePage() {
       setPromptTarget(null);
       setNotice({
         type: "success",
-        text: "Maintenance status updated.",
+        text: t("Maintenance status updated."),
       });
       refresh();
     } catch (err) {
@@ -632,20 +617,20 @@ function MaintenancePage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Operations"
-          title="Maintenance"
+          title={t("Maintenance")}
           description="Track station and PowerBank repair work."
         />
         {forbidden ? (
           <ForbiddenNotice />
         ) : (
           <>
-            <Card title="Create maintenance request">
+            <Card title={t("Create maintenance request")}>
               <form
                 className="admin-form-grid"
                 onSubmit={create}
               >
                 <div className="wide admin-form-field">
-                  <span>Station or PowerBank</span>
+                  <span>{t("Station or PowerBank")}</span>
                   <TargetPicker
                     stations={assets.stations}
                     banks={assets.banks}
@@ -653,9 +638,7 @@ function MaintenancePage() {
                     onChange={setTarget}
                   />
                 </div>
-                <label>
-                  Priority
-                  <select
+                <label>{t("Priority")}<select
                     name="priority"
                     defaultValue="MEDIUM"
                   >
@@ -664,30 +647,26 @@ function MaintenancePage() {
                     <option>HIGH</option>
                   </select>
                 </label>
-                <label className="wide">
-                  Issue description
-                  <textarea
+                <label className="wide">{t("Issue description")}<textarea
                     name="issueDescription"
                     maxLength={4000}
                     required
                     rows={3}
                   />
                 </label>
-                <label className="wide">
-                  Initial note
-                  <textarea
+                <label className="wide">{t("Initial note")}<textarea
                     name="note"
                     maxLength={2000}
                     rows={2}
                   />
                 </label>
                 <button type="submit" disabled={saving}>
-                  {saving ? "Saving…" : "Create request"}
+                  {saving ? t("Saving…") : t("Create request")}
                 </button>
               </form>
             </Card>
 
-            <Card title="Maintenance queue">
+            <Card title={t("Maintenance queue")}>
               <form
                 className="admin-filter"
                 style={{ marginBottom: "14px" }}
@@ -702,10 +681,8 @@ function MaintenancePage() {
                   });
                 }}
               >
-                <label>
-                  Status
-                  <select name="status" defaultValue="">
-                    <option value="">All statuses</option>
+                <label>{t("Status")}<select name="status" defaultValue="">
+                    <option value="">{t("All statuses")}</option>
                     {[
                       "OPEN",
                       "ASSIGNED",
@@ -717,14 +694,12 @@ function MaintenancePage() {
                     ))}
                   </select>
                 </label>
-                <label>
-                  Search
-                  <input
+                <label>{t("Search")}<input
                     name="query"
-                    placeholder="Reference, issue or asset…"
+                    placeholder={t("Reference, issue or asset…")}
                   />
                 </label>
-                <button type="submit">Filter</button>
+                <button type="submit">{t("Filter")}</button>
               </form>
 
               {notice && (
@@ -734,7 +709,7 @@ function MaintenancePage() {
               )}
 
               {loading ? (
-                <Notice>Loading requests…</Notice>
+                <Notice>{t("Loading requests…")}</Notice>
               ) : error ? (
                 <Notice error>{error}</Notice>
               ) : (
@@ -743,11 +718,11 @@ function MaintenancePage() {
                   columns={[
                     {
                       key: "reference",
-                      label: "Reference",
+                      label: t("Reference"),
                     },
                     {
                       key: "target",
-                      label: "Target",
+                      label: t("Target"),
                       render: (r) =>
                         r.stationName ||
                         r.powerBankSerial ||
@@ -755,22 +730,22 @@ function MaintenancePage() {
                     },
                     {
                       key: "issueDescription",
-                      label: "Issue",
+                      label: t("Issue"),
                     },
-                    { key: "priority", label: "Priority" },
-                    { key: "status", label: "Status" },
+                    { key: "priority", label: t("Priority") },
+                    { key: "status", label: t("Status") },
                     {
                       key: "assigneeName",
-                      label: "Assigned to",
+                      label: t("Assigned to"),
                     },
                     {
                       key: "createdAt",
-                      label: "Created",
+                      label: t("Created"),
                       render: (r) => date(r.createdAt),
                     },
                     {
                       key: "actions",
-                      label: "Update",
+                      label: t("Update"),
                       render: (r) => (
                         <span className="admin-row-actions">
                           {r.status !== "COMPLETED" &&
@@ -825,6 +800,7 @@ function MaintenancePage() {
 }
 
 function ReportsPage() {
+  const { t } = useI18n();
   const { data, loading, error, forbidden } = useAdminData(
     () => api.admin.reports(),
     [],
@@ -849,22 +825,20 @@ function ReportsPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Operations report"
-          title="Reports"
+          title={t("Reports")}
           description="Rental activity, revenue, and station usage."
           actions={
             <button
               type="button"
               className="admin-btn"
               onClick={() => window.print()}
-            >
-              Print report
-            </button>
+            >{t("Print report")}</button>
           }
         />
         {forbidden ? (
           <ForbiddenNotice />
         ) : loading ? (
-          <Notice>Loading reports…</Notice>
+          <Notice>{t("Loading reports…")}</Notice>
         ) : error ? (
           <Notice error>{error}</Notice>
         ) : (
@@ -880,31 +854,31 @@ function ReportsPage() {
                 </article>
               ))}
             </div>
-            <Card title="Monthly rentals and revenue">
+            <Card title={t("Monthly rentals and revenue")}>
               <Table
                 rows={monthly}
                 columns={[
-                  { key: "month", label: "Month" },
-                  { key: "rentals", label: "Rentals" },
-                  { key: "completed", label: "Completed" },
+                  { key: "month", label: t("Month") },
+                  { key: "rentals", label: t("Rentals") },
+                  { key: "completed", label: t("Completed") },
                   {
                     key: "revenue",
-                    label: "Revenue",
+                    label: t("Revenue"),
                     render: (r) => money(r.revenue),
                   },
                 ]}
               />
             </Card>
-            <Card title="Station usage">
+            <Card title={t("Station usage")}>
               <Table
                 rows={stations}
                 columns={[
-                  { key: "name", label: "Station" },
-                  { key: "city", label: "City" },
-                  { key: "rental_count", label: "Rentals" },
+                  { key: "name", label: t("Station") },
+                  { key: "city", label: t("City") },
+                  { key: "rental_count", label: t("Rentals") },
                   {
                     key: "revenue",
-                    label: "Revenue",
+                    label: t("Revenue"),
                     render: (r) => money(r.revenue),
                   },
                 ]}
@@ -918,13 +892,13 @@ function ReportsPage() {
 }
 
 const settingFields = [
-  ["support_email", "Support email", "email"],
-  ["support_phone", "Support phone", "tel"],
-  ["default_city", "Default city", "text"],
-  ["map_center_latitude", "Map center latitude", "number"],
+  ["support_email", t("Support email"), "email"],
+  ["support_phone", t("Support phone"), "tel"],
+  ["default_city", t("Default city"), "text"],
+  ["map_center_latitude", t("Map center latitude"), "number"],
   [
     "map_center_longitude",
-    "Map center longitude",
+    t("Map center longitude"),
     "number",
   ],
   [
@@ -935,6 +909,7 @@ const settingFields = [
 ];
 
 function SettingsPage() {
+  const { t } = useI18n();
   const { data, loading, error, forbidden } = useAdminData(
     () => api.admin.settings(),
     [],
@@ -956,7 +931,7 @@ function SettingsPage() {
       setValues(updated);
       setNotice({
         type: "success",
-        text: "Settings saved.",
+        text: t("Settings saved."),
       });
     } catch (err) {
       setNotice({ type: "error", text: err.message });
@@ -970,17 +945,17 @@ function SettingsPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Network preferences"
-          title="Settings"
+          title={t("Settings")}
           description="Configure account, map, and service preferences."
         />
         {forbidden ? (
           <ForbiddenNotice />
         ) : loading ? (
-          <Notice>Loading settings…</Notice>
+          <Notice>{t("Loading settings…")}</Notice>
         ) : error ? (
           <Notice error>{error}</Notice>
         ) : (
-          <Card title="Network settings">
+          <Card title={t("Network settings")}>
             <form
               className="admin-form-grid"
               onSubmit={save}
@@ -1013,7 +988,7 @@ function SettingsPage() {
               )}
               <div className="wide">
                 <button type="submit" disabled={saving}>
-                  {saving ? "Saving…" : "Save settings"}
+                  {saving ? t("Saving…") : t("Save settings")}
                 </button>
               </div>
             </form>
@@ -1025,6 +1000,7 @@ function SettingsPage() {
 }
 
 function DashboardPage() {
+  const { t } = useI18n();
   const { data, loading, error, forbidden } =
     useAdminData(async () => {
       const [stations, returns] = await Promise.all([
@@ -1053,7 +1029,7 @@ function DashboardPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Service overview"
-          title="Network operations"
+          title={t("Network operations")}
           description="Live counts built from station and return records."
           actions={
             <div
@@ -1066,15 +1042,11 @@ function DashboardPage() {
               <Link
                 className="admin-btn admin-btn--secondary"
                 to="/pages/admin/admin-returns.html"
-              >
-                Pending returns
-              </Link>
+              >{t("Pending returns")}</Link>
               <Link
                 className="admin-btn admin-btn--secondary"
                 to="/pages/admin/admin-maintenance.html"
-              >
-                Maintenance
-              </Link>
+              >{t("Maintenance")}</Link>
               <Link
                 className="admin-btn"
                 to="/pages/admin/admin.html"
@@ -1092,26 +1064,26 @@ function DashboardPage() {
             <div className="report-metrics">
               {[
                 [
-                  "Stations",
+                  t("Stations"),
                   loading ? "…" : stations.length,
                   `${active} active · ${stations.length - active} inactive`,
                 ],
                 [
-                  "Available PowerBanks",
+                  t("Available PowerBanks"),
                   loading ? "…" : available,
-                  "Ready for a customer",
+                  t("Ready for a customer"),
                 ],
                 [
-                  "Return capacity",
+                  t("Return capacity"),
                   loading ? "…" : freeSlots,
-                  "Free docking slots",
+                  t("Free docking slots"),
                 ],
                 [
-                  "Pending returns",
+                  t("Pending returns"),
                   loading
                     ? "…"
                     : rowsOf(data?.returns).length,
-                  "Awaiting staff review",
+                  t("Awaiting staff review"),
                 ],
               ].map(([label, value, note]) => (
                 <article
@@ -1124,13 +1096,10 @@ function DashboardPage() {
                 </article>
               ))}
             </div>
-            <Card title="Station health">
-              <p className="admin-muted">
-                Availability and docking capacity for each
-                station.
-              </p>
+            <Card title={t("Station health")}>
+              <p className="admin-muted">{t("Availability and docking capacity for each station.")}</p>
               {loading ? (
-                <Notice>Loading stations…</Notice>
+                <Notice>{t("Loading stations…")}</Notice>
               ) : (
                 !error && (
                   <Table
@@ -1138,7 +1107,7 @@ function DashboardPage() {
                     columns={[
                       {
                         key: "name",
-                        label: "Station",
+                        label: t("Station"),
                         render: (row) => (
                           <>
                             <strong>{row.name}</strong>
@@ -1148,16 +1117,16 @@ function DashboardPage() {
                       },
                       {
                         key: "availableCount",
-                        label: "Available",
+                        label: t("Available"),
                         render: (row) =>
                           `${row.availableCount ?? 0} / ${row.totalCapacity ?? 0}`,
                       },
                       {
                         key: "returnSlotsLeft",
-                        label: "Return capacity",
+                        label: t("Return capacity"),
                         render: (row) => row.returnSlotsLeft ?? "—",
                       },
-                      { key: "status", label: "Status" },
+                      { key: "status", label: t("Status") },
                     ]}
                   />
                 )
@@ -1171,6 +1140,7 @@ function DashboardPage() {
 }
 
 function InventoryPage() {
+  const { t } = useI18n();
   const { data, loading, error, forbidden, refresh } =
     useAdminData(async () => {
       const stations = await api.admin.stations();
@@ -1191,7 +1161,7 @@ function InventoryPage() {
       count > 50
     ) {
       setNotice({
-        text: "Enter a whole number between 1 and 50.",
+        text: t("Enter a whole number between 1 and 50."),
         error: true,
       });
       return;
@@ -1208,7 +1178,7 @@ function InventoryPage() {
       refresh();
     } catch (err) {
       setNotice({
-        text: err.message || "Could not add PowerBanks.",
+        text: err.message || t("Could not add PowerBanks."),
         error: true,
       });
     } finally {
@@ -1247,7 +1217,7 @@ function InventoryPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Operations"
-          title="Inventory"
+          title={t("Inventory")}
           description="Track PowerBank availability and return capacity at every station."
         />
         {forbidden ? (
@@ -1266,7 +1236,7 @@ function InventoryPage() {
                 ["Capacity", capacity],
                 ["Free return slots", free],
                 [
-                  "Low stock stations",
+                  t("Low stock stations"),
                   stations.filter(
                     (station) =>
                       station.status === "ACTIVE" &&
@@ -1284,24 +1254,22 @@ function InventoryPage() {
                 </article>
               ))}
             </div>
-            <Card title="Station inventory">
+            <Card title={t("Station inventory")}>
               <div
                 className="admin-filter"
                 style={{ marginBottom: "14px" }}
               >
-                <label>
-                  Search stations
-                  <input
+                <label>{t("Search stations")}<input
                     value={search}
                     onChange={(event) =>
                       setSearch(event.target.value)
                     }
-                    placeholder="Name, city, or address…"
+                    placeholder={t("Name, city, or address…")}
                   />
                 </label>
               </div>
               {loading ? (
-                <Notice>Loading inventory…</Notice>
+                <Notice>{t("Loading inventory…")}</Notice>
               ) : (
                 !error && (
                   <Table
@@ -1309,7 +1277,7 @@ function InventoryPage() {
                     columns={[
                       {
                         key: "name",
-                        label: "Station",
+                        label: t("Station"),
                         render: ({ station }) => (
                           <>
                             <strong>{station.name}</strong>
@@ -1322,30 +1290,30 @@ function InventoryPage() {
                       },
                       {
                         key: "available",
-                        label: "Available",
+                        label: t("Available"),
                         render: ({ station }) =>
                           station.availableCount ?? 0,
                       },
                       {
                         key: "capacity",
-                        label: "Capacity",
+                        label: t("Capacity"),
                         render: ({ station }) =>
                           station.totalCapacity ?? 0,
                       },
                       {
                         key: "slots",
-                        label: "Return slots",
+                        label: t("Return slots"),
                         render: ({ slots }) => slots ?? "—",
                       },
                       {
                         key: "status",
-                        label: "Status",
+                        label: t("Status"),
                         render: ({ station }) =>
                           station.status,
                       },
                       {
                         key: "actions",
-                        label: "Actions",
+                        label: t("Actions"),
                         render: ({ station }) => (
                           <button
                             type="button"
@@ -1386,6 +1354,7 @@ function InventoryPage() {
 }
 
 function PricingPage() {
+  const { t } = useI18n();
   const { data, loading, error, forbidden, refresh } =
     useAdminData(() => api.admin.pricing(), []);
   const [showForm, setShowForm] = useState(false);
@@ -1431,7 +1400,7 @@ function PricingPage() {
     ) {
       setNotice({
         type: "error",
-        text: "Daily maximum cannot be lower than the price per minute.",
+        text: t("Daily maximum cannot be lower than the price per minute."),
       });
       return;
     }
@@ -1451,7 +1420,7 @@ function PricingPage() {
       setShowForm(false);
       setNotice({
         type: "success",
-        text: "Pricing plan saved. Activate it when ready.",
+        text: t("Pricing plan saved. Activate it when ready."),
       });
       await refresh();
     } catch (cause) {
@@ -1470,7 +1439,7 @@ function PricingPage() {
       setActivateId(null);
       setNotice({
         type: "success",
-        text: "Pricing plan activated.",
+        text: t("Pricing plan activated."),
       });
       await refresh();
     } catch (cause) {
@@ -1486,7 +1455,7 @@ function PricingPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Business"
-          title="Pricing plans"
+          title={t("Pricing plans")}
           description="Create rental price policies and select which one applies to new rentals."
           actions={
             !forbidden && (
@@ -1494,7 +1463,7 @@ function PricingPage() {
                 type="button"
                 onClick={() => setShowForm((open) => !open)}
               >
-                {showForm ? "Close form" : "Create plan"}
+                {showForm ? t("Close form") : t("Create plan")}
               </button>
             )
           }
@@ -1509,17 +1478,17 @@ function PricingPage() {
               </Notice>
             )}
             {showForm && (
-              <Card title="New pricing plan">
+              <Card title={t("New pricing plan")}>
                 <form
                   className="admin-form-grid"
                   onSubmit={create}
                 >
                   {[
-                    ["name", "Plan name", "text"],
-                    ["baseFee", "Base fee", "number"],
+                    ["name", t("Plan name"), "text"],
+                    ["baseFee", t("Base fee"), "number"],
                     [
                       "pricePerMinute",
-                      "Price per minute",
+                      t("Price per minute"),
                       "number",
                     ],
                     [
@@ -1529,13 +1498,13 @@ function PricingPage() {
                     ],
                     [
                       "freeMinutes",
-                      "Free minutes",
+                      t("Free minutes"),
                       "number",
                     ],
-                    ["lateFee", "Late fee", "number"],
+                    ["lateFee", t("Late fee"), "number"],
                     [
                       "reservationFee",
-                      "Reservation fee",
+                      t("Reservation fee"),
                       "number",
                     ],
                   ].map(([name, label, type]) => (
@@ -1561,14 +1530,14 @@ function PricingPage() {
                     </label>
                   ))}
                   <button type="submit" disabled={saving}>
-                    {saving ? "Saving…" : "Save plan"}
+                    {saving ? t("Saving…") : t("Save plan")}
                   </button>
                 </form>
               </Card>
             )}
-            <Card title="Saved plans">
+            <Card title={t("Saved plans")}>
               {loading ? (
-                <Notice>Loading pricing plans…</Notice>
+                <Notice>{t("Loading pricing plans…")}</Notice>
               ) : error ? (
                 <Notice error>{error}</Notice>
               ) : (
@@ -1577,7 +1546,7 @@ function PricingPage() {
                   columns={[
                     {
                       key: "name",
-                      label: "Plan",
+                      label: t("Plan"),
                       render: (row) => (
                         <>
                           <strong>{row.name}</strong>
@@ -1587,36 +1556,36 @@ function PricingPage() {
                     },
                     {
                       key: "baseFee",
-                      label: "Base fee",
+                      label: t("Base fee"),
                       render: (row) => money(row.baseFee),
                     },
                     {
                       key: "pricePerMinute",
-                      label: "Rate",
+                      label: t("Rate"),
                       render: (row) =>
                         `${money(row.pricePerMinute)} / min`,
                     },
                     {
                       key: "dailyMaxFee",
-                      label: "Daily cap",
+                      label: t("Daily cap"),
                       render: (row) =>
                         row.dailyMaxFee == null
-                          ? "No cap"
+                          ? t("No cap")
                           : money(row.dailyMaxFee),
                     },
                     {
                       key: "freeMinutes",
-                      label: "Free minutes",
+                      label: t("Free minutes"),
                     },
                     {
                       key: "active",
-                      label: "State",
+                      label: t("State"),
                       render: (row) =>
-                        row.active ? "Active" : "Inactive",
+                        row.active ? t("Active") : t("Inactive"),
                     },
                     {
                       key: "actions",
-                      label: "Action",
+                      label: t("Action"),
                       render: (row) => (
                         <div className="admin-row-actions">
                           <button
@@ -1649,9 +1618,7 @@ function PricingPage() {
                               });
                               setShowForm(true);
                             }}
-                          >
-                            Edit
-                          </button>
+                          >{t("Edit")}</button>
                           {!row.active && (
                             <button
                               type="button"
@@ -1659,9 +1626,7 @@ function PricingPage() {
                               onClick={() =>
                                 setActivateId(row.id)
                               }
-                            >
-                              Activate
-                            </button>
+                            >{t("Activate")}</button>
                           )}
                         </div>
                       ),
@@ -1675,7 +1640,7 @@ function PricingPage() {
 
         <ConfirmDialog
           open={Boolean(activateId)}
-          title="Activate pricing plan"
+          title={t("Activate pricing plan")}
           message="Activate this plan for new rentals? Existing active rentals keep their saved rate."
           confirmLabel="Activate plan"
           busy={saving}
@@ -1688,6 +1653,7 @@ function PricingPage() {
 }
 
 function ReturnsPage() {
+  const { t } = useI18n();
   const [status, setStatus] = useState("PENDING_REVIEW");
   const { data, loading, error, forbidden, refresh } =
     useAdminData(() => api.admin.returns(status), [status]);
@@ -1779,7 +1745,7 @@ function ReturnsPage() {
       setReviewTarget(null);
       setNotice({
         type: "success",
-        text: "Return review updated.",
+        text: t("Return review updated."),
       });
       await refresh();
     } catch (cause) {
@@ -1795,26 +1761,20 @@ function ReturnsPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Returns verification"
-          title="Manual return review"
+          title={t("Manual return review")}
           description="Inspect uploaded photos and update the PowerBank state through the server workflow."
           actions={
             !forbidden && (
-              <label className="admin-inline-label">
-                Return status
-                <select
+              <label className="admin-inline-label">{t("Return status")}<select
                   value={status}
                   onChange={(event) =>
                     setStatus(event.target.value)
                   }
                 >
-                  <option value="PENDING_REVIEW">
-                    Pending review
-                  </option>
-                  <option value="REQUIRES_MANUAL_REVIEW">
-                    Manual review
-                  </option>
-                  <option value="APPROVED">Approved</option>
-                  <option value="REJECTED">Rejected</option>
+                  <option value="PENDING_REVIEW">{t("Pending review")}</option>
+                  <option value="REQUIRES_MANUAL_REVIEW">{t("Manual review")}</option>
+                  <option value="APPROVED">{t("Approved")}</option>
+                  <option value="REJECTED">{t("Rejected")}</option>
                 </select>
               </label>
             )
@@ -1834,7 +1794,7 @@ function ReturnsPage() {
               title={`${returns.length} return${returns.length === 1 ? "" : "s"} in queue`}
             >
               {loading ? (
-                <Notice>Loading returns…</Notice>
+                <Notice>{t("Loading returns…")}</Notice>
               ) : error ? (
                 <Notice error>{error}</Notice>
               ) : (
@@ -1843,7 +1803,7 @@ function ReturnsPage() {
                   columns={[
                     {
                       key: "reference",
-                      label: "Return",
+                      label: t("Return"),
                       render: (row) => (
                         <>
                           <strong>{row.reference}</strong>
@@ -1853,15 +1813,15 @@ function ReturnsPage() {
                     },
                     {
                       key: "powerBankSerial",
-                      label: "PowerBank",
+                      label: t("PowerBank"),
                     },
                     {
                       key: "returnStation",
-                      label: "Station",
+                      label: t("Station"),
                     },
                     {
                       key: "photoCount",
-                      label: "Photos",
+                      label: t("Photos"),
                       render: (row) => {
                         const count = Number(
                           row.photoCount ??
@@ -1896,7 +1856,7 @@ function ReturnsPage() {
                     },
                     {
                       key: "actions",
-                      label: "Review",
+                      label: t("Review"),
                       render: (row) =>
                         [
                           "PENDING_REVIEW",
@@ -1914,9 +1874,7 @@ function ReturnsPage() {
                                   action: "approve",
                                 })
                               }
-                            >
-                              Approve
-                            </button>
+                            >{t("Approve")}</button>
                             <button
                               type="button"
                               className="secondary"
@@ -1929,9 +1887,7 @@ function ReturnsPage() {
                                   action: "manual-review",
                                 })
                               }
-                            >
-                              Manual
-                            </button>
+                            >{t("Manual")}</button>
                             <button
                               type="button"
                               className="danger"
@@ -1944,12 +1900,10 @@ function ReturnsPage() {
                                   action: "reject",
                                 })
                               }
-                            >
-                              Reject
-                            </button>
+                            >{t("Reject")}</button>
                           </div>
                         ) : (
-                          "Decided"
+                          t("Decided")
                         ),
                     },
                   ]}
@@ -1963,27 +1917,27 @@ function ReturnsPage() {
           open={Boolean(reviewTarget)}
           title={
             reviewTarget?.action === "approve"
-              ? "Approve return"
+              ? t("Approve return")
               : reviewTarget?.action === "reject"
-                ? "Reject return"
-                : "Send to manual review"
+                ? t("Reject return")
+                : t("Send to manual review")
           }
           message={`Update return ${reviewTarget?.item?.reference || ""}?`}
           promptLabel={
             reviewTarget?.action === "reject"
-              ? "Reason for rejection"
+              ? t("Reason for rejection")
               : reviewTarget?.action === "manual-review"
-                ? "Optional note for manual review"
+                ? t("Optional note for manual review")
                 : ""
           }
           promptRequired={reviewTarget?.action === "reject"}
           danger={reviewTarget?.action === "reject"}
           confirmLabel={
             reviewTarget?.action === "approve"
-              ? "Approve"
+              ? t("Approve")
               : reviewTarget?.action === "reject"
-                ? "Reject"
-                : "Send"
+                ? t("Reject")
+                : t("Send")
           }
           busy={Boolean(pendingId)}
           onConfirm={submitReview}
@@ -1999,7 +1953,7 @@ function ReturnsPage() {
           maxWidth="720px"
         >
           {photoModal.loading ? (
-            <Notice>Loading protected photos…</Notice>
+            <Notice>{t("Loading protected photos…")}</Notice>
           ) : photoModal.error ? (
             <Notice error>{photoModal.error}</Notice>
           ) : photoModal.items.length ? (
@@ -2015,9 +1969,7 @@ function ReturnsPage() {
               ))}
             </div>
           ) : (
-            <Notice>
-              No photos attached to this return.
-            </Notice>
+            <Notice>{t("No photos attached to this return.")}</Notice>
           )}
         </Modal>
       </main>
@@ -2026,6 +1978,7 @@ function ReturnsPage() {
 }
 
 function UsersPage() {
+  const { t } = useI18n();
   const { data, loading, error, forbidden, refresh } =
     useAdminData(async () => {
       const [requestsData, staffList] = await Promise.all([
@@ -2074,7 +2027,7 @@ function UsersPage() {
       });
       setNotice({
         type: "success",
-        text: "Request sent for Super Admin approval.",
+        text: t("Request sent for Super Admin approval."),
       });
       await refresh();
     } catch (cause) {
@@ -2100,8 +2053,8 @@ function UsersPage() {
         type: "success",
         text:
           action === "approve"
-            ? "Approved. A password setup code was sent to the requested email."
-            : "Request rejected.",
+            ? t("Approved. A password setup code was sent to the requested email.")
+            : t("Request rejected."),
       });
       await refresh();
     } catch (cause) {
@@ -2121,7 +2074,7 @@ function UsersPage() {
       setRemoveTarget(null);
       setNotice({
         type: "success",
-        text: "Staff access removed. Personal account details were anonymized; operational history was preserved.",
+        text: t("Staff access removed. Personal account details were anonymized; operational history was preserved."),
       });
       await refresh();
     } catch (cause) {
@@ -2137,7 +2090,7 @@ function UsersPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="People & permissions"
-          title="Staff access"
+          title={t("Staff access")}
           description="Staff accounts are activated only after the Super Admin approves the request."
         />
         {forbidden ? (
@@ -2150,7 +2103,7 @@ function UsersPage() {
               </Notice>
             )}
             {!canApprove && (
-              <Card title="Request a staff account">
+              <Card title={t("Request a staff account")}>
                 <p className="admin-muted">
                   Submit an ADMIN or STATION_MANAGER account
                   for Super Admin review. No account is
@@ -2160,9 +2113,7 @@ function UsersPage() {
                   className="admin-form-grid"
                   onSubmit={submit}
                 >
-                  <label>
-                    Full name
-                    <input
+                  <label>{t("Full name")}<input
                       name="fullName"
                       autoComplete="name"
                       maxLength={120}
@@ -2171,9 +2122,7 @@ function UsersPage() {
                       onChange={change}
                     />
                   </label>
-                  <label>
-                    Email address
-                    <input
+                  <label>{t("Email address")}<input
                       name="email"
                       type="email"
                       autoComplete="email"
@@ -2194,37 +2143,33 @@ function UsersPage() {
                       onChange={change}
                     />
                   </label>
-                  <label>
-                    Requested role
-                    <select
+                  <label>{t("Requested role")}<select
                       name="role"
                       value={values.role}
                       onChange={change}
                     >
-                      <option value="ADMIN">Admin</option>
-                      <option value="STATION_MANAGER">
-                        Station manager
-                      </option>
+                      <option value="ADMIN">{t("Admin")}</option>
+                      <option value="STATION_MANAGER">{t("Station manager")}</option>
                     </select>
                   </label>
                   <button type="submit" disabled={saving}>
                     {saving
-                      ? "Sending…"
-                      : "Send for approval"}
+                      ? t("Sending…")
+                      : t("Send for approval")}
                   </button>
                 </form>
               </Card>
             )}
-            <Card title="Staff account requests">
+            <Card title={t("Staff account requests")}>
               <p className="admin-muted">
                 {loading
-                  ? "Loading requests…"
+                  ? t("Loading requests…")
                   : canApprove
-                    ? "All requests are shown. You can approve or reject pending requests."
-                    : "Showing requests submitted from your account. The Super Admin makes the final decision."}
+                    ? t("All requests are shown. You can approve or reject pending requests.")
+                    : t("Showing requests submitted from your account. The Super Admin makes the final decision.")}
               </p>
               {loading ? (
-                <Notice>Loading requests…</Notice>
+                <Notice>{t("Loading requests…")}</Notice>
               ) : error ? (
                 <Notice error>{error}</Notice>
               ) : (
@@ -2233,7 +2178,7 @@ function UsersPage() {
                   columns={[
                     {
                       key: "fullName",
-                      label: "Requested account",
+                      label: t("Requested account"),
                       render: (row) => (
                         <>
                           <strong>{row.fullName}</strong>
@@ -2252,22 +2197,22 @@ function UsersPage() {
                     },
                     {
                       key: "requestedRole",
-                      label: "Role",
+                      label: t("Role"),
                       render: (row) =>
                         row.requestedRole ===
                         "STATION_MANAGER"
-                          ? "Station manager"
+                          ? t("Station manager")
                           : row.requestedRole === "ADMIN"
-                            ? "Admin"
+                            ? t("Admin")
                             : row.requestedRole,
                     },
                     {
                       key: "requestedBy",
-                      label: "Requested by",
+                      label: t("Requested by"),
                     },
                     {
                       key: "status",
-                      label: "Status",
+                      label: t("Status"),
                       render: (row) => (
                         <>
                           {row.status}
@@ -2279,7 +2224,7 @@ function UsersPage() {
                     },
                     {
                       key: "actions",
-                      label: "Review",
+                      label: t("Review"),
                       render: (row) =>
                         canApprove &&
                         row.status === "PENDING" ? (
@@ -2293,9 +2238,7 @@ function UsersPage() {
                                   action: "approve",
                                 })
                               }
-                            >
-                              Approve
-                            </button>
+                            >{t("Approve")}</button>
                             <button
                               type="button"
                               className="danger"
@@ -2306,12 +2249,10 @@ function UsersPage() {
                                   action: "reject",
                                 })
                               }
-                            >
-                              Reject
-                            </button>
+                            >{t("Reject")}</button>
                           </div>
                         ) : row.createdUserId ? (
-                          "Account created"
+                          t("Account created")
                         ) : (
                           "—"
                         ),
@@ -2320,9 +2261,9 @@ function UsersPage() {
                 />
               )}
             </Card>
-            <Card title="Current staff">
+            <Card title={t("Current staff")}>
               {loading ? (
-                <Notice>Loading staff…</Notice>
+                <Notice>{t("Loading staff…")}</Notice>
               ) : (
                 <Table
                   rows={staff}
@@ -2330,7 +2271,7 @@ function UsersPage() {
                   columns={[
                     {
                       key: "fullName",
-                      label: "Staff member",
+                      label: t("Staff member"),
                       render: (row) => (
                         <>
                           <strong>{row.fullName}</strong>
@@ -2338,11 +2279,11 @@ function UsersPage() {
                         </>
                       ),
                     },
-                    { key: "role", label: "Role" },
-                    { key: "phone", label: "Phone" },
+                    { key: "role", label: t("Role") },
+                    { key: "phone", label: t("Phone") },
                     {
                       key: "actions",
-                      label: "Actions",
+                      label: t("Actions"),
                       render: (row) =>
                         canApprove && row.role !== "SUPER_ADMIN" ? (
                           <div className="admin-row-actions">
@@ -2351,12 +2292,10 @@ function UsersPage() {
                               className="danger"
                               disabled={saving}
                               onClick={() => setRemoveTarget(row)}
-                            >
-                              Remove access
-                            </button>
+                            >{t("Remove access")}</button>
                           </div>
                         ) : row.role === "SUPER_ADMIN" ? (
-                          "Protected"
+                          t("Protected")
                         ) : (
                           "—"
                         ),
@@ -2372,8 +2311,8 @@ function UsersPage() {
           open={Boolean(decisionTarget)}
           title={
             decisionTarget?.action === "approve"
-              ? "Approve staff account"
-              : "Reject staff request"
+              ? t("Approve staff account")
+              : t("Reject staff request")
           }
           message={
             decisionTarget?.action === "approve"
@@ -2382,14 +2321,14 @@ function UsersPage() {
           }
           promptLabel={
             decisionTarget?.action === "reject"
-              ? "Optional reason for rejection"
+              ? t("Optional reason for rejection")
               : ""
           }
           danger={decisionTarget?.action === "reject"}
           confirmLabel={
             decisionTarget?.action === "approve"
-              ? "Approve"
-              : "Reject"
+              ? t("Approve")
+              : t("Reject")
           }
           busy={saving}
           onConfirm={confirmDecide}
@@ -2399,7 +2338,7 @@ function UsersPage() {
         />
         <ConfirmDialog
           open={Boolean(removeTarget)}
-          title="Remove staff account"
+          title={t("Remove staff account")}
           message={`Remove staff access for ${removeTarget?.fullName || "this account"}? Their account will be suspended, sign-in tokens revoked, and personal details anonymized. Operational history will remain for audit and database integrity.`}
           danger
           confirmLabel="Remove access"
@@ -2413,6 +2352,7 @@ function UsersPage() {
 }
 
 function StationManagementPage() {
+  const { t } = useI18n();
   const { data, loading, error, forbidden, refresh } =
     useAdminData(async () => {
       const [stations, returns] = await Promise.all([
@@ -2510,7 +2450,7 @@ function StationManagementPage() {
       setDialog(null);
       setNotice({
         type: "success",
-        text: "Station saved.",
+        text: t("Station saved."),
       });
       await refresh();
     } catch (cause) {
@@ -2530,7 +2470,7 @@ function StationManagementPage() {
     ) {
       setNotice({
         type: "error",
-        text: "Enter a whole number from 1 to 50.",
+        text: t("Enter a whole number from 1 to 50."),
       });
       setAddBanksStation(null);
       return;
@@ -2558,7 +2498,7 @@ function StationManagementPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Control center"
-          title="Station management"
+          title={t("Station management")}
           description="Manage station details and docking capacity across the network."
           actions={
             !forbidden && (
@@ -2595,25 +2535,23 @@ function StationManagementPage() {
                 </article>
               ))}
             </div>
-            <Card title="Station inventory">
+            <Card title={t("Station inventory")}>
               <div
                 className="admin-filter"
                 style={{ marginBottom: "14px" }}
               >
-                <label>
-                  Search stations
-                  <input
+                <label>{t("Search stations")}<input
                     type="search"
                     value={search}
                     onChange={(event) =>
                       setSearch(event.target.value)
                     }
-                    placeholder="Search stations…"
+                    placeholder={t("Search stations…")}
                   />
                 </label>
               </div>
               {loading ? (
-                <Notice>Loading station records…</Notice>
+                <Notice>{t("Loading station records…")}</Notice>
               ) : (
                 !error && (
                   <Table
@@ -2621,7 +2559,7 @@ function StationManagementPage() {
                     columns={[
                       {
                         key: "name",
-                        label: "Station",
+                        label: t("Station"),
                         render: (station) => (
                           <>
                             <strong>{station.name}</strong>
@@ -2629,7 +2567,7 @@ function StationManagementPage() {
                           </>
                         ),
                       },
-                      { key: "address", label: "Area" },
+                      { key: "address", label: t("Area") },
                       {
                         key: "availableCount",
                         label: "Available / Total",
@@ -2638,24 +2576,22 @@ function StationManagementPage() {
                       },
                       {
                         key: "status",
-                        label: "Status",
+                        label: t("Status"),
                         render: (station) =>
                           station.status === "ACTIVE"
-                            ? "Open"
-                            : "Closed",
+                            ? t("Open")
+                            : t("Closed"),
                       },
                       {
                         key: "actions",
-                        label: "Actions",
+                        label: t("Actions"),
                         render: (station) => (
                           <div className="admin-row-actions">
                             <button
                               type="button"
                               className="secondary"
                               onClick={() => open(station)}
-                            >
-                              Edit
-                            </button>
+                            >{t("Edit")}</button>
                             <button
                               type="button"
                               onClick={() =>
@@ -2677,7 +2613,7 @@ function StationManagementPage() {
 
         <Modal
           open={dialogOpen}
-          title={dialog ? "Edit station" : "Add station"}
+          title={dialog ? t("Edit station") : t("Add station")}
           onClose={() => {
             setDialogOpen(false);
             setDialog(null);
@@ -2686,17 +2622,17 @@ function StationManagementPage() {
         >
           <form className="admin-form-grid" onSubmit={save}>
             {[
-              ["name", "Station name", "text"],
-              ["address", "Address", "text"],
-              ["city", "City", "text"],
-              ["latitude", "Latitude", "number"],
-              ["longitude", "Longitude", "number"],
+              ["name", t("Station name"), "text"],
+              ["address", t("Address"), "text"],
+              ["city", t("City"), "text"],
+              ["latitude", t("Latitude"), "number"],
+              ["longitude", t("Longitude"), "number"],
               [
                 "totalCapacity",
                 "Capacity (docking slots)",
                 "number",
               ],
-              ["openingHours", "Opening hours", "text"],
+              ["openingHours", t("Opening hours"), "text"],
             ].map(([key, label, type]) => (
               <label key={key}>
                 {label}
@@ -2740,9 +2676,7 @@ function StationManagementPage() {
             ))}
             <Suspense
               fallback={
-                <p className="admin-muted wide" role="status">
-                  Loading station map…
-                </p>
+                <p className="admin-muted wide" role="status">{t("Loading station map…")}</p>
               }
             >
               <StationPickerMap
@@ -2757,9 +2691,7 @@ function StationManagementPage() {
                 }
               />
             </Suspense>
-            <label>
-              Contact phone
-              <input
+            <label>{t("Contact phone")}<input
                 name="contactPhone"
                 type="tel"
                 value={form.contactPhone || ""}
@@ -2772,9 +2704,7 @@ function StationManagementPage() {
                 placeholder="+20 10 0000 0000"
               />
             </label>
-            <label className="wide">
-              Description
-              <input
+            <label className="wide">{t("Description")}<input
                 name="description"
                 type="text"
                 value={form.description || ""}
@@ -2784,12 +2714,10 @@ function StationManagementPage() {
                     description: event.target.value,
                   }))
                 }
-                placeholder="Optional notes about access or landmarks"
+                placeholder={t("Optional notes about access or landmarks")}
               />
             </label>
-            <label>
-              Status
-              <select
+            <label>{t("Status")}<select
                 name="status"
                 value={form.status}
                 onChange={(event) =>
@@ -2799,8 +2727,8 @@ function StationManagementPage() {
                   }))
                 }
               >
-                <option value="ACTIVE">Open</option>
-                <option value="INACTIVE">Closed</option>
+                <option value="ACTIVE">{t("Open")}</option>
+                <option value="INACTIVE">{t("Closed")}</option>
               </select>
             </label>
             <div
@@ -2814,11 +2742,9 @@ function StationManagementPage() {
                   setDialogOpen(false);
                   setDialog(null);
                 }}
-              >
-                Cancel
-              </button>
+              >{t("Cancel")}</button>
               <button type="submit" disabled={saving}>
-                {saving ? "Saving…" : "Save station"}
+                {saving ? t("Saving…") : t("Save station")}
               </button>
             </div>
           </form>
@@ -2844,6 +2770,7 @@ function StationManagementPage() {
 }
 
 function AdminMapPage() {
+  const { t } = useI18n();
   const { data, loading, error, forbidden } = useAdminData(
     () => api.admin.stations(),
     [],
@@ -2853,7 +2780,7 @@ function AdminMapPage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Operations"
-          title="Stations map"
+          title={t("Stations map")}
           description="Live map of all stations, their exact locations, and PowerBank availability."
           actions={
             <Link
@@ -2867,13 +2794,13 @@ function AdminMapPage() {
         {forbidden ? (
           <ForbiddenNotice />
         ) : (
-          <Card title="Network map">
+          <Card title={t("Network map")}>
             {error && <Notice error>{error}</Notice>}
             {loading ? (
-              <Notice>Loading stations map…</Notice>
+              <Notice>{t("Loading stations map…")}</Notice>
             ) : (
               <Suspense
-                fallback={<Notice>Loading station map…</Notice>}
+                fallback={<Notice>{t("Loading station map…")}</Notice>}
               >
                 <AdminNetworkMap stations={rowsOf(data)} />
               </Suspense>
@@ -2886,9 +2813,10 @@ function AdminMapPage() {
 }
 
 function AdminProfilePage() {
+  const { t } = useI18n();
   const { profile, theme, toggleTheme, logout } = useApp();
   const navigate = useNavigate();
-  const fullName = profile?.fullName || "Staff member";
+  const fullName = profile?.fullName || t("Staff member");
   const initialsText =
     fullName
       .split(/\s+/)
@@ -2902,10 +2830,10 @@ function AdminProfilePage() {
       <main id="main-content" className="admin-content">
         <PageTitle
           eyebrow="Account"
-          title="Admin profile"
+          title={t("Admin profile")}
           description="Your staff account details, permissions, and console preferences."
         />
-        <Card title="Staff identity">
+        <Card title={t("Staff identity")}>
           <div
             style={{
               display: "flex",
@@ -2947,30 +2875,22 @@ function AdminProfilePage() {
             </div>
           </div>
           <div className="admin-form-grid">
-            <label>
-              Full name
-              <input
+            <label>{t("Full name")}<input
                 value={profile?.fullName || "—"}
                 readOnly
               />
             </label>
-            <label>
-              Email
-              <input
+            <label>{t("Email")}<input
                 value={profile?.email || "—"}
                 readOnly
               />
             </label>
-            <label>
-              Role
-              <input
+            <label>{t("Role")}<input
                 value={profile?.role || "STAFF"}
                 readOnly
               />
             </label>
-            <label>
-              Phone
-              <input
+            <label>{t("Phone")}<input
                 value={profile?.phone || "—"}
                 readOnly
               />
@@ -2991,15 +2911,11 @@ function AdminProfilePage() {
             <Link
               className="admin-btn admin-btn--secondary"
               to="/pages/admin/admin-users.html"
-            >
-              Users &amp; access
-            </Link>
+            >{t("Users & access")}</Link>
             <Link
               className="admin-btn admin-btn--secondary"
               to="/pages/admin/admin-settings.html"
-            >
-              Settings
-            </Link>
+            >{t("Settings")}</Link>
             <button
               type="button"
               className="admin-btn danger"
@@ -3007,9 +2923,7 @@ function AdminProfilePage() {
                 await logout();
                 navigate("/pages/admin/admin-login.html");
               }}
-            >
-              Sign out
-            </button>
+            >{t("Sign out")}</button>
           </div>
         </Card>
       </main>
