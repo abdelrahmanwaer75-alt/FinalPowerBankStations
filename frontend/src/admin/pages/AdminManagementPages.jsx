@@ -342,7 +342,9 @@ function Table({ columns, rows }) {
                   <div className="admin-table-value">
                     {c.render
                       ? c.render(row, i)
-                      : String(row[c.key] ?? "—")}
+                      : c.key === "status"
+                        ? t(String(row[c.key] ?? "—"))
+                        : String(row[c.key] ?? "—")}
                   </div>
                 </td>
               ))}
