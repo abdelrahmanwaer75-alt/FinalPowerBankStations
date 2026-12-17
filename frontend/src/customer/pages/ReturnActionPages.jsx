@@ -621,7 +621,7 @@ export function ReturnPhotosPage() {
                   [t("Returned"), dateTime(record.returnedAt)],
                   [
                     t("Photos already saved"),
-                    `${record.images?.length || 0} / 6`,
+                    `\u2066${record.images?.length || 0} / 6\u2069`,
                   ],
                 ].map(([label, value]) => (
                   <li key={label}>

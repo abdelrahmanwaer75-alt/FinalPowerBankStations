@@ -463,7 +463,18 @@ button.btn-danger[disabled] {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+.history-state-cell .btn-secondary,
+.history-state-cell .history-badge {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .history-state-cell {
+    flex-wrap: wrap;
+  }
 }
 
 .history-state-cell .history-row-action {

@@ -1114,7 +1114,7 @@ export function RentalsPage() {
               className="history-metric-icon"
               aria-hidden="true"
             >
-              {t("LIVE")}
+              {t("نشط")}
             </span>
             <span className="label">{t("Active rentals")}</span>
             <strong id="rental-active-count">
@@ -1128,7 +1128,7 @@ export function RentalsPage() {
               className="history-metric-icon history-metric-icon--green"
               aria-hidden="true"
             >
-              OK
+              {t("تم")}
             </span>
             <span className="label">{t("Completed rentals")}</span>
             <strong id="rental-completed-count">
@@ -1142,7 +1142,7 @@ export function RentalsPage() {
               className="history-metric-icon"
               aria-hidden="true"
             >
-              {t("EGP")}
+              {t("ج.م")}
             </span>
             <span className="label">{t("Total spending")}</span>
             <strong id="rental-total-spending">
@@ -1164,7 +1164,7 @@ export function RentalsPage() {
               className="history-metric-icon history-metric-icon--green"
               aria-hidden="true"
             >
-              ON
+              {t("نشط")}
             </span>
             <span className="label">{t("Account status")}</span>
             <strong id="rental-account-status">{t("Signed in")}</strong>
