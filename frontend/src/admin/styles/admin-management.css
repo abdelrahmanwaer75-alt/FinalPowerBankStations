@@ -347,7 +347,9 @@
 .admin-data-table td {
   font-size: 13.5px;
   color: var(--color-ink);
-  overflow-wrap: anywhere;
+  /* "anywhere" let the browser squeeze a column below a single word, so short values like
+     "Success" broke in half. break-word keeps words whole and widens the column instead. */
+  overflow-wrap: break-word;
   font-variant-numeric: tabular-nums;
 }
 
@@ -357,7 +359,7 @@
 
 .admin-table-value {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .admin-station-picker-map,
