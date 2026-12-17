@@ -54,4 +54,11 @@ public class AdminOperationsController {
     java.util.List<com.powerbank.dto.StaffOption> staff(Authentication auth) {
         access.requireStaff(CurrentUser.id(auth)); return staff.list();
     }
+    @DeleteMapping("/staff/{id}")
+    org.springframework.http.ResponseEntity<Void> removeStaff(Authentication auth, @PathVariable long id) {
+        long actor = CurrentUser.id(auth);
+        access.requireSuperAdmin(actor);
+        staff.remove(actor, id);
+        return org.springframework.http.ResponseEntity.noContent().build();
+    }
 }

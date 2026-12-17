@@ -1,7 +1,10 @@
 package com.powerbank.admin;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
@@ -9,7 +12,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.powerbank.dto.AdminReturnRow;
+import com.powerbank.dto.ImageResponse;
 import com.powerbank.entity.ImageOwnerType;
+import com.powerbank.entity.InspectionImage;
 import com.powerbank.entity.ManualReview;
 import com.powerbank.entity.PowerBank;
 import com.powerbank.entity.PowerBankStatus;
@@ -49,7 +54,20 @@ public class ReturnReviewService {
 
     @Transactional(readOnly = true)
     public List<AdminReturnRow> queue(ReturnStatus status) {
-        return returns.findByStatusOrderByReturnedAtAsc(status).stream().map(this::row).toList();
+        List<RentalReturn> queue = returns.findByStatusOrderByReturnedAtAsc(status);
+        if (queue.isEmpty()) return List.of();
+
+        List<Long> returnIds = queue.stream().map(RentalReturn::getId).toList();
+        Map<Long, List<ImageResponse>> imagesByReturn = new HashMap<>();
+        for (InspectionImage image : images.findByOwnerTypeAndOwnerIdInOrderByOwnerIdAscIdAsc(
+                ImageOwnerType.RETURN, returnIds)) {
+            imagesByReturn.computeIfAbsent(image.getOwnerId(), ignored -> new ArrayList<>())
+                    .add(new ImageResponse(image.getId(), image.getOriginalName(),
+                            image.getMimeType(), image.getFileSize()));
+        }
+        return queue.stream()
+                .map(ret -> row(ret, imagesByReturn.getOrDefault(ret.getId(), List.of())))
+                .toList();
     }
 
     public void approve(long reviewerId, long returnId, String notes) {
@@ -95,16 +113,12 @@ public class ReturnReviewService {
         }
     }
 
-    private AdminReturnRow row(RentalReturn r) {
+    private AdminReturnRow row(RentalReturn r, List<ImageResponse> returnImages) {
         return new AdminReturnRow(
                 r.getId(), r.getReference(), r.getStatus().name(), r.getRental().getId(),
                 r.getRental().getPowerBank().getSerialNumber(), r.getReturnStation().getName(),
                 r.getReturnedAt(), r.getFinalDurationMinutes(),
                 r.getFinalCost() == null ? null : r.getFinalCost().toPlainString(),
-                (int) images.countByOwnerTypeAndOwnerId(ImageOwnerType.RETURN, r.getId()),
-                images.findByOwnerTypeAndOwnerIdOrderByIdAsc(ImageOwnerType.RETURN, r.getId()).stream()
-                        .map(image -> new com.powerbank.dto.ImageResponse(image.getId(), image.getOriginalName(),
-                                image.getMimeType(), image.getFileSize()))
-                        .toList());
+                returnImages.size(), returnImages);
     }
 }

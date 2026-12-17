@@ -48,18 +48,18 @@ export default function StationDetailsPage() {
       return;
     }
     try {
-      const [s, a, p] = await Promise.all([
+      const [s, a, p, entries] = await Promise.all([
         api.stations.get(stationId),
         api.stations.availability(stationId),
         api.pricing.active().catch(() => null),
+        api.hasToken()
+          ? api.waitlist.mine().catch(() => [])
+          : Promise.resolve([]),
       ]);
       setStation(s);
       setAvailability(a);
       setPricing(p);
       if (api.hasToken()) {
-        const entries = await api.waitlist
-          .mine()
-          .catch(() => []);
         setEntry(
           (Array.isArray(entries) ? entries : []).find(
             (item) => Number(item.stationId) === stationId,

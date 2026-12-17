@@ -20,30 +20,70 @@ import HomePage from "./customer/pages/HomePage.jsx";
 const MapPage = lazy(
   () => import("./customer/pages/MapPage.jsx"),
 );
-import ActiveRentalPage from "./customer/pages/ActiveRentalPage.jsx";
-import RoutePage from "./customer/pages/RoutePage.jsx";
-import StationDetailsPage from "./customer/pages/StationDetailsPage.jsx";
-import {
-  AuthPage,
-  RentalsPage,
-} from "./customer/pages/AuthPages.jsx";
-import {
-  ForgotPasswordPage,
-  ResetPasswordPage,
-  VerifyPage,
-} from "./customer/pages/AuthFlowPages.jsx";
-import {
-  DashboardPage,
-  ProfilePage,
-} from "./customer/pages/CustomerAccountPages.jsx";
-import {
-  ReturnPage,
-  ReturnPhotosPage,
-} from "./customer/pages/ReturnActionPages.jsx";
-import {
-  ReturnConfirmationPage,
-  ReturnInspectionPage,
-} from "./customer/pages/ReturnPages.jsx";
+const ActiveRentalPage = lazy(
+  () => import("./customer/pages/ActiveRentalPage.jsx"),
+);
+const RoutePage = lazy(
+  () => import("./customer/pages/RoutePage.jsx"),
+);
+const StationDetailsPage = lazy(
+  () => import("./customer/pages/StationDetailsPage.jsx"),
+);
+const AuthPage = lazy(() =>
+  import("./customer/pages/AuthPages.jsx").then((module) => ({
+    default: module.AuthPage,
+  })),
+);
+const RentalsPage = lazy(() =>
+  import("./customer/pages/AuthPages.jsx").then((module) => ({
+    default: module.RentalsPage,
+  })),
+);
+const ForgotPasswordPage = lazy(() =>
+  import("./customer/pages/AuthFlowPages.jsx").then((module) => ({
+    default: module.ForgotPasswordPage,
+  })),
+);
+const ResetPasswordPage = lazy(() =>
+  import("./customer/pages/AuthFlowPages.jsx").then((module) => ({
+    default: module.ResetPasswordPage,
+  })),
+);
+const VerifyPage = lazy(() =>
+  import("./customer/pages/AuthFlowPages.jsx").then((module) => ({
+    default: module.VerifyPage,
+  })),
+);
+const DashboardPage = lazy(() =>
+  import("./customer/pages/CustomerAccountPages.jsx").then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import("./customer/pages/CustomerAccountPages.jsx").then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
+const ReturnPage = lazy(() =>
+  import("./customer/pages/ReturnActionPages.jsx").then((module) => ({
+    default: module.ReturnPage,
+  })),
+);
+const ReturnPhotosPage = lazy(() =>
+  import("./customer/pages/ReturnActionPages.jsx").then((module) => ({
+    default: module.ReturnPhotosPage,
+  })),
+);
+const ReturnConfirmationPage = lazy(() =>
+  import("./customer/pages/ReturnPages.jsx").then((module) => ({
+    default: module.ReturnConfirmationPage,
+  })),
+);
+const ReturnInspectionPage = lazy(() =>
+  import("./customer/pages/ReturnPages.jsx").then((module) => ({
+    default: module.ReturnInspectionPage,
+  })),
+);
 import "./customer/styles/details.css";
 
 const AdminManagementPage = lazy(
@@ -563,7 +603,15 @@ export default function App() {
 
       {isAdminLoginRoute ? (
         <PageErrorBoundary>
-          <AuthPage />
+          <Suspense
+            fallback={
+              <main className="details-main" role="status">
+                <div className="card">Loading sign in…</div>
+              </main>
+            }
+          >
+            <AuthPage />
+          </Suspense>
         </PageErrorBoundary>
       ) : customerMeta ? (
         <Suspense

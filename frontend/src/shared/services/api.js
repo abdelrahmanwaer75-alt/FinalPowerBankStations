@@ -256,6 +256,7 @@ export const api = {
     stations: (opts) => get("/admin/stations", opts),
     powerBanks: (opts) => get("/admin/powerbanks", opts),
     staff: (opts) => get("/admin/staff", opts),
+    removeStaff: (id) => request(`/admin/staff/${id}`, { method: "DELETE" }),
     createStation: (body) => post("/admin/stations", body),
     updateStation: (id, body) =>
       put(`/admin/stations/${id}`, body),

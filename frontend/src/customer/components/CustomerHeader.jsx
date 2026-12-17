@@ -260,6 +260,8 @@ export default function CustomerHeader({ pathname }) {
 
         <Link
           to="/pages/admin/admin-login.html"
+          target="_blank"
+          rel="noopener noreferrer"
           className="customer-admin-signin-link"
           aria-label="Admin sign in"
           title="Admin sign in"

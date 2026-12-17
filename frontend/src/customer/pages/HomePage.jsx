@@ -140,14 +140,22 @@ export default function HomePage() {
             className="home-hero-art"
             aria-label="PowerBank charging station overview"
           >
-            <img
-              className="home-hero-image"
-              src="/images/home-hero.png"
-              alt="A smartphone and PowerBank surrounded by charging indicator lights"
-              width="1536"
-              height="1024"
-              fetchPriority="high"
-            />
+            <picture>
+              <source
+                type="image/webp"
+                srcSet="/images/home-hero-480.webp 480w, /images/home-hero-960.webp 960w, /images/home-hero-1536.webp 1536w"
+                sizes="(max-width: 900px) 100vw, 45vw"
+              />
+              <img
+                className="home-hero-image"
+                src="/images/home-hero.png"
+                alt="A smartphone and PowerBank surrounded by charging indicator lights"
+                width="1536"
+                height="1024"
+                decoding="async"
+                fetchPriority="high"
+              />
+            </picture>
             <div
               className="home-art-overlay"
               aria-hidden="true"

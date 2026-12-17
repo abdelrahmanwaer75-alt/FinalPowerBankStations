@@ -1,12 +1,12 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
 import "../styles/admin-shell.css";
 import "../styles/admin-management.css";
 import { api } from "../../shared/services/api.js";
@@ -21,6 +21,13 @@ import {
   MoonIcon,
   SunIcon,
 } from "../../shared/components/Icons.jsx";
+
+const StationPickerMap = lazy(
+  () => import("../components/StationPickerMap.jsx"),
+);
+const AdminNetworkMap = lazy(
+  () => import("../components/AdminNetworkMap.jsx"),
+);
 
 const links = [
   { slug: "admin-dashboard", label: "Dashboard" },
@@ -248,9 +255,14 @@ function Table({ columns, rows }) {
             <tr key={row.id ?? i}>
               {columns.map((c) => (
                 <td key={c.key}>
-                  {c.render
-                    ? c.render(row, i)
-                    : String(row[c.key] ?? "—")}
+                  <span className="admin-table-label" aria-hidden="true">
+                    {c.label}
+                  </span>
+                  <div className="admin-table-value">
+                    {c.render
+                      ? c.render(row, i)
+                      : String(row[c.key] ?? "—")}
+                  </div>
                 </td>
               ))}
             </tr>
@@ -2040,6 +2052,7 @@ function UsersPage() {
   const [notice, setNotice] = useState(null);
   const [decisionTarget, setDecisionTarget] =
     useState(null);
+  const [removeTarget, setRemoveTarget] = useState(null);
 
   const requests = rowsOf(data?.requests);
   const staff = rowsOf(data?.staff);
@@ -2102,6 +2115,26 @@ function UsersPage() {
     } catch (cause) {
       setNotice({ type: "error", text: cause.message });
       setDecisionTarget(null);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function confirmRemoveStaff() {
+    if (!removeTarget) return;
+    setSaving(true);
+    setNotice(null);
+    try {
+      await api.admin.removeStaff(removeTarget.id);
+      setRemoveTarget(null);
+      setNotice({
+        type: "success",
+        text: "Staff access removed. Personal account details were anonymized; operational history was preserved.",
+      });
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+      setRemoveTarget(null);
     } finally {
       setSaving(false);
     }
@@ -2315,6 +2348,27 @@ function UsersPage() {
                     },
                     { key: "role", label: "Role" },
                     { key: "phone", label: "Phone" },
+                    {
+                      key: "actions",
+                      label: "Actions",
+                      render: (row) =>
+                        canApprove && row.role !== "SUPER_ADMIN" ? (
+                          <div className="admin-row-actions">
+                            <button
+                              type="button"
+                              className="danger"
+                              disabled={saving}
+                              onClick={() => setRemoveTarget(row)}
+                            >
+                              Remove access
+                            </button>
+                          </div>
+                        ) : row.role === "SUPER_ADMIN" ? (
+                          "Protected"
+                        ) : (
+                          "—"
+                        ),
+                    },
                   ]}
                 />
               )}
@@ -2350,6 +2404,16 @@ function UsersPage() {
           onCancel={() =>
             !saving && setDecisionTarget(null)
           }
+        />
+        <ConfirmDialog
+          open={Boolean(removeTarget)}
+          title="Remove staff account"
+          message={`Remove staff access for ${removeTarget?.fullName || "this account"}? Their account will be suspended, sign-in tokens revoked, and personal details anonymized. Operational history will remain for audit and database integrity.`}
+          danger
+          confirmLabel="Remove access"
+          busy={saving}
+          onConfirm={confirmRemoveStaff}
+          onCancel={() => !saving && setRemoveTarget(null)}
         />
       </main>
     </Shell>
@@ -2682,17 +2746,25 @@ function StationManagementPage() {
                 />
               </label>
             ))}
-            <StationPickerMap
-              latitude={form.latitude}
-              longitude={form.longitude}
-              onPick={(lat, lng) =>
-                setForm((current) => ({
-                  ...current,
-                  latitude: String(lat),
-                  longitude: String(lng),
-                }))
+            <Suspense
+              fallback={
+                <p className="admin-muted wide" role="status">
+                  Loading station map…
+                </p>
               }
-            />
+            >
+              <StationPickerMap
+                latitude={form.latitude}
+                longitude={form.longitude}
+                onPick={(lat, lng) =>
+                  setForm((current) => ({
+                    ...current,
+                    latitude: String(lat),
+                    longitude: String(lng),
+                  }))
+                }
+              />
+            </Suspense>
             <label>
               Contact phone
               <input
@@ -2779,149 +2851,11 @@ function StationManagementPage() {
   );
 }
 
-function StationPickerMap({ latitude, longitude, onPick }) {
-  const containerRef = useRef(null);
-  const mapRef = useRef(null);
-  const markerRef = useRef(null);
-
-  useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const lat = Number(latitude) || 30.0444;
-    const lng = Number(longitude) || 31.2357;
-    const map = L.map(containerRef.current).setView(
-      [lat, lng],
-      13,
-    );
-    L.tileLayer(
-      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {
-        attribution: "&copy; OpenStreetMap",
-      },
-    ).addTo(map);
-    const marker = L.circleMarker([lat, lng], {
-      radius: 8,
-      color: "#2563eb",
-      fillColor: "#3b82f6",
-      fillOpacity: 0.9,
-    }).addTo(map);
-    map.on("click", (e) => {
-      const nextLat = Number(e.latlng.lat.toFixed(6));
-      const nextLng = Number(e.latlng.lng.toFixed(6));
-      marker.setLatLng([nextLat, nextLng]);
-      onPick(nextLat, nextLng);
-    });
-    mapRef.current = map;
-    markerRef.current = marker;
-    setTimeout(() => map.invalidateSize(), 150);
-    return () => {
-      map.remove();
-      mapRef.current = null;
-      markerRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!mapRef.current || !markerRef.current) return;
-    const lat = Number(latitude);
-    const lng = Number(longitude);
-    if (
-      Number.isFinite(lat) &&
-      Number.isFinite(lng) &&
-      lat !== 0 &&
-      lng !== 0
-    ) {
-      markerRef.current.setLatLng([lat, lng]);
-    }
-  }, [latitude, longitude]);
-
-  return (
-    <div className="wide">
-      <span
-        className="admin-muted"
-        style={{ display: "block", marginBottom: "6px" }}
-      >
-        Click on the map to set station location
-        automatically
-      </span>
-      <div
-        ref={containerRef}
-        style={{
-          height: "220px",
-          borderRadius: "10px",
-          overflow: "hidden",
-          border: "1px solid var(--border)",
-        }}
-      />
-    </div>
-  );
-}
-
 function AdminMapPage() {
   const { data, loading, error, forbidden } = useAdminData(
     () => api.admin.stations(),
     [],
   );
-  const containerRef = useRef(null);
-  const mapRef = useRef(null);
-
-  useEffect(() => {
-    if (!containerRef.current || mapRef.current || !data)
-      return;
-    const stations = rowsOf(data);
-    const first = stations[0];
-    const center = first
-      ? [first.latitude, first.longitude]
-      : [30.0444, 31.2357];
-    const map = L.map(containerRef.current).setView(
-      center,
-      12,
-    );
-    L.tileLayer(
-      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {
-        attribution: "&copy; OpenStreetMap",
-      },
-    ).addTo(map);
-
-    stations.forEach((s) => {
-      const color =
-        s.status === "ACTIVE" ? "#16a34a" : "#dc2626";
-      const marker = L.circleMarker(
-        [s.latitude, s.longitude],
-        {
-          radius: 9,
-          color,
-          fillColor: color,
-          fillOpacity: 0.85,
-        },
-      ).addTo(map);
-      marker.bindPopup(
-        `<div style="min-width:210px;line-height:1.45">` +
-          `<strong style="font-size:14px">${s.name}</strong><br/>` +
-          `<span style="opacity:.8">${s.address || "—"}, ${s.city || "—"}</span><hr style="margin:6px 0;opacity:.2"/>` +
-          `<b>Status:</b> ${s.status === "ACTIVE" ? "Open" : "Closed"}<br/>` +
-          `<b>PowerBanks:</b> ${s.availableCount ?? 0} available / ${s.totalCapacity ?? 0} total<br/>` +
-          `<b>Free slots:</b> ${Math.max(0, Number(s.totalCapacity || 0) - Number(s.availableCount || 0))}<br/>` +
-          `<b>Hours:</b> ${s.openingHours || "24/7"}<br/>` +
-          (s.contactPhone
-            ? `<b>Phone:</b> ${s.contactPhone}<br/>`
-            : "") +
-          (s.description
-            ? `<b>Notes:</b> ${s.description}<br/>`
-            : "") +
-          `<small style="opacity:.7">(${Number(s.latitude).toFixed(4)}, ${Number(s.longitude).toFixed(4)})</small>` +
-          `</div>`,
-      );
-    });
-
-    mapRef.current = map;
-    setTimeout(() => map.invalidateSize(), 150);
-    return () => {
-      map.remove();
-      mapRef.current = null;
-    };
-  }, [data]);
-
   return (
     <Shell kind="admin-map">
       <main id="main-content" className="admin-content">
@@ -2946,15 +2880,11 @@ function AdminMapPage() {
             {loading ? (
               <Notice>Loading stations map…</Notice>
             ) : (
-              <div
-                ref={containerRef}
-                style={{
-                  height: "520px",
-                  borderRadius: "12px",
-                  overflow: "hidden",
-                  border: "1px solid var(--border)",
-                }}
-              />
+              <Suspense
+                fallback={<Notice>Loading station map…</Notice>}
+              >
+                <AdminNetworkMap stations={rowsOf(data)} />
+              </Suspense>
             )}
           </Card>
         )}
