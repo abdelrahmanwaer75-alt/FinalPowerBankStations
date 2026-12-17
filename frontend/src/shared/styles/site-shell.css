@@ -877,6 +877,12 @@ body.map-page .map-canvas {
   .customer-menu-toggle {
     display: none;
   }
+
+  /* The top bar spans both grid columns so the rail and the page keep their
+     own row instead of the page collapsing into the rail's column. */
+  .customer-topbar {
+    grid-column: 1 / -1;
+  }
 }
 
 .customer-sidebar {
