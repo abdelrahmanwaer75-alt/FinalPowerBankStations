@@ -430,3 +430,45 @@ body.details-page {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* ------------------------------------------------------------------
+   Crack complaint form: the same field look as the sign-in pages, so a
+   customer who is not signed in still sees a finished page.
+   ------------------------------------------------------------------ */
+.complaint-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.complaint-form .field input,
+.complaint-form .field select,
+.complaint-form .field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-ink);
+  font: inherit;
+  line-height: 1.4;
+}
+
+.complaint-form .field input[type="file"] {
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.complaint-form .field textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.complaint-form .field input:focus,
+.complaint-form .field select:focus,
+.complaint-form .field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}

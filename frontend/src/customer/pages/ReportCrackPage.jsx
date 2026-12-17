@@ -293,7 +293,7 @@ export default function ReportCrackPage() {
           </>
         ) : null}
 
-        <form onSubmit={submit}>
+        <form className="complaint-form" onSubmit={submit}>
           <div className="field">
             <label htmlFor="crack-serial">{t("PowerBank serial number")}</label>
             <input
