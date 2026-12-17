@@ -52,10 +52,12 @@ export default function TargetPicker({
         ),
       );
       if (!stationMatches && !bankMatches.length) return;
+      // A station that matches the search shows all of its PowerBanks, so "central" still
+      // lists the units under Central Station instead of only the station row.
       result.push({
         key: `s${station.id}`,
         station,
-        banks: needle ? bankMatches : own,
+        banks: !needle || stationMatches ? own : bankMatches,
       });
     });
 
