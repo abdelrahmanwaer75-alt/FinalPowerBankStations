@@ -1247,7 +1247,7 @@ export function RentalsPage() {
                         </td>
                         <td data-label={t("Status / Action")}>
                           {isActive ? (
-                            <div>
+                            <div className="history-state-cell">
                               <span className="history-badge history-badge--active">
                                 {t("Active")}
                               </span>
@@ -1259,7 +1259,7 @@ export function RentalsPage() {
                               </div>
                             </div>
                           ) : (
-                            <div>
+                            <div className="history-state-cell">
                               <span className="history-badge history-badge--complete">
                                 {t("Completed")}
                               </span>
