@@ -505,3 +505,43 @@ body.admin-page {
     display: none;
   }
 }
+
+/* Full-screen photo view used by the maintenance and return photo grids. */
+.admin-photo-card img {
+  cursor: zoom-in;
+}
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(9, 14, 26, 0.88);
+  cursor: zoom-out;
+}
+
+.photo-lightbox img {
+  max-width: 96vw;
+  max-height: 92vh;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.photo-lightbox-close {
+  position: fixed;
+  top: 18px;
+  inset-inline-end: 22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.92);
+  color: #16223a;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}

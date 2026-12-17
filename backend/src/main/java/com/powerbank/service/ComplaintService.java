@@ -39,6 +39,7 @@ public class ComplaintService {
 
     private static final Logger log = LoggerFactory.getLogger(ComplaintService.class);
     static final long MAX_BYTES = 5L * 1024 * 1024;
+    static final int MAX_PHOTOS = 6;
     static final int MAX_PER_HOUR = 5;
     private static final long HOUR_MS = 60L * 60L * 1000L;
 
@@ -80,13 +81,26 @@ public class ComplaintService {
                        String note, String method, double crackPercent, int objectCount, long pixels) {}
 
     public ComplaintResponse create(String address, Long userId, Form form,
-                                    MultipartFile photo, MultipartFile overlay) {
+                                    List<MultipartFile> photos, List<MultipartFile> overlays) {
         checkRate(address);
-        if (photo == null || photo.isEmpty()) {
+        if (photos == null || photos.isEmpty() || photos.stream().allMatch(f -> f == null || f.isEmpty())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "PHOTO_REQUIRED", "A photo of the device is required.");
         }
-        byte[] photoBytes = read(photo);
-        byte[] overlayBytes = overlay == null || overlay.isEmpty() ? null : read(overlay);
+        if (photos.size() > MAX_PHOTOS) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "TOO_MANY_FILES",
+                    "A complaint can have at most " + MAX_PHOTOS + " photos.");
+        }
+        // Read every photo before writing anything, so a bad file leaves no partial upload.
+        List<byte[]> photoBytes = new ArrayList<>();
+        for (MultipartFile file : photos) {
+            if (file != null && !file.isEmpty()) photoBytes.add(read(file));
+        }
+        List<byte[]> overlayBytes = new ArrayList<>();
+        if (overlays != null) {
+            for (MultipartFile file : overlays) {
+                if (file != null && !file.isEmpty()) overlayBytes.add(read(file));
+            }
+        }
 
         Long powerBankId = null;
         Long stationId = form.stationId();
@@ -122,8 +136,12 @@ public class ComplaintService {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "COMPLAINT_FAILED", "The complaint could not be saved.");
         }
 
-        savePhoto(requestId, photoBytes, "photo", userId);
-        if (overlayBytes != null) savePhoto(requestId, overlayBytes, "crack-overlay", userId);
+        for (int i = 0; i < photoBytes.size(); i++) {
+            savePhoto(requestId, photoBytes.get(i), "photo-" + (i + 1), userId);
+        }
+        for (int i = 0; i < overlayBytes.size(); i++) {
+            savePhoto(requestId, overlayBytes.get(i), "crack-overlay-" + (i + 1), userId);
+        }
 
         jdbc.update("INSERT INTO maintenance_notes(maintenance_request_id,author_id,note) VALUES(?,?,?)",
                 requestId, userId, "شكوى عميل عبر الموقع: " + contact(form));
@@ -173,7 +191,7 @@ public class ComplaintService {
 
     private String describe(Form form, String serial) {
         StringBuilder text = new StringBuilder("شكوى تلف من العميل عبر الموقع");
-        if (!serial.isEmpty()) text.append("\nالرقم التسلسلي: ").append(serial);
+        if (serial != null && !serial.isEmpty()) text.append("\nالرقم التسلسلي: ").append(serial);
         if (form.method() != null && !form.method().isBlank()) {
             text.append("\nالتحليل في المتصفح: ").append(form.method().trim());
         }

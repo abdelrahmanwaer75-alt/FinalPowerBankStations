@@ -68,6 +68,30 @@ const money = (value) =>
 const date = (value) =>
   value ? formatDateTime(value) : "—";
 
+/** Full-screen view for a protected photo; click anywhere to close. */
+function PhotoLightbox({ item, onClose }) {
+  if (!item) return null;
+  return (
+    <div
+      className="photo-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.name}
+      onClick={onClose}
+    >
+      <img src={item.url} alt={item.name} />
+      <button
+        type="button"
+        className="photo-lightbox-close"
+        onClick={onClose}
+        aria-label="Close"
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
 const rowsOf = (value) =>
   Array.isArray(value)
     ? value
@@ -620,6 +644,7 @@ function MaintenancePage() {
     loading: false,
     error: "",
   });
+  const [zoom, setZoom] = useState(null);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -944,7 +969,17 @@ function MaintenancePage() {
             <div className="admin-photo-grid">
               {photoModal.items.map((img) => (
                 <figure className="admin-photo-card" key={img.id}>
-                  <img src={img.url} alt={img.name} />
+                  <img
+                    src={img.url}
+                    alt={img.name}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setZoom(img)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ")
+                        setZoom(img);
+                    }}
+                  />
                   <figcaption>{img.name}</figcaption>
                 </figure>
               ))}
@@ -953,6 +988,7 @@ function MaintenancePage() {
             <Notice>{t("No complaint photos on this request.")}</Notice>
           )}
         </Modal>
+        <PhotoLightbox item={zoom} onClose={() => setZoom(null)} />
       </main>
     </Shell>
   );
@@ -1875,6 +1911,7 @@ function PricingPage() {
 
 function ReturnsPage() {
   const { t } = useI18n();
+  const [zoom, setZoom] = useState(null);
   const [status, setStatus] = useState("PENDING_REVIEW");
   const { data, loading, error, forbidden, refresh } =
     useAdminData(() => api.admin.returns(status), [status]);
@@ -2186,7 +2223,17 @@ function ReturnsPage() {
                   className="admin-photo-card"
                   key={img.id}
                 >
-                  <img src={img.url} alt={img.name} />
+                  <img
+                    src={img.url}
+                    alt={img.name}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setZoom(img)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ")
+                        setZoom(img);
+                    }}
+                  />
                   <figcaption>{img.name}</figcaption>
                 </figure>
               ))}
@@ -2195,6 +2242,7 @@ function ReturnsPage() {
             <Notice>{t("No photos attached to this return.")}</Notice>
           )}
         </Modal>
+        <PhotoLightbox item={zoom} onClose={() => setZoom(null)} />
       </main>
     </Shell>
   );

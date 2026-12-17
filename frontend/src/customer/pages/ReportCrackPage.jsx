@@ -4,10 +4,7 @@ import "../styles/auth.css";
 import { api } from "../../shared/services/api.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import {
-  DEFAULT_METHOD,
-  METHODS,
   analyzePixels,
-  canvasToObjectUrl,
   getEngine,
   loadEngine,
   paintOverlay,
@@ -15,6 +12,9 @@ import {
 
 /** Longest side the browser measures. A phone photo is far bigger than needed. */
 const MAX_SIDE = 1400;
+/** The strongest of the five methods. The customer never picks one. */
+const BEST_METHOD = "Pipeline C";
+const MAX_PHOTOS = 6;
 
 function readPicked(file) {
   return new Promise((resolve, reject) => {
@@ -68,23 +68,19 @@ function imageDataToBlob(imageData) {
 
 /**
  * Crack complaint for any customer, signed in or not. The measurement runs in
- * this browser tab with the same five methods as the image project; the server
- * only stores the two photos and opens a maintenance ticket.
+ * this browser tab with the strongest of the project's five methods; the server
+ * only stores the photos and opens a maintenance ticket.
  */
 export default function ReportCrackPage() {
   const { t } = useI18n();
   const [stations, setStations] = useState([]);
   const [values, setValues] = useState({
     stationId: "",
-    serial: "",
     reporterName: "",
     reporterPhone: "",
     note: "",
   });
-  const [method, setMethod] = useState(DEFAULT_METHOD);
-  const [photo, setPhoto] = useState(null);
-  const [result, setResult] = useState(null);
-  const [overlay, setOverlay] = useState({ url: "", blob: null });
+  const [photos, setPhotos] = useState([]);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(null);
@@ -107,89 +103,107 @@ export default function ReportCrackPage() {
 
   useEffect(
     () => () => {
-      if (photo?.previewUrl) URL.revokeObjectURL(photo.previewUrl);
-      if (overlay.url) URL.revokeObjectURL(overlay.url);
+      photos.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     },
-    // Only the URLs matter here; the objects themselves are replaced wholesale.
-    [photo?.previewUrl, overlay.url],
+    [photos],
   );
 
-  async function measure(imageData, methodKey) {
-    setBusy("measure");
-    setError("");
-    try {
-      // loadEngine() resolves with nothing on purpose (the OpenCV module is a
-      // thenable), so the module itself comes from getEngine().
-      await loadEngine();
-      const measured = analyzePixels(getEngine(), imageData, methodKey);
-      const overlayData = paintOverlay(measured, imageData);
-      const url = await canvasToObjectUrl(overlayData);
-      const blob = await imageDataToBlob(overlayData);
-      setResult(measured);
-      setOverlay({ url, blob });
-    } catch {
-      setError(t("The photo could not be analysed. Try a closer, well-lit picture."));
-      setResult(null);
-    } finally {
-      setBusy("");
-    }
+  async function measureOne(picked) {
+    // loadEngine() resolves with nothing on purpose (the OpenCV module is a
+    // thenable), so the module itself comes from getEngine().
+    await loadEngine();
+    const measured = analyzePixels(getEngine(), picked.imageData, BEST_METHOD);
+    const overlayData = paintOverlay(measured, picked.imageData);
+    const overlayBlob = await imageDataToBlob(overlayData);
+    return { ...picked, measured, overlayBlob };
   }
 
-  async function pickPhoto(file) {
-    if (!file) return;
+  async function pickPhotos(files) {
+    const chosen = Array.from(files || []).slice(0, MAX_PHOTOS - photos.length);
+    if (!chosen.length) return;
     setDone(null);
-    setResult(null);
     setBusy("load");
     setError("");
+    const added = [];
     try {
-      const picked = await readPicked(file);
-      setPhoto(picked);
-      setBusy("");
-      await measure(picked.imageData, method);
+      for (const file of chosen) {
+        const picked = await readPicked(file);
+        setBusy("measure");
+        added.push(await measureOne(picked));
+        setPhotos((prev) => [...prev, picked]);
+      }
+      setPhotos((prev) => {
+        const measured = added.map((item) => ({
+          previewUrl: item.previewUrl,
+          measured: item.measured,
+          overlayBlob: item.overlayBlob,
+        }));
+        return prev.map((item) => {
+          const match = measured.find((m) => m.previewUrl === item.previewUrl);
+          return match ? { ...item, ...match } : item;
+        });
+      });
     } catch {
+      setError(t("The photo could not be analysed. Try a closer, well-lit picture."));
+    } finally {
       setBusy("");
-      setError(t("This file is not a readable photo."));
+      if (fileRef.current) fileRef.current.value = "";
     }
   }
 
-  async function changeMethod(next) {
-    setMethod(next);
-    if (photo) await measure(photo.imageData, next);
+  function removePhoto(url) {
+    URL.revokeObjectURL(url);
+    setPhotos((prev) => prev.filter((item) => item.previewUrl !== url));
   }
+
+  const worst = photos.reduce(
+    (best, item) =>
+      item.measured && (!best || item.measured.fraction > best.fraction)
+        ? item.measured
+        : best,
+    null,
+  );
+  const regions = photos.reduce(
+    (sum, item) => sum + (item.measured ? item.measured.objects.length : 0),
+    0,
+  );
 
   async function submit(event) {
     event.preventDefault();
-    if (!photo) {
+    if (!photos.length) {
       setError(t("Add a photo of the device first."));
       return;
     }
-    if (!values.serial.trim() && !values.stationId) {
-      setError(t("Type the PowerBank serial number or choose the station."));
+    if (!values.stationId) {
+      setError(t("Type the station number or choose the station."));
       return;
     }
     setBusy("send");
     setError("");
     const form = new FormData();
-    form.append("photo", photo.blob, "photo.jpg");
-    if (overlay.blob) form.append("overlay", overlay.blob, "crack-overlay.jpg");
-    if (values.stationId) form.append("stationId", values.stationId);
-    if (values.serial.trim()) form.append("serial", values.serial.trim());
+    photos.forEach((item, index) => {
+      form.append("photo", item.blob, `photo-${index + 1}.jpg`);
+    });
+    const worstPhoto = photos.find((item) => item.measured === worst);
+    if (worstPhoto?.overlayBlob) {
+      form.append("overlay", worstPhoto.overlayBlob, "crack-overlay.jpg");
+    }
+    form.append("stationId", values.stationId);
     if (values.reporterName.trim()) form.append("reporterName", values.reporterName.trim());
     if (values.reporterPhone.trim()) form.append("reporterPhone", values.reporterPhone.trim());
     if (values.note.trim()) form.append("note", values.note.trim());
-    form.append("method", result?.method || method);
-    if (result) {
-      form.append("crackPercent", (result.fraction * 100).toFixed(2));
-      form.append("objectCount", String(result.objects.length));
-      form.append("pixels", String(result.width));
+    form.append("method", BEST_METHOD);
+    if (worst) {
+      form.append("crackPercent", (worst.fraction * 100).toFixed(2));
+      form.append("objectCount", String(regions));
+      form.append("pixels", String(worst.width));
     }
     try {
       const saved = await api.complaints.create(form);
       setDone(saved);
-      setPhoto(null);
-      setResult(null);
-      setOverlay({ url: "", blob: null });
-      setValues((prev) => ({ ...prev, note: "", serial: "" }));
+      photos.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      setPhotos([]);
+      setValues((prev) => ({ ...prev, note: "" }));
     } catch (cause) {
       setError(cause.message || t("The complaint could not be sent."));
     } finally {
@@ -230,7 +244,7 @@ export default function ReportCrackPage() {
         <h1>{t("Report a damaged PowerBank")}</h1>
         <p className="muted-lg">
           {t(
-            "Take a photo of the cracked case. The check runs in your browser and the maintenance team gets the photo with the measurement.",
+            "Photograph the crack from a close distance. Up to six photos, and the check runs inside your browser.",
           )}
         </p>
 
@@ -241,96 +255,68 @@ export default function ReportCrackPage() {
         ) : null}
 
         <div className="field">
-          <span className="field-label">{t("Photo of the device")}</span>
-          {/* A hidden input keeps the picker's own English chrome off the page. */}
+          <span className="field-label">
+            {t("Photos of the crack")} ({photos.length}/{MAX_PHOTOS})
+          </span>
           <input
             ref={fileRef}
             id="crack-photo"
             type="file"
             accept="image/*"
             capture="environment"
+            multiple
             hidden
-            onChange={(event) => pickPhoto(event.target.files?.[0])}
+            onChange={(event) => pickPhotos(event.target.files)}
           />
           <div className="home-actions">
             <button
               type="button"
               className="home-button home-button-secondary"
+              disabled={photos.length >= MAX_PHOTOS}
               onClick={() => fileRef.current?.click()}
             >
-              <span>{photo ? t("Choose another photo") : t("Choose a photo")}</span>
+              <span>{photos.length ? t("Add another photo") : t("Choose a photo")}</span>
             </button>
           </div>
         </div>
 
         {busy === "load" ? <p className="muted">{t("Reading the photo…")}</p> : null}
-        {busy === "measure" ? <p className="muted">{t("Measuring the cracks…")}</p> : null}
+        {busy === "measure" ? <p className="muted">{t("Checking the photos…")}</p> : null}
 
-        {photo ? (
+        {photos.length ? (
           <div className="admin-photo-grid">
-            <figure className="admin-photo-card">
-              <img src={photo.previewUrl} alt={t("Your photo")} />
-              <figcaption>{t("Your photo")}</figcaption>
-            </figure>
-            {overlay.url ? (
-              <figure className="admin-photo-card">
-                <img src={overlay.url} alt={t("Detected cracks")} />
-                <figcaption>{t("Detected cracks")}</figcaption>
+            {photos.map((item) => (
+              <figure className="admin-photo-card" key={item.previewUrl}>
+                <img src={item.previewUrl} alt={t("Your photo")} />
+                <figcaption>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => removePhoto(item.previewUrl)}
+                  >
+                    {t("Remove")}
+                  </button>
+                </figcaption>
               </figure>
-            ) : null}
+            ))}
           </div>
-        ) : null}
-
-        {result ? (
-          <>
-            <p className="muted">
-              {t("Cracks cover {percent}% of the photo · {objects} regions", {
-                percent: (result.fraction * 100).toFixed(2),
-                objects: result.objects.length,
-              })}
-            </p>
-            <div className="field">
-              <label htmlFor="crack-method">{t("Detection method")}</label>
-              <select
-                id="crack-method"
-                value={method}
-                onChange={(event) => changeMethod(event.target.value)}
-              >
-                {METHODS.map((entry) => (
-                  <option key={entry.key} value={entry.key}>
-                    {entry.key}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </>
         ) : null}
 
         <form className="complaint-form" onSubmit={submit}>
           <div className="field">
-            <label htmlFor="crack-serial">{t("PowerBank serial number")}</label>
-            <input
-              id="crack-serial"
-              value={values.serial}
-              placeholder="PB-001-04"
-              onChange={(event) =>
-                setValues((prev) => ({ ...prev, serial: event.target.value }))
-              }
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="crack-station">{t("Or choose the station")}</label>
+            <label htmlFor="crack-station">{t("Station number")}</label>
             <select
               id="crack-station"
+              required
               value={values.stationId}
               onChange={(event) =>
                 setValues((prev) => ({ ...prev, stationId: event.target.value }))
               }
             >
-              <option value="">{t("Not sure")}</option>
+              <option value="">{t("Choose the station")}</option>
               {stations.map((station) => (
                 <option key={station.id} value={station.id}>
-                  {station.name}
+                  {`${station.id} · ${station.name}`}
                 </option>
               ))}
             </select>

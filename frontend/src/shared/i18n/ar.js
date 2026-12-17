@@ -15,6 +15,15 @@ export const ar = {
   "Take a photo of the cracked case. The check runs in your browser and the maintenance team gets the photo with the measurement.":
     "صوّر الجهاز إن كان به شقوق. يتم الفحص في متصفحك، ويصل فريق الصيانة الصورة ونتيجة القياس.",
   "Photo of the device": "صورة الجهاز",
+  "Photograph the crack from a close distance. Up to six photos, and the check runs inside your browser.":
+    "صوّر الشرخ من مسافة قريبة. حتى ست صور، والفحص يتم داخل متصفحك.",
+  "Photos of the crack": "صور الشرخ",
+  "Add another photo": "إضافة صورة أخرى",
+  "Station number": "رقم المحطة",
+  "Choose the station": "اختر المحطة",
+  "Checking the photos…": "جارٍ فحص الصور…",
+  "Remove": "إزالة",
+  "Type the station number or choose the station.": "اختر رقم المحطة.",
   "Choose a photo": "اختيار صورة",
   "Choose another photo": "اختيار صورة أخرى",
   "Reading the photo…": "جارٍ قراءة الصورة…",
