@@ -147,8 +147,7 @@ export default function MapPage() {
       "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
       {
         maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">{t("OpenStreetMap")}</a> contributors',
+        attribution: `&copy; <a href="https://www.openstreetmap.org/copyright">${t("OpenStreetMap")}</a> contributors`,
       },
     ).addTo(map);
     const stopObserving = observeLeafletSize(map, mapEl);
