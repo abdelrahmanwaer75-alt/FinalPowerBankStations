@@ -11,6 +11,7 @@ import {
   CheckIcon,
   LockIcon,
 } from "../../shared/components/Icons.jsx";
+import ReviewBanner from "../../shared/components/ReviewBanner.jsx";
 
 const text = (value) =>
   value == null || value === "" ? "—" : String(value);
@@ -358,14 +359,7 @@ export function ReturnInspectionPage() {
                 : t("Loading return…")}
             </p>
           </div>
-          {record && (
-            <span
-              id="status"
-              className={`review-status ${String(record.status).toLowerCase()}`}
-            >
-              {titleStatus(record.status)}
-            </span>
-          )}
+          {record && <ReviewBanner status={record.status} />}
         </section>
 
         {record && (

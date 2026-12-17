@@ -170,12 +170,71 @@
 
 @media (max-width: 560px) {
   .history-page .history-metrics {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .history-page .history-intro .btn-primary,
   .history-page .history-table-heading .btn-secondary,
   .history-page .history-hold-actions > * {
     width: 100%;
+  }
+}
+
+/* Phones: each rental becomes a card and its fields sit side by side instead of
+   scrolling a seven-column table sideways. */
+@media (max-width: 720px) {
+  .history-page .table-scroll {
+    overflow-x: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .history-page table,
+  .history-page thead,
+  .history-page tbody,
+  .history-page tr,
+  .history-page td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .history-page thead {
+    display: none;
+  }
+
+  .history-page tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    margin-block-end: 12px;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  .history-page tbody td {
+    padding: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+  }
+
+  .history-page tbody td::before {
+    content: attr(data-label);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+
+  .history-page tbody td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .history-page .history-row-action {
+    margin-top: 6px;
   }
 }

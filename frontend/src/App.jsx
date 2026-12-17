@@ -21,6 +21,10 @@ import {
 } from "./shared/services/browserNotifications.js";
 import { useApp } from "./shared/context/AppContext.jsx";
 import { useI18n } from "./shared/i18n/index.jsx";
+import {
+  notificationBody,
+  notificationTitle,
+} from "./shared/i18n/notificationCopy.js";
 import CustomerHeader from "./customer/components/CustomerHeader.jsx";
 import { LockIcon } from "./shared/components/Icons.jsx";
 import HomePage from "./customer/pages/HomePage.jsx";
@@ -269,7 +273,7 @@ const ADMIN_KINDS = {
 };
 
 function NotificationsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { signedIn, setUnreadCount } = useApp();
   const [permission, setPermission] = useState(
     notificationPermission(),
@@ -493,9 +497,17 @@ function NotificationsPage() {
                       <span className="notification-state">{t("Unread")}</span>
                     )}
                     <h2>
-                      {item.title || item.type || t("Update")}
+                      {notificationTitle(
+                        item.title || item.type || t("Update"),
+                        lang,
+                      )}
                     </h2>
-                    <p>{item.message || item.body}</p>
+                    <p>
+                      {notificationBody(
+                        item.message || item.body,
+                        lang,
+                      )}
+                    </p>
                     <time>
                       {item.createdAt
                         ? new Date(

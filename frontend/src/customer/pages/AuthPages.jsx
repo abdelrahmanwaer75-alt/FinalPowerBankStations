@@ -1205,7 +1205,7 @@ export function RentalsPage() {
                       t("Returned"),
                       t("Duration"),
                       t("Cost"),
-                      "Status / Action",
+                      t("Status / Action"),
                     ].map((label) => (
                       <th key={label}>{label}</th>
                     ))}
@@ -1217,22 +1217,24 @@ export function RentalsPage() {
                       rental.status === "ACTIVE";
                     return (
                       <tr key={rental.id}>
-                        <td>{rental.reference || "—"}</td>
-                        <td>
+                        <td data-label={t("Rental")}>
+                          {rental.reference || "—"}
+                        </td>
+                        <td data-label={t("Station")}>
                           {rental.pickupStationName || "—"}
                         </td>
-                        <td>
+                        <td data-label={t("Started")}>
                           {dateTime(rental.startTime)}
                         </td>
-                        <td>
+                        <td data-label={t("Returned")}>
                           {rental.endTime
                             ? dateTime(rental.endTime)
                             : "—"}
                         </td>
-                        <td>
+                        <td data-label={t("Duration")}>
                           {rental.elapsedMinutes ?? 0} min
                         </td>
-                        <td>
+                        <td data-label={t("Cost")}>
                           {money(rental.cost)}
                           {isActive && (
                             <span className="muted">
@@ -1241,7 +1243,7 @@ export function RentalsPage() {
                             </span>
                           )}
                         </td>
-                        <td>
+                        <td data-label={t("Status / Action")}>
                           {isActive ? (
                             <div>
                               <span className="history-badge history-badge--active">

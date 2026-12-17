@@ -92,12 +92,22 @@ export default function ReceiptPage() {
       <section className="card receipt-sheet">
         <header className="receipt-head">
           <span className="receipt-mark" aria-hidden="true">
-            <BoltIcon size={18} />
+            <BoltIcon size={20} />
           </span>
-          <div>
-            <strong translate="no">PowerBank Stations</strong>
-            <p className="muted">{t("Official rental receipt")}</p>
+          <div className="receipt-head-text">
+            <span className="receipt-brand" translate="no">
+              PowerBank Stations
+            </span>
+            <h1 className="receipt-title">{t("Rental receipt")}</h1>
+            <p className="muted receipt-sub">
+              {t("Official rental receipt")}
+            </p>
           </div>
+          {rental && (
+            <span className="receipt-ref" translate="no">
+              {rental.reference || rental.id}
+            </span>
+          )}
         </header>
 
         {loading ? <p className="muted">{t("Loading receipt…")}</p> : null}
@@ -163,6 +173,13 @@ export default function ReceiptPage() {
                 : t("The rental is still running, so the total above is not final yet.")}
             </p>
           </>
+        ) : null}
+
+        {rental ? (
+          <footer className="receipt-foot">
+            <strong>{t("Thank you for riding with PowerBank Stations.")}</strong>
+            <small>{t("Keep this receipt for your records.")}</small>
+          </footer>
         ) : null}
 
         <div className="receipt-actions">

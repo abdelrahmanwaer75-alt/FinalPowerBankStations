@@ -11,6 +11,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import ReviewBanner from "../../shared/components/ReviewBanner.jsx";
 import ConfirmDialog from "../../shared/components/ConfirmDialog.jsx";
 import {
   CloseIcon,
@@ -503,14 +504,7 @@ export function ReturnPhotosPage() {
                 : t("Loading return…")}
             </p>
           </div>
-          {record && (
-            <span
-              id="status"
-              className={`review-status ${String(record.status).toLowerCase()}`}
-            >
-              {statusText(record.status)}
-            </span>
-          )}
+          {record && <ReviewBanner status={record.status} />}
         </section>
 
         {record && (
@@ -549,7 +543,7 @@ export function ReturnPhotosPage() {
                   <strong>{t("Choose photos")}</strong>
                   <br />
                   <small>
-                    or drag and drop JPG/PNG files here
+                    {t("or drag and drop JPG/PNG files here")}
                   </small>
                 </span>
               </label>

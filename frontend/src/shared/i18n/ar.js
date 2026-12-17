@@ -970,4 +970,13 @@ export const ar = {
   "Activate another plan before deleting this one": "فعّل خطة تانية قبل ما تحذف دي",
   "A rental already uses this plan, so it has to stay": "فيه إيجار مستخدم الخطة دي، فلازم تفضل",
   "Pricing plan not found": "خطة التسعير مش موجودة",
+  "Status / Action": "الحالة / الإجراء",
+  "Your photos are with our team. We check them and tell you the result as soon as it is done.": "صورك مع فريقنا. بنراجعها ونبلغك بالنتيجة أول ما تخلص.",
+  "A staff member is checking the device by hand. This usually takes a short while.": "موظف بيراجع الجهاز بنفسه. عادةً بياخد وقت قصير.",
+  "The return was accepted and the rental is closed.": "تم قبول الإرجاع وإغلاق الإيجار.",
+  "The return was not accepted. Contact support if you think this is wrong.": "الإرجاع مااتقبلش. تواصل مع الدعم لو شايف إن ده غلط.",
+  "or drag and drop JPG/PNG files here": "أو اسحب صور JPG/PNG هنا",
+  "Rental receipt": "إيصال إيجار",
+  "Thank you for riding with PowerBank Stations.": "شكراً لاستخدامك PowerBank Stations.",
+  "Keep this receipt for your records.": "احتفظ بالإيصال ده للسجل بتاعك.",
 };

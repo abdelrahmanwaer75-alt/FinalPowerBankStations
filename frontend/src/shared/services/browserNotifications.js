@@ -6,6 +6,11 @@
  * reviewed). The service worker in /sw.js does the showing so the alert still
  * appears when the tab is in the background.
  */
+import {
+  notificationBody,
+  notificationTitle,
+} from "../i18n/notificationCopy.js";
+
 const SEEN_KEY = "pb_notified_ids";
 const MAX_SEEN = 50;
 
@@ -89,10 +94,11 @@ export async function notifyNewItems(items) {
       item?.id && !seen.includes(item.id) && !(item.read || item.isRead),
   );
   if (fresh.length === 0) return 0;
+  const lang = document.documentElement.lang === "ar" ? "ar" : "en";
   for (const item of fresh.slice(0, 3)) {
     await show(
-      item.title || "PowerBank Stations",
-      item.message || item.body || "",
+      notificationTitle(item.title, lang) || "PowerBank Stations",
+      notificationBody(item.message || item.body || "", lang),
       "/pages/customer/notifications.html",
     );
   }
