@@ -10,8 +10,8 @@ import { api, onAuthChange } from "../services/api.js";
 
 const AppContext = createContext(null);
 
-/* The site ships one theme: light. The dark palette and its toggle are gone. */
-function applyLightTheme() {
+/* The site ships one theme: light. The dark palette and its controls are gone. */
+function applyThemeToDom() {
   if (typeof document === "undefined") return;
   document.documentElement.dataset.theme = "light";
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -28,7 +28,7 @@ export function AppProvider({ children }) {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
-    applyThemeToDom(theme);
+    applyThemeToDom();
   }, [theme]);
 
   useEffect(() => {
@@ -94,7 +94,7 @@ export function AppProvider({ children }) {
       const normalized =
         nextTheme === "dark" ? "dark" : "light";
       setThemeState(normalized);
-      applyThemeToDom(normalized);
+      applyThemeToDom();
       if (persistToServer && api.hasToken() && profile) {
         try {
           const updated = await api.customer.update({
