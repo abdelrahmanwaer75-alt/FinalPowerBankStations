@@ -73,7 +73,7 @@ const rowsOf = (value) =>
     : value?.content || value?.items || [];
 
 function Shell({ kind, children }) {
-  const { t, lang, toggleLang } = useI18n();
+  const { t } = useI18n();
   const links = navLinks(t);
   const navigate = useNavigate();
   const { signedIn, theme, toggleTheme, logout } = useApp();
@@ -169,36 +169,6 @@ function Shell({ kind, children }) {
             ),
           )}
         </nav>
-
-        <div className="admin-sidebar-footer">
-          <button
-            type="button"
-            className="admin-sidebar-action"
-            aria-label={
-              lang === "ar"
-                ? t("Switch to English")
-                : t("Switch to Arabic")
-            }
-            lang={lang === "ar" ? "en" : "ar"}
-            onClick={toggleLang}
-          >
-            <span aria-hidden="true">{lang === "ar" ? "EN" : "ع"}</span>
-            <span>
-              {lang === "ar"
-                ? t("Switch to English")
-                : t("Switch to Arabic")}
-            </span>
-          </button>
-          <Link
-            className="admin-sidebar-action"
-            to="/pages/admin/admin-profile.html"
-          >{t("My profile")}</Link>
-          <button
-            type="button"
-            className="admin-sidebar-action"
-            onClick={handleLogout}
-          >{t("Sign out")}</button>
-        </div>
       </aside>
 
       {mobileNavOpen && (
@@ -214,10 +184,41 @@ function Shell({ kind, children }) {
         <header className="admin-topbar">
           <span className="admin-kicker">{t("Staff console")}</span>
           <div className="admin-topbar-actions">
+            <button
+              type="button"
+              className="customer-icon-btn"
+              aria-label={
+                theme === "dark"
+                  ? t("Switch to light mode")
+                  : t("Switch to dark mode")
+              }
+              aria-pressed={theme === "dark"}
+              title={
+                theme === "dark"
+                  ? t("Light mode")
+                  : t("Dark mode")
+              }
+              onClick={toggleTheme}
+            >
+              {theme === "dark" ? (
+                <SunIcon size={17} />
+              ) : (
+                <MoonIcon size={17} />
+              )}
+            </button>
             <Link
               className="admin-user"
               to="/pages/admin/admin-profile.html"
             >{t("My profile")}</Link>
+            <button
+              type="button"
+              className="customer-signout-btn"
+              aria-label={t("Sign out")}
+              title={t("Sign out")}
+              onClick={handleLogout}
+            >
+              <LogOutIcon size={16} />
+            </button>
           </div>
         </header>
         {children}
