@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import {
+  DEFAULT_METHOD,
+  METHODS,
   analyzePixels,
   canvasToObjectUrl,
   getEngine,
@@ -37,11 +39,12 @@ function nextFrame() {
 
 export default function CrackDemoPage() {
   const { t } = useI18n();
-  const inputRef = useRef(null);
   const pixelsRef = useRef(null);
   const urlsRef = useRef({ photo: "", overlay: "", mask: "" });
+  const runRef = useRef(0);
 
   const [photo, setPhoto] = useState(null);
+  const [method, setMethod] = useState(DEFAULT_METHOD);
   const [result, setResult] = useState(null);
   const [overlayUrl, setOverlayUrl] = useState("");
   const [maskUrl, setMaskUrl] = useState("");
@@ -58,16 +61,6 @@ export default function CrackDemoPage() {
     }
   }, []);
 
-  const releaseAll = useCallback(() => {
-    releaseUrl("photo");
-    releaseUrl("overlay");
-    releaseUrl("mask");
-    setPhoto(null);
-    setOverlayUrl("");
-    setMaskUrl("");
-    pixelsRef.current = null;
-  }, [releaseUrl]);
-
   useEffect(() => () => {
     const urls = urlsRef.current;
     ["photo", "overlay", "mask"].forEach((key) => {
@@ -75,12 +68,53 @@ export default function CrackDemoPage() {
     });
   }, []);
 
+  const runMethod = useCallback(
+    async (methodKey) => {
+      const pixels = pixelsRef.current;
+      if (!pixels) return;
+      const run = runRef.current + 1;
+      runRef.current = run;
+      setStage("analyse");
+      await nextFrame();
+      try {
+        const analysis = analyzePixels(getEngine(), pixels, methodKey);
+        const overlay = await canvasToObjectUrl(paintOverlay(analysis, pixels));
+        const mask = await canvasToObjectUrl(paintMask(analysis));
+        if (runRef.current !== run) {
+          URL.revokeObjectURL(overlay);
+          URL.revokeObjectURL(mask);
+          return;
+        }
+        releaseUrl("overlay");
+        releaseUrl("mask");
+        urlsRef.current.overlay = overlay;
+        urlsRef.current.mask = mask;
+        setOverlayUrl(overlay);
+        setMaskUrl(mask);
+        setResult(analysis);
+        setError("");
+      } catch (caught) {
+        if (runRef.current === run) setError(caught?.message || "unknown");
+      } finally {
+        if (runRef.current === run) setStage("");
+      }
+    },
+    [releaseUrl],
+  );
+
   const handleFile = useCallback(
     async (file) => {
       if (!file) return;
       setError("");
       setResult(null);
-      releaseAll();
+      releaseUrl("photo");
+      releaseUrl("overlay");
+      releaseUrl("mask");
+      pixelsRef.current = null;
+      setPhoto(null);
+      setOverlayUrl("");
+      setMaskUrl("");
+      runRef.current += 1;
       try {
         if (!getEngine()) {
           setStage("engine");
@@ -88,7 +122,6 @@ export default function CrackDemoPage() {
           await loadEngine();
           setEngineMs(performance.now() - started);
         }
-        const cv = getEngine();
         setStage("decode");
         const decoded = await readImageFile(file);
         urlsRef.current.photo = decoded.objectUrl;
@@ -99,26 +132,21 @@ export default function CrackDemoPage() {
           width: decoded.width,
           height: decoded.height,
         });
-        setStage("analyse");
-        await nextFrame();
-        const analysis = analyzePixels(cv, decoded.imageData);
-        setStage("paint");
-        const overlay = await canvasToObjectUrl(
-          paintOverlay(analysis, decoded.imageData),
-        );
-        const mask = await canvasToObjectUrl(paintMask(analysis));
-        urlsRef.current.overlay = overlay;
-        urlsRef.current.mask = mask;
-        setOverlayUrl(overlay);
-        setMaskUrl(mask);
-        setResult(analysis);
+        await runMethod(method);
       } catch (caught) {
         setError(caught?.message || "unknown");
-      } finally {
         setStage("");
       }
     },
-    [releaseAll],
+    [method, releaseUrl, runMethod],
+  );
+
+  const changeMethod = useCallback(
+    (next) => {
+      setMethod(next);
+      if (pixelsRef.current) runMethod(next);
+    },
+    [runMethod],
   );
 
   const stageLabel =
@@ -138,6 +166,7 @@ export default function CrackDemoPage() {
 
   const busy = Boolean(stage);
   const percent = result ? (result.fraction * 100).toFixed(2) : "0.00";
+  const selected = METHODS.find((item) => item.key === method) || METHODS[0];
 
   return (
     <>
@@ -151,7 +180,7 @@ export default function CrackDemoPage() {
           <h1>{t("PowerBank image inspection demo")}</h1>
           <p className="muted-lg">
             {t(
-              "Pick a photo of a PowerBank and our university project's crack-detection pipeline runs on it right here in your browser, using the same final method and the same measurements as the Python demo.",
+              "Pick a photo of a PowerBank and our university project's crack-detection pipeline runs on it right here in your browser, with all five methods and the same measurements as the Python demo.",
             )}
           </p>
 
@@ -202,7 +231,6 @@ export default function CrackDemoPage() {
             <label className="btn-primary crack-file-label">
               <span>{busy ? t("Working…") : t("Choose an image")}</span>
               <input
-                ref={inputRef}
                 type="file"
                 accept="image/*"
                 disabled={busy}
@@ -218,6 +246,25 @@ export default function CrackDemoPage() {
                 {photo.name} · <span dir="ltr">{photo.width} × {photo.height}</span>
               </p>
             )}
+          </div>
+
+          <div className="crack-method-picker">
+            <label className="crack-method-label" htmlFor="crack-method">
+              {t("Method")}
+            </label>
+            <select
+              id="crack-method"
+              className="crack-method-select"
+              value={method}
+              onChange={(event) => changeMethod(event.target.value)}
+            >
+              {METHODS.map((item) => (
+                <option key={item.key} value={item.key}>
+                  {item.key}
+                </option>
+              ))}
+            </select>
+            <p className="crack-method-steps">{selected.steps}</p>
           </div>
 
           <p className="crack-status" role="status" aria-live="polite">
@@ -277,7 +324,6 @@ export default function CrackDemoPage() {
               </div>
               <p className="crack-method">
                 {t("Method")}: <strong>{result.method}</strong> ·{" "}
-                {t("fixed inverse threshold at 127")} ·{" "}
                 {t("8-connected components")} ·{" "}
                 <a href={PROJECT_URL} target="_blank" rel="noreferrer">
                   {t("project source")}

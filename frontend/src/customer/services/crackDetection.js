@@ -1,29 +1,54 @@
 /**
  * Browser port of the CSE281 "Concrete Crack Detection and Segmentation"
- * pipeline (Final-Project-Image), frozen final method "Baseline 1".
+ * pipeline (Final-Project-Image), for all five methods the project's demo
+ * server exposes through POST /api/process?method=...
  *
  * The Python source it mirrors:
- *   python/src/segmentation.py  run_pipeline_details() -> baseline_1()
- *   python/src/morphology.py    measure_mask()
+ *   python/src/segmentation.py  run_pipeline_details() -> baseline_1(), baseline_2(),
+ *                               pipeline_a(), pipeline_b(), pipeline_c()
+ *   python/src/morphology.py    fill_binary_holes(), remove_small_components(),
+ *                               measure_mask()
  *
- * Steps, in the same order as the Python code:
- *   1. RGB(A) image -> grayscale (cv2.COLOR_RGB2GRAY coefficients).
- *   2. Fixed inverse threshold at 127 with max value 1: every pixel with
- *      gray <= 127 becomes foreground ("dark cracks" polarity).
- *   3. 8-connected component statistics on the binary mask.
- *
- * Running the same calls through OpenCV.js keeps the numbers identical to the
- * Python demo: on the reference images the foreground pixel count, the area
- * fraction and the component count match exactly.
+ * Every method ends with the same measurement step: 8-connected component
+ * statistics on the binary mask, exactly as measure_mask() does it.
  */
 
 export const OPENCV_URL = "https://docs.opencv.org/5.1.0/opencv.js";
 const OPENCV_SCRIPT_ID = "crack-demo-opencv";
-export const FROZEN_METHOD = "Baseline 1";
-export const THRESHOLD = 127;
 export const OVERLAY_ALPHA = 0.45;
 /** Guard so a 100 MP scan cannot lock the tab up. */
 export const MAX_PIXELS = 40 * 1000 * 1000;
+
+/** The five methods from python/src/pipeline.py AVAILABLE_METHODS, in that order. */
+export const METHODS = [
+  {
+    key: "Baseline 1",
+    steps:
+      "Grayscale, then a fixed inverse threshold at 127: every pixel with gray ≤ 127 counts as crack.",
+  },
+  {
+    key: "Baseline 2",
+    steps:
+      "Grayscale, Otsu inverse threshold, then a 3×3 opening to drop single-pixel noise.",
+  },
+  {
+    key: "Pipeline A",
+    steps:
+      "Grayscale, CLAHE contrast enhancement (clip 2.0, 8×8 tiles), 5×5 Gaussian smoothing, then an Otsu inverse threshold.",
+  },
+  {
+    key: "Pipeline B (C=33)",
+    steps:
+      "Grayscale, 5×5 median filter, CLAHE (clip 3.0, 8×8 tiles), adaptive Gaussian threshold (block 31, C 33), then a 3×3 closing.",
+  },
+  {
+    key: "Pipeline C",
+    steps:
+      "Grayscale, 9×9 elliptical black-hat, Otsu threshold, 3×3 elliptical closing, fill enclosed holes, then drop regions under 20 px.",
+  },
+];
+
+export const DEFAULT_METHOD = "Baseline 1";
 
 let enginePromise = null;
 let engineModule = null;
@@ -101,43 +126,258 @@ export function loadEngine() {
   return enginePromise;
 }
 
+/* ---------- mask helpers, matching python/src/morphology.py ---------- */
+
+/** cv.Mat (0/1 or 0/255) -> Uint8Array of 0/1, like to_binary_u8 + (mask > 0). */
+function toBinaryArray(mat) {
+  const total = mat.rows * mat.cols;
+  const out = new Uint8Array(total);
+  const data = mat.data;
+  for (let index = 0; index < total; index += 1) {
+    out[index] = data[index] ? 1 : 0;
+  }
+  return out;
+}
+
+function arrayToMat(cv, binary, width, height) {
+  const mat = new cv.Mat(height, width, cv.CV_8UC1);
+  mat.data.set(binary);
+  return mat;
+}
+
 /**
- * Run the frozen method on decoded pixels.
- * @param {object} cv initialised OpenCV.js module
- * @param {ImageData} imageData RGBA pixels at the analysis resolution
+ * scipy.ndimage.binary_fill_holes: fill background regions that a 4-connected
+ * flood fill from the image border cannot reach.
  */
-export function analyzePixels(cv, imageData) {
-  const started = performance.now();
-  const src = cv.matFromImageData(imageData);
-  const gray = new cv.Mat();
-  const mask = new cv.Mat();
+function fillBinaryHoles(binary, width, height) {
+  const total = width * height;
+  const reachable = new Uint8Array(total);
+  const stack = new Int32Array(total);
+  let top = 0;
+
+  const push = (index) => {
+    if (binary[index] || reachable[index]) return;
+    reachable[index] = 1;
+    stack[top] = index;
+    top += 1;
+  };
+
+  for (let x = 0; x < width; x += 1) {
+    push(x);
+    push((height - 1) * width + x);
+  }
+  for (let y = 0; y < height; y += 1) {
+    push(y * width);
+    push(y * width + width - 1);
+  }
+
+  while (top > 0) {
+    top -= 1;
+    const index = stack[top];
+    const x = index % width;
+    const y = (index - x) / width;
+    if (x > 0) push(index - 1);
+    if (x < width - 1) push(index + 1);
+    if (y > 0) push(index - width);
+    if (y < height - 1) push(index + width);
+  }
+
+  const out = new Uint8Array(total);
+  for (let index = 0; index < total; index += 1) {
+    out[index] = binary[index] || !reachable[index] ? 1 : 0;
+  }
+  return out;
+}
+
+/** remove_small_components(): keep 8-connected components of at least minArea. */
+function removeSmallComponents(cv, binary, width, height, minArea) {
+  const source = arrayToMat(cv, binary, width, height);
   const labels = new cv.Mat();
   const stats = new cv.Mat();
   const centroids = new cv.Mat();
-
   try {
-    cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
-    cv.threshold(gray, mask, THRESHOLD, 1, cv.THRESH_BINARY_INV);
-    const componentCount = cv.connectedComponentsWithStats(
-      mask,
+    const count = cv.connectedComponentsWithStats(
+      source,
       labels,
       stats,
       centroids,
       8,
       cv.CV_32S,
     );
+    const keep = new Uint8Array(count);
+    for (let label = 1; label < count; label += 1) {
+      keep[label] = stats.data32S[label * 5 + 4] >= minArea ? 1 : 0;
+    }
+    const labelData = labels.data32S;
+    const out = new Uint8Array(width * height);
+    for (let index = 0; index < out.length; index += 1) {
+      out[index] = keep[labelData[index]] ? 1 : 0;
+    }
+    return out;
+  } finally {
+    source.delete();
+    labels.delete();
+    stats.delete();
+    centroids.delete();
+  }
+}
 
-    const width = mask.cols;
-    const height = mask.rows;
+/** A 0/1 mask as a cv.Mat, for the shared measurement step. */
+function binaryMat(cv, binary, width, height) {
+  return arrayToMat(cv, binary, width, height);
+}
+
+function otsuThreshold(cv, source, inverse) {
+  const out = new cv.Mat();
+  const type = inverse ? cv.THRESH_BINARY_INV + cv.THRESH_OTSU : cv.THRESH_BINARY + cv.THRESH_OTSU;
+  cv.threshold(source, out, 0, 1, type);
+  return out;
+}
+
+function morphology(cv, source, op, shape, size) {
+  const kernel = cv.getStructuringElement(shape, new cv.Size(size, size));
+  const out = new cv.Mat();
+  try {
+    cv.morphologyEx(
+      source,
+      out,
+      op,
+      kernel,
+      new cv.Point(-1, -1),
+      1,
+      cv.BORDER_CONSTANT,
+      new cv.Scalar(0),
+    );
+  } finally {
+    kernel.delete();
+  }
+  return out;
+}
+
+/** Build the 0/1 mask for one method, mirroring run_pipeline_details(). */
+function buildMask(cv, gray, methodKey) {
+  const width = gray.cols;
+  const height = gray.rows;
+
+  if (methodKey === "Baseline 1") {
+    const out = new cv.Mat();
+    cv.threshold(gray, out, 127, 1, cv.THRESH_BINARY_INV);
+    try {
+      return toBinaryArray(out);
+    } finally {
+      out.delete();
+    }
+  }
+
+  if (methodKey === "Baseline 2") {
+    const otsu = otsuThreshold(cv, gray, true);
+    const opened = morphology(cv, otsu, cv.MORPH_OPEN, cv.MORPH_RECT, 3);
+    try {
+      return toBinaryArray(opened);
+    } finally {
+      otsu.delete();
+      opened.delete();
+    }
+  }
+
+  if (methodKey === "Pipeline A") {
+    const clahe = new cv.CLAHE(2.0, new cv.Size(8, 8));
+    const enhanced = new cv.Mat();
+    const smoothed = new cv.Mat();
+    clahe.apply(gray, enhanced);
+    cv.GaussianBlur(enhanced, smoothed, new cv.Size(5, 5), 0, 0, cv.BORDER_DEFAULT);
+    const otsu = otsuThreshold(cv, smoothed, true);
+    try {
+      return toBinaryArray(otsu);
+    } finally {
+      clahe.delete();
+      enhanced.delete();
+      smoothed.delete();
+      otsu.delete();
+    }
+  }
+
+  if (methodKey === "Pipeline B (C=33)") {
+    const smoothed = new cv.Mat();
+    cv.medianBlur(gray, smoothed, 5);
+    const clahe = new cv.CLAHE(3.0, new cv.Size(8, 8));
+    const enhanced = new cv.Mat();
+    clahe.apply(smoothed, enhanced);
+    const adaptive = new cv.Mat();
+    cv.adaptiveThreshold(
+      enhanced,
+      adaptive,
+      1,
+      cv.ADAPTIVE_THRESH_GAUSSIAN_C,
+      cv.THRESH_BINARY_INV,
+      31,
+      33,
+    );
+    const closed = morphology(cv, adaptive, cv.MORPH_CLOSE, cv.MORPH_RECT, 3);
+    try {
+      return toBinaryArray(closed);
+    } finally {
+      smoothed.delete();
+      clahe.delete();
+      enhanced.delete();
+      adaptive.delete();
+      closed.delete();
+    }
+  }
+
+  if (methodKey === "Pipeline C") {
+    const blackhat = morphology(cv, gray, cv.MORPH_BLACKHAT, cv.MORPH_ELLIPSE, 9);
+    const otsu = otsuThreshold(cv, blackhat, false);
+    const closed = morphology(cv, otsu, cv.MORPH_CLOSE, cv.MORPH_ELLIPSE, 3);
+    try {
+      const filled = fillBinaryHoles(toBinaryArray(closed), width, height);
+      return removeSmallComponents(cv, filled, width, height, 20);
+    } finally {
+      blackhat.delete();
+      otsu.delete();
+      closed.delete();
+    }
+  }
+
+  throw new Error(`unknown-method:${methodKey}`);
+}
+
+/**
+ * Run one method on decoded pixels and measure it the way the Python demo does.
+ * @param {object} cv initialised OpenCV.js module
+ * @param {ImageData} imageData RGBA pixels at the analysis resolution
+ * @param {string} methodKey one of METHODS[].key
+ */
+export function analyzePixels(cv, imageData, methodKey = DEFAULT_METHOD) {
+  const started = performance.now();
+  const src = cv.matFromImageData(imageData);
+  const gray = new cv.Mat();
+  let measureMat = null;
+  const labels = new cv.Mat();
+  const stats = new cv.Mat();
+  const centroids = new cv.Mat();
+
+  try {
+    cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+    const width = gray.cols;
+    const height = gray.rows;
     const total = width * height;
-    const binary = new Uint8Array(total);
+    const binary = buildMask(cv, gray, methodKey);
+
     let foreground = 0;
     for (let index = 0; index < total; index += 1) {
-      if (mask.data[index]) {
-        binary[index] = 1;
-        foreground += 1;
-      }
+      if (binary[index]) foreground += 1;
     }
+
+    measureMat = binaryMat(cv, binary, width, height);
+    const componentCount = cv.connectedComponentsWithStats(
+      measureMat,
+      labels,
+      stats,
+      centroids,
+      8,
+      cv.CV_32S,
+    );
 
     const objects = [];
     for (let label = 1; label < componentCount; label += 1) {
@@ -153,8 +393,7 @@ export function analyzePixels(cv, imageData) {
     objects.sort((a, b) => b.area - a.area);
 
     return {
-      method: FROZEN_METHOD,
-      threshold: THRESHOLD,
+      method: methodKey,
       width,
       height,
       total,
@@ -167,7 +406,7 @@ export function analyzePixels(cv, imageData) {
   } finally {
     src.delete();
     gray.delete();
-    mask.delete();
+    if (measureMat) measureMat.delete();
     labels.delete();
     stats.delete();
     centroids.delete();
@@ -197,12 +436,8 @@ export function paintOverlay(result, sourcePixels) {
     data[offset] = Math.floor(
       data[offset] * (1 - OVERLAY_ALPHA) + 255 * OVERLAY_ALPHA,
     );
-    data[offset + 1] = Math.floor(
-      data[offset + 1] * (1 - OVERLAY_ALPHA),
-    );
-    data[offset + 2] = Math.floor(
-      data[offset + 2] * (1 - OVERLAY_ALPHA),
-    );
+    data[offset + 1] = Math.floor(data[offset + 1] * (1 - OVERLAY_ALPHA));
+    data[offset + 2] = Math.floor(data[offset + 2] * (1 - OVERLAY_ALPHA));
   }
   return new ImageData(data, result.width, result.height);
 }

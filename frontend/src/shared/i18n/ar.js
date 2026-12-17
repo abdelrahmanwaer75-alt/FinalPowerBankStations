@@ -791,4 +791,12 @@ export const ar = {
   "Save as PDF": "حفظ كـPDF",
   "Back to rental history": "رجوع إلى سجل الإيجارات",
   "Receipt": "الإيصال",
+
+  // Crack demo method descriptions
+  "Pick a photo of a PowerBank and our university project's crack-detection pipeline runs on it right here in your browser, with all five methods and the same measurements as the Python demo.": "اختر صورة باور بانك وسيعمل عليها مسار اكتشاف الشروخ الخاص بمشروعنا الجامعي هنا في متصفحك، بالطرق الخمس كلها وبنفس القياسات الموجودة في نسخة بايثون.",
+  "Grayscale, then a fixed inverse threshold at 127: every pixel with gray ≤ 127 counts as crack.": "تحويل إلى تدرج رمادي، ثم عتبة معكوسة ثابتة عند 127: كل بكسل قيمته الرمادية ≤ 127 يُحسب شرخًا.",
+  "Grayscale, Otsu inverse threshold, then a 3×3 opening to drop single-pixel noise.": "تدرج رمادي، عتبة أوتسو معكوسة، ثم فتح 3×3 لإزالة الضوضاء أحادية البكسل.",
+  "Grayscale, CLAHE contrast enhancement (clip 2.0, 8×8 tiles), 5×5 Gaussian smoothing, then an Otsu inverse threshold.": "تدرج رمادي، تحسين التباين بـCLAHE (clip 2.0، بلاطات 8×8)، تنعيم غاوسي 5×5، ثم عتبة أوتسو معكوسة.",
+  "Grayscale, 5×5 median filter, CLAHE (clip 3.0, 8×8 tiles), adaptive Gaussian threshold (block 31, C 33), then a 3×3 closing.": "تدرج رمادي، مرشح وسيط 5×5، CLAHE (clip 3.0، بلاطات 8×8)، عتبة غاوسية تكيفية (block 31، C 33)، ثم إغلاق 3×3.",
+  "Grayscale, 9×9 elliptical black-hat, Otsu threshold, 3×3 elliptical closing, fill enclosed holes, then drop regions under 20 px.": "تدرج رمادي، black-hat بيضاوي 9×9، عتبة أوتسو، إغلاق بيضاوي 3×3، تعبئة الثقوب المغلقة، ثم إسقاط المناطق الأقل من 20 بكسل.",
 };
