@@ -380,21 +380,6 @@ export default function ActiveRentalPage() {
                       {dateTime(active.startTime)}
                     </strong>
                   </div>
-                  <div>
-                    <span className="label">{t("Next minute due")}</span>
-                    <strong id="next-due">
-                      {new Date(
-                        new Date(
-                          active.startTime,
-                        ).getTime() +
-                          (Math.floor(seconds / 60) + 1) *
-                            60000,
-                      ).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </strong>
-                  </div>
                 </div>
 
                 <button
