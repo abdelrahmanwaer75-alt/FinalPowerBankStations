@@ -183,11 +183,7 @@ function Shell({ kind, children }) {
             onClick={toggleLang}
           >
             <span aria-hidden="true">{lang === "ar" ? "EN" : "ع"}</span>
-            <span>
-              {lang === "ar"
-                ? t("Switch to English")
-                : t("Switch to Arabic")}
-            </span>
+            <span>{lang === "ar" ? "English" : "العربية"}</span>
           </button>
           <Link
             className="admin-sidebar-action"
