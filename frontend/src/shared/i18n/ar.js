@@ -762,4 +762,13 @@ export const ar = {
   "QR code for this PowerBank": "رمز QR لهذا الباور بانك",
   "Print label": "طباعة الملصق",
   "Open the printable label view": "افتح عرض الملصق القابل للطباعة",
+
+  // Admin QR label list
+  "Labels": "الملصقات",
+  "QR labels": "ملصقات QR",
+  "Open a unit to see and print the QR label that starts a rental or a return for it.": "افتح جهازًا لعرض وطباعة ملصق QR الذي يبدأ إيجاره أو إرجاعه.",
+  "Loading PowerBanks…": "جارٍ تحميل الباور بانك…",
+  "No PowerBanks found.": "لا توجد باور بانك.",
+  "QR label": "ملصق QR",
+  "No station": "بدون محطة",
 };

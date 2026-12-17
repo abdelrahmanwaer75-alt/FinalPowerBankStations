@@ -613,3 +613,27 @@
     padding: 0 !important;
   }
 }
+
+/* QR label list */
+.admin-plain-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-plain-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 13px;
+}
+
+.admin-inline-link {
+  margin-inline-start: auto;
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}

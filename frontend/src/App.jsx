@@ -231,6 +231,10 @@ const ADMIN_KINDS = {
     "admin-maintenance",
     "Maintenance | PowerBank Stations",
   ],
+  "/pages/admin/admin-qr.html": [
+    "admin-qr",
+    "QR labels | PowerBank Stations",
+  ],
   "/pages/admin/admin-reports.html": [
     "admin-reports",
     "Reports | PowerBank Stations",

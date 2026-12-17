@@ -2932,12 +2932,90 @@ function AdminProfilePage() {
   );
 }
 
+
+function QrLabelsPage() {
+  const { t } = useI18n();
+  const [rows, setRows] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.admin
+      .powerBanks()
+      .then((data) => {
+        if (cancelled) return;
+        setRows(Array.isArray(data) ? data : data?.content || []);
+      })
+      .catch((cause) => {
+        if (!cancelled) setError(cause.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const groups = rows.reduce((acc, row) => {
+    const key = row.stationName || t("No station");
+    acc[key] = acc[key] || [];
+    acc[key].push(row);
+    return acc;
+  }, {});
+
+  return (
+    <Shell kind="admin-qr">
+      <PageTitle
+        eyebrow={t("Labels")}
+        title={t("QR labels")}
+        description={t(
+          "Open a unit to see and print the QR label that starts a rental or a return for it.",
+        )}
+      />
+      {error && (
+        <div className="data-banner is-error" role="alert">
+          {error}
+        </div>
+      )}
+      {loading ? (
+        <p className="muted">{t("Loading PowerBanks…")}</p>
+      ) : Object.keys(groups).length === 0 ? (
+        <p className="muted">{t("No PowerBanks found.")}</p>
+      ) : (
+        Object.entries(groups).map(([station, units]) => (
+          <Card key={station} title={station}>
+            <ul className="admin-plain-list">
+              {units.map((unit) => (
+                <li key={unit.id}>
+                  <span translate="no">{unit.serialNumber}</span>
+                  <span className="muted"> · {unit.status}</span>
+                  <a
+                    className="admin-inline-link"
+                    href={`/pages/customer/scan.html?u=${encodeURIComponent(unit.serialNumber)}&s=${unit.stationId}&label=1`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("QR label")}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        ))
+      )}
+    </Shell>
+  );
+}
+
 export default function AdminManagementPage({ kind }) {
   if (kind === "admin") return <StationManagementPage />;
   if (kind === "admin-map") return <AdminMapPage />;
   if (kind === "admin-profile") return <AdminProfilePage />;
   if (kind === "admin-dashboard") return <DashboardPage />;
   if (kind === "admin-inventory") return <InventoryPage />;
+  if (kind === "admin-qr") return <QrLabelsPage />;
   if (kind === "admin-pricing") return <PricingPage />;
   if (kind === "admin-returns") return <ReturnsPage />;
   if (kind === "admin-users") return <UsersPage />;
