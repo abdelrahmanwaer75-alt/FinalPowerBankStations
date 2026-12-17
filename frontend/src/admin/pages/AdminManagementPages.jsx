@@ -811,14 +811,14 @@ function ReportsPage() {
   const stations = rowsOf(data?.[2]);
 
   const metrics = [
-    ["Stations", summary.station_count],
-    ["Active stations", summary.active_stations],
-    ["PowerBanks available", summary.available_powerbanks],
-    ["Active rentals", summary.active_rentals],
-    ["Completed rentals", summary.completed_rentals],
-    ["Pending returns", summary.pending_returns],
-    ["Open maintenance", summary.open_maintenance],
-    ["Total revenue", money(summary.revenue_total)],
+    [t("Stations"), summary.station_count],
+    [t("Active stations"), summary.active_stations],
+    [t("PowerBanks available"), summary.available_powerbanks],
+    [t("Active rentals"), summary.active_rentals],
+    [t("Completed rentals"), summary.completed_rentals],
+    [t("Pending returns"), summary.pending_returns],
+    [t("Open maintenance"), summary.open_maintenance],
+    [t("Total revenue"), money(summary.revenue_total)],
   ];
 
   return (
@@ -1233,9 +1233,9 @@ function InventoryPage() {
             )}
             <div className="report-metrics">
               {[
-                ["Available", available],
-                ["Capacity", capacity],
-                ["Free return slots", free],
+                [t("Available"), available],
+                [t("Capacity"), capacity],
+                [t("Free return slots"), free],
                 [
                   t("Low stock stations"),
                   stations.filter(
@@ -2522,10 +2522,10 @@ function StationManagementPage() {
             {error && <Notice error>{error}</Notice>}
             <div className="report-metrics">
               {[
-                ["Total stations", stations.length],
-                ["Available power banks", available],
-                ["Pending returns", returns.length],
-                ["Low availability", low],
+                [t("Total stations"), stations.length],
+                [t("Available power banks"), available],
+                [t("Pending returns"), returns.length],
+                [t("Low availability"), low],
               ].map(([label, value]) => (
                 <article
                   className="admin-card report-metric"
@@ -2571,7 +2571,7 @@ function StationManagementPage() {
                       { key: "address", label: t("Area") },
                       {
                         key: "availableCount",
-                        label: "Available / Total",
+                        label: t("Available / Total"),
                         render: (station) =>
                           `${station.availableCount ?? 0} / ${station.totalCapacity ?? 0}`,
                       },

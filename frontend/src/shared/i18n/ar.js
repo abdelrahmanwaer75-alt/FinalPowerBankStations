@@ -732,4 +732,18 @@ export const ar = {
   "JPEG, PNG or WebP. Full resolution is analysed, so a phone photo of a few megapixels is ideal.": "JPEG أو PNG أو WebP. تُحلَّل الصورة بدقتها الكاملة، لذا صورة موبايل ببضعة ميجابكسل مناسبة تمامًا.",
   "The uploaded image with the detected regions highlighted in red": "الصورة المرفوعة مع تمييز المناطق المكتشفة بالأحمر",
   "The biggest connected groups of highlighted pixels, largest first.": "أكبر مجموعات البكسلات المميزة المتصلة، من الأكبر إلى الأصغر.",
+
+  // Admin stat labels and audit actions
+  "Active stations": "محطات نشطة",
+  "Available power banks": "الباور بانك المتاحة",
+  "Available / Total": "المتاح / الإجمالي",
+  "Free return slots": "أماكن إرجاع فارغة",
+  "Low availability": "توفر منخفض",
+  "Open maintenance": "صيانة مفتوحة",
+  "PowerBanks available": "الباور بانك المتاحة",
+  "Total revenue": "إجمالي الإيراد",
+  "Total stations": "إجمالي المحطات",
+  "Staff access removed": "تمت إزالة صلاحية الموظف",
+  "Staff account": "حساب موظف",
+  "Success": "نجاح",
 };
