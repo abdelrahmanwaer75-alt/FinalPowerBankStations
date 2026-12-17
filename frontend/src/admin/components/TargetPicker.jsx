@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+import { humanizeCode } from "../auditLabels.js";
 
 /**
  * Searchable, grouped picker for maintenance targets.
@@ -14,6 +16,11 @@ export default function TargetPicker({
   onChange,
 }) {
   const [query, setQuery] = useState("");
+
+  // After the form is submitted the parent clears the value; start the next search clean too.
+  useEffect(() => {
+    if (!value) setQuery("");
+  }, [value]);
 
   const selected = useMemo(() => {
     if (!value) return "";
@@ -119,7 +126,7 @@ export default function TargetPicker({
               >
                 <strong>{bank.serialNumber || bank.serial || `#${bank.id}`}</strong>
                 <span>
-                  {bank.status || "—"}
+                  {bank.status ? humanizeCode(bank.status) : "—"}
                   {bank.model ? ` · ${bank.model}` : ""}
                 </span>
               </button>
