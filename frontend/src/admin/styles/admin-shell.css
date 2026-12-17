@@ -451,3 +451,57 @@ body.admin-page {
   background: #172033;
   color: #f8fafc;
 }
+
+/* Laptop and larger: the console navigation is a fixed rail pinned to the
+   reading-start edge. In Arabic that is the right edge, in English the left,
+   so the rail flips sides with the language. It stays put while the page
+   scrolls and the top bar is no longer needed. */
+@media (min-width: 961px) {
+  .admin-topbar {
+    display: none;
+  }
+
+  .admin-sidebar {
+    display: flex;
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+    width: 252px;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 90;
+    padding: 20px 14px;
+    border-right: 0;
+    border-inline-end: 1px solid #1e293b;
+  }
+
+  .admin-main {
+    margin-inline-start: 252px;
+    min-height: 100vh;
+  }
+
+  .admin-sidebar nav {
+    position: static;
+    display: grid;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    transform: none;
+    visibility: visible;
+  }
+
+  .admin-sidebar-footer {
+    display: grid;
+  }
+
+  .admin-drawer-head,
+  .admin-menu-toggle,
+  .admin-nav-backdrop {
+    display: none;
+  }
+}
