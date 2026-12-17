@@ -761,7 +761,9 @@ function MaintenancePage() {
                       "COMPLETED",
                       "CANCELLED",
                     ].map((v) => (
-                      <option key={v}>{v}</option>
+                      <option key={v} value={v}>
+                        {t(v)}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -838,10 +840,7 @@ function MaintenancePage() {
                                   })
                                 }
                               >
-                                {status.replaceAll(
-                                  "_",
-                                  " ",
-                                )}
+                                {t(status)}
                               </button>
                             ))}
                         </span>

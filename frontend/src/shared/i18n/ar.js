@@ -960,4 +960,5 @@ export const ar = {
   "Charging": "قيد الشحن",
   "Disabled": "معطل",
   "Retired": "خارج الخدمة",
+  "ASSIGNED": "مُسند",
 };
