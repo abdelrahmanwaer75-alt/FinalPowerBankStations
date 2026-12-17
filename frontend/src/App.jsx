@@ -17,7 +17,9 @@ import { useApp } from "./shared/context/AppContext.jsx";
 import CustomerHeader from "./customer/components/CustomerHeader.jsx";
 import { LockIcon } from "./shared/components/Icons.jsx";
 import HomePage from "./customer/pages/HomePage.jsx";
-import MapPage from "./customer/pages/MapPage.jsx";
+const MapPage = lazy(
+  () => import("./customer/pages/MapPage.jsx"),
+);
 import ActiveRentalPage from "./customer/pages/ActiveRentalPage.jsx";
 import RoutePage from "./customer/pages/RoutePage.jsx";
 import StationDetailsPage from "./customer/pages/StationDetailsPage.jsx";
@@ -488,6 +490,18 @@ export default function App() {
     document.body.className = bodyClass;
   }, [pathname, title, bodyClass]);
 
+  useEffect(() => {
+    const backendFirstRoutes = new Set([
+      "/pages/customer/login.html",
+      "/pages/customer/register.html",
+      "/pages/customer/verify.html",
+      "/pages/customer/forgot-password.html",
+      "/pages/customer/reset-password.html",
+      "/pages/admin/admin-login.html",
+    ]);
+    if (backendFirstRoutes.has(pathname)) api.warmUp();
+  }, [pathname]);
+
   function navigateInternally(event) {
     if (
       event.defaultPrevented ||
@@ -552,7 +566,15 @@ export default function App() {
           <AuthPage />
         </PageErrorBoundary>
       ) : customerMeta ? (
-        customerMeta.render()
+        <Suspense
+          fallback={
+            <main className="details-main" role="status">
+              <div className="card">Loading page…</div>
+            </main>
+          }
+        >
+          {customerMeta.render()}
+        </Suspense>
       ) : adminMeta ? (
         <PageErrorBoundary>
           <Suspense

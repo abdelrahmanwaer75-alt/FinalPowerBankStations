@@ -1,6 +1,27 @@
 const base = `${(import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "")}/api`;
 
 const AUTH_EVENT = "pb:auth-change";
+const WARM_UP_INTERVAL_MS = 10 * 60 * 1000;
+let lastWarmUpAt = 0;
+let warmUpPromise = null;
+
+function warmUp() {
+  if (warmUpPromise) return warmUpPromise;
+  if (Date.now() - lastWarmUpAt < WARM_UP_INTERVAL_MS) {
+    return Promise.resolve(true);
+  }
+
+  warmUpPromise = get("/settings/public")
+    .then(() => {
+      lastWarmUpAt = Date.now();
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => {
+      warmUpPromise = null;
+    });
+  return warmUpPromise;
+}
 
 function readToken(storageName) {
   try {
@@ -150,6 +171,7 @@ const query = (params) =>
   ).toString();
 
 export const api = {
+  warmUp,
   auth: {
     login: (body) => post("/auth/login", body),
     register: (body) => post("/auth/register", body),
