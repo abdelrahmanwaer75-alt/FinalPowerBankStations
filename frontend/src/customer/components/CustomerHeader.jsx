@@ -177,7 +177,7 @@ export default function CustomerHeader({ pathname }) {
             onClick={toggleLang}
           >
             <span aria-hidden="true">
-              {lang === "ar" ? "EN" : "ع"}
+              {lang === "ar" ? "EN" : "AR"}
             </span>
             <span>
               {lang === "ar" ? "English" : "العربية"}
