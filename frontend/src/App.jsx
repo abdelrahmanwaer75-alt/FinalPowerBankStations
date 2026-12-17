@@ -14,6 +14,7 @@ import {
 } from "react-router-dom";
 import { api } from "./shared/services/api.js";
 import { useApp } from "./shared/context/AppContext.jsx";
+import { useI18n } from "./shared/i18n/index.jsx";
 import CustomerHeader from "./customer/components/CustomerHeader.jsx";
 import { LockIcon } from "./shared/components/Icons.jsx";
 import HomePage from "./customer/pages/HomePage.jsx";
