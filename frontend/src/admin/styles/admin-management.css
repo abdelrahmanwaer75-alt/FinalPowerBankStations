@@ -489,6 +489,18 @@
 }
 
 @media (max-width: 520px) {
+  /* Stack the picker rows on a phone: the PowerBank meta text is too long to sit beside the id. */
+  .admin-form-grid .target-picker__option {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .admin-form-grid .target-picker__option span {
+    white-space: normal;
+  }
+
+
   .admin-content {
     padding: 14px;
   }
