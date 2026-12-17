@@ -38,7 +38,7 @@ const AdminNetworkMap = lazy(
   () => import("../components/AdminNetworkMap.jsx"),
 );
 
-const links = [
+const navLinks = (t) => [
   { slug: "admin-dashboard", label: t("Dashboard") },
   { group: t("Operations") },
   { slug: "admin", label: t("Stations") },
@@ -73,6 +73,7 @@ const rowsOf = (value) =>
 
 function Shell({ kind, children }) {
   const { t } = useI18n();
+  const links = navLinks(t);
   const navigate = useNavigate();
   const { signedIn, theme, toggleTheme, logout } = useApp();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
