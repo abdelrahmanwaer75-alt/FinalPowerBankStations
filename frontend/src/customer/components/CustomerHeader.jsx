@@ -153,13 +153,6 @@ export default function CustomerHeader({ pathname }) {
                 <LogOutIcon size={16} />
                 <span>Sign out</span>
               </button>
-              <Link
-                to="/pages/admin/admin-login.html"
-                className="customer-admin-signin-link"
-                onClick={() => setOpen(false)}
-              >
-                Admin sign in
-              </Link>
             </div>
           ) : (
             <div className="customer-drawer-auth-links">
@@ -170,13 +163,6 @@ export default function CustomerHeader({ pathname }) {
               >
                 <UserIcon size={16} />
                 <span>Sign in</span>
-              </Link>
-              <Link
-                to="/pages/admin/admin-login.html"
-                className="customer-admin-signin-link"
-                onClick={() => setOpen(false)}
-              >
-                Admin sign in
               </Link>
             </div>
           )}
@@ -260,12 +246,6 @@ export default function CustomerHeader({ pathname }) {
                 <LogOutIcon size={16} />
               </button>
             </div>
-            <Link
-              to="/pages/admin/admin-login.html"
-              className="customer-admin-signin-link"
-            >
-              Admin sign in
-            </Link>
           </div>
         ) : (
           <div className="customer-auth-links">
@@ -275,14 +255,25 @@ export default function CustomerHeader({ pathname }) {
             >
               Sign in
             </Link>
-            <Link
-              to="/pages/admin/admin-login.html"
-              className="customer-admin-signin-link"
-            >
-              Admin sign in
-            </Link>
           </div>
         )}
+
+        <Link
+          to="/pages/admin/admin-login.html"
+          className="customer-admin-signin-link"
+          aria-label="Admin sign in"
+          title="Admin sign in"
+        >
+          <span className="customer-admin-signin-full">
+            Admin sign in
+          </span>
+          <span
+            className="customer-admin-signin-short"
+            aria-hidden="true"
+          >
+            Admin
+          </span>
+        </Link>
 
         <button
           ref={toggleRef}
