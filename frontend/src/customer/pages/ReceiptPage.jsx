@@ -6,6 +6,7 @@ import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import { BoltIcon } from "../../shared/components/Icons.jsx";
+import { formatDateTime } from "../../shared/utils/locale.js";
 
 const money = (value, lang) =>
   new Intl.NumberFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-EG", {
@@ -24,10 +25,7 @@ const rate = (value) => {
 function stamp(value, lang) {
   if (!value) return "—";
   const date = new Date(value);
-  return date.toLocaleString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  return formatDateTime(value);
 }
 
 /**

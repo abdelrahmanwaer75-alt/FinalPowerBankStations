@@ -31,7 +31,7 @@ import {
   MoonIcon,
   SunIcon,
 } from "../../shared/components/Icons.jsx";
-import { currencyLocale } from "../../shared/utils/locale.js";
+import { currencyLocale, formatDateTime } from "../../shared/utils/locale.js";
 
 const StationPickerMap = lazy(
   () => import("../components/StationPickerMap.jsx"),
@@ -66,7 +66,7 @@ const money = (value) =>
   }).format(Number(value || 0));
 
 const date = (value) =>
-  value ? new Date(value).toLocaleString("en-EG") : "—";
+  value ? formatDateTime(value) : "—";
 
 const rowsOf = (value) =>
   Array.isArray(value)

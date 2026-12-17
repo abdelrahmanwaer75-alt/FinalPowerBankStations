@@ -18,7 +18,7 @@ import {
   EyeOffIcon,
   LockIcon,
 } from "../../shared/components/Icons.jsx";
-import { currencyLocale } from "../../shared/utils/locale.js";
+import { currencyLocale, formatDateTime } from "../../shared/utils/locale.js";
 
 const money = (value) =>
   new Intl.NumberFormat(currencyLocale(), {
@@ -28,7 +28,7 @@ const money = (value) =>
   }).format(Number(value || 0));
 
 const dateTime = (value) =>
-  value ? new Date(value).toLocaleString("en-EG") : "—";
+  value ? formatDateTime(value) : "—";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const phonePattern =

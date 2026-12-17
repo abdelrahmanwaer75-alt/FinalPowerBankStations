@@ -18,3 +18,44 @@ export function currencyLocale() {
 export function currencyLabel() {
   return currentLang() === "ar" ? "ج.م" : "EGP";
 }
+
+const DATE_TIME_OPTIONS = {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+};
+
+/** Date and time in the page language: day first, 24-hour clock, Latin digits. */
+export function formatDateTime(value) {
+  if (value == null || value === "") return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat(
+    currentLang() === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+    DATE_TIME_OPTIONS,
+  ).format(date);
+}
+
+/** Date only, day first, in the page language. */
+export function formatDate(value) {
+  if (value == null || value === "") return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat(
+    currentLang() === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+    { day: "2-digit", month: "2-digit", year: "numeric" },
+  ).format(date);
+}
+
+/** Clock time only, 24-hour, in the page language. */
+export function formatTime(value) {
+  const date = value == null ? new Date() : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat(
+    currentLang() === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
+    { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false },
+  ).format(date);
+}

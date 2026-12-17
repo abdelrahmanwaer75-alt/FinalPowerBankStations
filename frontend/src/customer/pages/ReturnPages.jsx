@@ -12,7 +12,7 @@ import {
   LockIcon,
 } from "../../shared/components/Icons.jsx";
 import ReviewBanner from "../../shared/components/ReviewBanner.jsx";
-import { currencyLabel, currentLang } from "../../shared/utils/locale.js";
+import { currencyLabel, currentLang, formatDateTime } from "../../shared/utils/locale.js";
 
 const text = (value) =>
   value == null || value === "" ? "—" : String(value);
@@ -30,8 +30,7 @@ const rate = (value) =>
   Number.isFinite(Number(value))
     ? `${currencyLabel()} ${Number(value).toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}`
     : "—";
-const dateTime = (value) =>
-  value ? new Date(value).toLocaleString() : "—";
+const dateTime = (value) => formatDateTime(value);
 
 function RequireSignIn({ title, message, nextPath }) {
   const { t } = useI18n();

@@ -11,12 +11,12 @@ import {
   MoonIcon,
   SunIcon,
 } from "../../shared/components/Icons.jsx";
-import { currencyLabel } from "../../shared/utils/locale.js";
+import { currencyLabel, formatDateTime, formatDate } from "../../shared/utils/locale.js";
 
 const money = (value) =>
   `${currencyLabel()} ${Number(value || 0).toFixed(2)}`;
 const dateTime = (value) =>
-  value ? new Date(value).toLocaleString() : "—";
+  value ? formatDateTime(value) : "—";
 const initials = (name) =>
   String(name || "--")
     .split(/\s+/)
@@ -762,9 +762,7 @@ export function ProfilePage() {
                 {t("Member since")}{" "}
                 <span id="since">
                   {profile?.createdAt
-                    ? new Date(
-                        profile.createdAt,
-                      ).toLocaleDateString()
+                    ? formatDate(profile.createdAt)
                     : "—"}
                 </span>
                 .

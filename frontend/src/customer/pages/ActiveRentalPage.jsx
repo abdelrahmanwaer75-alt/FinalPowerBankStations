@@ -13,7 +13,7 @@ import {
   BatteryIcon,
   LockIcon,
 } from "../../shared/components/Icons.jsx";
-import { currencyLocale } from "../../shared/utils/locale.js";
+import { currencyLocale, formatDateTime } from "../../shared/utils/locale.js";
 
 const circumference = 2 * Math.PI * 108;
 
@@ -25,7 +25,7 @@ const cash = (value) =>
   }).format(Number(value || 0));
 
 const dateTime = (value) =>
-  value ? new Date(value).toLocaleString("en-EG") : "—";
+  value ? formatDateTime(value) : "—";
 
 export default function ActiveRentalPage() {
   const { t } = useI18n();
