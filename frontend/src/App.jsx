@@ -87,6 +87,10 @@ const ReturnInspectionPage = lazy(() =>
 );
 import "./customer/styles/details.css";
 
+const CrackDemoPage = lazy(() =>
+  import("./customer/pages/CrackDemoPage.jsx"),
+);
+
 const AdminManagementPage = lazy(
   () => import("./admin/pages/AdminManagementPages.jsx"),
 );
@@ -177,6 +181,11 @@ const ROUTE_META = {
     title: "Notifications | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <NotificationsPage />,
+  },
+  "/crack-demo": {
+    title: "PowerBank image inspection demo | PowerBank Stations",
+    bodyClass: "details-page customer-shell-active",
+    render: () => <CrackDemoPage />,
   },
 };
 

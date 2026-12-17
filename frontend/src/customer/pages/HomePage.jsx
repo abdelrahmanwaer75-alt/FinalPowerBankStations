@@ -129,6 +129,15 @@ export default function HomePage() {
                   ? t("Open my dashboard")
                   : t("Create an account")}
               </Link>
+
+              <a
+                className="home-button home-button-secondary"
+                href="/crack-demo"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("Try the image inspection demo")}
+              </a>
             </div>
 
             {!signedIn && (

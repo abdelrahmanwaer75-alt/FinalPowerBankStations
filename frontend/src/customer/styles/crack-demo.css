@@ -1,0 +1,260 @@
+/* /crack-demo — in-browser PowerBank image inspection demo.
+   Built from the shared design tokens, and written with logical properties so
+   the same rules work in the Arabic RTL layout. */
+
+.crack-main {
+  max-width: 1100px;
+}
+
+.crack-eyebrow {
+  margin: 0 0 6px;
+  color: var(--color-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.crack-intro h1 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.crack-note {
+  margin: 16px 0 0;
+  padding: 14px 16px 14px 16px;
+  padding-inline-start: 18px;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-primary);
+  border-radius: 12px;
+}
+
+.crack-note li {
+  position: relative;
+  margin: 0;
+  padding-inline-start: 16px;
+  color: var(--color-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.crack-note li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.crack-drop {
+  margin-top: 14px;
+  padding: 26px 20px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  border: 1.5px dashed var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-low);
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.crack-drop.is-dragging {
+  border-color: var(--color-primary);
+  background: var(--color-chip-blue);
+}
+
+.crack-drop-title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.crack-file-label {
+  position: relative;
+  cursor: pointer;
+}
+
+.crack-file-label:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.crack-file-label input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.crack-file-name {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+
+.crack-status {
+  min-height: 18px;
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.crack-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.crack-stat {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-low);
+}
+
+.crack-stat-label {
+  display: block;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.crack-stat-value {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.crack-method {
+  margin: 16px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.crack-method a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.crack-method a:hover {
+  text-decoration: underline;
+}
+
+.crack-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.crack-panel {
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface-low);
+}
+
+.crack-panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--color-surface-high);
+}
+
+.crack-panel figcaption {
+  padding: 8px 10px;
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.crack-table-wrap {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.crack-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  color: var(--color-ink);
+}
+
+.crack-table th,
+.crack-table td {
+  padding: 9px 10px;
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+}
+
+.crack-table th {
+  color: var(--color-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.crack-table td:nth-child(2) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.crack-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+@media (max-width: 900px) {
+  .crack-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .crack-intro h1 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .crack-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .crack-stat-value {
+    font-size: 17px;
+  }
+
+  .crack-drop {
+    padding: 20px 14px;
+  }
+}
