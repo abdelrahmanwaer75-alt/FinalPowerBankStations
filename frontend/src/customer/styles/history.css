@@ -238,3 +238,22 @@
     margin-top: 6px;
   }
 }
+
+/* Keep the state chip and its action on one line in the desktop table */
+.history-state-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.history-state-cell .btn-secondary,
+.history-state-cell .history-badge {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .history-state-cell {
+    flex-wrap: wrap;
+  }
+}

@@ -8,7 +8,7 @@ import { useI18n } from "../../shared/i18n/index.jsx";
 import { BoltIcon } from "../../shared/components/Icons.jsx";
 
 const money = (value, lang) =>
-  new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-EG", {
+  new Intl.NumberFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-EG", {
     style: "currency",
     currency: "EGP",
     maximumFractionDigits: 2,
@@ -24,7 +24,7 @@ const rate = (value) => {
 function stamp(value, lang) {
   if (!value) return "—";
   const date = new Date(value);
-  return date.toLocaleString(lang === "ar" ? "ar-EG" : "en-GB", {
+  return date.toLocaleString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
   });
