@@ -20,9 +20,8 @@ body.admin-page {
   flex: 1 1 auto;
   min-width: 0;
   align-items: center;
+  flex-wrap: wrap;
   gap: 2px;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .admin-topnav a {
@@ -73,13 +72,13 @@ body.admin-page {
   text-decoration: none;
 }
 
+/* Desktop hides the rail entirely; phones turn it into a drawer. */
 .admin-sidebar {
   display: none;
   background: #0f172a;
   color: #e2e8f0;
   border-right: 1px solid #1e293b;
   padding: 20px 14px;
-  display: flex;
   flex-direction: column;
   gap: 18px;
 }
