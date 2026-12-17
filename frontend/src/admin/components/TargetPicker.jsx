@@ -128,7 +128,7 @@ export default function TargetPicker({
               >
                 <strong>{bank.serialNumber || bank.serial || `#${bank.id}`}</strong>
                 <span>
-                  {bank.status ? humanizeCode(bank.status) : "—"}
+                  {bank.status ? t(humanizeCode(bank.status)) : "—"}
                   {bank.model ? ` · ${bank.model}` : ""}
                 </span>
               </button>
