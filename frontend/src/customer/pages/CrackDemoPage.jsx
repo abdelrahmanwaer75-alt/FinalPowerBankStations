@@ -133,7 +133,7 @@ export default function CrackDemoPage() {
             : "";
 
   const errorText = error
-    ? ERROR_COPY[error] || t("The analysis stopped unexpectedly. Try another photo.")
+    ? t(ERROR_COPY[error]) || t("The analysis stopped unexpectedly. Try another photo.")
     : "";
 
   const busy = Boolean(stage);
@@ -151,24 +151,24 @@ export default function CrackDemoPage() {
           <h1>{t("PowerBank image inspection demo")}</h1>
           <p className="muted-lg">
             {t(
-              "Pick a photo of a PowerBank and our university project's crack-detection pipeline runs on it right here in your browser, using the same final method and the same measurements as the Python demo.",
+              {t("Pick a photo of a PowerBank and our university project's crack-detection pipeline runs on it right here in your browser, using the same final method and the same measurements as the Python demo.")},
             )}
           </p>
 
           <ul className="crack-note">
             <li>
               {t(
-                "This is a university image-processing project. It is not a safety assessment and not a damage verdict for a PowerBank.",
+                {t("This is a university image-processing project. It is not a safety assessment and not a damage verdict for a PowerBank.")},
               )}
             </li>
             <li>
               {t(
-                "Your photo is processed on your device and is never uploaded to a server.",
+                {t("Your photo is processed on your device and is never uploaded to a server.")},
               )}
             </li>
             <li>
               {t(
-                "The method looks for dark pixels, which is what cracks look like on concrete. It was measured on concrete photos, not on PowerBank shells, so treat the highlight as a demonstration only.",
+                {t("The method looks for dark pixels, which is what cracks look like on concrete. It was measured on concrete photos, not on PowerBank shells, so treat the highlight as a demonstration only.")},
               )}
             </li>
           </ul>
@@ -178,7 +178,7 @@ export default function CrackDemoPage() {
           <h2>{t("Choose a photo")}</h2>
           <p className="muted">
             {t(
-              "JPEG, PNG or WebP. Full resolution is analysed, so a phone photo of a few megapixels is ideal.",
+              {t("JPEG, PNG or WebP. Full resolution is analysed, so a phone photo of a few megapixels is ideal.")},
             )}
           </p>
 
@@ -304,7 +304,7 @@ export default function CrackDemoPage() {
                   <img
                     src={overlayUrl}
                     alt={t(
-                      "The uploaded image with the detected regions highlighted in red",
+                      {t("The uploaded image with the detected regions highlighted in red")},
                     )}
                   />
                   <figcaption>{t("Overlay (45% red)")}</figcaption>
@@ -324,7 +324,7 @@ export default function CrackDemoPage() {
                 <h2>{t("Largest regions")}</h2>
                 <p className="muted">
                   {t(
-                    "The biggest connected groups of highlighted pixels, largest first.",
+                    {t("The biggest connected groups of highlighted pixels, largest first.")},
                   )}
                 </p>
                 <div className="crack-table-wrap">

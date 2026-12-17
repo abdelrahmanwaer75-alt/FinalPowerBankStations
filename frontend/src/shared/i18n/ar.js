@@ -718,4 +718,18 @@ export const ar = {
   "project source": "كود المشروع",
   "vision engine ready in {seconds} s": "محرك الرؤية جاهز في {seconds} ثانية",
   "Try the image inspection demo": "جرّب عرض فحص الصور",
+
+  // Crack demo paragraphs and errors
+  "This file could not be read as an image. Use a JPEG, PNG or WebP photo; iPhone HEIC files need to be shared as JPEG first.": "لا يمكن قراءة هذا الملف كصورة. استخدم صورة JPEG أو PNG أو WebP، وصور iPhone بصيغة HEIC يجب مشاركتها كـJPEG أولاً.",
+  "That image is larger than 40 megapixels. Pick a smaller photo so the browser can finish the analysis.": "حجم الصورة أكبر من 40 ميجابكسل. اختر صورة أصغر حتى يكمل المتصفح التحليل.",
+  "The vision engine could not be downloaded. Check your connection and try again.": "تعذر تنزيل محرك الرؤية. تحقق من اتصالك وحاول مرة أخرى.",
+  "The vision engine did not start in this browser. Try reloading the page.": "لم يبدأ محرك الرؤية في هذا المتصفح. جرّب إعادة تحميل الصفحة.",
+  "The vision engine loaded but is not usable in this browser.": "تم تحميل محرك الرؤية لكنه غير قابل للاستخدام في هذا المتصفح.",
+  "Pick a photo of a PowerBank and our university project's crack-detection pipeline runs on it right here in your browser, using the same final method and the same measurements as the Python demo.": "اختر صورة باور بانك وسيعمل عليها مسار اكتشاف الشروخ الخاص بمشروعنا الجامعي هنا في متصفحك، بنفس الطريقة النهائية ونفس القياسات الموجودة في نسخة بايثون.",
+  "This is a university image-processing project. It is not a safety assessment and not a damage verdict for a PowerBank.": "هذا مشروع جامعي لمعالجة الصور، وليس تقييمًا للسلامة ولا حكمًا بتلف الباور بانك.",
+  "Your photo is processed on your device and is never uploaded to a server.": "تُعالج صورتك على جهازك ولا تُرفع إلى أي خادم.",
+  "The method looks for dark pixels, which is what cracks look like on concrete. It was measured on concrete photos, not on PowerBank shells, so treat the highlight as a demonstration only.": "تبحث الطريقة عن البكسلات الداكنة، وهي شكل الشروخ في الخرسانة. وقد قيست على صور خرسانة وليس على أجسام الباور بانك، لذا اعتبر التحديد عرضًا توضيحيًا فقط.",
+  "JPEG, PNG or WebP. Full resolution is analysed, so a phone photo of a few megapixels is ideal.": "JPEG أو PNG أو WebP. تُحلَّل الصورة بدقتها الكاملة، لذا صورة موبايل ببضعة ميجابكسل مناسبة تمامًا.",
+  "The uploaded image with the detected regions highlighted in red": "الصورة المرفوعة مع تمييز المناطق المكتشفة بالأحمر",
+  "The biggest connected groups of highlighted pixels, largest first.": "أكبر مجموعات البكسلات المميزة المتصلة، من الأكبر إلى الأصغر.",
 };
