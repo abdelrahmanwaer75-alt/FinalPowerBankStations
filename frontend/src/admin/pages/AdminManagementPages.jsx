@@ -112,7 +112,81 @@ function Shell({ kind, children }) {
     <div className="admin-layout">
       <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
-      <aside className="admin-sidebar">
+      <header className="admin-topbar">
+        <Link
+          className="admin-brand admin-brand-topbar"
+          to="/pages/admin/admin-dashboard.html"
+        >
+          <span className="bolt" aria-hidden="true">
+            <BoltIcon size={18} />
+          </span>
+          <span>
+            {t("PowerBank Stations")}
+            <small>NETWORK OS</small>
+          </span>
+        </Link>
+
+        <nav className="admin-topnav" aria-label={t("Administration")}>
+          {links
+            .filter((item) => !item.group)
+            .map((item) => (
+              <Link
+                key={item.slug}
+                className={item.slug === kind ? "active" : ""}
+                to={`/pages/admin/${item.slug}.html`}
+                aria-current={item.slug === kind ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+        </nav>
+
+        <div className="admin-topbar-actions">
+          <button
+            type="button"
+            className="admin-topbar-action"
+            aria-label={
+              lang === "ar"
+                ? t("Switch to English")
+                : t("Switch to Arabic")
+            }
+            lang={lang === "ar" ? "en" : "ar"}
+            onClick={toggleLang}
+          >
+            {lang === "ar" ? "EN" : "ع"}
+          </button>
+          <Link
+            className="admin-topbar-action"
+            to="/pages/admin/admin-profile.html"
+          >
+            {t("My profile")}
+          </Link>
+          <button
+            type="button"
+            className="admin-topbar-action"
+            onClick={handleLogout}
+          >
+            {t("Sign out")}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="admin-menu-toggle"
+          aria-label={
+            mobileNavOpen
+              ? t("Close administration menu")
+              : t("Open administration menu")
+          }
+          aria-expanded={mobileNavOpen}
+          aria-controls="admin-navigation"
+          onClick={() => setMobileNavOpen((open) => !open)}
+        >
+          <MenuIcon size={20} />
+        </button>
+      </header>
+
+      <aside className={`admin-sidebar${mobileNavOpen ? " is-open" : ""}`}>
         <Link
           className="admin-brand"
           to="/pages/admin/admin-dashboard.html"
@@ -123,17 +197,6 @@ function Shell({ kind, children }) {
           <span>{t("PowerBank Stations")}<small>NETWORK OS</small>
           </span>
         </Link>
-
-        <button
-          type="button"
-          className="admin-menu-toggle"
-          aria-label={mobileNavOpen ? t("Close administration menu") : t("Open administration menu")}
-          aria-expanded={mobileNavOpen}
-          aria-controls="admin-navigation"
-          onClick={() => setMobileNavOpen((open) => !open)}
-        >
-          <MenuIcon size={20} />
-        </button>
 
         <nav id="admin-navigation" className={mobileNavOpen ? "is-open" : ""} aria-label={t("Administration")}>
           <div className="admin-drawer-head">
@@ -206,13 +269,7 @@ function Shell({ kind, children }) {
         />
       )}
 
-      <div className="admin-main">
-        <header className="admin-topbar">
-          <span className="admin-kicker">{t("Staff console")}</span>
-          <div className="admin-topbar-actions" />
-        </header>
-        {children}
-      </div>
+      <div className="admin-main">{children}</div>
     </div>
   );
 }

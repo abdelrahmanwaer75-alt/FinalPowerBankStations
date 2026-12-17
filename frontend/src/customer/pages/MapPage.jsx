@@ -740,21 +740,21 @@ export default function MapPage() {
                 className="dot green"
                 aria-hidden="true"
               />{" "}
-              Units available
+              {t("Units available")}
             </div>
             <div>
               <span
                 className="dot gray"
                 aria-hidden="true"
               />{" "}
-              Drop-off only (0 units)
+              {t("Drop-off only (0 units)")}
             </div>
             <div>
               <span
                 className="dot blue"
                 aria-hidden="true"
               />{" "}
-              Your location
+              {t("Your location")}
             </div>
           </div>
         </section>

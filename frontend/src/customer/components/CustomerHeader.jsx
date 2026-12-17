@@ -165,6 +165,15 @@ export default function CustomerHeader({ pathname }) {
             </div>
           )}
 
+          <Link
+            to="/pages/customer/profile.html"
+            className="customer-drawer-auth"
+            onClick={() => setOpen(false)}
+          >
+            <UserIcon size={16} />
+            <span>{t("My profile")}</span>
+          </Link>
+
           <button
             type="button"
             className="customer-drawer-auth"
