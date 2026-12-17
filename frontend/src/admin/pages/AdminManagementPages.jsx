@@ -548,9 +548,11 @@ function AuditPage() {
               )}
               <div className="admin-pagination">
                 <p className="admin-muted">
-                  {data?.totalElements ?? rows.length}{" "}
-                  entries · Page {currentPage + 1} of{" "}
-                  {Math.max(1, totalPages)}
+                  {t("{count} entries · Page {page} of {pages}", {
+                    count: data?.totalElements ?? rows.length,
+                    page: currentPage + 1,
+                    pages: Math.max(1, totalPages),
+                  })}
                 </p>
                 <div className="admin-row-actions">
                   <button
@@ -1147,7 +1149,10 @@ function DashboardPage() {
                 [
                   t("Stations"),
                   loading ? "…" : stations.length,
-                  `${active} active · ${stations.length - active} inactive`,
+                  t("{active} active · {inactive} inactive", {
+                    active,
+                    inactive: stations.length - active,
+                  }),
                 ],
                 [
                   t("Available PowerBanks"),
@@ -2090,7 +2095,7 @@ function ReturnsPage() {
 
         <Modal
           open={photoModal.open}
-          title={`Return photos · ${photoModal.row?.reference || ""}`}
+          title={`${t("Return photos")} · ${photoModal.row?.reference || ""}`}
           onClose={closePhotos}
           maxWidth="720px"
         >
