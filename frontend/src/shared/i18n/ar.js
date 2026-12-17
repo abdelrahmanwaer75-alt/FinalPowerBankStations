@@ -979,4 +979,6 @@ export const ar = {
   "Rental receipt": "إيصال إيجار",
   "Thank you for riding with PowerBank Stations.": "شكراً لاستخدامك PowerBank Stations.",
   "Keep this receipt for your records.": "احتفظ بالإيصال ده للسجل بتاعك.",
+  "{count} rentals": "{count} إيجار",
+  "{count} min": "{count} دقيقة",
 };

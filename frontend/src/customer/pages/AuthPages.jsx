@@ -1179,7 +1179,7 @@ export function RentalsPage() {
           <div className="history-table-heading">
             <div>
               <h2 id="rental-table-heading">
-                {history.length} rentals
+                {t("{count} rentals", { count: history.length })}
               </h2>
               <p className="muted">{t("Duration and final cost are recorded when a return is completed.")}</p>
             </div>
@@ -1232,7 +1232,9 @@ export function RentalsPage() {
                             : "—"}
                         </td>
                         <td data-label={t("Duration")}>
-                          {rental.elapsedMinutes ?? 0} min
+                          {t("{count} min", {
+                            count: rental.elapsedMinutes ?? 0,
+                          })}
                         </td>
                         <td data-label={t("Cost")}>
                           {money(rental.cost)}
