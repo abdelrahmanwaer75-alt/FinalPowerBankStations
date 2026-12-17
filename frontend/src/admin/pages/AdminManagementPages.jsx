@@ -892,7 +892,7 @@ function ReportsPage() {
   );
 }
 
-const settingFields = [
+const settingFields = (t) => [
   ["support_email", t("Support email"), "email"],
   ["support_phone", t("Support phone"), "tel"],
   ["default_city", t("Default city"), "text"],
@@ -961,7 +961,7 @@ function SettingsPage() {
               className="admin-form-grid"
               onSubmit={save}
             >
-              {settingFields.map(([key, label, type]) => (
+              {settingFields(t).map(([key, label, type]) => (
                 <label key={key}>
                   {label}
                   <input
