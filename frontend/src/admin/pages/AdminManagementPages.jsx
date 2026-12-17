@@ -79,6 +79,17 @@ function Shell({ kind, children }) {
   const { signedIn, logout } = useApp();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  // Lock the page behind the drawer: it should not scroll, and without the
+  // scrollbar strip the panel sits flush against the screen edge.
+  useEffect(() => {
+    if (!mobileNavOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileNavOpen]);
+
   async function handleLogout() {
     await logout();
     navigate("/pages/admin/admin-login.html");
