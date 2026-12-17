@@ -260,3 +260,81 @@ body.admin-page {
     white-space: nowrap;
   }
 }
+
+/* Phones and tablets: the console navigation is an off-canvas drawer that
+   slides in from the reading-start side, over a dimmed backdrop. */
+.admin-drawer-head {
+  display: none;
+}
+
+.admin-nav-backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .admin-sidebar nav {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: block;
+    width: min(84vw, 320px);
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px 12px 24px;
+    background: #0f172a;
+    border-inline-end: 1px solid #1e293b;
+    transform: translateX(-100%);
+    transition: transform 200ms ease;
+    visibility: hidden;
+    z-index: 60;
+  }
+
+  [dir="rtl"] .admin-sidebar nav {
+    transform: translateX(100%);
+  }
+
+  .admin-sidebar nav.is-open {
+    display: block;
+    transform: none;
+    visibility: visible;
+  }
+
+  .admin-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-end: 10px;
+    padding-block-end: 10px;
+    border-block-end: 1px solid #1e293b;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .admin-drawer-close {
+    display: inline-grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #172033;
+    color: #f8fafc;
+    cursor: pointer;
+  }
+
+  .admin-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    border: 0;
+    padding: 0;
+    background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(1px);
+  }
+}

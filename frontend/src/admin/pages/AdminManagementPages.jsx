@@ -23,6 +23,7 @@ import Modal from "../../shared/components/Modal.jsx";
 import ConfirmDialog from "../../shared/components/ConfirmDialog.jsx";
 import {
   BoltIcon,
+  CloseIcon,
   ImageIcon,
   LockIcon,
   LogOutIcon,
@@ -135,6 +136,17 @@ function Shell({ kind, children }) {
         </button>
 
         <nav id="admin-navigation" className={mobileNavOpen ? "is-open" : ""} aria-label={t("Administration")}>
+          <div className="admin-drawer-head">
+            <span>{t("Administration")}</span>
+            <button
+              type="button"
+              className="admin-drawer-close"
+              aria-label={t("Close administration menu")}
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <CloseIcon size={18} />
+            </button>
+          </div>
           {links.map((item) =>
             item.group ? (
               <span className="nav-group" key={item.group}>
@@ -158,6 +170,15 @@ function Shell({ kind, children }) {
           )}
         </nav>
       </aside>
+
+      {mobileNavOpen && (
+        <button
+          type="button"
+          className="admin-nav-backdrop"
+          aria-label={t("Close administration menu")}
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
 
       <div className="admin-main">
         <header className="admin-topbar">
