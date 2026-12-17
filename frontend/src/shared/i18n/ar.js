@@ -6,6 +6,9 @@
  * falls back to the English text instead of showing a raw key.
  */
 export const ar = {
+  "Update {reference}": "تحديث {reference}",
+  "Change status to {status}?": "تغيير الحالة إلى {status}؟",
+  request: "الطلب",
   // Crack complaints
   "Report damage": "الإبلاغ عن تلف",
   "Report a damaged PowerBank": "الإبلاغ عن باور بانك تالف",

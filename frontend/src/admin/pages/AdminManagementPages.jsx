@@ -916,8 +916,12 @@ function MaintenancePage() {
 
         <ConfirmDialog
           open={Boolean(promptTarget)}
-          title={`Update ${promptTarget?.row?.reference || "request"}`}
-          message={`Change status to ${promptTarget?.status?.replaceAll("_", " ") || ""}?`}
+          title={t("Update {reference}", {
+            reference: promptTarget?.row?.reference || t("request"),
+          })}
+          message={t("Change status to {status}?", {
+            status: t(promptTarget?.status || ""),
+          })}
           promptLabel={t("Optional note")}
           promptPlaceholder={t("Add a maintenance note…")}
           confirmLabel={t("Update status")}
