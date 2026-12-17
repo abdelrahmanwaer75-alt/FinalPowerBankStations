@@ -8,6 +8,7 @@ import "../styles/auth.css";
 import "../styles/details.css";
 import "../styles/history.css";
 import { api } from "../../shared/services/api.js";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import ConfirmDialog from "../../shared/components/ConfirmDialog.jsx";
 import {
@@ -60,6 +61,7 @@ const safeNext = (value, fallback, denyAdmin = false) => {
 };
 
 export function AuthPage({ register = false }) {
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const isAdminHost =
@@ -101,12 +103,12 @@ export function AuthPage({ register = false }) {
   const strengthScore =
     score === 0 ? 0 : score <= 2 ? 1 : score < 5 ? 2 : 3;
   const strength = !password
-    ? "Enter a password"
+    ? t("Enter a password")
     : score === 5
-      ? "Strong"
+      ? t("Strong")
       : score >= 3
-        ? "Fair"
-        : "Weak";
+        ? t("Fair")
+        : t("Weak");
 
   const modeIsAdmin = !register && role === "admin";
 
@@ -190,7 +192,7 @@ export function AuthPage({ register = false }) {
             cause.code === "NOT_AUTHORIZED"
           ) {
             cause.message =
-              "Signed in, but this account does not have staff access. Use an assigned staff account or contact your administrator.";
+              t("Signed in, but this account does not have staff access. Use an assigned staff account or contact your administrator.");
           }
           throw cause;
         }
@@ -278,9 +280,9 @@ export function AuthPage({ register = false }) {
       }
       setMessage(
         cause.code === "BAD_CREDENTIALS"
-          ? "Incorrect email or phone number, or password."
+          ? t("Incorrect email or phone number, or password.")
           : cause.code === "EMAIL_TAKEN"
-            ? "This email is already registered. Try logging in."
+            ? t("This email is already registered. Try logging in.")
             : cause.message,
       );
       setBusy(false);
@@ -289,9 +291,7 @@ export function AuthPage({ register = false }) {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="auth-main">
         <section
@@ -304,21 +304,21 @@ export function AuthPage({ register = false }) {
             </div>
             <h1 id="auth-heading">
               {register
-                ? "Create your account"
+                ? t("Create your account")
                 : modeIsAdmin && adminRequestMode
-                  ? "Request admin account"
+                  ? t("Request admin account")
                   : modeIsAdmin
-                    ? "Admin sign in"
-                    : "Welcome back"}
+                    ? t("Admin sign in")
+                    : t("Welcome back")}
             </h1>
             <p id="auth-subtitle">
               {register
-                ? "Create an account to reserve, rent, and return PowerBanks across Egypt."
+                ? t("Create an account to reserve, rent, and return PowerBanks across Egypt.")
                 : modeIsAdmin && adminRequestMode
-                  ? "Create your staff request. A Super Admin must approve it before you can sign in."
+                  ? t("Create your staff request. A Super Admin must approve it before you can sign in.")
                   : modeIsAdmin
-                    ? "Sign in with an account that has an assigned staff role to open the admin console."
-                    : "Log in to manage your rentals and access stations across Egypt."}
+                    ? t("Sign in with an account that has an assigned staff role to open the admin console.")
+                    : t("Log in to manage your rentals and access stations across Egypt.")}
             </p>
           </div>
 
@@ -331,12 +331,12 @@ export function AuthPage({ register = false }) {
                 setRequestSuccess("");
                 if (password.length < 8) {
                   setMessage(
-                    "Password must be at least 8 characters.",
+                    t("Password must be at least 8 characters."),
                   );
                   return;
                 }
                 if (password !== confirm) {
-                  setMessage("Passwords do not match.");
+                  setMessage(t("Passwords do not match."));
                   return;
                 }
                 setBusy(true);
@@ -349,7 +349,7 @@ export function AuthPage({ register = false }) {
                     password,
                   });
                   setRequestSuccess(
-                    "Request submitted! A Super Admin must approve it in Users & Access before your account is activated.",
+                    t("Request submitted! A Super Admin must approve it in Users & Access before your account is activated."),
                   );
                   setName("");
                   setEmail("");
@@ -359,7 +359,7 @@ export function AuthPage({ register = false }) {
                 } catch (err) {
                   setMessage(
                     err.message ||
-                      "Could not submit admin request.",
+                      t("Could not submit admin request."),
                   );
                 } finally {
                   setBusy(false);
@@ -367,7 +367,7 @@ export function AuthPage({ register = false }) {
               }}
             >
               <div className="field">
-                <label htmlFor="req-name">Full name</label>
+                <label htmlFor="req-name">{t("Full name")}</label>
                 <div className="input-wrap">
                   <input
                     id="req-name"
@@ -377,14 +377,12 @@ export function AuthPage({ register = false }) {
                     onChange={(e) =>
                       setName(e.target.value)
                     }
-                    placeholder="Ahmed Mohamed"
+                    placeholder={t("Ahmed Mohamed")}
                   />
                 </div>
               </div>
               <div className="field">
-                <label htmlFor="req-email">
-                  Work email
-                </label>
+                <label htmlFor="req-email">{t("Work email")}</label>
                 <div className="input-wrap">
                   <input
                     id="req-email"
@@ -415,9 +413,7 @@ export function AuthPage({ register = false }) {
                 </div>
               </div>
               <div className="field">
-                <label htmlFor="req-role">
-                  Requested role
-                </label>
+                <label htmlFor="req-role">{t("Requested role")}</label>
                 <div className="input-wrap">
                   <select
                     id="req-role"
@@ -427,9 +423,7 @@ export function AuthPage({ register = false }) {
                     }
                   >
                     <option value="ADMIN">Admin</option>
-                    <option value="STATION_MANAGER">
-                      Station Manager
-                    </option>
+                    <option value="STATION_MANAGER">{t("Station Manager")}</option>
                   </select>
                 </div>
               </div>
@@ -448,15 +442,15 @@ export function AuthPage({ register = false }) {
                     onChange={(e) =>
                       setPassword(e.target.value)
                     }
-                    placeholder="Create a strong password"
+                    placeholder={t("Create a strong password")}
                   />
                   <button
                     type="button"
                     className="toggle"
                     aria-label={
                       showPassword
-                        ? "Hide password"
-                        : "Show password"
+                        ? t("Hide password")
+                        : t("Show password")
                     }
                     onClick={() =>
                       setShowPassword((v) => !v)
@@ -476,7 +470,7 @@ export function AuthPage({ register = false }) {
                   aria-live="polite"
                 >
                   <div className="strength-heading">
-                    <span>Password strength</span>
+                    <span>{t("Password strength")}</span>
                     <strong id="strength-label">
                       {strength}
                     </strong>
@@ -490,30 +484,18 @@ export function AuthPage({ register = false }) {
                     <i />
                   </div>
                   <ul>
-                    <li className={rules.len ? "ok" : ""}>
-                      At least 8 characters
-                    </li>
-                    <li className={rules.lower ? "ok" : ""}>
-                      One lowercase letter
-                    </li>
-                    <li className={rules.upper ? "ok" : ""}>
-                      One uppercase letter
-                    </li>
-                    <li className={rules.num ? "ok" : ""}>
-                      One number
-                    </li>
+                    <li className={rules.len ? "ok" : ""}>{t("At least 8 characters")}</li>
+                    <li className={rules.lower ? "ok" : ""}>{t("One lowercase letter")}</li>
+                    <li className={rules.upper ? "ok" : ""}>{t("One uppercase letter")}</li>
+                    <li className={rules.num ? "ok" : ""}>{t("One number")}</li>
                     <li
                       className={rules.special ? "ok" : ""}
-                    >
-                      One special character
-                    </li>
+                    >{t("One special character")}</li>
                   </ul>
                 </div>
               </div>
               <div className="field">
-                <label htmlFor="req-confirm">
-                  Confirm password
-                </label>
+                <label htmlFor="req-confirm">{t("Confirm password")}</label>
                 <div className="input-wrap">
                   <input
                     id="req-confirm"
@@ -525,7 +507,7 @@ export function AuthPage({ register = false }) {
                     onChange={(e) =>
                       setConfirm(e.target.value)
                     }
-                    placeholder="Re-enter your password"
+                    placeholder={t("Re-enter your password")}
                   />
                 </div>
               </div>
@@ -539,9 +521,7 @@ export function AuthPage({ register = false }) {
                   }
                   required
                 />
-                <span>
-                  I agree to the terms and conditions
-                </span>
+                <span>{t("I agree to the terms and conditions")}</span>
               </label>
               <button
                 className="btn-primary-auth"
@@ -550,8 +530,8 @@ export function AuthPage({ register = false }) {
               >
                 <span>
                   {busy
-                    ? "Submitting…"
-                    : "Create admin request"}
+                    ? t("Submitting…")
+                    : t("Create admin request")}
                 </span>
                 {!busy && <ArrowRightIcon size={16} />}
               </button>
@@ -582,9 +562,7 @@ export function AuthPage({ register = false }) {
             >
               {register && (
                 <div className="field">
-                  <label htmlFor="full-name">
-                    Full name
-                  </label>
+                  <label htmlFor="full-name">{t("Full name")}</label>
                   <div className="input-wrap">
                     <input
                       id="full-name"
@@ -607,7 +585,7 @@ export function AuthPage({ register = false }) {
                     className={`field-error${errors.name ? " show" : ""}`}
                     id="name-error"
                   >
-                    {errors.name ? "Enter your name." : ""}
+                    {errors.name ? t("Enter your name.") : ""}
                   </span>
                 </div>
               )}
@@ -615,8 +593,8 @@ export function AuthPage({ register = false }) {
               <div className="field">
                 <label htmlFor="email">
                   {register
-                    ? "Email address"
-                    : "Email or phone number"}
+                    ? t("Email address")
+                    : t("Email or phone number")}
                 </label>
                 <div className="input-wrap">
                   <input
@@ -645,17 +623,15 @@ export function AuthPage({ register = false }) {
                 >
                   {errors.email
                     ? register
-                      ? "Enter a valid email address."
-                      : "Enter a valid email address or phone number."
+                      ? t("Enter a valid email address.")
+                      : t("Enter a valid email address or phone number.")
                     : ""}
                 </span>
               </div>
 
               {register && (
                 <div className="field">
-                  <label htmlFor="phone">
-                    Phone number
-                  </label>
+                  <label htmlFor="phone">{t("Phone number")}</label>
                   <div className="input-wrap">
                     <input
                       id="phone"
@@ -681,7 +657,7 @@ export function AuthPage({ register = false }) {
                     id="phone-error"
                   >
                     {errors.phone
-                      ? "Enter a valid mobile number."
+                      ? t("Enter a valid mobile number.")
                       : ""}
                   </span>
                 </div>
@@ -699,9 +675,7 @@ export function AuthPage({ register = false }) {
                       }
                       className="link"
                       id="forgot-link"
-                    >
-                      Forgot password?
-                    </Link>
+                    >{t("Forgot password?")}</Link>
                   )}
                 </div>
                 <div className="input-wrap">
@@ -734,8 +708,8 @@ export function AuthPage({ register = false }) {
                     id="toggle-password"
                     aria-label={
                       showPassword
-                        ? "Hide password"
-                        : "Show password"
+                        ? t("Hide password")
+                        : t("Show password")
                     }
                     onClick={() =>
                       setShowPassword((visible) => !visible)
@@ -757,7 +731,7 @@ export function AuthPage({ register = false }) {
                     aria-live="polite"
                   >
                     <div className="strength-heading">
-                      <span>Password strength</span>
+                      <span>{t("Password strength")}</span>
                       <strong id="strength-label">
                         {strength}
                       </strong>
@@ -775,37 +749,27 @@ export function AuthPage({ register = false }) {
                         className={
                           rules.length ? "met" : ""
                         }
-                      >
-                        At least 8 characters
-                      </li>
+                      >{t("At least 8 characters")}</li>
                       <li
                         className={
                           rules.lowercase ? "met" : ""
                         }
-                      >
-                        One lowercase letter
-                      </li>
+                      >{t("One lowercase letter")}</li>
                       <li
                         className={
                           rules.uppercase ? "met" : ""
                         }
-                      >
-                        One uppercase letter
-                      </li>
+                      >{t("One uppercase letter")}</li>
                       <li
                         className={
                           rules.number ? "met" : ""
                         }
-                      >
-                        One number
-                      </li>
+                      >{t("One number")}</li>
                       <li
                         className={
                           rules.special ? "met" : ""
                         }
-                      >
-                        One special character
-                      </li>
+                      >{t("One special character")}</li>
                     </ul>
                   </div>
                 )}
@@ -816,17 +780,15 @@ export function AuthPage({ register = false }) {
                 >
                   {errors.password
                     ? register
-                      ? "Use a strong password that meets all requirements."
-                      : "Enter your password."
+                      ? t("Use a strong password that meets all requirements.")
+                      : t("Enter your password.")
                     : ""}
                 </span>
               </div>
 
               {register && (
                 <div className="field">
-                  <label htmlFor="confirm-password">
-                    Confirm password
-                  </label>
+                  <label htmlFor="confirm-password">{t("Confirm password")}</label>
                   <div className="input-wrap">
                     <input
                       id="confirm-password"
@@ -853,7 +815,7 @@ export function AuthPage({ register = false }) {
                     id="confirm-error"
                   >
                     {errors.confirm
-                      ? "The passwords do not match."
+                      ? t("The passwords do not match.")
                       : ""}
                   </span>
                 </div>
@@ -872,16 +834,14 @@ export function AuthPage({ register = false }) {
                         setFieldError("terms", false);
                       }}
                     />
-                    <span>
-                      I agree to the terms and conditions
-                    </span>
+                    <span>{t("I agree to the terms and conditions")}</span>
                   </label>
                   <span
                     className={`field-error${errors.terms ? " show" : ""}`}
                     id="terms-error"
                   >
                     {errors.terms
-                      ? "Accept the terms to create an account."
+                      ? t("Accept the terms to create an account.")
                       : ""}
                   </span>
                 </>
@@ -900,14 +860,9 @@ export function AuthPage({ register = false }) {
                         setRemember(event.target.checked)
                       }
                     />
-                    <span>
-                      Keep me signed in on this device
-                    </span>
+                    <span>{t("Keep me signed in on this device")}</span>
                   </label>
-                  <small className="remember-note">
-                    Leave it unchecked to sign in for this
-                    browser session only.
-                  </small>
+                  <small className="remember-note">{t("Leave it unchecked to sign in for this browser session only.")}</small>
                 </>
               )}
 
@@ -919,12 +874,12 @@ export function AuthPage({ register = false }) {
               >
                 <span>
                   {busy
-                    ? "Please wait…"
+                    ? t("Please wait…")
                     : register
-                      ? "Create account"
+                      ? t("Create account")
                       : modeIsAdmin
-                        ? "Sign in as admin"
-                        : "Log in"}
+                        ? t("Sign in as admin")
+                        : t("Log in")}
                 </span>
                 {!busy && <ArrowRightIcon size={16} />}
               </button>
@@ -943,8 +898,8 @@ export function AuthPage({ register = false }) {
           {modeIsAdmin && (
             <p className="auth-switch">
               {adminRequestMode
-                ? "Already approved?"
-                : "Need an admin account?"}
+                ? t("Already approved?")
+                : t("Need an admin account?")}
               <button
                 type="button"
                 className="text-link-btn"
@@ -964,8 +919,8 @@ export function AuthPage({ register = false }) {
                 }}
               >
                 {adminRequestMode
-                  ? "Back to Admin sign in"
-                  : "Request admin access"}
+                  ? t("Back to Admin sign in")
+                  : t("Request admin access")}
               </button>
             </p>
           )}
@@ -973,8 +928,8 @@ export function AuthPage({ register = false }) {
           {!modeIsAdmin && (
             <p className="auth-switch" id="auth-switch">
               {register
-                ? "Already registered?"
-                : "Don’t have an account?"}
+                ? t("Already registered?")
+                : t("Don’t have an account?")}
               <Link
                 to={
                   register
@@ -982,19 +937,17 @@ export function AuthPage({ register = false }) {
                     : "/pages/customer/register.html"
                 }
               >
-                {register ? "Log in" : "Register"}
+                {register ? t("Log in") : t("Register")}
               </Link>
             </p>
           )}
 
           <div className="auth-trust">
-            <span>Encrypted JWT session</span>
+            <span>{t("Encrypted JWT session")}</span>
             <span className="sep" aria-hidden="true">
               •
             </span>
-            <span>
-              Cairo, Giza &amp; Alexandria network
-            </span>
+            <span>{t("Cairo, Giza & Alexandria network")}</span>
           </div>
         </section>
       </main>
@@ -1006,9 +959,7 @@ export function AuthPage({ register = false }) {
             <Link to="/pages/customer/index.html">
               Home
             </Link>
-            <Link to="/pages/customer/map.html">
-              Stations map
-            </Link>
+            <Link to="/pages/customer/map.html">{t("Stations map")}</Link>
           </span>
         )}
       </footer>
@@ -1017,6 +968,7 @@ export function AuthPage({ register = false }) {
 }
 
 export function RentalsPage() {
+  const { t } = useI18n();
   const { signedIn } = useApp();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -1065,9 +1017,7 @@ export function RentalsPage() {
   if (!signedIn) {
     return (
       <>
-        <a className="skip-link" href="#main-content">
-          Skip to main content
-        </a>
+        <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
         <main id="main-content" className="details-main">
           <section
             className="login-required-card"
@@ -1079,17 +1029,12 @@ export function RentalsPage() {
             >
               <LockIcon size={22} />
             </span>
-            <h1>Sign in to see your rental history</h1>
-            <p>
-              Sign in to view your active rentals, past
-              returns, and account totals.
-            </p>
+            <h1>{t("Sign in to see your rental history")}</h1>
+            <p>{t("Sign in to view your active rentals, past returns, and account totals.")}</p>
             <Link
               className="login-required-button"
               to="/pages/customer/login.html?next=%2Fpages%2Fcustomer%2Frentals.html"
-            >
-              Sign in
-            </Link>
+            >{t("Sign in")}</Link>
           </section>
         </main>
       </>
@@ -1106,9 +1051,7 @@ export function RentalsPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         {error && (
@@ -1123,17 +1066,14 @@ export function RentalsPage() {
 
         <section className="card history-intro">
           <div>
-            <h1>Rental history</h1>
-            <p className="muted-lg">
-              Review active rentals, completed returns, and
-              your recorded spending.
-            </p>
+            <h1>{t("Rental history")}</h1>
+            <p className="muted-lg">{t("Review active rentals, completed returns, and your recorded spending.")}</p>
           </div>
           <Link
             className="btn-primary"
             to="/pages/customer/map.html"
           >
-            <span>Find a station</span>
+            <span>{t("Find a station")}</span>
             <ArrowRightIcon size={16} />
           </Link>
         </section>
@@ -1154,24 +1094,20 @@ export function RentalsPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmAction("start")}
-              >
-                Start rental
-              </button>
+              >{t("Start rental")}</button>
               <button
                 className="btn-secondary"
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmAction("cancel")}
-              >
-                Cancel reservation
-              </button>
+              >{t("Cancel reservation")}</button>
             </div>
           </section>
         )}
 
         <section
           className="history-metrics"
-          aria-label="Rental summary"
+          aria-label={t("Rental summary")}
         >
           <article className="card metric-card">
             <span
@@ -1180,11 +1116,11 @@ export function RentalsPage() {
             >
               LIVE
             </span>
-            <span className="label">Active rentals</span>
+            <span className="label">{t("Active rentals")}</span>
             <strong id="rental-active-count">
               {data ? active.length : "…"}
             </strong>
-            <small>Currently in progress</small>
+            <small>{t("Currently in progress")}</small>
           </article>
 
           <article className="card metric-card">
@@ -1194,11 +1130,11 @@ export function RentalsPage() {
             >
               OK
             </span>
-            <span className="label">Completed rentals</span>
+            <span className="label">{t("Completed rentals")}</span>
             <strong id="rental-completed-count">
               {data ? completed.length : "…"}
             </strong>
-            <small>Finished transactions</small>
+            <small>{t("Finished transactions")}</small>
           </article>
 
           <article className="card metric-card">
@@ -1208,7 +1144,7 @@ export function RentalsPage() {
             >
               EGP
             </span>
-            <span className="label">Total spending</span>
+            <span className="label">{t("Total spending")}</span>
             <strong id="rental-total-spending">
               {data
                 ? money(
@@ -1220,7 +1156,7 @@ export function RentalsPage() {
                   )
                 : "…"}
             </strong>
-            <small>Based on recorded costs</small>
+            <small>{t("Based on recorded costs")}</small>
           </article>
 
           <article className="card metric-card">
@@ -1230,11 +1166,9 @@ export function RentalsPage() {
             >
               ON
             </span>
-            <span className="label">Account status</span>
-            <strong id="rental-account-status">
-              Signed in
-            </strong>
-            <small>Live account sync</small>
+            <span className="label">{t("Account status")}</span>
+            <strong id="rental-account-status">{t("Signed in")}</strong>
+            <small>{t("Live account sync")}</small>
           </article>
         </section>
 
@@ -1247,17 +1181,12 @@ export function RentalsPage() {
               <h2 id="rental-table-heading">
                 {history.length} rentals
               </h2>
-              <p className="muted">
-                Duration and final cost are recorded when a
-                return is completed.
-              </p>
+              <p className="muted">{t("Duration and final cost are recorded when a return is completed.")}</p>
             </div>
             <Link
               className="btn-secondary"
               to="/pages/customer/active-rental.html"
-            >
-              View active rental
-            </Link>
+            >{t("View active rental")}</Link>
           </div>
 
           <div
@@ -1270,12 +1199,12 @@ export function RentalsPage() {
                 <thead>
                   <tr>
                     {[
-                      "Rental",
-                      "Station",
-                      "Started",
-                      "Returned",
-                      "Duration",
-                      "Cost",
+                      t("Rental"),
+                      t("Station"),
+                      t("Started"),
+                      t("Returned"),
+                      t("Duration"),
+                      t("Cost"),
                       "Status / Action",
                     ].map((label) => (
                       <th key={label}>{label}</th>
@@ -1322,9 +1251,7 @@ export function RentalsPage() {
                                 <Link
                                   className="btn-secondary"
                                   to={`/pages/customer/return.html?rental=${encodeURIComponent(rental.id)}`}
-                                >
-                                  Return PowerBank
-                                </Link>
+                                >{t("Return PowerBank")}</Link>
                               </div>
                             </div>
                           ) : (
@@ -1341,8 +1268,8 @@ export function RentalsPage() {
             ) : (
               <div className="empty-state">
                 {data
-                  ? "You have no rentals yet. Find a station to reserve your first PowerBank."
-                  : "Loading rental history…"}
+                  ? t("You have no rentals yet. Find a station to reserve your first PowerBank.")
+                  : t("Loading rental history…")}
               </div>
             )}
           </div>
@@ -1352,18 +1279,18 @@ export function RentalsPage() {
           open={Boolean(confirmAction)}
           title={
             confirmAction === "start"
-              ? "Start reserved rental"
-              : "Cancel reservation"
+              ? t("Start reserved rental")
+              : t("Cancel reservation")
           }
           message={
             confirmAction === "start"
-              ? "Start your PowerBank rental now? Per-minute billing will begin immediately."
-              : "Cancel this reservation and release the PowerBank back to the station?"
+              ? t("Start your PowerBank rental now? Per-minute billing will begin immediately.")
+              : t("Cancel this reservation and release the PowerBank back to the station?")
           }
           confirmLabel={
             confirmAction === "start"
-              ? "Start rental"
-              : "Cancel reservation"
+              ? t("Start rental")
+              : t("Cancel reservation")
           }
           danger={confirmAction === "cancel"}
           busy={busy}

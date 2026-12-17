@@ -7,6 +7,7 @@ import {
 import "../styles/auth.css";
 import "../styles/auth-flow.css";
 import { api } from "../../shared/services/api.js";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import {
   CheckIcon,
@@ -21,17 +22,18 @@ const validIdentifier = (value) =>
 const cooldownKey = (identifier) =>
   `pb_verify_resend_until:${identifier.trim().toLowerCase()}`;
 
-function maskedIdentifier(value) {
+function maskedIdentifier(value, fallback) {
   const at = value.indexOf("@");
   if (at > 1) {
     return `${value.slice(0, 2)}${"•".repeat(Math.min(6, at - 2))}${value.slice(at)}`;
   }
   return value
     ? value.replace(/.(?=.{3})/g, "•")
-    : "Enter your email or phone number below to verify.";
+    : fallback;
 }
 
 export function VerifyPage() {
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { refreshSession } = useApp();
@@ -129,7 +131,7 @@ export function VerifyPage() {
       code.length !== 6
     ) {
       return setNotice(
-        "Enter your email or phone number and all six digits.",
+        t("Enter your email or phone number and all six digits."),
       );
     }
     setBusy(true);
@@ -163,7 +165,7 @@ export function VerifyPage() {
       );
       setNotice(
         result?.message ||
-          "A new verification code was sent.",
+          t("A new verification code was sent."),
         true,
       );
       const until = Date.now() + 60000;
@@ -201,9 +203,7 @@ export function VerifyPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="auth-main">
         <section
@@ -214,14 +214,17 @@ export function VerifyPage() {
             <div className="auth-icon" aria-hidden="true">
               <CheckIcon size={24} />
             </div>
-            <h1 id="verify-title">Verify your account</h1>
-            <p>Enter the six-digit code sent to:</p>
+            <h1 id="verify-title">{t("Verify your account")}</h1>
+            <p>{t("Enter the six-digit code sent to:")}</p>
             <p
               className="verify-destination"
               id="verify-destination"
               aria-live="polite"
             >
-              {maskedIdentifier(identifier)}
+              {maskedIdentifier(
+                identifier,
+                t("Enter your email or phone number below to verify."),
+              )}
             </p>
           </div>
 
@@ -233,7 +236,7 @@ export function VerifyPage() {
           >
             {!paramIdentifier && (
               <label className="field">
-                <span>Email or phone number</span>
+                <span>{t("Email or phone number")}</span>
                 <div className="input-wrap">
                   <input
                     id="identifier"
@@ -252,13 +255,11 @@ export function VerifyPage() {
             )}
 
             <div>
-              <span className="field">
-                Verification code
-              </span>
+              <span className="field">{t("Verification code")}</span>
               <div
                 className="code-row"
                 id="code-row"
-                aria-label="Six-digit verification code"
+                aria-label={t("Six-digit verification code")}
               >
                 {digits.map((digit, index) => (
                   <input
@@ -310,7 +311,7 @@ export function VerifyPage() {
               type="submit"
               disabled={busy}
             >
-              {busy ? "Verifying…" : "Verify account"}
+              {busy ? t("Verifying…") : t("Verify account")}
             </button>
 
             <div className="flow-actions">
@@ -326,26 +327,24 @@ export function VerifyPage() {
                 onClick={resend}
               >
                 {!identifier.trim()
-                  ? "Enter your email first"
+                  ? t("Enter your email first")
                   : remaining
                     ? `Resend code in ${remaining}s`
-                    : "Resend code"}
+                    : t("Resend code")}
               </button>
               <Link
                 className="flow-link"
                 to="/pages/customer/register.html"
-              >
-                Back to registration
-              </Link>
+              >{t("Back to registration")}</Link>
             </div>
           </form>
 
           <div className="auth-trust">
-            <span>Verification code</span>
+            <span>{t("Verification code")}</span>
             <span className="sep" aria-hidden="true">
               •
             </span>
-            <span>Codes expire after 10 minutes</span>
+            <span>{t("Codes expire after 10 minutes")}</span>
           </div>
         </section>
       </main>
@@ -361,6 +360,7 @@ export function VerifyPage() {
 }
 
 export function ForgotPasswordPage() {
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -383,7 +383,7 @@ export function ForgotPasswordPage() {
     const value = identifier.trim();
     if (!validIdentifier(value)) {
       setMessage(
-        "Enter a valid email address or phone number.",
+        t("Enter a valid email address or phone number."),
       );
       setSuccess(false);
       return;
@@ -394,7 +394,7 @@ export function ForgotPasswordPage() {
       const result = await api.auth.forgot(value);
       setMessage(
         result?.message ||
-          "If the account exists, a recovery code has been sent.",
+          t("If the account exists, a recovery code has been sent."),
       );
       setSuccess(true);
       window.setTimeout(
@@ -413,9 +413,7 @@ export function ForgotPasswordPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="auth-main">
         <section
@@ -426,11 +424,8 @@ export function ForgotPasswordPage() {
             <div className="auth-icon" aria-hidden="true">
               <ReturnIcon size={24} />
             </div>
-            <h1 id="recover-title">Reset your password</h1>
-            <p>
-              We’ll issue a recovery code for your
-              registered email or phone number.
-            </p>
+            <h1 id="recover-title">{t("Reset your password")}</h1>
+            <p>{t("We’ll issue a recovery code for your registered email or phone number.")}</p>
           </div>
 
           <form
@@ -440,7 +435,7 @@ export function ForgotPasswordPage() {
             onSubmit={submit}
           >
             <label className="field">
-              <span>Email or phone number</span>
+              <span>{t("Email or phone number")}</span>
               <div className="input-wrap">
                 <input
                   id="identifier"
@@ -457,10 +452,7 @@ export function ForgotPasswordPage() {
               </div>
             </label>
 
-            <p className="flow-note">
-              We’ll send a six-digit recovery code to the email
-              address on your account.
-            </p>
+            <p className="flow-note">{t("We’ll send a six-digit recovery code to the email address on your account.")}</p>
 
             <p
               id="forgot-message"
@@ -476,7 +468,7 @@ export function ForgotPasswordPage() {
               type="submit"
               disabled={busy}
             >
-              {busy ? "Sending…" : "Send recovery code"}
+              {busy ? t("Sending…") : t("Send recovery code")}
             </button>
 
             <div className="flow-actions">
@@ -487,18 +479,16 @@ export function ForgotPasswordPage() {
                     ? "/pages/customer/login.html?mode=admin"
                     : "/pages/customer/login.html"
                 }
-              >
-                Back to sign in
-              </Link>
+              >{t("Back to sign in")}</Link>
             </div>
           </form>
 
           <div className="auth-trust">
-            <span>Secure recovery</span>
+            <span>{t("Secure recovery")}</span>
             <span className="sep" aria-hidden="true">
               •
             </span>
-            <span>Code expires after 10 minutes</span>
+            <span>{t("Code expires after 10 minutes")}</span>
           </div>
         </section>
       </main>
@@ -514,6 +504,7 @@ export function ForgotPasswordPage() {
 }
 
 export function ResetPasswordPage() {
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -570,13 +561,13 @@ export function ResetPasswordPage() {
       digits.join("").length !== 6
     ) {
       setMessage(
-        "Enter your email or phone number and all six digits.",
+        t("Enter your email or phone number and all six digits."),
       );
       setSuccess(false);
       return;
     }
     if (password !== confirm) {
-      setMessage("The new passwords do not match.");
+      setMessage(t("The new passwords do not match."));
       setSuccess(false);
       return;
     }
@@ -588,7 +579,7 @@ export function ResetPasswordPage() {
       )
     ) {
       setMessage(
-        "Use 8 to 72 characters with upper and lower case letters, a number, and a special character.",
+        t("Use 8 to 72 characters with upper and lower case letters, a number, and a special character."),
       );
       setSuccess(false);
       return;
@@ -601,7 +592,7 @@ export function ResetPasswordPage() {
         code: digits.join(""),
         newPassword: password,
       });
-      setMessage(result?.message || "Password updated.");
+      setMessage(result?.message || t("Password updated."));
       setSuccess(true);
       window.setTimeout(
         () =>
@@ -621,9 +612,7 @@ export function ResetPasswordPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="auth-main">
         <section
@@ -634,11 +623,8 @@ export function ResetPasswordPage() {
             <div className="auth-icon" aria-hidden="true">
               <LockIcon size={24} />
             </div>
-            <h1 id="reset-title">Choose a new password</h1>
-            <p>
-              Enter your recovery code and a strong new
-              password.
-            </p>
+            <h1 id="reset-title">{t("Choose a new password")}</h1>
+            <p>{t("Enter your recovery code and a strong new password.")}</p>
           </div>
 
           <form
@@ -648,7 +634,7 @@ export function ResetPasswordPage() {
             onSubmit={submit}
           >
             <label className="field">
-              <span>Email or phone number</span>
+              <span>{t("Email or phone number")}</span>
               <div className="input-wrap">
                 <input
                   id="identifier"
@@ -666,11 +652,11 @@ export function ResetPasswordPage() {
             </label>
 
             <div>
-              <span className="field">Recovery code</span>
+              <span className="field">{t("Recovery code")}</span>
               <div
                 className="code-row"
                 id="code-row"
-                aria-label="Six-digit recovery code"
+                aria-label={t("Six-digit recovery code")}
               >
                 {digits.map((digit, index) => (
                   <input
@@ -708,7 +694,7 @@ export function ResetPasswordPage() {
             </div>
 
             <label className="field">
-              <span>New password</span>
+              <span>{t("New password")}</span>
               <div className="input-wrap">
                 <input
                   id="new-password"
@@ -727,7 +713,7 @@ export function ResetPasswordPage() {
             </label>
 
             <label className="field">
-              <span>Confirm new password</span>
+              <span>{t("Confirm new password")}</span>
               <div className="input-wrap">
                 <input
                   id="confirm-password"
@@ -759,7 +745,7 @@ export function ResetPasswordPage() {
               type="submit"
               disabled={busy}
             >
-              {busy ? "Saving…" : "Save new password"}
+              {busy ? t("Saving…") : t("Save new password")}
             </button>
 
             <div className="flow-actions">
@@ -770,9 +756,7 @@ export function ResetPasswordPage() {
                     ? "/pages/customer/forgot-password.html?return=admin"
                     : "/pages/customer/forgot-password.html"
                 }
-              >
-                Request another code
-              </Link>
+              >{t("Request another code")}</Link>
               <Link
                 className="flow-link"
                 to={
@@ -780,18 +764,16 @@ export function ResetPasswordPage() {
                     ? "/pages/customer/login.html?mode=admin"
                     : "/pages/customer/login.html"
                 }
-              >
-                Back to sign in
-              </Link>
+              >{t("Back to sign in")}</Link>
             </div>
           </form>
 
           <div className="auth-trust">
-            <span>Passwords are hashed</span>
+            <span>{t("Passwords are hashed")}</span>
             <span className="sep" aria-hidden="true">
               •
             </span>
-            <span>Never stored in plain text</span>
+            <span>{t("Never stored in plain text")}</span>
           </div>
         </section>
       </main>
