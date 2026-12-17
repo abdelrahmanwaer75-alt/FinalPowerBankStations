@@ -338,3 +338,36 @@ body.admin-page {
     backdrop-filter: blur(1px);
   }
 }
+
+/* Sidebar footer actions: language, profile, sign out. */
+.admin-sidebar-footer {
+  margin-block-start: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid #1e293b;
+}
+
+.admin-sidebar-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #cbd5e1;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-sidebar-action:hover {
+  background: #172033;
+  color: #f8fafc;
+}
