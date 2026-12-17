@@ -982,4 +982,5 @@ export const ar = {
   "{count} rentals": "{count} إيجار",
   "{count} min": "{count} دقيقة",
   "{reference} · returned at {station}": "{reference} · تم الإرجاع في {station}",
+  "{count} free slots": "{count} فتحة شاغرة",
 };

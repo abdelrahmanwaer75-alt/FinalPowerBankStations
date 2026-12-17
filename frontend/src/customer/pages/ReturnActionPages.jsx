@@ -265,7 +265,9 @@ export function ReturnPage() {
                           className={free ? "free" : "full"}
                         >
                           {free
-                            ? `${station.returnSlots} free slots`
+                            ? t("{count} free slots", {
+                                count: station.returnSlots,
+                              })
                             : t("No free slots")}
                         </span>
                       </li>

@@ -246,15 +246,16 @@ body.admin-page {
     padding: 16px 14px;
     flex-direction: column;
     gap: 14px;
-    transform: translateX(-105%);
+    transform: translateX(105%);
     visibility: hidden;
     transition: transform 220ms ease, visibility 220ms ease;
   }
 
+  /* Arabic: anchored to the left edge and sliding in from there. */
   [dir="rtl"] .admin-sidebar {
     left: 0;
-    right: auto;
-    transform: translateX(105%);
+    right: unset;
+    transform: translateX(-105%);
   }
 
   .admin-sidebar.is-open {
