@@ -771,4 +771,12 @@ export const ar = {
   "No PowerBanks found.": "لا توجد باور بانك.",
   "QR label": "ملصق QR",
   "No station": "بدون محطة",
+
+  // Browser notifications
+  "Phone notifications": "إشعارات الموبايل",
+  "This device shows a notification when a rental is about to end or a return is reviewed.": "هذا الجهاز يعرض إشعارًا عند قرب انتهاء الإيجار أو عند مراجعة الإرجاع.",
+  "Notifications are blocked for this site. Allow them in your browser settings to get rental alerts.": "الإشعارات محظورة لهذا الموقع. اسمح بها من إعدادات المتصفح لتصلك تنبيهات الإيجار.",
+  "This browser cannot show notifications. Open the site in Safari on iPhone or Chrome on Android.": "هذا المتصفح لا يدعم الإشعارات. افتح الموقع في Safari على iPhone أو Chrome على أندرويد.",
+  "Turn on notifications to get an alert before your rental time ends and when a return is reviewed.": "شغّل الإشعارات لتصلك تنبيهات قبل انتهاء وقت الإيجار وعند مراجعة الإرجاع.",
+  "Enable notifications": "تشغيل الإشعارات",
 };

@@ -13,6 +13,12 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { api } from "./shared/services/api.js";
+import {
+  enableBrowserNotifications,
+  notificationPermission,
+  notifyNewItems,
+  registerWorker,
+} from "./shared/services/browserNotifications.js";
 import { useApp } from "./shared/context/AppContext.jsx";
 import { useI18n } from "./shared/i18n/index.jsx";
 import CustomerHeader from "./customer/components/CustomerHeader.jsx";
@@ -284,13 +290,39 @@ function NotificationsPage() {
             .length,
         );
         setError("");
+        notifyNewItems(rows);
       })
       .catch((e) => active && setError(e.message))
       .finally(() => active && setLoading(false));
+
+    // Rental reminders arrive while the page is open; refresh them quietly.
+    const timer = window.setInterval(() => {
+      api.notifications
+        .list()
+        .then((data) => {
+          if (!active) return;
+          const rows = Array.isArray(data)
+            ? data
+            : data?.content || [];
+          setItems(rows);
+          setUnreadCount(
+            rows.filter((item) => !(item.read || item.isRead))
+              .length,
+          );
+          notifyNewItems(rows);
+        })
+        .catch(() => {});
+    }, 60000);
+
     return () => {
       active = false;
+      window.clearInterval(timer);
     };
   }, [signedIn, setUnreadCount]);
+
+  useEffect(() => {
+    if (signedIn) registerWorker();
+  }, [signedIn]);
 
   async function readAll() {
     if (markingAll) return;
@@ -387,6 +419,33 @@ function NotificationsPage() {
           >
             {markingAll ? t("Marking…") : t("Mark all as read")}
           </button>
+        </section>
+
+        <section className="card notification-permission">
+          <div>
+            <h2>{t("Phone notifications")}</h2>
+            <p className="muted">
+              {permission === "granted"
+                ? t("This device shows a notification when a rental is about to end or a return is reviewed.")
+                : permission === "denied"
+                  ? t("Notifications are blocked for this site. Allow them in your browser settings to get rental alerts.")
+                  : permission === "unsupported"
+                    ? t("This browser cannot show notifications. Open the site in Safari on iPhone or Chrome on Android.")
+                    : t("Turn on notifications to get an alert before your rental time ends and when a return is reviewed.")}
+            </p>
+          </div>
+          {permission === "default" ? (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={async () => {
+                const result = await enableBrowserNotifications();
+                setPermission(result);
+              }}
+            >
+              {t("Enable notifications")}
+            </button>
+          ) : null}
         </section>
 
         {error && (
