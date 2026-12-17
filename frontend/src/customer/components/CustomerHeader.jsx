@@ -89,7 +89,7 @@ export default function CustomerHeader({ pathname }) {
     <>
       <header className="customer-topbar">
         <Link
-          className="customer-brand"
+          className="customer-brand customer-topbar-brand"
           to="/pages/customer/index.html"
           aria-label={t("PowerBank Stations home")}
         >
@@ -101,6 +101,60 @@ export default function CustomerHeader({ pathname }) {
           </span>
           <span translate="no">PowerBank Stations</span>
         </Link>
+        <div className="customer-topbar-actions">
+          <button
+            type="button"
+            className="customer-icon-btn customer-lang-btn"
+            aria-label={
+              lang === "ar"
+                ? t("Switch to English")
+                : t("Switch to Arabic")
+            }
+            title={
+              lang === "ar"
+                ? t("Switch to English")
+                : t("Switch to Arabic")
+            }
+            lang={lang === "ar" ? "en" : "ar"}
+            onClick={toggleLang}
+          >
+            <span aria-hidden="true">
+              {lang === "ar" ? "EN" : "ع"}
+            </span>
+          </button>
+
+          {signedIn ? (
+            <button
+              type="button"
+              className="customer-topbar-btn"
+              onClick={handleLogout}
+            >
+              <LogOutIcon size={16} />
+              <span>{t("Sign out")}</span>
+            </button>
+          ) : (
+            <Link
+              to="/pages/customer/login.html"
+              className="customer-topbar-btn"
+            >
+              <UserIcon size={16} />
+              <span>{t("Sign in")}</span>
+            </Link>
+          )}
+
+          <Link
+            to="/pages/admin/admin-login.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="customer-topbar-btn customer-topbar-admin"
+            aria-label={t("Admin sign in")}
+            title={t("Admin sign in")}
+          >
+            <BoltIcon size={16} />
+            <span>{t("Admin sign in")}</span>
+          </Link>
+        </div>
+
         <button
           ref={toggleRef}
           type="button"
@@ -186,8 +240,8 @@ export default function CustomerHeader({ pathname }) {
           )}
         </nav>
 
-        <div className="customer-sidebar-footer">
-          {signedIn && (
+        {signedIn && (
+          <div className="customer-sidebar-footer">
             <Link
               to="/pages/customer/profile.html"
               className="customer-sidebar-action"
@@ -199,56 +253,8 @@ export default function CustomerHeader({ pathname }) {
                 {profile?.fullName?.split(" ")[0] || t("My profile")}
               </span>
             </Link>
-          )}
-
-          <button
-            type="button"
-            className="customer-sidebar-action customer-lang-btn"
-            aria-label={
-              lang === "ar"
-                ? t("Switch to English")
-                : t("Switch to Arabic")
-            }
-            lang={lang === "ar" ? "en" : "ar"}
-            onClick={toggleLang}
-          >
-            <span aria-hidden="true">{lang === "ar" ? "EN" : "ع"}</span>
-            <span>{lang === "ar" ? "English" : "العربية"}</span>
-          </button>
-
-          {signedIn ? (
-            <button
-              type="button"
-              className="customer-sidebar-action"
-              onClick={handleLogout}
-            >
-              <LogOutIcon size={16} />
-              <span>{t("Sign out")}</span>
-            </button>
-          ) : (
-            <Link
-              to="/pages/customer/login.html"
-              className="customer-sidebar-action"
-              onClick={() => setOpen(false)}
-            >
-              <UserIcon size={16} />
-              <span>{t("Sign in")}</span>
-            </Link>
-          )}
-
-          <Link
-            to="/pages/admin/admin-login.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="customer-sidebar-action"
-            onClick={() => setOpen(false)}
-          >
-            <span className="customer-admin-mark" aria-hidden="true">
-              <BoltIcon size={14} />
-            </span>
-            <span>{t("Admin sign in")}</span>
-          </Link>
-        </div>
+          </div>
+        )}
       </aside>
 
       {open && (
