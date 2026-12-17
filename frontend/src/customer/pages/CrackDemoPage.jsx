@@ -323,7 +323,7 @@ export default function CrackDemoPage() {
                 </div>
               </div>
               <p className="crack-method">
-                {t("Method")}: <strong>{result.method}</strong> ·{" "}
+                {t("Method")}: <strong>{t(result.method)}</strong> ·{" "}
                 {t("8-connected components")} ·{" "}
                 <a href={PROJECT_URL} target="_blank" rel="noreferrer">
                   {t("project source")}
