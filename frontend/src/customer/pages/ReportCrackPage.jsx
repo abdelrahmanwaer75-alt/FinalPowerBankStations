@@ -8,6 +8,7 @@ import {
   METHODS,
   analyzePixels,
   canvasToObjectUrl,
+  getEngine,
   loadEngine,
   paintOverlay,
 } from "../services/crackDetection.js";
@@ -116,8 +117,10 @@ export default function ReportCrackPage() {
     setBusy("measure");
     setError("");
     try {
-      const cv = await loadEngine();
-      const measured = analyzePixels(cv, imageData, methodKey);
+      // loadEngine() resolves with nothing on purpose (the OpenCV module is a
+      // thenable), so the module itself comes from getEngine().
+      await loadEngine();
+      const measured = analyzePixels(getEngine(), imageData, methodKey);
       const overlayData = paintOverlay(measured, imageData);
       const url = await canvasToObjectUrl(overlayData);
       const blob = await imageDataToBlob(overlayData);
