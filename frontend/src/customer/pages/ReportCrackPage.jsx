@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../styles/details.css";
 import "../styles/auth.css";
 import { api } from "../../shared/services/api.js";
@@ -88,6 +88,7 @@ export default function ReportCrackPage() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(null);
+  const fileRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -240,14 +241,26 @@ export default function ReportCrackPage() {
         ) : null}
 
         <div className="field">
-          <label htmlFor="crack-photo">{t("Photo of the device")}</label>
+          <span className="field-label">{t("Photo of the device")}</span>
+          {/* A hidden input keeps the picker's own English chrome off the page. */}
           <input
+            ref={fileRef}
             id="crack-photo"
             type="file"
             accept="image/*"
             capture="environment"
+            hidden
             onChange={(event) => pickPhoto(event.target.files?.[0])}
           />
+          <div className="home-actions">
+            <button
+              type="button"
+              className="home-button home-button-secondary"
+              onClick={() => fileRef.current?.click()}
+            >
+              <span>{photo ? t("Choose another photo") : t("Choose a photo")}</span>
+            </button>
+          </div>
         </div>
 
         {busy === "load" ? <p className="muted">{t("Reading the photo…")}</p> : null}

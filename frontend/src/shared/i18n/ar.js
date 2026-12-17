@@ -15,6 +15,8 @@ export const ar = {
   "Take a photo of the cracked case. The check runs in your browser and the maintenance team gets the photo with the measurement.":
     "صوّر الجهاز إن كان به شقوق. يتم الفحص في متصفحك، ويصل فريق الصيانة الصورة ونتيجة القياس.",
   "Photo of the device": "صورة الجهاز",
+  "Choose a photo": "اختيار صورة",
+  "Choose another photo": "اختيار صورة أخرى",
   "Reading the photo…": "جارٍ قراءة الصورة…",
   "Measuring the cracks…": "جارٍ قياس الشقوق…",
   "Your photo": "صورتك",
