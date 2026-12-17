@@ -260,11 +260,11 @@ export default function CrackDemoPage() {
             >
               {METHODS.map((item) => (
                 <option key={item.key} value={item.key}>
-                  {item.key}
+                  {t(item.key)}
                 </option>
               ))}
             </select>
-            <p className="crack-method-steps">{selected.steps}</p>
+            <p className="crack-method-steps">{t(selected.steps)}</p>
           </div>
 
           <p className="crack-status" role="status" aria-live="polite">

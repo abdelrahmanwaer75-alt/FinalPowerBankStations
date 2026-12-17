@@ -799,4 +799,11 @@ export const ar = {
   "Grayscale, CLAHE contrast enhancement (clip 2.0, 8×8 tiles), 5×5 Gaussian smoothing, then an Otsu inverse threshold.": "تدرج رمادي، تحسين التباين بـCLAHE (clip 2.0، بلاطات 8×8)، تنعيم غاوسي 5×5، ثم عتبة أوتسو معكوسة.",
   "Grayscale, 5×5 median filter, CLAHE (clip 3.0, 8×8 tiles), adaptive Gaussian threshold (block 31, C 33), then a 3×3 closing.": "تدرج رمادي، مرشح وسيط 5×5، CLAHE (clip 3.0، بلاطات 8×8)، عتبة غاوسية تكيفية (block 31، C 33)، ثم إغلاق 3×3.",
   "Grayscale, 9×9 elliptical black-hat, Otsu threshold, 3×3 elliptical closing, fill enclosed holes, then drop regions under 20 px.": "تدرج رمادي، black-hat بيضاوي 9×9، عتبة أوتسو، إغلاق بيضاوي 3×3، تعبئة الثقوب المغلقة، ثم إسقاط المناطق الأقل من 20 بكسل.",
+
+  // Crack demo method names
+  "Baseline 1": "الطريقة الأساسية 1",
+  "Baseline 2": "الطريقة الأساسية 2",
+  "Pipeline A": "المسار A",
+  "Pipeline B (C=33)": "المسار B (C=33)",
+  "Pipeline C": "المسار C",
 };
