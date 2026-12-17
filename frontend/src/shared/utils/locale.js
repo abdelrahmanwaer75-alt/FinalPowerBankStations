@@ -32,16 +32,18 @@ const DATE_TIME_OPTIONS = {
 // isolate keeps the date and time reading left to right inside RTL copy.
 const isolate = (value) => `\u2066${value}\u2069`;
 
+// ar-EG's own date pattern inserts right-to-left marks between the parts, which
+// makes an RTL page reorder "17/12/2026" into "2026/12/17". Build the pattern
+// ourselves so the numbers stay one left-to-right run in both languages.
+const stampLocale = () => "en-GB";
+
 /** Date and time in the page language: day first, 24-hour clock, Latin digits. */
 export function formatDateTime(value) {
   if (value == null || value === "") return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
   return isolate(
-    new Intl.DateTimeFormat(
-      currentLang() === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-      DATE_TIME_OPTIONS,
-    ).format(date),
+    new Intl.DateTimeFormat(stampLocale(), DATE_TIME_OPTIONS).format(date),
   );
 }
 
@@ -51,10 +53,11 @@ export function formatDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
   return isolate(
-    new Intl.DateTimeFormat(
-      currentLang() === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-      { day: "2-digit", month: "2-digit", year: "numeric" },
-    ).format(date),
+    new Intl.DateTimeFormat(stampLocale(), {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(date),
   );
 }
 
@@ -63,9 +66,11 @@ export function formatTime(value) {
   const date = value == null ? new Date() : new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
   return isolate(
-    new Intl.DateTimeFormat(
-      currentLang() === "ar" ? "ar-EG-u-nu-latn" : "en-GB",
-      { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false },
-    ).format(date),
+    new Intl.DateTimeFormat(stampLocale(), {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).format(date),
   );
 }
