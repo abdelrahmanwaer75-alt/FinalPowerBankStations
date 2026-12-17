@@ -512,7 +512,9 @@ function NotificationsPage() {
                       {item.createdAt
                         ? new Date(
                             item.createdAt,
-                          ).toLocaleString("en-EG")
+                          ).toLocaleString(
+                            lang === "ar" ? "ar-EG" : "en-EG",
+                          )
                         : ""}
                     </time>
                   </div>
