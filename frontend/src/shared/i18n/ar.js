@@ -955,4 +955,9 @@ export const ar = {
   "Reason": "السبب",
   "Note": "ملاحظة",
   "Amount": "المبلغ",
+  "Returned pending review": "مُرجَع — في انتظار المراجعة",
+  "Lost": "مفقود",
+  "Charging": "قيد الشحن",
+  "Disabled": "معطل",
+  "Retired": "خارج الخدمة",
 };

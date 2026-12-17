@@ -1380,7 +1380,7 @@ function InventoryPage() {
                         key: "status",
                         label: t("Status"),
                         render: ({ station }) =>
-                          station.status,
+                          t(station.status),
                       },
                       {
                         key: "actions",
