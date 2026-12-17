@@ -6,6 +6,7 @@ import "../styles/confirmation.css";
 import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   CheckIcon,
   LockIcon,

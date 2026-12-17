@@ -5,6 +5,7 @@ import "../styles/dashboard.css";
 import "../styles/profile.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   LockIcon,
   MoonIcon,

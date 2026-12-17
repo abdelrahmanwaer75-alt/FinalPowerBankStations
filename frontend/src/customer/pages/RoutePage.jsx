@@ -6,6 +6,7 @@ import "../styles/details.css";
 import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
+import { useI18n } from "../../shared/i18n/index.jsx";
 
 const kmBetween = (a, b) => {
   const rad = (n) => (n * Math.PI) / 180;
