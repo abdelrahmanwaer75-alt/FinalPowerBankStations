@@ -12,6 +12,7 @@ import {
   LockIcon,
 } from "../../shared/components/Icons.jsx";
 import ReviewBanner from "../../shared/components/ReviewBanner.jsx";
+import { currencyLabel, currentLang } from "../../shared/utils/locale.js";
 
 const text = (value) =>
   value == null || value === "" ? "—" : String(value);
@@ -23,11 +24,11 @@ const titleStatus = (value) => {
 };
 const money = (value) =>
   Number.isFinite(Number(value))
-    ? `EGP ${Number(value).toFixed(2)}`
+    ? `${currencyLabel()} ${Number(value).toFixed(2)}`
     : "—";
 const rate = (value) =>
   Number.isFinite(Number(value))
-    ? `EGP ${Number(value).toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}`
+    ? `${currencyLabel()} ${Number(value).toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}`
     : "—";
 const dateTime = (value) =>
   value ? new Date(value).toLocaleString() : "—";
@@ -170,9 +171,9 @@ export function ReturnConfirmationPage() {
                     <span className="label">{t("Duration")}</span>
                     <strong id="duration">
                       {Math.floor(minutes / 60)
-                        ? `${Math.floor(minutes / 60)}h `
+                        ? `${Math.floor(minutes / 60)}${currentLang() === "ar" ? "س " : "h "}`
                         : ""}
-                      {minutes % 60}m
+                      {minutes % 60}{currentLang() === "ar" ? "د" : "m"}
                     </strong>
                     <small id="duration-range">
                       {start} → {end}

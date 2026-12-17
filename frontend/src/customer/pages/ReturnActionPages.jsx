@@ -18,16 +18,17 @@ import {
   LockIcon,
   UploadIcon,
 } from "../../shared/components/Icons.jsx";
+import { currencyLabel } from "../../shared/utils/locale.js";
 
 const text = (value) =>
   value == null || value === "" ? "—" : String(value);
 const cash = (value) =>
   Number.isFinite(Number(value))
-    ? `EGP ${Number(value).toFixed(2)}`
+    ? `${currencyLabel()} ${Number(value).toFixed(2)}`
     : "—";
 const rate = (value) =>
   Number.isFinite(Number(value))
-    ? `EGP ${Number(value).toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}`
+    ? `${currencyLabel()} ${Number(value).toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}`
     : "—";
 const dateTime = (value) =>
   value ? new Date(value).toLocaleString() : "—";

@@ -13,11 +13,12 @@ import {
   BatteryIcon,
   LockIcon,
 } from "../../shared/components/Icons.jsx";
+import { currencyLocale } from "../../shared/utils/locale.js";
 
 const circumference = 2 * Math.PI * 108;
 
 const cash = (value) =>
-  new Intl.NumberFormat("en-EG", {
+  new Intl.NumberFormat(currencyLocale(), {
     style: "currency",
     currency: "EGP",
     maximumFractionDigits: 2,

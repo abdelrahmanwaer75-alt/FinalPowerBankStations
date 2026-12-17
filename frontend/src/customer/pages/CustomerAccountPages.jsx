@@ -11,9 +11,10 @@ import {
   MoonIcon,
   SunIcon,
 } from "../../shared/components/Icons.jsx";
+import { currencyLabel } from "../../shared/utils/locale.js";
 
 const money = (value) =>
-  `EGP ${Number(value || 0).toFixed(2)}`;
+  `${currencyLabel()} ${Number(value || 0).toFixed(2)}`;
 const dateTime = (value) =>
   value ? new Date(value).toLocaleString() : "—";
 const initials = (name) =>
