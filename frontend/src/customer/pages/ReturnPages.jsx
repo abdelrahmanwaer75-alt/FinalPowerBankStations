@@ -178,7 +178,7 @@ export function ReturnConfirmationPage() {
                     <strong id="rate">
                       {rate(rental.pricePerMinute)}
                     </strong>
-                    <small>per minute</small>
+                    <small>{t("per minute")}</small>
                   </div>
                   <div className="tile hot">
                     <span className="label">{t("Total charge")}</span>

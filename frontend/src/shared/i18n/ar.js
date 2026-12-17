@@ -908,4 +908,7 @@ export const ar = {
   "All ({count})": "الكل ({count})",
   "With Units ({count})": "بها وحدات ({count})",
   "With Return Slots ({count})": "بها فتحات إرجاع ({count})",
+  "+ Add station": "+ إضافة محطة",
+  ", after {count} free minutes": "، بعد {count} دقائق مجانية",
+  "{count} free return slots": "{count} فتحة إرجاع متاحة",
 };

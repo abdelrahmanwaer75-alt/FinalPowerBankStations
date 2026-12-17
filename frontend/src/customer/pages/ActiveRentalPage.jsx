@@ -479,8 +479,9 @@ export default function ActiveRentalPage() {
                           <small>{station.address}</small>
                         </div>
                         <span className="free">
-                          {station.returnSlots} free return
-                          slots
+                          {t("{count} free return slots", {
+                            count: station.returnSlots,
+                          })}
                         </span>
                       </li>
                     ))

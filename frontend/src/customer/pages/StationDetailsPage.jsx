@@ -493,7 +493,12 @@ export default function StationDetailsPage() {
               </strong>
               <small id="rate-unit">
                 {pricing
-                  ? `per minute${pricing.freeMinutes ? `, after ${pricing.freeMinutes} free minutes` : ""}`
+                  ? t("per minute") +
+                    (pricing.freeMinutes
+                      ? t(", after {count} free minutes", {
+                          count: pricing.freeMinutes,
+                        })
+                      : "")
                   : ""}
               </small>
             </div>

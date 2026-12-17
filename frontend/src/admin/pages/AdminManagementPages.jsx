@@ -2574,7 +2574,7 @@ function StationManagementPage() {
           actions={
             !forbidden && (
               <button type="button" onClick={() => open()}>
-                + Add station
+                {t("+ Add station")}
               </button>
             )
           }
