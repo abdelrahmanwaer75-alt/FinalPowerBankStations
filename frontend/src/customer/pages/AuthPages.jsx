@@ -422,7 +422,7 @@ export function AuthPage({ register = false }) {
                       setAdminRequestRole(e.target.value)
                     }
                   >
-                    <option value="ADMIN">Admin</option>
+                    <option value="ADMIN">{t("Admin")}</option>
                     <option value="STATION_MANAGER">{t("Station Manager")}</option>
                   </select>
                 </div>
@@ -665,7 +665,7 @@ export function AuthPage({ register = false }) {
 
               <div className="field">
                 <div className="field-row">
-                  <label htmlFor="password">Password</label>
+                  <label htmlFor="password">{t("Password")}</label>
                   {!register && !isAdminHost && (
                     <Link
                       to={

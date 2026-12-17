@@ -352,7 +352,7 @@ export function VerifyPage() {
       <footer className="auth-footer">
         <span>© 2026 PowerBank Stations Network</span>
         <span>
-          <Link to="/pages/customer/index.html">Home</Link>
+          <Link to="/pages/customer/index.html">{t("Home")}</Link>
         </span>
       </footer>
     </>
@@ -496,7 +496,7 @@ export function ForgotPasswordPage() {
       <footer className="auth-footer">
         <span>© 2026 PowerBank Stations Network</span>
         <span>
-          <Link to="/pages/customer/index.html">Home</Link>
+          <Link to="/pages/customer/index.html">{t("Home")}</Link>
         </span>
       </footer>
     </>
@@ -781,7 +781,7 @@ export function ResetPasswordPage() {
       <footer className="auth-footer">
         <span>© 2026 PowerBank Stations Network</span>
         <span>
-          <Link to="/pages/customer/index.html">Home</Link>
+          <Link to="/pages/customer/index.html">{t("Home")}</Link>
         </span>
       </footer>
     </>
