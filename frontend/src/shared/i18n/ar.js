@@ -981,4 +981,5 @@ export const ar = {
   "Keep this receipt for your records.": "احتفظ بالإيصال ده للسجل بتاعك.",
   "{count} rentals": "{count} إيجار",
   "{count} min": "{count} دقيقة",
+  "{reference} · returned at {station}": "{reference} · تم الإرجاع في {station}",
 };

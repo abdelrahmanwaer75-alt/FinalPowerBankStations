@@ -355,7 +355,10 @@ export function ReturnInspectionPage() {
             <h1>{t("Return review status")}</h1>
             <p id="subtitle" className="muted-lg">
               {record
-                ? `${text(record.reference)} · returned at ${text(record.returnStationName)}`
+                ? t("{reference} · returned at {station}", {
+                    reference: text(record.reference),
+                    station: text(record.returnStationName),
+                  })
                 : t("Loading return…")}
             </p>
           </div>
