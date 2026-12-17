@@ -878,10 +878,22 @@ body.map-page .map-canvas {
     display: none;
   }
 
-  /* The top bar spans both grid columns so the rail and the page keep their
-     own row instead of the page collapsing into the rail's column. */
+  /* Place the frame's children explicitly: the top bar takes its own row
+     across both columns, then the rail and the page share the next row. */
   .customer-topbar {
     grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .customer-sidebar {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .app-frame > :not(.customer-topbar):not(.customer-sidebar) {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
   }
 }
 
