@@ -245,7 +245,7 @@ export default function StationDetailsPage() {
       <main id="main-content" className="details-main">
         <p className="crumbs">
           <Link to="/pages/customer/map.html">
-            ← Back to map
+            ← {t("Back to map")}
           </Link>
           <span aria-hidden="true">/</span>
           <Link to="/pages/customer/map.html">{t("Stations")}</Link>
@@ -328,8 +328,9 @@ export default function StationDetailsPage() {
                   {availability?.totalCapacity ?? "—"}
                 </strong>
                 <small id="stat-capacity-note">
-                  {availability?.rented ?? 0} rented right
-                  now
+                  {t("{count} rented right now", {
+                    count: availability?.rented ?? 0,
+                  })}
                 </small>
               </div>
             </div>
@@ -511,7 +512,9 @@ export default function StationDetailsPage() {
               </strong>
               <small id="rate-free">
                 {pricing?.freeMinutes
-                  ? `${pricing.freeMinutes} minutes free`
+                  ? t("{count} minutes free", {
+                      count: pricing.freeMinutes,
+                    })
                   : ""}
               </small>
             </div>

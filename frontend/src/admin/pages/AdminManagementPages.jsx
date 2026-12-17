@@ -1980,7 +1980,7 @@ function ReturnsPage() {
                             onClick={() => openPhotos(row)}
                           >
                             <ImageIcon size={14} />
-                            <span>View ({count})</span>
+                            <span>{t("View")} ({count})</span>
                           </button>
                         ) : (
                           "0"

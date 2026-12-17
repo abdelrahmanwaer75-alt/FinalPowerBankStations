@@ -15,10 +15,12 @@ import ReviewBanner from "../../shared/components/ReviewBanner.jsx";
 
 const text = (value) =>
   value == null || value === "" ? "—" : String(value);
-const titleStatus = (value) =>
-  String(value || "PENDING_REVIEW")
+const titleStatus = (value) => {
+  const words = String(value || "PENDING_REVIEW")
     .replaceAll("_", " ")
     .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
 const money = (value) =>
   Number.isFinite(Number(value))
     ? `EGP ${Number(value).toFixed(2)}`
@@ -139,7 +141,7 @@ export function ReturnConfirmationPage() {
                 <CheckIcon size={34} />
               </div>
               <span className="pill-green" id="status-pill">
-                {titleStatus(ret.status)}
+                {t(titleStatus(ret.status))}
               </span>
               <h1>{t("Return complete. Thank you!")}</h1>
               <p className="muted-lg" id="done-line">
@@ -220,7 +222,7 @@ export function ReturnConfirmationPage() {
                   <div className="row">
                     <span>{t("Inspection status")}</span>
                     <strong id="inspection">
-                      {titleStatus(ret.status)}
+                      {t(titleStatus(ret.status))}
                     </strong>
                   </div>
                 </div>
