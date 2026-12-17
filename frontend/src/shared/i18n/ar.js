@@ -813,4 +813,16 @@ export const ar = {
   "CANCELLED": "ملغاة",
   "EXPIRED": "منتهية",
   "PENDING": "معلقة",
+
+  // PowerBank unit statuses
+  "Manage stations": "إدارة المحطات",
+  "AVAILABLE": "متاح",
+  "RETURNED_PENDING_REVIEW": "مُرجَع — في انتظار المراجعة",
+  "RENTED": "مستأجر",
+  "RESERVED": "محجوز",
+  "MAINTENANCE": "صيانة",
+  "LOST": "مفقود",
+  "CHARGING": "قيد الشحن",
+  "DISABLED": "معطل",
+  "RETIRED": "خارج الخدمة",
 };

@@ -1073,7 +1073,7 @@ function DashboardPage() {
                 className="admin-btn"
                 to="/pages/admin/admin.html"
               >
-                Manage stations →
+                {t("Manage stations")} →
               </Link>
             </div>
           }
@@ -2809,7 +2809,7 @@ function AdminMapPage() {
               className="admin-btn"
               to="/pages/admin/admin.html"
             >
-              Manage stations →
+              {t("Manage stations")} →
             </Link>
           }
         />
@@ -3011,7 +3011,7 @@ function QrLabelsPage() {
               {units.map((unit) => (
                 <li key={unit.id}>
                   <span translate="no">{unit.serialNumber}</span>
-                  <span className="muted"> · {unit.status}</span>
+                  <span className="muted"> · {t(unit.status)}</span>
                   <a
                     className="admin-inline-link"
                     href={`/pages/customer/scan.html?u=${encodeURIComponent(unit.serialNumber)}&s=${unit.stationId}&label=1`}
