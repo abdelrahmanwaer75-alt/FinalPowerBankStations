@@ -895,5 +895,17 @@ export const ar = {
   "Settings | PowerBank Stations": "الإعدادات | PowerBank Stations",
   "Admin Profile | PowerBank Stations": "ملف المسؤول | PowerBank Stations",
   "Admin Sign In | PowerBank Stations": "دخول المسؤول | PowerBank Stations",
-
+  "Showing {count} sorted by closest": "عرض {count} مرتبة بالأقرب",
+  "{count} PowerBanks": "{count} باور بانك",
+  "— Empty bays": "— فتحات شاغرة",
+  "{count} Empty bays": "{count} فتحة شاغرة",
+  "{count} available units": "{count} وحدة متاحة",
+  "0 units available": "لا توجد وحدات متاحة",
+  "Waiting list · position {position}": "قائمة الانتظار · الترتيب {position}",
+  "{count} return slots": "{count} فتحة إرجاع",
+  "Live station data · sample fallback if offline": "بيانات المحطات مباشرةً · نسخة تجريبية لو الخدمة غير متصلة",
+  "Updated {time}": "آخر تحديث {time}",
+  "All ({count})": "الكل ({count})",
+  "With Units ({count})": "بها وحدات ({count})",
+  "With Return Slots ({count})": "بها فتحات إرجاع ({count})",
 };

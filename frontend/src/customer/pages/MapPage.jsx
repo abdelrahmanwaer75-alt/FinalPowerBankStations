@@ -456,20 +456,28 @@ export default function MapPage() {
 
           <div className="metrics-bar">
             <span id="metric-showing">
-              Showing {filtered.length} sorted by closest
+              {t("Showing {count} sorted by closest", {
+                count: filtered.length,
+              })}
             </span>
             <span className="metrics-right">
               <span className="green" id="metric-units">
-                {filtered.reduce(
-                  (n, s) => n + s.available,
-                  0,
-                )}{" "}
-                PowerBanks
+                {t("{count} PowerBanks", {
+                  count: filtered.reduce(
+                    (n, s) => n + s.available,
+                    0,
+                  ),
+                })}
               </span>
               <span className="blue" id="metric-empty">
                 {filtered.some((s) => s.returnSlots == null)
-                  ? "— Empty bays"
-                  : `${filtered.reduce((n, s) => n + s.returnSlots, 0)} Empty bays`}
+                  ? t("— Empty bays")
+                  : t("{count} Empty bays", {
+                      count: filtered.reduce(
+                        (n, s) => n + s.returnSlots,
+                        0,
+                      ),
+                    })}
               </span>
             </span>
           </div>
@@ -508,11 +516,13 @@ export default function MapPage() {
                     <div className="badges">
                       {s.available > 0 ? (
                         <span className="badge ok">
-                          {s.available} available units
+                          {t("{count} available units", {
+                            count: s.available,
+                          })}
                         </span>
                       ) : (
                         <span className="badge">
-                          0 units available
+                          {t("0 units available")}
                         </span>
                       )}
                       {entry && (
@@ -520,12 +530,16 @@ export default function MapPage() {
                           {entry.status === "NOTIFIED" &&
                           s.available > 0
                             ? t("PowerBank available for you")
-                            : `Waiting list · position ${entry.queuePosition ?? "—"}`}
+                            : t("Waiting list · position {position}", {
+                                position: entry.queuePosition ?? "—",
+                              })}
                         </span>
                       )}
                       {s.returnSlots > 0 && (
                         <span className="badge info">
-                          {s.returnSlots} return slots
+                          {t("{count} return slots", {
+                            count: s.returnSlots,
+                          })}
                         </span>
                       )}
                       <span className="badge">
@@ -603,10 +617,10 @@ export default function MapPage() {
 
           <div className="side-footer">
             <span>
-              Live station data · sample fallback if offline
+              {t("Live station data · sample fallback if offline")}
             </span>
             <span id="last-updated">
-              Updated {updatedAt}
+              {t("Updated {time}", { time: updatedAt })}
             </span>
           </div>
         </aside>
@@ -630,7 +644,7 @@ export default function MapPage() {
                 className={`pill${mode === "all" ? " is-dark" : ""}`}
                 onClick={() => setMode("all")}
               >
-                All ({stations.length})
+                {t("All ({count})", { count: stations.length })}
               </button>
               <button
                 type="button"
@@ -641,12 +655,10 @@ export default function MapPage() {
                   className="dot green"
                   aria-hidden="true"
                 />
-                With Units (
-                {
-                  stations.filter((s) => s.available > 0)
-                    .length
-                }
-                )
+                {t("With Units ({count})", {
+                  count: stations.filter((s) => s.available > 0)
+                    .length,
+                })}
               </button>
               <button
                 type="button"
@@ -657,12 +669,10 @@ export default function MapPage() {
                   className="dot blue"
                   aria-hidden="true"
                 />
-                With Return Slots (
-                {
-                  stations.filter((s) => s.returnSlots > 0)
-                    .length
-                }
-                )
+                {t("With Return Slots ({count})", {
+                  count: stations.filter((s) => s.returnSlots > 0)
+                    .length,
+                })}
               </button>
             </div>
 
