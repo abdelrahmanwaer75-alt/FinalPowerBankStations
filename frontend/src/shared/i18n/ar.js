@@ -206,4 +206,14 @@ export const ar = {
   "We’ll send a six-digit recovery code to the email address on your account.": "سنرسل رمز استعادة من ستة أرقام إلى البريد الإلكتروني المسجل في حسابك.",
   "Work email": "بريد العمل",
   "You have no rentals yet. Find a station to reserve your first PowerBank.": "لا توجد إيجارات بعد. ابحث عن محطة لحجز أول باور بانك.",
+
+  // Single-word labels
+  "Password": "كلمة السر",
+  "EGP": "ج.م",
+  "LIVE": "مباشر",
+  "Home": "الرئيسية",
+  "Admin": "المسؤول",
+  "Reserved": "محجوز",
+  "Active": "نشط",
+  "Completed": "مكتمل",
 };

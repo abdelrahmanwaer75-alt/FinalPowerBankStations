@@ -429,7 +429,7 @@ export function AuthPage({ register = false }) {
               </div>
               <div className="field">
                 <label htmlFor="req-password">
-                  Password
+                  {t("Password")}
                 </label>
                 <div className="input-wrap">
                   <input
@@ -957,7 +957,7 @@ export function AuthPage({ register = false }) {
         {!modeIsAdmin && (
           <span>
             <Link to="/pages/customer/index.html">
-              Home
+              {t("Home")}
             </Link>
             <Link to="/pages/customer/map.html">{t("Stations map")}</Link>
           </span>
@@ -1081,7 +1081,7 @@ export function RentalsPage() {
         {hold && (
           <section className="card history-hold-card">
             <span className="history-badge history-badge--active">
-              Reserved
+              {t("Reserved")}
             </span>
             <h2>{hold.stationName}</h2>
             <p className="muted">
@@ -1114,7 +1114,7 @@ export function RentalsPage() {
               className="history-metric-icon"
               aria-hidden="true"
             >
-              LIVE
+              {t("LIVE")}
             </span>
             <span className="label">{t("Active rentals")}</span>
             <strong id="rental-active-count">
@@ -1142,7 +1142,7 @@ export function RentalsPage() {
               className="history-metric-icon"
               aria-hidden="true"
             >
-              EGP
+              {t("EGP")}
             </span>
             <span className="label">{t("Total spending")}</span>
             <strong id="rental-total-spending">
@@ -1245,7 +1245,7 @@ export function RentalsPage() {
                           {isActive ? (
                             <div>
                               <span className="history-badge history-badge--active">
-                                Active
+                                {t("Active")}
                               </span>
                               <div className="history-row-action">
                                 <Link
@@ -1256,7 +1256,7 @@ export function RentalsPage() {
                             </div>
                           ) : (
                             <span className="history-badge history-badge--complete">
-                              Completed
+                              {t("Completed")}
                             </span>
                           )}
                         </td>
