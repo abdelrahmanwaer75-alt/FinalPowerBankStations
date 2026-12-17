@@ -2,7 +2,7 @@
 .crack-embed {
   position: fixed;
   inset: 0;
-  z-index: 900;
+  z-index: 5000;
   background: #f3f6f2;
 }
 
