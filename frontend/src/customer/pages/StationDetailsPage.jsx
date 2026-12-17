@@ -271,7 +271,7 @@ export default function StationDetailsPage() {
             {station && (
               <div className="chips" id="chips">
                 <span className="chip">
-                  Station #{station.id}
+                  {t("Station #{number}", { number: station.id })}
                 </span>
                 <span
                   className={`chip ${isOpen ? "ok" : "bad"}`}
