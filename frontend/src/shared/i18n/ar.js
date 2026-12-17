@@ -9,6 +9,30 @@ export const ar = {
   "Update {reference}": "تحديث {reference}",
   "Change status to {status}?": "تغيير الحالة إلى {status}؟",
   request: "الطلب",
+  "Click a point on the map first.": "اضغط على نقطة في الخريطة أولًا.",
+  "Click a point on the map to start.": "اضغط على نقطة في الخريطة للبدء.",
+  "Find the best station": "إيجاد أفضل محطة",
+  "Best station: {station} · {minutes} min": "أفضل محطة: {station} · {minutes} دقيقة",
+  // Route planning
+  "The search picks the closest station for you.": "البحث يختار أقرب محطة لك.",
+  "Pick a starting point on the map, or use your location, and the search finds the closest station along the streets.":
+    "اختر نقطة البداية على الخريطة أو استخدم موقعك، والبحث يجد أقرب محطة عبر الشوارع.",
+  "Pick a point on the map or type an address…": "اختر نقطة على الخريطة أو اكتب عنوانًا…",
+  "Pick a point on the map or use your location.": "اختر نقطة على الخريطة أو استخدم موقعك.",
+  "Point chosen on the map": "نقطة مختارة على الخريطة",
+  "This point is outside the areas the site plans routes for right now.":
+    "هذه النقطة خارج المناطق التي يخطط الموقع مساراتها حاليًا.",
+  "No station is covered by the street graph for this point.": "لا توجد محطة يغطيها رسم الشوارع لهذه النقطة.",
+  "No street route was found from this point.": "لم يُعثر على مسار شوارع من هذه النقطة.",
+  "Route computed in your browser by A* on OpenStreetMap street data. Map data © OpenStreetMap contributors.":
+    "المسار محسوب في متصفحك بخوارزمية A* على بيانات شوارع OpenStreetMap. بيانات الخريطة © مساهمو OpenStreetMap.",
+  "A* checked {expanded} nodes; UCS checked {ucs} for the same cost.":
+    "A* فحصت {expanded} عقدة، وUCS فحصت {ucs} بنفس التكلفة.",
+  "Compared {count} stations.": "تمت المقارنة بين {count} محطة.",
+  "Open this station": "فتح هذه المحطة",
+  "Loading stations…": "جارٍ تحميل المحطات…",
+  km: "كم",
+  min: "دقيقة",
   // Crack complaints
   "Report damage": "الإبلاغ عن تلف",
   "Report a damaged PowerBank": "الإبلاغ عن باور بانك تالف",
