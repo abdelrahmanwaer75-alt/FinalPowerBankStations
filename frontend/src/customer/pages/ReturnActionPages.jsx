@@ -618,7 +618,7 @@ export function ReturnPhotosPage() {
                 {[
                   [t("Return reference"), record.reference],
                   ["Station", record.returnStationName],
-                  ["Returned", dateTime(record.returnedAt)],
+                  [t("Returned"), dateTime(record.returnedAt)],
                   [
                     t("Photos already saved"),
                     `${record.images?.length || 0} / 6`,
