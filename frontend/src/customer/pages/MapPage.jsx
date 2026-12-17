@@ -1,0 +1,767 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Link, useNavigate } from "react-router-dom";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import "../styles/map.css";
+import { api } from "../../shared/services/api.js";
+import { useApp } from "../../shared/context/AppContext.jsx";
+import { sampleStations } from "../../shared/data/sampleStations.js";
+import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
+import {
+  CrosshairIcon,
+  MapPinIcon,
+  MinusIcon,
+  PlusIcon,
+  SearchIcon,
+} from "../../shared/components/Icons.jsx";
+
+const cairo = { lat: 30.0444, lng: 31.2357 };
+
+const kmBetween = (a, b) => {
+  const rad = (n) => (n * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) *
+      Math.cos(rad(b.lat)) *
+      Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+};
+
+const distanceLabel = (km) =>
+  km < 1
+    ? `${Math.round(km * 1000)} m`
+    : `${km.toFixed(1)} km`;
+
+const formatRate = (value) =>
+  value == null
+    ? "—"
+    : `${new Intl.NumberFormat("en-EG", {
+        style: "currency",
+        currency: "EGP",
+        maximumFractionDigits: 2,
+      }).format(value)} / min`;
+
+export default function MapPage() {
+  const navigate = useNavigate();
+  const { signedIn } = useApp();
+  const [stations, setStations] = useState([]);
+  const [waitlist, setWaitlist] = useState([]);
+  const [query, setQuery] = useState("");
+  const [radius, setRadius] = useState(Infinity);
+  const [unitsOnly, setUnitsOnly] = useState(false);
+  const [mode, setMode] = useState("all");
+  const [selectedId, setSelectedId] = useState(null);
+  const [userPos, setUserPos] = useState(null);
+  const [error, setError] = useState("");
+  const [geoNotice, setGeoNotice] = useState("");
+  const [busyId, setBusyId] = useState(null);
+  const [updatedAt, setUpdatedAt] = useState(() =>
+    new Date().toLocaleTimeString(),
+  );
+
+  const mapRef = useRef(null);
+  const markersRef = useRef(new Map());
+  const userMarkerRef = useRef(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const [list, pricing] = await Promise.all([
+        api.stations.list(),
+        api.pricing.active().catch(() => null),
+      ]);
+      if (!Array.isArray(list)) {
+        throw new Error(
+          "The stations API did not return a station list.",
+        );
+      }
+      setStations(
+        list.map((station) => ({
+          id: station.id,
+          name: station.name,
+          address: station.address,
+          lat: Number(station.latitude),
+          lng: Number(station.longitude),
+          hours: station.openingHours || "—",
+          total: station.totalCapacity,
+          available: Number(station.availableCount ?? 0),
+          returnSlots: Number(station.returnSlotsLeft ?? 0),
+          price: pricing ? Number(pricing.pricePerMinute) : null,
+        })),
+      );
+      setUpdatedAt(new Date().toLocaleTimeString());
+      setError("");
+    } catch (cause) {
+      setStations(sampleStations);
+      setUpdatedAt(new Date().toLocaleTimeString());
+      setError(
+        `Station data could not be loaded: ${cause.message} Showing sample data.`,
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!signedIn) {
+      setWaitlist([]);
+      return undefined;
+    }
+    api.waitlist
+      .mine()
+      .then((rows) =>
+        setWaitlist(Array.isArray(rows) ? rows : []),
+      )
+      .catch(() => {});
+    const timer = window.setInterval(() => {
+      api.waitlist
+        .mine()
+        .then((rows) =>
+          setWaitlist(Array.isArray(rows) ? rows : []),
+        )
+        .catch(() => {});
+    }, 20000);
+    return () => window.clearInterval(timer);
+  }, [signedIn]);
+
+  useEffect(() => {
+    const mapEl = document.getElementById("map");
+    if (!mapEl) return undefined;
+    const map = L.map(mapEl, {
+      zoomControl: false,
+      scrollWheelZoom: true,
+    }).setView([cairo.lat, cairo.lng], 12);
+    mapRef.current = map;
+    L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      },
+    ).addTo(map);
+    const stopObserving = observeLeafletSize(map, mapEl);
+    return () => {
+      stopObserving();
+      markersRef.current.clear();
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  const filtered = useMemo(() => {
+    const origin = userPos || cairo;
+    const q = query.trim().toLowerCase();
+    return stations
+      .map((station) => ({
+        ...station,
+        distance: kmBetween(origin, station),
+      }))
+      .filter(
+        (station) =>
+          (!q ||
+            `${station.name} ${station.address}`
+              .toLowerCase()
+              .includes(q)) &&
+          station.distance <= radius &&
+          (!unitsOnly || station.available > 0) &&
+          (mode !== "units" || station.available > 0) &&
+          (mode !== "returns" || station.returnSlots > 0),
+      )
+      .sort((a, b) => a.distance - b.distance);
+  }, [stations, query, radius, unitsOnly, mode, userPos]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    markersRef.current.forEach((marker) =>
+      map.removeLayer(marker),
+    );
+    markersRef.current.clear();
+
+    filtered.forEach((station) => {
+      const marker = L.circleMarker(
+        [station.lat, station.lng],
+        {
+          radius: 15,
+          color: "#ffffff",
+          weight: 2,
+          fillColor:
+            station.available > 0
+              ? "#006c45"
+              : station.returnSlots > 0
+                ? "#1f6feb"
+                : "#64748b",
+          fillOpacity: 1,
+        },
+      ).addTo(map);
+
+      marker.bindTooltip(String(station.available), {
+        permanent: true,
+        direction: "center",
+        className: "station-marker-label",
+      });
+
+      const popup = document.createElement("div");
+      const title = document.createElement("strong");
+      const address = document.createElement("p");
+      const details = document.createElement("a");
+      title.textContent = station.name;
+      address.textContent = `${station.address} · ${distanceLabel(station.distance)}`;
+      address.style.margin = "4px 0 8px";
+      details.href = `/pages/customer/station-details.html?id=${encodeURIComponent(station.id)}`;
+      details.textContent = "Station details";
+      popup.append(title, address, details);
+      marker.bindPopup(popup);
+      marker.on("click", () => setSelectedId(station.id));
+      markersRef.current.set(station.id, marker);
+    });
+  }, [filtered]);
+
+  useEffect(() => {
+    if (userPos && mapRef.current) {
+      if (userMarkerRef.current) {
+        mapRef.current.removeLayer(userMarkerRef.current);
+      }
+      userMarkerRef.current = L.circleMarker(
+        [userPos.lat, userPos.lng],
+        {
+          radius: 8,
+          color: "#ffffff",
+          weight: 3,
+          fillColor: "#1f6feb",
+          fillOpacity: 1,
+        },
+      )
+        .addTo(mapRef.current)
+        .bindPopup("Your location");
+    }
+  }, [userPos]);
+
+  function locate(pan) {
+    setGeoNotice("");
+    if (!navigator.geolocation) {
+      setGeoNotice(
+        "Your browser does not support location access.",
+      );
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const pos = {
+          lat: coords.latitude,
+          lng: coords.longitude,
+        };
+        setUserPos(pos);
+        setGeoNotice("");
+        if (pan) {
+          mapRef.current?.setView(
+            [pos.lat, pos.lng],
+            Math.max(mapRef.current.getZoom(), 14),
+          );
+        }
+      },
+      () => {
+        setGeoNotice(
+          "Location access was denied or unavailable. Distances are calculated from central Cairo.",
+        );
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 60000,
+      },
+    );
+  }
+
+  function selectStation(station, pan) {
+    setSelectedId(station.id);
+    if (pan)
+      mapRef.current?.panTo([station.lat, station.lng]);
+    markersRef.current.get(station.id)?.openPopup();
+  }
+
+  async function action(type, station, entry) {
+    if (!api.hasToken()) {
+      try {
+        sessionStorage.setItem(
+          type === "reserve"
+            ? "pb_pending_reservation"
+            : "pb_pending_waitlist",
+          JSON.stringify({
+            stationId: station.id,
+            stationName: station.name,
+            durationMinutes: 15,
+            createdAt: Date.now(),
+          }),
+        );
+      } catch {
+        // Sign in can continue without persisted intent.
+      }
+      navigate(
+        `/pages/customer/login.html?next=${encodeURIComponent(`/pages/customer/map.html${window.location.search}`)}`,
+      );
+      return;
+    }
+
+    setBusyId(station.id);
+    try {
+      if (type === "reserve") {
+        await api.reservations.create(station.id, 15);
+        navigate("/pages/customer/active-rental.html");
+        return;
+      }
+      if (type === "waitlist") {
+        const joined = await api.waitlist.join(station.id);
+        setWaitlist((current) => [
+          ...current.filter(
+            (row) =>
+              Number(row.stationId) !== Number(station.id),
+          ),
+          joined,
+        ]);
+      } else if (entry) {
+        await api.waitlist.leave(entry.id);
+        setWaitlist((current) =>
+          current.filter(
+            (row) => Number(row.id) !== Number(entry.id),
+          ),
+        );
+      }
+      await refresh();
+    } catch (cause) {
+      if (
+        type === "reserve" &&
+        (cause.code === "NO_POWER_BANK_AVAILABLE" ||
+          cause.code === "POWERBANK_JUST_TAKEN")
+      ) {
+        try {
+          const joined = await api.waitlist.join(
+            station.id,
+          );
+          setWaitlist((current) => [
+            ...current.filter(
+              (row) =>
+                Number(row.stationId) !==
+                Number(station.id),
+            ),
+            joined,
+          ]);
+        } catch (waitError) {
+          setError(waitError.message);
+        }
+      } else {
+        setError(cause.message);
+      }
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const bannerMessage = error || geoNotice;
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      {bannerMessage && (
+        <p
+          id="data-banner"
+          className="data-banner"
+          role="alert"
+        >
+          {bannerMessage}
+        </p>
+      )}
+
+      <main id="main-content" className="map-layout">
+        <aside
+          className="map-side"
+          aria-label="Station list"
+        >
+          <div className="side-top">
+            <div className="side-title-row">
+              <div className="side-title">
+                <span className="dot" aria-hidden="true" />
+                <h1>Stations</h1>
+                <span
+                  className="count-pill"
+                  id="total-count"
+                >
+                  {stations.length}
+                </span>
+              </div>
+              <span className="muted-small">Filter</span>
+            </div>
+
+            <label className="search-field">
+              <SearchIcon size={16} />
+              <input
+                id="station-search"
+                type="search"
+                name="station-search"
+                placeholder="Search by name or area…"
+                aria-label="Search stations"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+
+            <div
+              className="chip-row"
+              role="group"
+              aria-label="Distance"
+            >
+              {[
+                [1, "1 km"],
+                [3, "3 km"],
+                [5, "5 km"],
+                [Infinity, "All"],
+              ].map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`chip${radius === value ? " is-active" : ""}`}
+                  onClick={() => setRadius(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <label className="switch-row">
+              <span>Units available only</span>
+              <input
+                type="checkbox"
+                id="units-only"
+                name="units-only"
+                className="switch"
+                checked={unitsOnly}
+                onChange={(e) =>
+                  setUnitsOnly(e.target.checked)
+                }
+              />
+            </label>
+          </div>
+
+          <div className="metrics-bar">
+            <span id="metric-showing">
+              Showing {filtered.length} sorted by closest
+            </span>
+            <span className="metrics-right">
+              <span className="green" id="metric-units">
+                {filtered.reduce(
+                  (n, s) => n + s.available,
+                  0,
+                )}{" "}
+                PowerBanks
+              </span>
+              <span className="blue" id="metric-empty">
+                {filtered.some((s) => s.returnSlots == null)
+                  ? "— Empty bays"
+                  : `${filtered.reduce((n, s) => n + s.returnSlots, 0)} Empty bays`}
+              </span>
+            </span>
+          </div>
+
+          <ul className="station-list" id="station-list">
+            {filtered.length ? (
+              filtered.map((s) => {
+                const entry = waitlist.find(
+                  (row) =>
+                    Number(row.stationId) === Number(s.id),
+                );
+                const selected =
+                  Number(s.id) === Number(selectedId);
+                return (
+                  <li
+                    key={s.id}
+                    className={`station-card${selected ? " is-selected" : ""}${s.available === 0 ? " is-empty" : ""}`}
+                    onClick={(event) => {
+                      if (event.target.closest("a, button"))
+                        return;
+                      selectStation(s, true);
+                    }}
+                  >
+                    <div className="card-head">
+                      <div>
+                        <h2>{s.name}</h2>
+                        <p className="card-address">
+                          {s.address}
+                        </p>
+                      </div>
+                      <span className="card-distance">
+                        {distanceLabel(s.distance)}
+                      </span>
+                    </div>
+
+                    <div className="badges">
+                      {s.available > 0 ? (
+                        <span className="badge ok">
+                          {s.available} available units
+                        </span>
+                      ) : (
+                        <span className="badge">
+                          0 units available
+                        </span>
+                      )}
+                      {entry && (
+                        <span className="badge info">
+                          {entry.status === "NOTIFIED" &&
+                          s.available > 0
+                            ? "PowerBank available for you"
+                            : `Waiting list · position ${entry.queuePosition ?? "—"}`}
+                        </span>
+                      )}
+                      {s.returnSlots > 0 && (
+                        <span className="badge info">
+                          {s.returnSlots} return slots
+                        </span>
+                      )}
+                      <span className="badge">
+                        {s.hours}
+                      </span>
+                    </div>
+
+                    <div className="card-footer">
+                      <span className="price">
+                        {formatRate(s.price)}
+                      </span>
+                      <div className="card-actions">
+                        <button
+                          type="button"
+                          className="btn btn-light"
+                          onClick={() =>
+                            selectStation(s, true)
+                          }
+                        >
+                          View on map
+                        </button>
+                        <Link
+                          className="btn btn-light"
+                          to={`/pages/customer/station-details.html?id=${encodeURIComponent(s.id)}`}
+                        >
+                          Details
+                        </Link>
+                        {s.available > 0 ? (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            disabled={busyId === s.id}
+                            onClick={() =>
+                              action("reserve", s)
+                            }
+                          >
+                            {busyId === s.id
+                              ? "Reserving…"
+                              : "Reserve"}
+                          </button>
+                        ) : entry ? (
+                          <button
+                            type="button"
+                            className="btn btn-light"
+                            disabled={busyId === s.id}
+                            onClick={() =>
+                              action("leave", s, entry)
+                            }
+                          >
+                            Leave waitlist
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            disabled={busyId === s.id}
+                            onClick={() =>
+                              action("waitlist", s)
+                            }
+                          >
+                            Join waitlist
+                          </button>
+                        )}
+                        {s.available > 0 && entry && (
+                          <button
+                            type="button"
+                            className="btn btn-light"
+                            disabled={busyId === s.id}
+                            onClick={() =>
+                              action("leave", s, entry)
+                            }
+                          >
+                            Leave waitlist
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })
+            ) : (
+              <li className="empty-list">
+                No stations match these filters.
+              </li>
+            )}
+          </ul>
+
+          <div className="side-footer">
+            <span>
+              Live station data · sample fallback if offline
+            </span>
+            <span id="last-updated">
+              Updated {updatedAt}
+            </span>
+          </div>
+        </aside>
+
+        <section className="map-stage" aria-label="Map">
+          <div
+            id="map"
+            className="map-canvas"
+            role="region"
+            aria-label="OpenStreetMap of charging stations"
+          />
+
+          <div className="map-top">
+            <div
+              className="filter-pills"
+              role="group"
+              aria-label="Station filter"
+            >
+              <button
+                type="button"
+                className={`pill${mode === "all" ? " is-dark" : ""}`}
+                onClick={() => setMode("all")}
+              >
+                All ({stations.length})
+              </button>
+              <button
+                type="button"
+                className={`pill${mode === "units" ? " is-dark" : ""}`}
+                onClick={() => setMode("units")}
+              >
+                <span
+                  className="dot green"
+                  aria-hidden="true"
+                />
+                With Units (
+                {
+                  stations.filter((s) => s.available > 0)
+                    .length
+                }
+                )
+              </button>
+              <button
+                type="button"
+                className={`pill${mode === "returns" ? " is-dark" : ""}`}
+                onClick={() => setMode("returns")}
+              >
+                <span
+                  className="dot blue"
+                  aria-hidden="true"
+                />
+                With Return Slots (
+                {
+                  stations.filter((s) => s.returnSlots > 0)
+                    .length
+                }
+                )
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="near-me"
+              id="near-me"
+              onClick={() => locate(true)}
+            >
+              <MapPinIcon size={15} />
+              <span>Near me</span>
+            </button>
+          </div>
+
+          <div
+            className="map-controls"
+            aria-label="Map controls"
+          >
+            <button
+              type="button"
+              className="ctl"
+              id="recenter"
+              aria-label="Recenter map"
+              onClick={() =>
+                mapRef.current?.panTo(
+                  userPos
+                    ? [userPos.lat, userPos.lng]
+                    : [cairo.lat, cairo.lng],
+                )
+              }
+            >
+              <CrosshairIcon size={18} />
+            </button>
+            <button
+              type="button"
+              className="ctl"
+              id="zoom-in"
+              aria-label="Zoom in"
+              onClick={() =>
+                mapRef.current?.setZoom(
+                  mapRef.current.getZoom() + 1,
+                )
+              }
+            >
+              <PlusIcon size={18} />
+            </button>
+            <button
+              type="button"
+              className="ctl"
+              id="zoom-out"
+              aria-label="Zoom out"
+              onClick={() =>
+                mapRef.current?.setZoom(
+                  mapRef.current.getZoom() - 1,
+                )
+              }
+            >
+              <MinusIcon size={18} />
+            </button>
+          </div>
+
+          <div className="legend">
+            <div>
+              <span
+                className="dot green"
+                aria-hidden="true"
+              />{" "}
+              Units available
+            </div>
+            <div>
+              <span
+                className="dot gray"
+                aria-hidden="true"
+              />{" "}
+              Drop-off only (0 units)
+            </div>
+            <div>
+              <span
+                className="dot blue"
+                aria-hidden="true"
+              />{" "}
+              Your location
+            </div>
+          </div>
+        </section>
+      </main>
+    </>
+  );
+}

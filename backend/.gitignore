@@ -1,0 +1,10 @@
+target/
+uploads/
+*.log
+.datastructure-db-password.xml
+src/main/java/datastructure/.build/
+src/main/java/datastructure/lib/*.jar
+**/out/
+*.class
+**/.idea/
+*.iml

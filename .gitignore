@@ -1,0 +1,16 @@
+# Build outputs and installed dependencies
+**/target/
+**/node_modules/
+**/dist/
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+**/application-local.yml
+**/application-local.yaml
+
+# Local agent skill and design tooling files
+.agents/skills/
+.impeccable/
+skills-lock.json

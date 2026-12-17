@@ -1,0 +1,84 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the server .env file}
+      MYSQL_DATABASE: powerbank_stations
+      MYSQL_USER: powerbank_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the server .env file}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      DB_URL: jdbc:mysql://db:3306/powerbank_stations?useSSL=false&allowPublicKeyRetrieval=true
+      DB_USER: powerbank_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the server .env file}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the server .env file}
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN:?Set DOMAIN in the server .env file}
+      UPLOAD_DIR: /app/uploads
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_DEV_CONSOLE_FALLBACK: "false"
+      MAILJET_API_KEY: ${MAILJET_API_KEY:-}
+      MAILJET_SECRET_KEY: ${MAILJET_SECRET_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_SENDER_NAME: PowerBank Stations
+    volumes:
+      - uploaded-images:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - internal
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in the server .env file}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+    networks:
+      - internal
+
+networks:
+  internal:
+
+volumes:
+  mysql-data:
+  uploaded-images:
+  caddy-data:
+  caddy-config:

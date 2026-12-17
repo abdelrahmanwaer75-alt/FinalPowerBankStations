@@ -1,0 +1,232 @@
+/* Return photo upload, inspection status, and route planning pages. */
+
+.workflow-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.workflow-head h1 {
+  margin: 4px 0 6px;
+  font-size: clamp(24px, 3.6vw, 32px);
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.workflow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(
+      280px,
+      0.85fr
+    );
+  gap: 22px;
+  align-items: start;
+}
+
+.upload-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-height: 180px;
+  border: 2px dashed var(--color-border);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--color-surface-low);
+  color: var(--color-muted);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+}
+
+.upload-zone:hover,
+.upload-zone:focus-within,
+.upload-zone.is-dragover {
+  border-color: var(--color-primary);
+  background: color-mix(
+    in srgb,
+    var(--color-chip-blue) 45%,
+    var(--color-surface-low)
+  );
+}
+
+.upload-zone input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(126px, 1fr)
+  );
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.preview {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-low);
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.preview .file-name {
+  display: block;
+  padding: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--color-ink);
+}
+
+.preview button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.85);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.review-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.review-status.pending_review {
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+
+.review-status.approved {
+  color: var(--color-on-mint);
+  background: var(--color-mint);
+}
+
+.review-status.requires_manual_review {
+  color: var(--color-on-chip-blue);
+  background: var(--color-chip-blue);
+}
+
+.review-status.rejected {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+.record-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: grid;
+  gap: 8px;
+}
+
+.record-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: var(--color-surface-low);
+  font-size: 13px;
+  color: var(--color-ink);
+}
+
+.record-list small {
+  color: var(--color-muted);
+}
+
+.route-map {
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-low);
+}
+
+.route-map > div {
+  width: 100%;
+  height: 360px;
+}
+
+.route-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.route-summary div {
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-low);
+}
+
+.route-summary span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+.route-summary strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 19px;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.route-controls {
+  display: grid;
+  gap: 12px;
+}
+
+.route-controls .profile-field {
+  margin-top: 0;
+}
+
+.route-controls select {
+  height: 44px;
+  border-radius: 9px;
+  border: 1px solid var(--color-border);
+  padding: 0 12px;
+  font: inherit;
+  background: var(--color-surface-low);
+  color: var(--color-ink);
+}
+
+@media (max-width: 900px) {
+  .workflow-grid {
+    grid-template-columns: 1fr;
+  }
+}

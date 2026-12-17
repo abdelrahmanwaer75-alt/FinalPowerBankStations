@@ -1,0 +1,104 @@
+/* Verification and password recovery screens. */
+
+.flow-card {
+  max-width: 440px;
+}
+
+.flow-card .auth-head p {
+  margin-bottom: 20px;
+}
+
+.flow-form {
+  display: grid;
+  gap: 16px;
+}
+
+.flow-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-low);
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.code-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.code-row input {
+  min-width: 0;
+  height: 48px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  text-align: center;
+  font: 700 20px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  background: var(--color-surface-low);
+}
+
+.code-row input:focus {
+  border-color: var(--color-primary);
+}
+
+.flow-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.flow-link {
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.flow-link:hover {
+  text-decoration: underline;
+}
+
+button.flow-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.flow-link:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.verify-destination {
+  margin: -12px 0 20px !important;
+  color: var(--color-primary) !important;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.flow-card .auth-trust {
+  margin-top: 22px;
+}
+
+@media (max-width: 420px) {
+  .code-row {
+    gap: 6px;
+  }
+
+  .code-row input {
+    height: 44px;
+    font-size: 18px;
+  }
+}

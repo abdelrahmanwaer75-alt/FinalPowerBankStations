@@ -1,0 +1,24 @@
+{
+  "name": "powerbank-stations-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host localhost --port 3000",
+    "dev:admin": "vite --host localhost --port 3001",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "leaflet": "1.9.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.7",
+    "vite": "6.4.6"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.63.5"
+  }
+}

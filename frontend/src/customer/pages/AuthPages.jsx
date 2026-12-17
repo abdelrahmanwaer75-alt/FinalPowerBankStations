@@ -1,0 +1,1376 @@
+import { useEffect, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import "../styles/auth.css";
+import "../styles/details.css";
+import "../styles/history.css";
+import { api } from "../../shared/services/api.js";
+import { useApp } from "../../shared/context/AppContext.jsx";
+import ConfirmDialog from "../../shared/components/ConfirmDialog.jsx";
+import {
+  ArrowRightIcon,
+  BoltIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+} from "../../shared/components/Icons.jsx";
+
+const money = (value) =>
+  new Intl.NumberFormat("en-EG", {
+    style: "currency",
+    currency: "EGP",
+    maximumFractionDigits: 2,
+  }).format(Number(value || 0));
+
+const dateTime = (value) =>
+  value ? new Date(value).toLocaleString("en-EG") : "—";
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const phonePattern =
+  /^(?=(?:\D*\d){7,20}$)\+?[0-9 ()-]{7,20}$/;
+
+const rulesFor = (password) => ({
+  length: password.length >= 8 && password.length <= 72,
+  lowercase: /[a-z]/.test(password),
+  uppercase: /[A-Z]/.test(password),
+  number: /\d/.test(password),
+  special: /[^A-Za-z0-9\s]/.test(password),
+});
+
+const safeNext = (value, fallback, denyAdmin = false) => {
+  if (!value || value.startsWith("//")) return fallback;
+  try {
+    const target = new URL(value, window.location.href);
+    if (
+      target.origin !== window.location.origin ||
+      (denyAdmin &&
+        target.pathname
+          .toLowerCase()
+          .includes("/pages/admin/"))
+    ) {
+      return fallback;
+    }
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return fallback;
+  }
+};
+
+export function AuthPage({ register = false }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const isAdminHost =
+    import.meta.env.VITE_APP_MODE === "admin" ||
+    (typeof window !== "undefined" &&
+      (window.location.port === "3001" ||
+        window.location.pathname ===
+          "/pages/admin/admin-login.html"));
+  const urlMode = isAdminHost ? "admin" : "customer";
+  const [role, setRole] = useState(urlMode);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState({});
+  const [adminRequestMode, setAdminRequestMode] =
+    useState(false);
+  const [adminRequestRole, setAdminRequestRole] =
+    useState("ADMIN");
+  const [requestSuccess, setRequestSuccess] = useState("");
+
+  useEffect(() => {
+    setRole(urlMode);
+  }, [urlMode]);
+
+  useEffect(() => {
+    setMessage("");
+    setErrors({});
+  }, [register]);
+
+  const rules = rulesFor(password);
+  const score = Object.values(rules).filter(Boolean).length;
+  const strengthScore =
+    score === 0 ? 0 : score <= 2 ? 1 : score < 5 ? 2 : 3;
+  const strength = !password
+    ? "Enter a password"
+    : score === 5
+      ? "Strong"
+      : score >= 3
+        ? "Fair"
+        : "Weak";
+
+  const modeIsAdmin = !register && role === "admin";
+
+  function setFieldError(key, value = true) {
+    setErrors((current) => ({ ...current, [key]: value }));
+  }
+
+  function switchRole(nextRole) {
+    setRole(nextRole);
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextRole === "admin")
+      nextParams.set("mode", "admin");
+    else nextParams.delete("mode");
+    setSearchParams(nextParams, { replace: true });
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setMessage("");
+    const nextErrors = {};
+    if (
+      register
+        ? !emailPattern.test(email.trim())
+        : !(
+            emailPattern.test(email.trim()) ||
+            phonePattern.test(email.trim())
+          )
+    ) {
+      nextErrors.email = true;
+    }
+    if (
+      register
+        ? !Object.values(rules).every(Boolean)
+        : !password
+    ) {
+      nextErrors.password = true;
+    }
+    if (register) {
+      if (!name.trim() || name.trim().length > 120)
+        nextErrors.name = true;
+      if (!phonePattern.test(phone.trim()))
+        nextErrors.phone = true;
+      if (confirm !== password) nextErrors.confirm = true;
+      if (!terms) nextErrors.terms = true;
+    }
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
+
+    setBusy(true);
+    try {
+      if (register) {
+        // The account is not created yet: the API emails a code and the verify page
+        // creates it once the code is confirmed.
+        await api.auth.register({
+          fullName: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          password,
+        });
+        navigate(
+          `/pages/customer/verify.html?identifier=${encodeURIComponent(
+            email.trim(),
+          )}`,
+        );
+        return;
+      }
+
+      const result = await api.auth.login({
+        email: email.trim(),
+        password,
+      });
+      api.setToken(result.token, remember);
+
+      if (role === "admin") {
+        try {
+          await api.admin.stations();
+        } catch (cause) {
+          api.setToken(null);
+          if (
+            cause.status === 403 ||
+            cause.code === "NOT_AUTHORIZED"
+          ) {
+            cause.message =
+              "Signed in, but this account does not have staff access. Use an assigned staff account or contact your administrator.";
+          }
+          throw cause;
+        }
+        navigate(
+          safeNext(
+            searchParams.get("next"),
+            "/pages/admin/admin-dashboard.html",
+          ),
+        );
+      } else {
+        try {
+          const pendingReservation = JSON.parse(
+            sessionStorage.getItem(
+              "pb_pending_reservation",
+            ) || "null",
+          );
+          if (
+            pendingReservation &&
+            Date.now() -
+              Number(pendingReservation.createdAt || 0) <
+              30 * 60 * 1000
+          ) {
+            await api.reservations.create(
+              pendingReservation.stationId,
+              Number(pendingReservation.durationMinutes) ||
+                15,
+            );
+            sessionStorage.removeItem(
+              "pb_pending_reservation",
+            );
+            navigate("/pages/customer/active-rental.html");
+            return;
+          }
+          if (pendingReservation) {
+            sessionStorage.removeItem(
+              "pb_pending_reservation",
+            );
+          }
+
+          const pendingWaitlist = JSON.parse(
+            sessionStorage.getItem("pb_pending_waitlist") ||
+              "null",
+          );
+          if (
+            pendingWaitlist &&
+            Date.now() -
+              Number(pendingWaitlist.createdAt || 0) <
+              30 * 60 * 1000
+          ) {
+            await api.waitlist.join(
+              pendingWaitlist.stationId,
+            );
+            sessionStorage.removeItem(
+              "pb_pending_waitlist",
+            );
+            navigate("/pages/customer/map.html");
+            return;
+          }
+          if (pendingWaitlist)
+            sessionStorage.removeItem(
+              "pb_pending_waitlist",
+            );
+        } catch (pendingError) {
+          setMessage(pendingError.message);
+          setBusy(false);
+          return;
+        }
+        navigate(
+          safeNext(
+            searchParams.get("next"),
+            "/pages/customer/map.html",
+            true,
+          ),
+        );
+      }
+    } catch (cause) {
+      if (cause.code === "ACCOUNT_NOT_VERIFIED") {
+        setBusy(false);
+        navigate(
+          `/pages/customer/verify.html?identifier=${encodeURIComponent(
+            email.trim(),
+          )}`,
+        );
+        return;
+      }
+      setMessage(
+        cause.code === "BAD_CREDENTIALS"
+          ? "Incorrect email or phone number, or password."
+          : cause.code === "EMAIL_TAKEN"
+            ? "This email is already registered. Try logging in."
+            : cause.message,
+      );
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      <main id="main-content" className="auth-main">
+        <section
+          className="auth-card"
+          aria-labelledby="auth-heading"
+        >
+          <div className="auth-head">
+            <div className="auth-icon" aria-hidden="true">
+              <BoltIcon size={24} />
+            </div>
+            <h1 id="auth-heading">
+              {register
+                ? "Create your account"
+                : modeIsAdmin && adminRequestMode
+                  ? "Request admin account"
+                  : modeIsAdmin
+                    ? "Admin sign in"
+                    : "Welcome back"}
+            </h1>
+            <p id="auth-subtitle">
+              {register
+                ? "Create an account to reserve, rent, and return PowerBanks across Egypt."
+                : modeIsAdmin && adminRequestMode
+                  ? "Create your staff request. A Super Admin must approve it before you can sign in."
+                  : modeIsAdmin
+                    ? "Sign in with an account that has an assigned staff role to open the admin console."
+                    : "Log in to manage your rentals and access stations across Egypt."}
+            </p>
+          </div>
+
+          {modeIsAdmin && adminRequestMode ? (
+            <form
+              className="auth-form"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setMessage("");
+                setRequestSuccess("");
+                if (password.length < 8) {
+                  setMessage(
+                    "Password must be at least 8 characters.",
+                  );
+                  return;
+                }
+                if (password !== confirm) {
+                  setMessage("Passwords do not match.");
+                  return;
+                }
+                setBusy(true);
+                try {
+                  await api.auth.requestAdmin({
+                    fullName: name.trim(),
+                    email: email.trim(),
+                    phone: phone.trim() || null,
+                    role: adminRequestRole,
+                    password,
+                  });
+                  setRequestSuccess(
+                    "Request submitted! A Super Admin must approve it in Users & Access before your account is activated.",
+                  );
+                  setName("");
+                  setEmail("");
+                  setPhone("");
+                  setPassword("");
+                  setConfirm("");
+                } catch (err) {
+                  setMessage(
+                    err.message ||
+                      "Could not submit admin request.",
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <div className="field">
+                <label htmlFor="req-name">Full name</label>
+                <div className="input-wrap">
+                  <input
+                    id="req-name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) =>
+                      setName(e.target.value)
+                    }
+                    placeholder="Ahmed Mohamed"
+                  />
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="req-email">
+                  Work email
+                </label>
+                <div className="input-wrap">
+                  <input
+                    id="req-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) =>
+                      setEmail(e.target.value)
+                    }
+                    placeholder="staff@powerbank.local"
+                  />
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="req-phone">
+                  Phone (optional)
+                </label>
+                <div className="input-wrap">
+                  <input
+                    id="req-phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) =>
+                      setPhone(e.target.value)
+                    }
+                    placeholder="+20 10 0000 0000"
+                  />
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="req-role">
+                  Requested role
+                </label>
+                <div className="input-wrap">
+                  <select
+                    id="req-role"
+                    value={adminRequestRole}
+                    onChange={(e) =>
+                      setAdminRequestRole(e.target.value)
+                    }
+                  >
+                    <option value="ADMIN">Admin</option>
+                    <option value="STATION_MANAGER">
+                      Station Manager
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="req-password">
+                  Password
+                </label>
+                <div className="input-wrap">
+                  <input
+                    id="req-password"
+                    type={
+                      showPassword ? "text" : "password"
+                    }
+                    required
+                    value={password}
+                    onChange={(e) =>
+                      setPassword(e.target.value)
+                    }
+                    placeholder="Create a strong password"
+                  />
+                  <button
+                    type="button"
+                    className="toggle"
+                    aria-label={
+                      showPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    onClick={() =>
+                      setShowPassword((v) => !v)
+                    }
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon size={18} />
+                    ) : (
+                      <EyeIcon size={18} />
+                    )}
+                  </button>
+                </div>
+                <div
+                  className="password-strength"
+                  id="password-strength"
+                  data-score={strengthScore}
+                  aria-live="polite"
+                >
+                  <div className="strength-heading">
+                    <span>Password strength</span>
+                    <strong id="strength-label">
+                      {strength}
+                    </strong>
+                  </div>
+                  <div
+                    className="strength-meter"
+                    aria-hidden="true"
+                  >
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <ul>
+                    <li className={rules.len ? "ok" : ""}>
+                      At least 8 characters
+                    </li>
+                    <li className={rules.lower ? "ok" : ""}>
+                      One lowercase letter
+                    </li>
+                    <li className={rules.upper ? "ok" : ""}>
+                      One uppercase letter
+                    </li>
+                    <li className={rules.num ? "ok" : ""}>
+                      One number
+                    </li>
+                    <li
+                      className={rules.special ? "ok" : ""}
+                    >
+                      One special character
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="req-confirm">
+                  Confirm password
+                </label>
+                <div className="input-wrap">
+                  <input
+                    id="req-confirm"
+                    type={
+                      showPassword ? "text" : "password"
+                    }
+                    required
+                    value={confirm}
+                    onChange={(e) =>
+                      setConfirm(e.target.value)
+                    }
+                    placeholder="Re-enter your password"
+                  />
+                </div>
+              </div>
+              <label className="check-row">
+                <input
+                  id="req-terms"
+                  type="checkbox"
+                  checked={terms}
+                  onChange={(e) =>
+                    setTerms(e.target.checked)
+                  }
+                  required
+                />
+                <span>
+                  I agree to the terms and conditions
+                </span>
+              </label>
+              <button
+                className="btn-primary-auth"
+                type="submit"
+                disabled={busy}
+              >
+                <span>
+                  {busy
+                    ? "Submitting…"
+                    : "Create admin request"}
+                </span>
+                {!busy && <ArrowRightIcon size={16} />}
+              </button>
+              {message && (
+                <p
+                  className="form-message error"
+                  role="alert"
+                >
+                  {message}
+                </p>
+              )}
+              {requestSuccess && (
+                <p
+                  className="form-message"
+                  role="status"
+                  style={{ color: "var(--color-accent)" }}
+                >
+                  {requestSuccess}
+                </p>
+              )}
+            </form>
+          ) : (
+            <form
+              id="auth-form"
+              className="auth-form"
+              noValidate
+              onSubmit={submit}
+            >
+              {register && (
+                <div className="field">
+                  <label htmlFor="full-name">
+                    Full name
+                  </label>
+                  <div className="input-wrap">
+                    <input
+                      id="full-name"
+                      name="fullName"
+                      type="text"
+                      autoComplete="name"
+                      maxLength={120}
+                      required
+                      className={
+                        errors.name ? "is-invalid" : ""
+                      }
+                      value={name}
+                      onChange={(event) => {
+                        setName(event.target.value);
+                        setFieldError("name", false);
+                      }}
+                    />
+                  </div>
+                  <span
+                    className={`field-error${errors.name ? " show" : ""}`}
+                    id="name-error"
+                  >
+                    {errors.name ? "Enter your name." : ""}
+                  </span>
+                </div>
+              )}
+
+              <div className="field">
+                <label htmlFor="email">
+                  {register
+                    ? "Email address"
+                    : "Email or phone number"}
+                </label>
+                <div className="input-wrap">
+                  <input
+                    id="email"
+                    name="email"
+                    type={register ? "email" : "text"}
+                    autoComplete={
+                      register ? "email" : "username"
+                    }
+                    spellCheck={false}
+                    maxLength={190}
+                    required
+                    className={
+                      errors.email ? "is-invalid" : ""
+                    }
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setFieldError("email", false);
+                    }}
+                  />
+                </div>
+                <span
+                  className={`field-error${errors.email ? " show" : ""}`}
+                  id="email-error"
+                >
+                  {errors.email
+                    ? register
+                      ? "Enter a valid email address."
+                      : "Enter a valid email address or phone number."
+                    : ""}
+                </span>
+              </div>
+
+              {register && (
+                <div className="field">
+                  <label htmlFor="phone">
+                    Phone number
+                  </label>
+                  <div className="input-wrap">
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      inputMode="tel"
+                      maxLength={20}
+                      required
+                      placeholder="+20 1xx xxx xxxx…"
+                      className={
+                        errors.phone ? "is-invalid" : ""
+                      }
+                      value={phone}
+                      onChange={(event) => {
+                        setPhone(event.target.value);
+                        setFieldError("phone", false);
+                      }}
+                    />
+                  </div>
+                  <span
+                    className={`field-error${errors.phone ? " show" : ""}`}
+                    id="phone-error"
+                  >
+                    {errors.phone
+                      ? "Enter a valid mobile number."
+                      : ""}
+                  </span>
+                </div>
+              )}
+
+              <div className="field">
+                <div className="field-row">
+                  <label htmlFor="password">Password</label>
+                  {!register && !isAdminHost && (
+                    <Link
+                      to={
+                        modeIsAdmin
+                          ? "/pages/customer/forgot-password.html?return=admin"
+                          : "/pages/customer/forgot-password.html"
+                      }
+                      className="link"
+                      id="forgot-link"
+                    >
+                      Forgot password?
+                    </Link>
+                  )}
+                </div>
+                <div className="input-wrap">
+                  <input
+                    id="password"
+                    name="password"
+                    type={
+                      showPassword ? "text" : "password"
+                    }
+                    autoComplete={
+                      register
+                        ? "new-password"
+                        : "current-password"
+                    }
+                    minLength={8}
+                    maxLength={72}
+                    required
+                    className={
+                      errors.password ? "is-invalid" : ""
+                    }
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      setFieldError("password", false);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="toggle"
+                    id="toggle-password"
+                    aria-label={
+                      showPassword
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    onClick={() =>
+                      setShowPassword((visible) => !visible)
+                    }
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon size={17} />
+                    ) : (
+                      <EyeIcon size={17} />
+                    )}
+                  </button>
+                </div>
+
+                {register && (
+                  <div
+                    className="password-strength"
+                    id="password-strength"
+                    data-score={String(strengthScore)}
+                    aria-live="polite"
+                  >
+                    <div className="strength-heading">
+                      <span>Password strength</span>
+                      <strong id="strength-label">
+                        {strength}
+                      </strong>
+                    </div>
+                    <div
+                      className="strength-meter"
+                      aria-hidden="true"
+                    >
+                      <i />
+                      <i />
+                      <i />
+                    </div>
+                    <ul>
+                      <li
+                        className={
+                          rules.length ? "met" : ""
+                        }
+                      >
+                        At least 8 characters
+                      </li>
+                      <li
+                        className={
+                          rules.lowercase ? "met" : ""
+                        }
+                      >
+                        One lowercase letter
+                      </li>
+                      <li
+                        className={
+                          rules.uppercase ? "met" : ""
+                        }
+                      >
+                        One uppercase letter
+                      </li>
+                      <li
+                        className={
+                          rules.number ? "met" : ""
+                        }
+                      >
+                        One number
+                      </li>
+                      <li
+                        className={
+                          rules.special ? "met" : ""
+                        }
+                      >
+                        One special character
+                      </li>
+                    </ul>
+                  </div>
+                )}
+
+                <span
+                  className={`field-error${errors.password ? " show" : ""}`}
+                  id="password-error"
+                >
+                  {errors.password
+                    ? register
+                      ? "Use a strong password that meets all requirements."
+                      : "Enter your password."
+                    : ""}
+                </span>
+              </div>
+
+              {register && (
+                <div className="field">
+                  <label htmlFor="confirm-password">
+                    Confirm password
+                  </label>
+                  <div className="input-wrap">
+                    <input
+                      id="confirm-password"
+                      name="confirm"
+                      type={
+                        showPassword ? "text" : "password"
+                      }
+                      autoComplete="new-password"
+                      minLength={8}
+                      maxLength={72}
+                      required
+                      className={
+                        errors.confirm ? "is-invalid" : ""
+                      }
+                      value={confirm}
+                      onChange={(event) => {
+                        setConfirm(event.target.value);
+                        setFieldError("confirm", false);
+                      }}
+                    />
+                  </div>
+                  <span
+                    className={`field-error${errors.confirm ? " show" : ""}`}
+                    id="confirm-error"
+                  >
+                    {errors.confirm
+                      ? "The passwords do not match."
+                      : ""}
+                  </span>
+                </div>
+              )}
+
+              {register ? (
+                <>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      id="terms"
+                      name="terms"
+                      checked={terms}
+                      onChange={(event) => {
+                        setTerms(event.target.checked);
+                        setFieldError("terms", false);
+                      }}
+                    />
+                    <span>
+                      I agree to the terms and conditions
+                    </span>
+                  </label>
+                  <span
+                    className={`field-error${errors.terms ? " show" : ""}`}
+                    id="terms-error"
+                  >
+                    {errors.terms
+                      ? "Accept the terms to create an account."
+                      : ""}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <label
+                    className="check-row"
+                    id="remember-row"
+                  >
+                    <input
+                      type="checkbox"
+                      id="remember"
+                      name="remember"
+                      checked={remember}
+                      onChange={(event) =>
+                        setRemember(event.target.checked)
+                      }
+                    />
+                    <span>
+                      Keep me signed in on this device
+                    </span>
+                  </label>
+                  <small className="remember-note">
+                    Leave it unchecked to sign in for this
+                    browser session only.
+                  </small>
+                </>
+              )}
+
+              <button
+                className="btn-primary-auth"
+                type="submit"
+                id="auth-submit"
+                disabled={busy}
+              >
+                <span>
+                  {busy
+                    ? "Please wait…"
+                    : register
+                      ? "Create account"
+                      : modeIsAdmin
+                        ? "Sign in as admin"
+                        : "Log in"}
+                </span>
+                {!busy && <ArrowRightIcon size={16} />}
+              </button>
+
+              <p
+                className={`form-message${message ? " error" : ""}`}
+                id="auth-message"
+                role="status"
+                aria-live="polite"
+              >
+                {message}
+              </p>
+            </form>
+          )}
+
+          {modeIsAdmin && (
+            <p className="auth-switch">
+              {adminRequestMode
+                ? "Already approved?"
+                : "Need an admin account?"}
+              <button
+                type="button"
+                className="text-link-btn"
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "var(--color-accent)",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  marginLeft: "6px",
+                  padding: 0,
+                }}
+                onClick={() => {
+                  setMessage("");
+                  setRequestSuccess("");
+                  setAdminRequestMode((v) => !v);
+                }}
+              >
+                {adminRequestMode
+                  ? "Back to Admin sign in"
+                  : "Request admin access"}
+              </button>
+            </p>
+          )}
+
+          {!modeIsAdmin && (
+            <p className="auth-switch" id="auth-switch">
+              {register
+                ? "Already registered?"
+                : "Don’t have an account?"}
+              <Link
+                to={
+                  register
+                    ? "/pages/customer/login.html"
+                    : "/pages/customer/register.html"
+                }
+              >
+                {register ? "Log in" : "Register"}
+              </Link>
+            </p>
+          )}
+
+          <div className="auth-trust">
+            <span>Encrypted JWT session</span>
+            <span className="sep" aria-hidden="true">
+              •
+            </span>
+            <span>
+              Cairo, Giza &amp; Alexandria network
+            </span>
+          </div>
+        </section>
+      </main>
+
+      <footer className="auth-footer">
+        <span>© 2026 PowerBank Stations Network</span>
+        {!modeIsAdmin && (
+          <span>
+            <Link to="/pages/customer/index.html">
+              Home
+            </Link>
+            <Link to="/pages/customer/map.html">
+              Stations map
+            </Link>
+          </span>
+        )}
+      </footer>
+    </>
+  );
+}
+
+export function RentalsPage() {
+  const { signedIn } = useApp();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [confirmAction, setConfirmAction] = useState(null);
+
+  async function load() {
+    try {
+      const [holds, active, history] = await Promise.all([
+        api.reservations.active(),
+        api.rentals.active(),
+        api.rentals.history(),
+      ]);
+      setData({ holds, active, history });
+      setError("");
+    } catch (cause) {
+      setError(cause.message);
+    }
+  }
+
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    load();
+    const timer = window.setInterval(load, 30000);
+    return () => window.clearInterval(timer);
+  }, [signedIn]);
+
+  async function runHoldAction() {
+    const hold = data?.holds?.[0];
+    if (!hold || !confirmAction || busy) return;
+    setBusy(true);
+    try {
+      if (confirmAction === "start")
+        await api.rentals.start(hold.id);
+      else await api.reservations.cancel(hold.id);
+      setConfirmAction(null);
+      await load();
+    } catch (cause) {
+      setError(cause.message);
+      setConfirmAction(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!signedIn) {
+    return (
+      <>
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
+        <main id="main-content" className="details-main">
+          <section
+            className="login-required-card"
+            role="status"
+          >
+            <span
+              className="login-required-icon"
+              aria-hidden="true"
+            >
+              <LockIcon size={22} />
+            </span>
+            <h1>Sign in to see your rental history</h1>
+            <p>
+              Sign in to view your active rentals, past
+              returns, and account totals.
+            </p>
+            <Link
+              className="login-required-button"
+              to="/pages/customer/login.html?next=%2Fpages%2Fcustomer%2Frentals.html"
+            >
+              Sign in
+            </Link>
+          </section>
+        </main>
+      </>
+    );
+  }
+
+  const holds = data?.holds || [];
+  const active = data?.active || [];
+  const history = data?.history || [];
+  const completed = history.filter(
+    (rental) => rental.status === "COMPLETED",
+  );
+  const hold = holds[0];
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      <main id="main-content" className="details-main">
+        {error && (
+          <div
+            id="banner"
+            className="data-banner is-error"
+            role="alert"
+          >
+            Unable to load rentals. {error}
+          </div>
+        )}
+
+        <section className="card history-intro">
+          <div>
+            <h1>Rental history</h1>
+            <p className="muted-lg">
+              Review active rentals, completed returns, and
+              your recorded spending.
+            </p>
+          </div>
+          <Link
+            className="btn-primary"
+            to="/pages/customer/map.html"
+          >
+            <span>Find a station</span>
+            <ArrowRightIcon size={16} />
+          </Link>
+        </section>
+
+        {hold && (
+          <section className="card history-hold-card">
+            <span className="history-badge history-badge--active">
+              Reserved
+            </span>
+            <h2>{hold.stationName}</h2>
+            <p className="muted">
+              PowerBank {hold.powerBankSerial} is held until{" "}
+              {dateTime(hold.expiresAt)}.
+            </p>
+            <div className="history-hold-actions">
+              <button
+                className="btn-primary"
+                type="button"
+                disabled={busy}
+                onClick={() => setConfirmAction("start")}
+              >
+                Start rental
+              </button>
+              <button
+                className="btn-secondary"
+                type="button"
+                disabled={busy}
+                onClick={() => setConfirmAction("cancel")}
+              >
+                Cancel reservation
+              </button>
+            </div>
+          </section>
+        )}
+
+        <section
+          className="history-metrics"
+          aria-label="Rental summary"
+        >
+          <article className="card metric-card">
+            <span
+              className="history-metric-icon"
+              aria-hidden="true"
+            >
+              LIVE
+            </span>
+            <span className="label">Active rentals</span>
+            <strong id="rental-active-count">
+              {data ? active.length : "…"}
+            </strong>
+            <small>Currently in progress</small>
+          </article>
+
+          <article className="card metric-card">
+            <span
+              className="history-metric-icon history-metric-icon--green"
+              aria-hidden="true"
+            >
+              OK
+            </span>
+            <span className="label">Completed rentals</span>
+            <strong id="rental-completed-count">
+              {data ? completed.length : "…"}
+            </strong>
+            <small>Finished transactions</small>
+          </article>
+
+          <article className="card metric-card">
+            <span
+              className="history-metric-icon"
+              aria-hidden="true"
+            >
+              EGP
+            </span>
+            <span className="label">Total spending</span>
+            <strong id="rental-total-spending">
+              {data
+                ? money(
+                    completed.reduce(
+                      (sum, rental) =>
+                        sum + Number(rental.cost || 0),
+                      0,
+                    ),
+                  )
+                : "…"}
+            </strong>
+            <small>Based on recorded costs</small>
+          </article>
+
+          <article className="card metric-card">
+            <span
+              className="history-metric-icon history-metric-icon--green"
+              aria-hidden="true"
+            >
+              ON
+            </span>
+            <span className="label">Account status</span>
+            <strong id="rental-account-status">
+              Signed in
+            </strong>
+            <small>Live account sync</small>
+          </article>
+        </section>
+
+        <section
+          className="card history-table-card"
+          aria-labelledby="rental-table-heading"
+        >
+          <div className="history-table-heading">
+            <div>
+              <h2 id="rental-table-heading">
+                {history.length} rentals
+              </h2>
+              <p className="muted">
+                Duration and final cost are recorded when a
+                return is completed.
+              </p>
+            </div>
+            <Link
+              className="btn-secondary"
+              to="/pages/customer/active-rental.html"
+            >
+              View active rental
+            </Link>
+          </div>
+
+          <div
+            id="rentals-content"
+            className="table-scroll"
+            aria-live="polite"
+          >
+            {history.length ? (
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "Rental",
+                      "Station",
+                      "Started",
+                      "Returned",
+                      "Duration",
+                      "Cost",
+                      "Status / Action",
+                    ].map((label) => (
+                      <th key={label}>{label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map((rental) => {
+                    const isActive =
+                      rental.status === "ACTIVE";
+                    return (
+                      <tr key={rental.id}>
+                        <td>{rental.reference || "—"}</td>
+                        <td>
+                          {rental.pickupStationName || "—"}
+                        </td>
+                        <td>
+                          {dateTime(rental.startTime)}
+                        </td>
+                        <td>
+                          {rental.endTime
+                            ? dateTime(rental.endTime)
+                            : "—"}
+                        </td>
+                        <td>
+                          {rental.elapsedMinutes ?? 0} min
+                        </td>
+                        <td>
+                          {money(rental.cost)}
+                          {isActive && (
+                            <span className="muted">
+                              {" "}
+                              (est.)
+                            </span>
+                          )}
+                        </td>
+                        <td>
+                          {isActive ? (
+                            <div>
+                              <span className="history-badge history-badge--active">
+                                Active
+                              </span>
+                              <div className="history-row-action">
+                                <Link
+                                  className="btn-secondary"
+                                  to={`/pages/customer/return.html?rental=${encodeURIComponent(rental.id)}`}
+                                >
+                                  Return PowerBank
+                                </Link>
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="history-badge history-badge--complete">
+                              Completed
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            ) : (
+              <div className="empty-state">
+                {data
+                  ? "You have no rentals yet. Find a station to reserve your first PowerBank."
+                  : "Loading rental history…"}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <ConfirmDialog
+          open={Boolean(confirmAction)}
+          title={
+            confirmAction === "start"
+              ? "Start reserved rental"
+              : "Cancel reservation"
+          }
+          message={
+            confirmAction === "start"
+              ? "Start your PowerBank rental now? Per-minute billing will begin immediately."
+              : "Cancel this reservation and release the PowerBank back to the station?"
+          }
+          confirmLabel={
+            confirmAction === "start"
+              ? "Start rental"
+              : "Cancel reservation"
+          }
+          danger={confirmAction === "cancel"}
+          busy={busy}
+          onConfirm={runHoldAction}
+          onCancel={() => !busy && setConfirmAction(null)}
+        />
+      </main>
+    </>
+  );
+}

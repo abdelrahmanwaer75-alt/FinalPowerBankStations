@@ -1,0 +1,334 @@
+const base = `${(import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "")}/api`;
+
+const AUTH_EVENT = "pb:auth-change";
+const WARM_UP_INTERVAL_MS = 10 * 60 * 1000;
+let lastWarmUpAt = 0;
+let warmUpPromise = null;
+
+function warmUp() {
+  if (warmUpPromise) return warmUpPromise;
+  if (Date.now() - lastWarmUpAt < WARM_UP_INTERVAL_MS) {
+    return Promise.resolve(true);
+  }
+
+  warmUpPromise = get("/settings/public")
+    .then(() => {
+      lastWarmUpAt = Date.now();
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => {
+      warmUpPromise = null;
+    });
+  return warmUpPromise;
+}
+
+function readToken(storageName) {
+  try {
+    return window[storageName].getItem("pb_token");
+  } catch {
+    return null;
+  }
+}
+
+export function token() {
+  if (typeof window === "undefined") return null;
+  return (
+    readToken("sessionStorage") || readToken("localStorage")
+  );
+}
+
+function notifyAuthChange() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(AUTH_EVENT));
+  }
+}
+
+export function onAuthChange(handler) {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (event) => {
+    if (!event.key || event.key === "pb_token") handler();
+  };
+  window.addEventListener(AUTH_EVENT, handler);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(AUTH_EVENT, handler);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export function setToken(value, remember = false) {
+  if (typeof window === "undefined") return;
+  const previous = token();
+  for (const storageName of [
+    "sessionStorage",
+    "localStorage",
+  ]) {
+    try {
+      window[storageName].removeItem("pb_token");
+    } catch {
+      // Storage may be disabled by the browser; continue without persistence.
+    }
+  }
+  if (value) {
+    try {
+      window[
+        remember ? "localStorage" : "sessionStorage"
+      ].setItem("pb_token", value);
+    } catch {
+      // The current page remains usable even when token persistence is blocked.
+    }
+  }
+  if (previous !== (value || null)) {
+    notifyAuthChange();
+  }
+}
+
+export async function request(
+  path,
+  { method = "GET", body, form, signal } = {},
+) {
+  const headers = { Accept: "application/json" };
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
+  const currentToken = token();
+  if (currentToken)
+    headers.Authorization = `Bearer ${currentToken}`;
+
+  let response;
+  try {
+    response = await fetch(`${base}${path}`, {
+      method,
+      headers,
+      signal,
+      body:
+        form ||
+        (body === undefined
+          ? undefined
+          : JSON.stringify(body)),
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new Error(
+      "The server is not reachable. Check that the backend is running.",
+    );
+  }
+
+  const data =
+    response.status === 204
+      ? null
+      : await response.json().catch(() => null);
+
+  if (!response.ok) {
+    if (response.status === 401) setToken(null);
+    const error = new Error(
+      data?.message ||
+        `Request failed (${response.status})`,
+    );
+    error.status = response.status;
+    error.code = data?.code;
+    error.fields = data?.fields;
+    throw error;
+  }
+  return data;
+}
+
+async function fetchBlob(path, { signal } = {}) {
+  const headers = {};
+  const currentToken = token();
+  if (currentToken)
+    headers.Authorization = `Bearer ${currentToken}`;
+
+  const response = await fetch(`${base}${path}`, {
+    headers,
+    signal,
+  });
+  if (!response.ok) {
+    if (response.status === 401) setToken(null);
+    throw new Error(
+      `Could not load image (${response.status})`,
+    );
+  }
+  return response.blob();
+}
+
+const get = (path, opts) => request(path, opts);
+const post = (path, body, opts) =>
+  request(path, { method: "POST", body, ...opts });
+const put = (path, body, opts) =>
+  request(path, { method: "PUT", body, ...opts });
+const del = (path, opts) =>
+  request(path, { method: "DELETE", ...opts });
+
+const query = (params) =>
+  new URLSearchParams(
+    Object.fromEntries(
+      Object.entries(params || {}).filter(
+        ([, value]) => value != null && value !== "",
+      ),
+    ),
+  ).toString();
+
+export const api = {
+  warmUp,
+  auth: {
+    login: (body) => post("/auth/login", body),
+    register: (body) => post("/auth/register", body),
+    verify: (body) => post("/auth/verify", body),
+    resend: (identifier) =>
+      post("/auth/resend-verification", { identifier }),
+    forgot: (identifier) =>
+      post("/auth/forgot-password", { identifier }),
+    reset: (body) => post("/auth/reset-password", body),
+    logout: () => post("/auth/logout"),
+  },
+  customer: {
+    me: (opts) => get("/customers/me", opts),
+    update: (body) => put("/customers/me", body),
+    changePassword: (currentPassword, newPassword) =>
+      post(
+        "/customers/me/password",
+        typeof currentPassword === "object"
+          ? currentPassword
+          : { currentPassword, newPassword },
+      ),
+  },
+  settings: { public: () => get("/settings/public") },
+  stations: {
+    list: (opts) => get("/stations", opts),
+    get: (id, opts) => get(`/stations/${id}`, opts),
+    nearby: (lat, lng, radiusKm = 10) =>
+      get(
+        `/stations/nearby?${query({ lat, lng, radiusKm })}`,
+      ),
+    availability: (id, opts) =>
+      get(`/stations/${id}/availability`, opts),
+  },
+  pricing: {
+    active: (opts) => get("/pricing/active", opts),
+  },
+  reservations: {
+    create: (stationId, durationMinutes = 15) =>
+      post("/reservations", { stationId, durationMinutes }),
+    active: (opts) => get("/reservations/active", opts),
+    get: (id, opts) => get(`/reservations/${id}`, opts),
+    cancel: (id) => del(`/reservations/${id}`),
+  },
+  waitlist: {
+    mine: (opts) => get("/waitlist", opts),
+    join: (stationId) => post("/waitlist", { stationId }),
+    leave: (id) => del(`/waitlist/${id}`),
+  },
+  rentals: {
+    start: (reservationId) =>
+      post("/rentals/start", { reservationId }),
+    active: (opts) => get("/rentals/active", opts),
+    history: (opts) => get("/rentals", opts),
+    get: (id, opts) => get(`/rentals/${id}`, opts),
+  },
+  returns: {
+    create: (rentalId, returnStationId) =>
+      post("/returns", { rentalId, returnStationId }),
+    get: (id, opts) => get(`/returns/${id}`, opts),
+    status: (id, opts) =>
+      get(`/returns/${id}/status`, opts),
+    upload: (id, files) => {
+      const form = new FormData();
+      [...files].forEach((file) =>
+        form.append("files", file),
+      );
+      return request(`/returns/${id}/images`, {
+        method: "POST",
+        form,
+      });
+    },
+  },
+  notifications: {
+    list: (opts) => get("/notifications", opts),
+    count: (opts) =>
+      get("/notifications/unread-count", opts),
+    read: (id) => post(`/notifications/${id}/read`),
+    readAll: () => post("/notifications/read-all"),
+  },
+  admin: {
+    dashboard: () => get("/admin/reports/summary"),
+    stations: (opts) => get("/admin/stations", opts),
+    powerBanks: (opts) => get("/admin/powerbanks", opts),
+    staff: (opts) => get("/admin/staff", opts),
+    removeStaff: (id) => request(`/admin/staff/${id}`, { method: "DELETE" }),
+    createStation: (body) => post("/admin/stations", body),
+    updateStation: (id, body) =>
+      put(`/admin/stations/${id}`, body),
+    addBanks: (id, count) =>
+      post(`/admin/stations/${id}/powerbanks`, { count }),
+    returns: (status) =>
+      get(
+        `/admin/returns?status=${status || "PENDING_REVIEW"}`,
+      ),
+    returnImageBlob: (returnId, imageId, opts) =>
+      fetchBlob(
+        `/admin/returns/${returnId}/images/${imageId}`,
+        opts,
+      ),
+    review: (id, action, notes) =>
+      post(`/admin/returns/${id}/${action}`, { notes }),
+    pricing: () => get("/admin/pricing"),
+    createPricing: (body) => post("/admin/pricing", body),
+    activatePricing: (id) =>
+      post(`/admin/pricing/${id}/activate`),
+    requests: () => get("/admin/account-requests"),
+    submitRequest: (body) =>
+      post("/admin/account-requests", body),
+    decideRequest: (id, action, notes) =>
+      post(`/admin/account-requests/${id}/${action}`, {
+        notes,
+      }),
+    audit: (params) => get(`/admin/audit?${query(params)}`),
+    reports: () =>
+      Promise.all([
+        get("/admin/reports/summary"),
+        get("/admin/reports/monthly"),
+        get("/admin/reports/stations"),
+      ]),
+    settings: () => get("/admin/settings"),
+    saveSettings: (body) => put("/admin/settings", body),
+    maintenance: (params = {}) => {
+      const { query: search, ...filters } = params;
+      return get(
+        `/admin/maintenance?${query({ ...filters, q: search })}`,
+      );
+    },
+    createMaintenance: (body) =>
+      post("/admin/maintenance", body),
+    updateMaintenance: (id, body) =>
+      put(`/admin/maintenance/${id}`, body),
+  },
+};
+
+api.hasToken = () => Boolean(token());
+api.setToken = setToken;
+api.auth.resendVerification = api.auth.resend;
+api.auth.forgotPassword = api.auth.forgot;
+api.auth.resetPassword = api.auth.reset;
+api.auth.requestAdmin = (body) =>
+  post("/auth/admin-request", body);
+api.admin.addPowerBanks = api.admin.addBanks;
+api.admin.accountRequests = api.admin.requests;
+api.admin.createAccountRequest = api.admin.submitRequest;
+api.admin.approve = (id, notes) =>
+  api.admin.review(id, "approve", notes);
+api.admin.reject = (id, notes) =>
+  api.admin.review(id, "reject", notes);
+api.admin.manualReview = (id, notes) =>
+  api.admin.review(id, "manual-review", notes);
+api.admin.approveAccountRequest = (id, notes) =>
+  api.admin.decideRequest(id, "approve", notes);
+api.admin.rejectAccountRequest = (id, notes) =>
+  api.admin.decideRequest(id, "reject", notes);
+api.returns.uploadImages = api.returns.upload;
+
+if (typeof window !== "undefined") {
+  window.PB = window.PB || {};
+  window.PB.api = api;
+}

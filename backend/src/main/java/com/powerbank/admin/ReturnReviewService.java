@@ -1,0 +1,124 @@
+package com.powerbank.admin;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.powerbank.dto.AdminReturnRow;
+import com.powerbank.dto.ImageResponse;
+import com.powerbank.entity.ImageOwnerType;
+import com.powerbank.entity.InspectionImage;
+import com.powerbank.entity.ManualReview;
+import com.powerbank.entity.PowerBank;
+import com.powerbank.entity.PowerBankStatus;
+import com.powerbank.entity.RentalReturn;
+import com.powerbank.entity.ReturnStatus;
+import com.powerbank.entity.ReviewDecision;
+import com.powerbank.exception.ApiException;
+import com.powerbank.repository.InspectionImageRepository;
+import com.powerbank.repository.ManualReviewRepository;
+import com.powerbank.repository.RentalReturnRepository;
+import com.powerbank.service.WaitingListService;
+import com.powerbank.service.NotificationService;
+
+/** Staff decisions on returns. Only an approved return makes its PowerBank available again. */
+@Service
+@Transactional
+public class ReturnReviewService {
+
+    static final Set<ReturnStatus> REVIEWABLE = EnumSet.of(
+            ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
+
+    private final RentalReturnRepository returns;
+    private final ManualReviewRepository reviews;
+    private final InspectionImageRepository images;
+    private final WaitingListService waitingList;
+    private final NotificationService notifications;
+
+    public ReturnReviewService(RentalReturnRepository returns, ManualReviewRepository reviews,
+                               InspectionImageRepository images, WaitingListService waitingList,
+                               NotificationService notifications) {
+        this.returns = returns;
+        this.reviews = reviews;
+        this.images = images;
+        this.waitingList = waitingList;
+        this.notifications = notifications;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AdminReturnRow> queue(ReturnStatus status) {
+        List<RentalReturn> queue = returns.findByStatusOrderByReturnedAtAsc(status);
+        if (queue.isEmpty()) return List.of();
+
+        List<Long> returnIds = queue.stream().map(RentalReturn::getId).toList();
+        Map<Long, List<ImageResponse>> imagesByReturn = new HashMap<>();
+        for (InspectionImage image : images.findByOwnerTypeAndOwnerIdInOrderByOwnerIdAscIdAsc(
+                ImageOwnerType.RETURN, returnIds)) {
+            imagesByReturn.computeIfAbsent(image.getOwnerId(), ignored -> new ArrayList<>())
+                    .add(new ImageResponse(image.getId(), image.getOriginalName(),
+                            image.getMimeType(), image.getFileSize()));
+        }
+        return queue.stream()
+                .map(ret -> row(ret, imagesByReturn.getOrDefault(ret.getId(), List.of())))
+                .toList();
+    }
+
+    public void approve(long reviewerId, long returnId, String notes) {
+        RentalReturn ret = load(returnId);
+        requireReviewable(ret);
+        ret.setStatus(ReturnStatus.APPROVED);
+        PowerBank bank = ret.getRental().getPowerBank();
+        bank.setStatus(PowerBankStatus.AVAILABLE);
+        if (bank.getStation() != null) waitingList.promoteForAvailableStock(bank.getStation().getId(), 1);
+        reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.APPROVED, notes));
+        notifications.notifyUser(ret.getRental().getUser().getId(), "Return approved",
+                "Your PowerBank return " + ret.getReference() + " was approved.");
+    }
+
+    /** The device is taken out of service until it is repaired. */
+    public void reject(long reviewerId, long returnId, String reason) {
+        RentalReturn ret = load(returnId);
+        requireReviewable(ret);
+        ret.setStatus(ReturnStatus.REJECTED);
+        ret.getRental().getPowerBank().setStatus(PowerBankStatus.UNAVAILABLE);
+        reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.REJECTED, reason));
+        notifications.notifyUser(ret.getRental().getUser().getId(), "Return needs attention",
+                "Your PowerBank return " + ret.getReference() + " was rejected. Please contact support.");
+    }
+
+    /** Keeps the device out of the pool until a person has looked at the photos. */
+    public void requestManualReview(long reviewerId, long returnId, String notes) {
+        RentalReturn ret = load(returnId);
+        requireReviewable(ret);
+        ret.setStatus(ReturnStatus.REQUIRES_MANUAL_REVIEW);
+        reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.MANUAL_REVIEW, notes));
+    }
+
+    private RentalReturn load(long id) {
+        return returns.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RETURN_NOT_FOUND", "Return not found"));
+    }
+
+    private void requireReviewable(RentalReturn ret) {
+        if (!REVIEWABLE.contains(ret.getStatus())) {
+            throw new ApiException(HttpStatus.CONFLICT, "RETURN_NOT_REVIEWABLE",
+                    "This return has already been decided");
+        }
+    }
+
+    private AdminReturnRow row(RentalReturn r, List<ImageResponse> returnImages) {
+        return new AdminReturnRow(
+                r.getId(), r.getReference(), r.getStatus().name(), r.getRental().getId(),
+                r.getRental().getPowerBank().getSerialNumber(), r.getReturnStation().getName(),
+                r.getReturnedAt(), r.getFinalDurationMinutes(),
+                r.getFinalCost() == null ? null : r.getFinalCost().toPlainString(),
+                returnImages.size(), returnImages);
+    }
+}

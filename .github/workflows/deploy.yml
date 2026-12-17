@@ -1,0 +1,64 @@
+name: Deploy to OCI (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this commit
+        uses: actions/checkout@v4
+
+      - name: Prepare SSH access
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY" || { echo "Missing DEPLOY_SSH_KEY"; exit 1; }
+          test -n "$DEPLOY_KNOWN_HOSTS" || { echo "Missing DEPLOY_KNOWN_HOSTS"; exit 1; }
+          install -m 600 /dev/null "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
+          install -m 600 /dev/null "$RUNNER_TEMP/known_hosts"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+
+      - name: Upload commit to server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          GIT_COMMIT: ${{ github.sha }}
+        run: |
+          test -n "$DEPLOY_HOST" || { echo "Missing DEPLOY_HOST"; exit 1; }
+          test -n "$DEPLOY_USER" || { echo "Missing DEPLOY_USER"; exit 1; }
+          git archive --format=tar "$GIT_COMMIT" | gzip > "$RUNNER_TEMP/site.tar.gz"
+          scp -i "$RUNNER_TEMP/deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            "$RUNNER_TEMP/site.tar.gz" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/powerbank-$GIT_COMMIT.tar.gz"
+
+      - name: Build and restart services
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          GIT_COMMIT: ${{ github.sha }}
+        run: |
+          ssh -i "$RUNNER_TEMP/deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "GIT_COMMIT='$GIT_COMMIT' bash -s" <<'REMOTE'
+          set -euo pipefail
+          app_dir="$HOME/powerbank"
+          release_dir="$app_dir/releases/$GIT_COMMIT"
+          test -f "$app_dir/.env" || { echo "Create $app_dir/.env before deploying"; exit 1; }
+          mkdir -p "$release_dir"
+          tar -xzf "/tmp/powerbank-$GIT_COMMIT.tar.gz" -C "$release_dir"
+          docker compose --env-file "$app_dir/.env" -f "$release_dir/deploy/compose.yaml" up -d --build --remove-orphans
+          ln -sfn "$release_dir" "$app_dir/current"
+          rm -f "/tmp/powerbank-$GIT_COMMIT.tar.gz"
+          REMOTE

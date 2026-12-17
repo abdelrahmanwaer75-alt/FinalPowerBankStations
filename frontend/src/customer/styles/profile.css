@@ -1,0 +1,119 @@
+/* Profile and settings page with full Light & Dark mode tokens. */
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.head > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.head h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.profile-field input {
+  height: 44px;
+  border-radius: 9px;
+  border: 1px solid var(--color-border);
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  background: var(--color-surface-low);
+  color: var(--color-ink);
+}
+
+.profile-field input:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.profile-feedback {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 18px;
+  margin: 10px 0 0;
+  color: var(--color-danger);
+}
+
+.profile-feedback.ok {
+  color: var(--color-green);
+}
+
+.seg {
+  display: flex;
+  gap: 6px;
+  background: var(--color-surface-low);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 4px;
+  margin-top: 12px;
+}
+
+.seg button {
+  flex: 1;
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.seg button.on {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+@media (max-width: 900px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
