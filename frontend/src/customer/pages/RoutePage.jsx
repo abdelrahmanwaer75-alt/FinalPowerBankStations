@@ -20,6 +20,7 @@ const kmBetween = (a, b) => {
 };
 
 export default function RoutePage() {
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const stationId = Number(searchParams.get("station"));
 
@@ -32,7 +33,7 @@ export default function RoutePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState(
-    "Map and station location use OpenStreetMap. Allow location access or enter a starting address to plan a route.",
+    t("Map and station location use OpenStreetMap. Allow location access or enter a starting address to plan a route."),
   );
 
   const mapElRef = useRef(null);
@@ -46,7 +47,7 @@ export default function RoutePage() {
     setRoute(null);
     setError("");
     if (!stationId) {
-      setError("No station selected.");
+      setError(t("No station selected."));
       setLoading(false);
       return undefined;
     }
@@ -76,7 +77,7 @@ export default function RoutePage() {
     ];
     if (!target.every(Number.isFinite)) {
       setError(
-        "This station does not have valid map coordinates.",
+        t("This station does not have valid map coordinates."),
       );
       return undefined;
     }
@@ -87,7 +88,7 @@ export default function RoutePage() {
       {
         maxZoom: 19,
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          '&copy; <a href="https://www.openstreetmap.org/copyright">{t("OpenStreetMap")}</a> contributors',
       },
     ).addTo(map);
     L.marker(target)
@@ -116,7 +117,7 @@ export default function RoutePage() {
   function useLocation() {
     if (!navigator.geolocation) {
       setError(
-        "Your browser does not support location access.",
+        t("Your browser does not support location access."),
       );
       return;
     }
@@ -126,15 +127,15 @@ export default function RoutePage() {
           lat: coords.latitude,
           lng: coords.longitude,
         });
-        setOriginText("Current location");
+        setOriginText(t("Current location"));
         setError("");
         setNote(
-          "Starting location selected. Choose a travel mode and show the route.",
+          t("Starting location selected. Choose a travel mode and show the route."),
         );
       },
       () =>
         setError(
-          "Location permission was not granted. You can enter a starting address instead.",
+          t("Location permission was not granted. You can enter a starting address instead."),
         ),
       {
         enableHighAccuracy: true,
@@ -157,7 +158,7 @@ export default function RoutePage() {
       if (!start) {
         if (!originText.trim()) {
           throw new Error(
-            "Use your location or enter a starting address.",
+            t("Use your location or enter a starting address."),
           );
         }
         const response = await fetch(
@@ -170,7 +171,7 @@ export default function RoutePage() {
         const found = await response.json();
         if (!response.ok || !found.length) {
           throw new Error(
-            "No matching starting location was found. Try a more specific address.",
+            t("No matching starting location was found. Try a more specific address."),
           );
         }
         start = {
@@ -188,7 +189,7 @@ export default function RoutePage() {
         start.lng,
       ])
         .addTo(map)
-        .bindPopup("Starting point");
+        .bindPopup(t("Starting point"));
 
       if (routeRef.current)
         map.removeLayer(routeRef.current);
@@ -209,7 +210,7 @@ export default function RoutePage() {
           !data.routes?.length
         ) {
           throw new Error(
-            "A driving route could not be calculated for these locations.",
+            t("A driving route could not be calculated for these locations."),
           );
         }
         const best = data.routes[0];
@@ -242,7 +243,7 @@ export default function RoutePage() {
       setRoute({ distance, duration });
       setNote(
         mode === "WALKING"
-          ? "Walking line and travel time are estimates; the line shows direct distance."
+          ? t("Walking line and travel time are estimates; the line shows direct distance.")
           : "Driving route estimated by OSRM. Map data © OpenStreetMap contributors.",
       );
     } catch (cause) {
@@ -256,9 +257,7 @@ export default function RoutePage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         {error && (
@@ -273,14 +272,14 @@ export default function RoutePage() {
 
         <section className="workflow-head">
           <div>
-            <p className="label">Route planning</p>
-            <h1>Directions to a station</h1>
+            <p className="label">{t("Route planning")}</p>
+            <h1>{t("Directions to a station")}</h1>
             <p id="station-name" className="muted-lg">
               {station
                 ? `${station.name} · ${station.address}, ${station.city}`
                 : loading
-                  ? "Loading destination…"
-                  : "Station unavailable"}
+                  ? t("Loading destination…")
+                  : t("Station unavailable")}
             </p>
           </div>
           {destination && (
@@ -290,33 +289,24 @@ export default function RoutePage() {
               href={`https://www.openstreetmap.org/?mlat=${destination.lat}&mlon=${destination.lng}#map=16/${destination.lat}/${destination.lng}`}
               target="_blank"
               rel="noopener noreferrer"
-            >
-              Open in OpenStreetMap
-            </a>
+            >{t("Open in OpenStreetMap")}</a>
           )}
         </section>
 
         {loading && !station && (
           <section className="card" role="status">
-            <p className="muted">
-              Loading station route planner…
-            </p>
+            <p className="muted">{t("Loading station route planner…")}</p>
           </section>
         )}
 
         {!loading && !station && (
           <section id="empty" className="card">
-            <h2>Station not found</h2>
-            <p className="muted">
-              Choose a station from the map to plan a
-              walking or driving route.
-            </p>
+            <h2>{t("Station not found")}</h2>
+            <p className="muted">{t("Choose a station from the map to plan a walking or driving route.")}</p>
             <Link
               className="btn-primary"
               to="/pages/customer/map.html"
-            >
-              Find a station
-            </Link>
+            >{t("Find a station")}</Link>
           </section>
         )}
 
@@ -329,13 +319,13 @@ export default function RoutePage() {
             </section>
 
             <aside className="card route-controls">
-              <h2>Plan your route</h2>
+              <h2>{t("Plan your route")}</h2>
               <label className="profile-field">
-                <span>Starting location</span>
+                <span>{t("Starting location")}</span>
                 <input
                   id="origin"
                   name="origin"
-                  placeholder="Use your location or enter an address…"
+                  placeholder={t("Use your location or enter an address…")}
                   value={originText}
                   onChange={(event) => {
                     setOriginText(event.target.value);
@@ -349,12 +339,10 @@ export default function RoutePage() {
                 className="btn-secondary"
                 type="button"
                 onClick={useLocation}
-              >
-                Use my location
-              </button>
+              >{t("Use my location")}</button>
 
               <label className="profile-field">
-                <span>Travel mode</span>
+                <span>{t("Travel mode")}</span>
                 <select
                   id="mode"
                   name="mode"
@@ -363,8 +351,8 @@ export default function RoutePage() {
                     setMode(event.target.value)
                   }
                 >
-                  <option value="WALKING">Walking</option>
-                  <option value="DRIVING">Driving</option>
+                  <option value="WALKING">{t("Walking")}</option>
+                  <option value="DRIVING">{t("Driving")}</option>
                 </select>
               </label>
 
@@ -375,18 +363,18 @@ export default function RoutePage() {
                 disabled={busy}
                 onClick={planRoute}
               >
-                {busy ? "Planning…" : "Show route"}
+                {busy ? t("Planning…") : t("Show route")}
               </button>
 
               <div className="route-summary">
                 <div>
-                  <span>Distance</span>
+                  <span>{t("Distance")}</span>
                   <strong id="distance">
                     {route?.distance || "—"}
                   </strong>
                 </div>
                 <div>
-                  <span>Estimated time</span>
+                  <span>{t("Estimated time")}</span>
                   <strong id="duration">
                     {route?.duration || "—"}
                   </strong>

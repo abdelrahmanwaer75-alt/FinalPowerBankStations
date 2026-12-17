@@ -8,6 +8,7 @@ import "../styles/details.css";
 import "../styles/rental.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   BatteryIcon,
   LockIcon,
@@ -26,6 +27,7 @@ const dateTime = (value) =>
   value ? new Date(value).toLocaleString("en-EG") : "—";
 
 export default function ActiveRentalPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { signedIn } = useApp();
@@ -132,9 +134,7 @@ export default function ActiveRentalPage() {
   if (!signedIn) {
     return (
       <>
-        <a className="skip-link" href="#main-content">
-          Skip to main content
-        </a>
+        <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
         <main id="main-content" className="details-main">
           <section
             className="login-required-card"
@@ -146,17 +146,12 @@ export default function ActiveRentalPage() {
             >
               <LockIcon size={22} />
             </span>
-            <h1>Sign in to see your active rental</h1>
-            <p>
-              Your rental details and return options are
-              available after you sign in.
-            </p>
+            <h1>{t("Sign in to see your active rental")}</h1>
+            <p>{t("Your rental details and return options are available after you sign in.")}</p>
             <Link
               className="login-required-button"
               to="/pages/customer/login.html?next=%2Fpages%2Fcustomer%2Factive-rental.html"
-            >
-              Sign in
-            </Link>
+            >{t("Sign in")}</Link>
           </section>
         </main>
       </>
@@ -203,18 +198,16 @@ export default function ActiveRentalPage() {
   const countdownFormatted = currentHold
     ? secsLeft
       ? `${String(Math.floor(secsLeft / 60)).padStart(2, "0")}:${String(secsLeft % 60).padStart(2, "0")}`
-      : "Expired"
+      : t("Expired")
     : "--:--";
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         <div className="status-bar">
-          <span className="pill-blue">My PowerBanks</span>
+          <span className="pill-blue">{t("My PowerBanks")}</span>
           <span id="rental-ref" className="muted-sm">
             {active ? `Reference ${active.reference}` : ""}
           </span>
@@ -237,9 +230,7 @@ export default function ActiveRentalPage() {
           >
             <div className="reservation-panel__main">
               <div className="reservation-panel__heading">
-                <span className="pill-blue">
-                  PowerBank on hold
-                </span>
+                <span className="pill-blue">{t("PowerBank on hold")}</span>
                 <span
                   className="reservation-countdown"
                   id="hold-countdown"
@@ -248,7 +239,7 @@ export default function ActiveRentalPage() {
                   {countdownFormatted}
                 </span>
               </div>
-              <h2>Start your reserved PowerBank</h2>
+              <h2>{t("Start your reserved PowerBank")}</h2>
               <p id="hold-summary" className="muted-lg">
                 Unit {currentHold.powerBankSerial} is
                 reserved for you.
@@ -269,9 +260,7 @@ export default function ActiveRentalPage() {
                   <label
                     htmlFor="hold-picker"
                     id="hold-picker-label"
-                  >
-                    Choose a reservation
-                  </label>
+                  >{t("Choose a reservation")}</label>
                   <select
                     id="hold-picker"
                     name="hold-picker"
@@ -295,18 +284,14 @@ export default function ActiveRentalPage() {
                 id="hold-start"
                 disabled={busy || secsLeft === 0}
                 onClick={() => holdAction("start")}
-              >
-                Start rental
-              </button>
+              >{t("Start rental")}</button>
               <button
                 className="btn-secondary"
                 type="button"
                 id="hold-cancel"
                 disabled={busy}
                 onClick={() => holdAction("cancel")}
-              >
-                Cancel reservation
-              </button>
+              >{t("Cancel reservation")}</button>
             </div>
           </section>
         )}
@@ -318,9 +303,7 @@ export default function ActiveRentalPage() {
                 className="card rental-picker"
                 id="rental-picker-wrap"
               >
-                <label htmlFor="rental-picker">
-                  Switch active PowerBank
-                </label>
+                <label htmlFor="rental-picker">{t("Switch active PowerBank")}</label>
                 <select
                   id="rental-picker"
                   name="rental-picker"
@@ -351,12 +334,10 @@ export default function ActiveRentalPage() {
               <section className="card timer-card">
                 <div className="hdr">
                   <div>
-                    <span className="label">
-                      Current interval
-                    </span>
-                    <h2>Per-minute billing</h2>
+                    <span className="label">{t("Current interval")}</span>
+                    <h2>{t("Per-minute billing")}</h2>
                   </div>
-                  <span className="chip-live">Live</span>
+                  <span className="chip-live">{t("Live")}</span>
                 </div>
 
                 <div className="ring-wrap">
@@ -388,25 +369,19 @@ export default function ActiveRentalPage() {
                     <strong id="elapsed">
                       {elapsedFormatted}
                     </strong>
-                    <small id="cycle-note">
-                      In current billing minute
-                    </small>
+                    <small id="cycle-note">{t("In current billing minute")}</small>
                   </div>
                 </div>
 
                 <div className="times">
                   <div>
-                    <span className="label">
-                      Rental started
-                    </span>
+                    <span className="label">{t("Rental started")}</span>
                     <strong id="started">
                       {dateTime(active.startTime)}
                     </strong>
                   </div>
                   <div>
-                    <span className="label">
-                      Next minute due
-                    </span>
+                    <span className="label">{t("Next minute due")}</span>
                     <strong id="next-due">
                       {new Date(
                         new Date(
@@ -431,13 +406,8 @@ export default function ActiveRentalPage() {
                       `/pages/customer/return.html?rental=${encodeURIComponent(active.id)}`,
                     )
                   }
-                >
-                  Return PowerBank
-                </button>
-                <p className="note">
-                  Choose a station with a free return slot.
-                  Your photos are added on the next step.
-                </p>
+                >{t("Return PowerBank")}</button>
+                <p className="note">{t("Choose a station with a free return slot. Your photos are added on the next step.")}</p>
               </section>
 
               <section className="card">
@@ -445,27 +415,18 @@ export default function ActiveRentalPage() {
                 <div className="steps3">
                   <div>
                     <b>1</b>
-                    <strong>Locate a station</strong>
-                    <span>
-                      Pick any station with a free return
-                      slot.
-                    </span>
+                    <strong>{t("Locate a station")}</strong>
+                    <span>{t("Pick any station with a free return slot.")}</span>
                   </div>
                   <div>
                     <b>2</b>
-                    <strong>Insert and push</strong>
-                    <span>
-                      Push the PowerBank into an empty bay
-                      until it locks.
-                    </span>
+                    <strong>{t("Insert and push")}</strong>
+                    <span>{t("Push the PowerBank into an empty bay until it locks.")}</span>
                   </div>
                   <div>
                     <b>3</b>
-                    <strong>Add photos</strong>
-                    <span>
-                      Upload photos of the device. The
-                      return is then reviewed.
-                    </span>
+                    <strong>{t("Add photos")}</strong>
+                    <span>{t("Upload photos of the device. The return is then reviewed.")}</span>
                   </div>
                 </div>
               </section>
@@ -481,17 +442,17 @@ export default function ActiveRentalPage() {
                     <BatteryIcon size={22} />
                   </div>
                   <div>
-                    <span className="label">Unit</span>
+                    <span className="label">{t("Unit")}</span>
                     <strong id="unit">
                       {active.powerBankSerial || "—"}
                     </strong>
                   </div>
-                  <span className="badge-ok">Rented</span>
+                  <span className="badge-ok">{t("Rented")}</span>
                 </div>
 
                 <div className="fee">
                   <div className="fee-row">
-                    <span>Session fee so far</span>
+                    <span>{t("Session fee so far")}</span>
                     <strong id="cost">
                       {cash(active.cost)}
                     </strong>
@@ -515,9 +476,7 @@ export default function ActiveRentalPage() {
                 </div>
 
                 <div className="origin">
-                  <span className="label">
-                    Pick-up station
-                  </span>
+                  <span className="label">{t("Pick-up station")}</span>
                   <strong id="origin">
                     {active.pickupStationName || "—"}
                   </strong>
@@ -525,7 +484,7 @@ export default function ActiveRentalPage() {
               </section>
 
               <section className="card">
-                <h2>Nearby return stations</h2>
+                <h2>{t("Nearby return stations")}</h2>
                 <ul className="stations" id="stations">
                   {returnStations.length ? (
                     returnStations.map((station) => (
@@ -542,10 +501,7 @@ export default function ActiveRentalPage() {
                     ))
                   ) : (
                     <li>
-                      <small>
-                        No stations have a free return slot
-                        right now.
-                      </small>
+                      <small>{t("No stations have a free return slot right now.")}</small>
                     </li>
                   )}
                 </ul>
@@ -556,17 +512,12 @@ export default function ActiveRentalPage() {
 
         {!loading && !active && !currentHold && (
           <section className="card empty" id="empty">
-            <h2>No active rental or reservation</h2>
-            <p>
-              You do not have a PowerBank out or on hold
-              right now.
-            </p>
+            <h2>{t("No active rental or reservation")}</h2>
+            <p>{t("You do not have a PowerBank out or on hold right now.")}</p>
             <Link
               className="btn-primary"
               to="/pages/customer/map.html"
-            >
-              Find a station
-            </Link>
+            >{t("Find a station")}</Link>
           </section>
         )}
       </main>

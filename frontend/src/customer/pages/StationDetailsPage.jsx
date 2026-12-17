@@ -14,6 +14,7 @@ import "leaflet/dist/leaflet.css";
 import "../styles/details.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 
 const cash = (value) =>
@@ -24,6 +25,7 @@ const cash = (value) =>
   }).format(Number(value || 0));
 
 export default function StationDetailsPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
@@ -42,7 +44,7 @@ export default function StationDetailsPage() {
   const load = useCallback(async () => {
     if (!stationId) {
       setError(
-        "No station selected. Go back to the map and choose a station.",
+        t("No station selected. Go back to the map and choose a station."),
       );
       setLoading(false);
       return;
@@ -117,7 +119,7 @@ export default function StationDetailsPage() {
       {
         maxZoom: 19,
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          '&copy; <a href="https://www.openstreetmap.org/copyright">{t("OpenStreetMap")}</a> contributors',
       },
     ).addTo(map);
     L.marker([lat, lng])
@@ -168,7 +170,7 @@ export default function StationDetailsPage() {
         try {
           setEntry(await api.waitlist.join(station.id));
           setError(
-            "No PowerBanks are available now. You joined this station’s waiting list.",
+            t("No PowerBanks are available now. You joined this station’s waiting list."),
           );
         } catch (waitError) {
           setError(waitError.message);
@@ -239,9 +241,7 @@ export default function StationDetailsPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         <p className="crumbs">
@@ -249,13 +249,11 @@ export default function StationDetailsPage() {
             ← Back to map
           </Link>
           <span aria-hidden="true">/</span>
-          <Link to="/pages/customer/map.html">
-            Stations
-          </Link>
+          <Link to="/pages/customer/map.html">{t("Stations")}</Link>
           <span aria-hidden="true">/</span>
           <strong id="crumb-name">
             {station?.name ||
-              (loading ? "Loading…" : "Station")}
+              (loading ? t("Loading…") : t("Station"))}
           </strong>
         </p>
 
@@ -279,12 +277,10 @@ export default function StationDetailsPage() {
                 <span
                   className={`chip ${isOpen ? "ok" : "bad"}`}
                 >
-                  {isOpen ? "Open" : "Closed"}
+                  {isOpen ? t("Open") : t("Closed")}
                 </span>
                 {!hasUnits && (
-                  <span className="chip warn">
-                    No units available
-                  </span>
+                  <span className="chip warn">{t("No units available")}</span>
                 )}
               </div>
             )}
@@ -292,8 +288,8 @@ export default function StationDetailsPage() {
             <h1 id="station-name">
               {station?.name ||
                 (loading
-                  ? "Loading station…"
-                  : "Station not available")}
+                  ? t("Loading station…")
+                  : t("Station not available"))}
             </h1>
             {station && (
               <p className="address" id="station-address">
@@ -308,27 +304,27 @@ export default function StationDetailsPage() {
 
             <div className="stats">
               <div className="stat">
-                <span>Available units</span>
+                <span>{t("Available units")}</span>
                 <strong id="stat-available">
                   {availability?.available ?? "—"}
                 </strong>
                 <small id="stat-available-note">
                   {availability
                     ? hasUnits
-                      ? "Ready to rent"
-                      : "Empty"
+                      ? t("Ready to rent")
+                      : t("Empty")
                     : "—"}
                 </small>
               </div>
               <div className="stat">
-                <span>Return slots</span>
+                <span>{t("Return slots")}</span>
                 <strong id="stat-slots">
                   {availability?.returnSlotsLeft ?? "—"}
                 </strong>
-                <small>Empty bays</small>
+                <small>{t("Empty bays")}</small>
               </div>
               <div className="stat">
-                <span>Total capacity</span>
+                <span>{t("Total capacity")}</span>
                 <strong id="stat-capacity">
                   {availability?.totalCapacity ?? "—"}
                 </strong>
@@ -341,7 +337,7 @@ export default function StationDetailsPage() {
 
             <div className="actions">
               <label className="duration">
-                <span>Hold for</span>
+                <span>{t("Hold for")}</span>
                 <select
                   id="duration"
                   name="duration"
@@ -366,12 +362,12 @@ export default function StationDetailsPage() {
                 onClick={reserve}
               >
                 {busy
-                  ? "Please wait…"
+                  ? t("Please wait…")
                   : !isOpen
-                    ? "Station closed"
+                    ? t("Station closed")
                     : hasUnits
-                      ? "Reserve a PowerBank"
-                      : "No units available"}
+                      ? t("Reserve a PowerBank")
+                      : t("No units available")}
               </button>
 
               {isOpen && !hasUnits && !entry && (
@@ -381,9 +377,7 @@ export default function StationDetailsPage() {
                   id="waitlist-btn"
                   disabled={busy}
                   onClick={joinWaitlist}
-                >
-                  Join waiting list
-                </button>
+                >{t("Join waiting list")}</button>
               )}
 
               {hasCoords && (
@@ -393,9 +387,7 @@ export default function StationDetailsPage() {
                   href={`https://www.openstreetmap.org/?mlat=${station.latitude}&mlon=${station.longitude}#map=17/${station.latitude}/${station.longitude}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                >
-                  Open in OpenStreetMap
-                </a>
+                >{t("Open in OpenStreetMap")}</a>
               )}
 
               {station && (
@@ -403,9 +395,7 @@ export default function StationDetailsPage() {
                   className="btn-secondary"
                   id="route-link"
                   to={`/pages/customer/route.html?station=${station.id}`}
-                >
-                  Plan route
-                </Link>
+                >{t("Plan route")}</Link>
               )}
             </div>
           </div>
@@ -418,12 +408,10 @@ export default function StationDetailsPage() {
             aria-live="polite"
           >
             <div>
-              <span className="label">
-                Station waitlist
-              </span>
+              <span className="label">{t("Station waitlist")}</span>
               <p id="waitlist-copy">
                 {entry.status === "NOTIFIED" && hasUnits
-                  ? "A PowerBank was released at this station. Check the live availability above and reserve it while it is available."
+                  ? t("A PowerBank was released at this station. Check the live availability above and reserve it while it is available.")
                   : `You are in the waiting list${entry.queuePosition ? ` at position ${entry.queuePosition}` : ""}. We will update this page when stock is released.`}
               </p>
             </div>
@@ -433,19 +421,14 @@ export default function StationDetailsPage() {
               id="waitlist-leave"
               disabled={busy}
               onClick={leaveWaitlist}
-            >
-              Leave waiting list
-            </button>
+            >{t("Leave waiting list")}</button>
           </section>
         )}
 
         <div className="grid-two">
           <section className="card">
-            <h2>Availability</h2>
-            <p className="muted">
-              Live counts from the backend. Individual
-              device IDs are not shown to customers.
-            </p>
+            <h2>{t("Availability")}</h2>
+            <p className="muted">{t("Live counts from the backend. Individual device IDs are not shown to customers.")}</p>
             <div
               className="bays"
               id="bays"
@@ -482,7 +465,7 @@ export default function StationDetailsPage() {
           </section>
 
           <section className="card">
-            <h2>Location</h2>
+            <h2>{t("Location")}</h2>
             <div
               className="map-box"
               id="map"
@@ -491,8 +474,8 @@ export default function StationDetailsPage() {
               {!hasCoords && (
                 <p className="map-note" id="map-note">
                   {station
-                    ? "Station coordinates are not available."
-                    : "Loading map…"}
+                    ? t("Station coordinates are not available.")
+                    : t("Loading map…")}
                 </p>
               )}
             </div>
@@ -500,10 +483,10 @@ export default function StationDetailsPage() {
         </div>
 
         <section className="card">
-          <h2>Rental rates and terms</h2>
+          <h2>{t("Rental rates and terms")}</h2>
           <div className="rates">
             <div className="rate">
-              <span>Per-minute rate</span>
+              <span>{t("Per-minute rate")}</span>
               <strong id="rate-hour">
                 {pricing
                   ? cash(pricing.pricePerMinute)
@@ -516,7 +499,7 @@ export default function StationDetailsPage() {
               </small>
             </div>
             <div className="rate">
-              <span>Daily maximum</span>
+              <span>{t("Daily maximum")}</span>
               <strong id="rate-daily">
                 {pricing?.dailyMaxFee != null
                   ? cash(pricing.dailyMaxFee)
@@ -529,7 +512,7 @@ export default function StationDetailsPage() {
               </small>
             </div>
             <div className="rate">
-              <span>Reservation fee</span>
+              <span>{t("Reservation fee")}</span>
               <strong id="rate-reserve">
                 {pricing
                   ? cash(pricing.reservationFee)
@@ -540,11 +523,7 @@ export default function StationDetailsPage() {
               </small>
             </div>
           </div>
-          <p className="muted">
-            Return the PowerBank to any active station with
-            a free slot. Rates come from the active pricing
-            plan.
-          </p>
+          <p className="muted">{t("Return the PowerBank to any active station with a free slot. Rates come from the active pricing plan.")}</p>
         </section>
 
         <p className="muted small">

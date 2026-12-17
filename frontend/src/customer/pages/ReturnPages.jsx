@@ -29,11 +29,10 @@ const dateTime = (value) =>
   value ? new Date(value).toLocaleString() : "—";
 
 function RequireSignIn({ title, message, nextPath }) {
+  const { t } = useI18n();
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
       <main id="main-content" className="details-main">
         <section
           className="login-required-card"
@@ -50,9 +49,7 @@ function RequireSignIn({ title, message, nextPath }) {
           <Link
             className="login-required-button"
             to={`/pages/customer/login.html?next=${encodeURIComponent(nextPath)}`}
-          >
-            Sign in
-          </Link>
+          >{t("Sign in")}</Link>
         </section>
       </main>
     </>
@@ -60,6 +57,7 @@ function RequireSignIn({ title, message, nextPath }) {
 }
 
 export function ReturnConfirmationPage() {
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
 
@@ -102,7 +100,7 @@ export function ReturnConfirmationPage() {
   if (!signedIn) {
     return (
       <RequireSignIn
-        title="Sign in to view your receipt"
+        title={t("Sign in to view your receipt")}
         message="Sign in to view the return receipt associated with your account."
         nextPath={`/pages/customer/return-confirmation.html${window.location.search}`}
       />
@@ -119,9 +117,7 @@ export function ReturnConfirmationPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         {error && (
@@ -143,7 +139,7 @@ export function ReturnConfirmationPage() {
               <span className="pill-green" id="status-pill">
                 {titleStatus(ret.status)}
               </span>
-              <h1>Return complete. Thank you!</h1>
+              <h1>{t("Return complete. Thank you!")}</h1>
               <p className="muted-lg" id="done-line">
                 {text(rental.powerBankSerial)} is back at{" "}
                 {text(ret.returnStationName)}.
@@ -154,22 +150,18 @@ export function ReturnConfirmationPage() {
               <section className="card receipt">
                 <div className="receipt-head">
                   <div>
-                    <span className="label">
-                      Official receipt
-                    </span>
+                    <span className="label">{t("Official receipt")}</span>
                     <h2 id="ref">{text(ret.reference)}</h2>
                   </div>
                   <div className="right">
-                    <span className="label">
-                      Returned at
-                    </span>
+                    <span className="label">{t("Returned at")}</span>
                     <strong id="returned-at">{end}</strong>
                   </div>
                 </div>
 
                 <div className="tiles">
                   <div className="tile">
-                    <span className="label">Duration</span>
+                    <span className="label">{t("Duration")}</span>
                     <strong id="duration">
                       {Math.floor(minutes / 60)
                         ? `${Math.floor(minutes / 60)}h `
@@ -181,44 +173,42 @@ export function ReturnConfirmationPage() {
                     </small>
                   </div>
                   <div className="tile">
-                    <span className="label">Rate</span>
+                    <span className="label">{t("Rate")}</span>
                     <strong id="rate">
                       {rate(rental.pricePerMinute)}
                     </strong>
                     <small>per minute</small>
                   </div>
                   <div className="tile hot">
-                    <span className="label">
-                      Total charge
-                    </span>
+                    <span className="label">{t("Total charge")}</span>
                     <strong id="total">
                       {money(ret.finalCost)}
                     </strong>
-                    <small>Final</small>
+                    <small>{t("Final")}</small>
                   </div>
                 </div>
 
                 <div className="rows">
                   <div className="row">
-                    <span>Unit</span>
+                    <span>{t("Unit")}</span>
                     <strong id="unit">
                       {text(rental.powerBankSerial)}
                     </strong>
                   </div>
                   <div className="row">
-                    <span>Pick-up station</span>
+                    <span>{t("Pick-up station")}</span>
                     <strong id="pickup">
                       {text(rental.pickupStationName)}
                     </strong>
                   </div>
                   <div className="row">
-                    <span>Return station</span>
+                    <span>{t("Return station")}</span>
                     <strong id="return-station">
                       {text(ret.returnStationName)}
                     </strong>
                   </div>
                   <div className="row">
-                    <span>Photos uploaded</span>
+                    <span>{t("Photos uploaded")}</span>
                     <strong id="photos">
                       {Array.isArray(ret.images)
                         ? ret.images.length
@@ -226,41 +216,29 @@ export function ReturnConfirmationPage() {
                     </strong>
                   </div>
                   <div className="row">
-                    <span>Inspection status</span>
+                    <span>{t("Inspection status")}</span>
                     <strong id="inspection">
                       {titleStatus(ret.status)}
                     </strong>
                   </div>
                 </div>
 
-                <p className="note">
-                  The unit is checked by staff before it
-                  returns to the pool. Photos are optional
-                  evidence of its condition, not an
-                  automatic damage claim.
-                </p>
+                <p className="note">{t("The unit is checked by staff before it returns to the pool. Photos are optional evidence of its condition, not an automatic damage claim.")}</p>
               </section>
 
               <aside className="col-right">
                 <section className="card">
-                  <h2>Next steps</h2>
-                  <p className="muted-lg">
-                    Find another station or review your
-                    rental history.
-                  </p>
+                  <h2>{t("Next steps")}</h2>
+                  <p className="muted-lg">{t("Find another station or review your rental history.")}</p>
                   <div className="receipt-actions">
                     <Link
                       className="btn-primary"
                       to="/pages/customer/map.html"
-                    >
-                      Back to map
-                    </Link>
+                    >{t("Back to map")}</Link>
                     <Link
                       className="btn-secondary"
                       to="/pages/customer/rentals.html"
-                    >
-                      View history
-                    </Link>
+                    >{t("View history")}</Link>
                   </div>
                 </section>
               </aside>
@@ -270,17 +248,12 @@ export function ReturnConfirmationPage() {
 
         {empty && (
           <section className="card empty" id="empty">
-            <h2>No return to show</h2>
-            <p>
-              Open your rental history to see completed
-              returns.
-            </p>
+            <h2>{t("No return to show")}</h2>
+            <p>{t("Open your rental history to see completed returns.")}</p>
             <Link
               className="btn-primary"
               to="/pages/customer/rentals.html"
-            >
-              Go to history
-            </Link>
+            >{t("Go to history")}</Link>
           </section>
         )}
       </main>
@@ -289,6 +262,7 @@ export function ReturnConfirmationPage() {
 }
 
 export function ReturnInspectionPage() {
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
 
@@ -338,7 +312,7 @@ export function ReturnInspectionPage() {
   if (!signedIn) {
     return (
       <RequireSignIn
-        title="Sign in to see the return review"
+        title={t("Sign in to see the return review")}
         message="Sign in to view the status and details of this return."
         nextPath={`/pages/customer/return-inspection.html${window.location.search}`}
       />
@@ -347,12 +321,12 @@ export function ReturnInspectionPage() {
 
   const outcome =
     record?.status === "APPROVED"
-      ? "The return was approved. The device can be placed back into available inventory."
+      ? t("The return was approved. The device can be placed back into available inventory.")
       : record?.status === "REJECTED"
-        ? "This return was rejected. Contact support if you need more information."
+        ? t("This return was rejected. Contact support if you need more information.")
         : record?.status === "REQUIRES_MANUAL_REVIEW"
-          ? "A staff member is reviewing this return manually."
-          : "Your return is waiting for staff review. This page checks the saved status automatically.";
+          ? t("A staff member is reviewing this return manually.")
+          : t("Your return is waiting for staff review. This page checks the saved status automatically.");
 
   const images = Array.isArray(record?.images)
     ? record.images
@@ -360,9 +334,7 @@ export function ReturnInspectionPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         {error && (
@@ -377,12 +349,12 @@ export function ReturnInspectionPage() {
 
         <section className="workflow-head">
           <div>
-            <p className="label">Return inspection</p>
-            <h1>Return review status</h1>
+            <p className="label">{t("Return inspection")}</p>
+            <h1>{t("Return review status")}</h1>
             <p id="subtitle" className="muted-lg">
               {record
                 ? `${text(record.reference)} · returned at ${text(record.returnStationName)}`
-                : "Loading return…"}
+                : t("Loading return…")}
             </p>
           </div>
           {record && (
@@ -398,12 +370,8 @@ export function ReturnInspectionPage() {
         {record && (
           <div className="workflow-grid" id="content">
             <section className="card">
-              <h2>Uploaded photo records</h2>
-              <p className="muted">
-                Images are deliberately not public URLs.
-                Staff can review the protected files during
-                the manual inspection.
-              </p>
+              <h2>{t("Uploaded photo records")}</h2>
+              <p className="muted">{t("Images are deliberately not public URLs. Staff can review the protected files during the manual inspection.")}</p>
               <ul id="photos" className="record-list">
                 {images.length ? (
                   images.map((image) => (
@@ -425,16 +393,14 @@ export function ReturnInspectionPage() {
                   ))
                 ) : (
                   <li>
-                    <span>
-                      No photos have been submitted yet.
-                    </span>
+                    <span>{t("No photos have been submitted yet.")}</span>
                   </li>
                 )}
               </ul>
             </section>
 
             <aside className="card">
-              <h2>Review outcome</h2>
+              <h2>{t("Review outcome")}</h2>
               <p id="outcome" className="flow-note">
                 {outcome}
               </p>
@@ -446,15 +412,11 @@ export function ReturnInspectionPage() {
                   id="receipt"
                   className="btn-primary"
                   to={`/pages/customer/return-confirmation.html?return=${record.id}`}
-                >
-                  View return receipt
-                </Link>
+                >{t("View return receipt")}</Link>
                 <Link
                   className="btn-secondary"
                   to="/pages/customer/rentals.html"
-                >
-                  Go to rental history
-                </Link>
+                >{t("Go to rental history")}</Link>
               </div>
             </aside>
           </div>
@@ -462,13 +424,11 @@ export function ReturnInspectionPage() {
 
         {empty && (
           <section id="empty" className="card">
-            <h2>Return not found</h2>
+            <h2>{t("Return not found")}</h2>
             <Link
               className="btn-primary"
               to="/pages/customer/rentals.html"
-            >
-              View rentals
-            </Link>
+            >{t("View rentals")}</Link>
           </section>
         )}
       </main>

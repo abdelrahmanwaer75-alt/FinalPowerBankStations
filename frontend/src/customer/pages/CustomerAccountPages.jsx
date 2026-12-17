@@ -24,11 +24,10 @@ const initials = (name) =>
     .join("") || "--";
 
 function SignedOutCard({ title, description, nextPath }) {
+  const { t } = useI18n();
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
       <main id="main-content" className="details-main">
         <section
           className="login-required-card"
@@ -45,9 +44,7 @@ function SignedOutCard({ title, description, nextPath }) {
           <Link
             className="login-required-button"
             to={`/pages/customer/login.html?next=${encodeURIComponent(nextPath)}`}
-          >
-            Sign in
-          </Link>
+          >{t("Sign in")}</Link>
         </section>
       </main>
     </>
@@ -70,6 +67,7 @@ async function stationSummary() {
 }
 
 export function DashboardPage() {
+  const { t } = useI18n();
   const { signedIn, profile } = useApp();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -124,7 +122,7 @@ export function DashboardPage() {
   if (!signedIn) {
     return (
       <SignedOutCard
-        title="Sign in to see your dashboard"
+        title={t("Sign in to see your dashboard")}
         description="Your account summary, reservations, and recent rentals appear here after you sign in."
         nextPath="/pages/customer/dashboard.html"
       />
@@ -170,9 +168,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         <section className="card greet">
@@ -180,16 +176,16 @@ export function DashboardPage() {
             <h1>
               {firstName
                 ? `Welcome back, ${firstName}`
-                : "Welcome back"}
+                : t("Welcome back")}
             </h1>
             <p className="muted-lg" id="summary">
               {!data
-                ? "Loading your account…"
+                ? t("Loading your account…")
                 : active
-                  ? "You have a PowerBank out right now."
+                  ? t("You have a PowerBank out right now.")
                   : hold
                     ? `You have a PowerBank on hold (${holdFormatted} left).`
-                    : "Ready when you are."}
+                    : t("Ready when you are.")}
             </p>
           </div>
           <div
@@ -202,15 +198,11 @@ export function DashboardPage() {
             <Link
               className="btn-ghost"
               to="/pages/customer/notifications.html"
-            >
-              Notifications
-            </Link>
+            >{t("Notifications")}</Link>
             <Link
               className="btn-primary"
               to="/pages/customer/map.html"
-            >
-              Find a station
-            </Link>
+            >{t("Find a station")}</Link>
           </div>
         </section>
 
@@ -226,25 +218,25 @@ export function DashboardPage() {
 
         <div className="stats" id="stats">
           <div className="stat">
-            <span>Active rentals</span>
+            <span>{t("Active rentals")}</span>
             <strong id="s-active">
               {data ? rentals.length : "—"}
             </strong>
           </div>
           <div className="stat">
-            <span>Holds</span>
+            <span>{t("Holds")}</span>
             <strong id="s-holds">
               {data ? holds.length : "—"}
             </strong>
           </div>
           <div className="stat">
-            <span>Completed rentals</span>
+            <span>{t("Completed rentals")}</span>
             <strong id="s-done">
               {data ? completed.length : "—"}
             </strong>
           </div>
           <div className="stat">
-            <span>Total spent</span>
+            <span>{t("Total spent")}</span>
             <strong id="s-spent">
               {data ? money(spent) : "—"}
             </strong>
@@ -256,9 +248,7 @@ export function DashboardPage() {
             {active && (
               <section className="card" id="active-card">
                 <div className="hdr">
-                  <span className="pill-blue">
-                    Active rental
-                  </span>
+                  <span className="pill-blue">{t("Active rental")}</span>
                   <span
                     className="muted-sm"
                     id="active-ref"
@@ -274,15 +264,13 @@ export function DashboardPage() {
                 </p>
                 <div className="times">
                   <div>
-                    <span className="label">Elapsed</span>
+                    <span className="label">{t("Elapsed")}</span>
                     <strong id="active-elapsed">
                       {elapsedFormatted}
                     </strong>
                   </div>
                   <div>
-                    <span className="label">
-                      Cost so far
-                    </span>
+                    <span className="label">{t("Cost so far")}</span>
                     <strong id="active-cost">
                       {money(
                         serverCost?.cost ?? active.cost,
@@ -293,18 +281,14 @@ export function DashboardPage() {
                 <Link
                   className="btn-primary"
                   to="/pages/customer/active-rental.html"
-                >
-                  Open active rental
-                </Link>
+                >{t("Open active rental")}</Link>
               </section>
             )}
 
             {!active && hold && (
               <section className="card" id="hold-card">
                 <div className="hdr">
-                  <span className="pill-green">
-                    Reserved
-                  </span>
+                  <span className="pill-green">{t("Reserved")}</span>
                   <span
                     className="muted-sm"
                     id="hold-until"
@@ -321,33 +305,26 @@ export function DashboardPage() {
                 <Link
                   className="btn-primary"
                   to="/pages/customer/active-rental.html"
-                >
-                  Manage reservation
-                </Link>
+                >{t("Manage reservation")}</Link>
               </section>
             )}
 
             {!active && !hold && data && (
               <section className="card" id="none-card">
-                <h2>Nothing in progress</h2>
-                <p className="muted-lg">
-                  You have no active rental or reservation.
-                  Find a station to rent a PowerBank.
-                </p>
+                <h2>{t("Nothing in progress")}</h2>
+                <p className="muted-lg">{t("You have no active rental or reservation. Find a station to rent a PowerBank.")}</p>
                 <div style={{ marginTop: "14px" }}>
                   <Link
                     className="btn-primary"
                     to="/pages/customer/map.html"
-                  >
-                    Find a station
-                  </Link>
+                  >{t("Find a station")}</Link>
                 </div>
               </section>
             )}
 
             <section className="card">
               <div className="hdr">
-                <h2>Recent rentals</h2>
+                <h2>{t("Recent rentals")}</h2>
                 <Link
                   className="text-link"
                   to="/pages/customer/rentals.html"
@@ -377,17 +354,15 @@ export function DashboardPage() {
                           }
                         >
                           {rental.status === "COMPLETED"
-                            ? "Completed"
-                            : "Active"}
+                            ? t("Completed")
+                            : t("Active")}
                         </span>
                         <small>{money(rental.cost)}</small>
                       </div>
                     </li>
                   ))
                 ) : (
-                  <li className="empty-line">
-                    No rentals yet.
-                  </li>
+                  <li className="empty-line">{t("No rentals yet.")}</li>
                 )}
               </ul>
             </section>
@@ -395,37 +370,31 @@ export function DashboardPage() {
 
           <aside className="col-right">
             <section className="card">
-              <h2>Quick actions</h2>
+              <h2>{t("Quick actions")}</h2>
               <div className="actions-col">
                 <Link
                   to="/pages/customer/map.html"
                   className="action"
-                >
-                  Find a station
-                </Link>
+                >{t("Find a station")}</Link>
                 <Link
                   to="/pages/customer/active-rental.html"
                   className="action"
-                >
-                  View active rental
-                </Link>
+                >{t("View active rental")}</Link>
                 <Link
                   to="/pages/customer/rentals.html"
                   className="action"
-                >
-                  Rental history
-                </Link>
+                >{t("Rental history")}</Link>
               </div>
             </section>
 
             <section className="card">
-              <h2>Best return point</h2>
+              <h2>{t("Best return point")}</h2>
               <p className="muted-lg" id="return-point">
                 {best
                   ? `${best.name} · ${best.address} (${best.returnSlots} free slots)`
                   : data
-                    ? "No station has a free return slot right now."
-                    : "Loading stations…"}
+                    ? t("No station has a free return slot right now.")
+                    : t("Loading stations…")}
               </p>
             </section>
           </aside>
@@ -436,6 +405,7 @@ export function DashboardPage() {
 }
 
 export function ProfilePage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const {
     signedIn,
@@ -495,14 +465,14 @@ export function ProfilePage() {
   async function saveProfile(event) {
     event.preventDefault();
     if (!name.trim()) {
-      setProfileMessage("Please enter your full name.");
+      setProfileMessage(t("Please enter your full name."));
       return;
     }
     if (
       phone.trim() &&
       !/^\+?[0-9 ()-]{7,20}$/.test(phone.trim())
     ) {
-      setProfileMessage("Enter a valid mobile number.");
+      setProfileMessage(t("Enter a valid mobile number."));
       return;
     }
     setProfileBusy(true);
@@ -518,7 +488,7 @@ export function ProfilePage() {
       setProfile(updated);
       setName(updated.fullName || "");
       setPhone(updated.phone || "");
-      setProfileMessage("Saved.");
+      setProfileMessage(t("Saved."));
     } catch (cause) {
       setProfileMessage(cause.message);
     } finally {
@@ -529,7 +499,7 @@ export function ProfilePage() {
   async function changePassword(event) {
     event.preventDefault();
     if (!passwords.current) {
-      setPasswordMessage("Enter your current password.");
+      setPasswordMessage(t("Enter your current password."));
       return;
     }
     if (
@@ -540,12 +510,12 @@ export function ProfilePage() {
       )
     ) {
       setPasswordMessage(
-        "Use 8 to 72 characters with upper and lower case letters, a number, and a special character.",
+        t("Use 8 to 72 characters with upper and lower case letters, a number, and a special character."),
       );
       return;
     }
     if (passwords.next !== passwords.confirm) {
-      setPasswordMessage("The new passwords do not match.");
+      setPasswordMessage(t("The new passwords do not match."));
       return;
     }
     setPasswordBusy(true);
@@ -557,7 +527,7 @@ export function ProfilePage() {
       );
       setPasswords({ current: "", next: "", confirm: "" });
       setPasswordMessage(
-        result?.message || "Password updated.",
+        result?.message || t("Password updated."),
       );
     } catch (cause) {
       setPasswordMessage(cause.message);
@@ -574,7 +544,7 @@ export function ProfilePage() {
   if (!signedIn) {
     return (
       <SignedOutCard
-        title="Sign in to see your profile"
+        title={t("Sign in to see your profile")}
         description="Your name, contact details, theme preference, and password are kept on your account."
         nextPath="/pages/customer/profile.html"
       />
@@ -583,9 +553,7 @@ export function ProfilePage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         {error && (
@@ -604,7 +572,7 @@ export function ProfilePage() {
           </div>
           <div>
             <h1 id="name">
-              {profile?.fullName || "Loading profile…"}
+              {profile?.fullName || t("Loading profile…")}
             </h1>
             <p className="muted-lg" id="meta">
               {profile?.email || "—"}
@@ -615,18 +583,15 @@ export function ProfilePage() {
         <div className="profile-grid" id="content">
           <div className="col-left">
             <section className="card">
-              <h2>Personal information</h2>
-              <p className="muted-lg">
-                Your name and phone are used for reservation
-                and return notices.
-              </p>
+              <h2>{t("Personal information")}</h2>
+              <p className="muted-lg">{t("Your name and phone are used for reservation and return notices.")}</p>
               <form
                 id="profile-form"
                 noValidate
                 onSubmit={saveProfile}
               >
                 <label className="profile-field">
-                  <span>Full name</span>
+                  <span>{t("Full name")}</span>
                   <input
                     id="full-name"
                     name="full-name"
@@ -641,7 +606,7 @@ export function ProfilePage() {
                 </label>
 
                 <label className="profile-field">
-                  <span>Email</span>
+                  <span>{t("Email")}</span>
                   <input
                     id="email"
                     name="email"
@@ -652,7 +617,7 @@ export function ProfilePage() {
                 </label>
 
                 <label className="profile-field">
-                  <span>Mobile number</span>
+                  <span>{t("Mobile number")}</span>
                   <input
                     id="phone"
                     name="phone"
@@ -685,23 +650,20 @@ export function ProfilePage() {
                     disabled={profileBusy || !profile}
                   >
                     {profileBusy
-                      ? "Saving…"
-                      : "Save changes"}
+                      ? t("Saving…")
+                      : t("Save changes")}
                   </button>
                 </div>
               </form>
             </section>
 
             <section className="card">
-              <h2>Appearance</h2>
-              <p className="muted-lg">
-                Choose your preferred theme across the
-                entire website.
-              </p>
+              <h2>{t("Appearance")}</h2>
+              <p className="muted-lg">{t("Choose your preferred theme across the entire website.")}</p>
               <div
                 className="seg"
                 role="group"
-                aria-label="Theme"
+                aria-label={t("Theme")}
               >
                 <button
                   type="button"
@@ -710,7 +672,7 @@ export function ProfilePage() {
                   onClick={() => setTheme("light")}
                 >
                   <SunIcon size={16} />
-                  <span>Light</span>
+                  <span>{t("Light")}</span>
                 </button>
                 <button
                   type="button"
@@ -719,7 +681,7 @@ export function ProfilePage() {
                   onClick={() => setTheme("dark")}
                 >
                   <MoonIcon size={16} />
-                  <span>Dark</span>
+                  <span>{t("Dark")}</span>
                 </button>
               </div>
             </section>
@@ -727,18 +689,15 @@ export function ProfilePage() {
 
           <aside className="col-right">
             <section className="card">
-              <h2>Change password</h2>
-              <p className="muted-lg">
-                Use at least 8 characters. Your current
-                password is required.
-              </p>
+              <h2>{t("Change password")}</h2>
+              <p className="muted-lg">{t("Use at least 8 characters. Your current password is required.")}</p>
               <form
                 id="password-form"
                 noValidate
                 onSubmit={changePassword}
               >
                 <label className="profile-field">
-                  <span>Current password</span>
+                  <span>{t("Current password")}</span>
                   <input
                     id="current-password"
                     name="current-password"
@@ -756,7 +715,7 @@ export function ProfilePage() {
                 </label>
 
                 <label className="profile-field">
-                  <span>New password</span>
+                  <span>{t("New password")}</span>
                   <input
                     id="new-password"
                     name="new-password"
@@ -776,7 +735,7 @@ export function ProfilePage() {
                 </label>
 
                 <label className="profile-field">
-                  <span>Confirm new password</span>
+                  <span>{t("Confirm new password")}</span>
                   <input
                     id="confirm-password"
                     name="confirm-password"
@@ -812,15 +771,15 @@ export function ProfilePage() {
                     disabled={passwordBusy}
                   >
                     {passwordBusy
-                      ? "Updating…"
-                      : "Update password"}
+                      ? t("Updating…")
+                      : t("Update password")}
                   </button>
                 </div>
               </form>
             </section>
 
             <section className="card">
-              <h2>Account</h2>
+              <h2>{t("Account")}</h2>
               <p className="muted-lg">
                 Member since{" "}
                 <span id="since">
@@ -838,9 +797,7 @@ export function ProfilePage() {
                   type="button"
                   id="logout"
                   onClick={handleLogout}
-                >
-                  Sign out
-                </button>
+                >{t("Sign out")}</button>
               </div>
             </section>
           </aside>

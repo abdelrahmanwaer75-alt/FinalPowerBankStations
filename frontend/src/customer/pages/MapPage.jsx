@@ -11,6 +11,7 @@ import "leaflet/dist/leaflet.css";
 import "../styles/map.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import { sampleStations } from "../../shared/data/sampleStations.js";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import {
@@ -50,6 +51,7 @@ const formatRate = (value) =>
       }).format(value)} / min`;
 
 export default function MapPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { signedIn } = useApp();
   const [stations, setStations] = useState([]);
@@ -79,7 +81,7 @@ export default function MapPage() {
       ]);
       if (!Array.isArray(list)) {
         throw new Error(
-          "The stations API did not return a station list.",
+          t("The stations API did not return a station list."),
         );
       }
       setStations(
@@ -146,7 +148,7 @@ export default function MapPage() {
       {
         maxZoom: 19,
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          '&copy; <a href="https://www.openstreetmap.org/copyright">{t("OpenStreetMap")}</a> contributors',
       },
     ).addTo(map);
     const stopObserving = observeLeafletSize(map, mapEl);
@@ -243,7 +245,7 @@ export default function MapPage() {
         },
       )
         .addTo(mapRef.current)
-        .bindPopup("Your location");
+        .bindPopup(t("Your location"));
     }
   }, [userPos]);
 
@@ -251,7 +253,7 @@ export default function MapPage() {
     setGeoNotice("");
     if (!navigator.geolocation) {
       setGeoNotice(
-        "Your browser does not support location access.",
+        t("Your browser does not support location access."),
       );
       return;
     }
@@ -272,7 +274,7 @@ export default function MapPage() {
       },
       () => {
         setGeoNotice(
-          "Location access was denied or unavailable. Distances are calculated from central Cairo.",
+          t("Location access was denied or unavailable. Distances are calculated from central Cairo."),
         );
       },
       {
@@ -371,9 +373,7 @@ export default function MapPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       {bannerMessage && (
         <p
@@ -388,13 +388,13 @@ export default function MapPage() {
       <main id="main-content" className="map-layout">
         <aside
           className="map-side"
-          aria-label="Station list"
+          aria-label={t("Station list")}
         >
           <div className="side-top">
             <div className="side-title-row">
               <div className="side-title">
                 <span className="dot" aria-hidden="true" />
-                <h1>Stations</h1>
+                <h1>{t("Stations")}</h1>
                 <span
                   className="count-pill"
                   id="total-count"
@@ -402,7 +402,7 @@ export default function MapPage() {
                   {stations.length}
                 </span>
               </div>
-              <span className="muted-small">Filter</span>
+              <span className="muted-small">{t("Filter")}</span>
             </div>
 
             <label className="search-field">
@@ -411,8 +411,8 @@ export default function MapPage() {
                 id="station-search"
                 type="search"
                 name="station-search"
-                placeholder="Search by name or area…"
-                aria-label="Search stations"
+                placeholder={t("Search by name or area…")}
+                aria-label={t("Search stations")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -421,13 +421,13 @@ export default function MapPage() {
             <div
               className="chip-row"
               role="group"
-              aria-label="Distance"
+              aria-label={t("Distance")}
             >
               {[
                 [1, "1 km"],
                 [3, "3 km"],
                 [5, "5 km"],
-                [Infinity, "All"],
+                [Infinity, t("All")],
               ].map(([value, label]) => (
                 <button
                   key={label}
@@ -441,7 +441,7 @@ export default function MapPage() {
             </div>
 
             <label className="switch-row">
-              <span>Units available only</span>
+              <span>{t("Units available only")}</span>
               <input
                 type="checkbox"
                 id="units-only"
@@ -520,7 +520,7 @@ export default function MapPage() {
                         <span className="badge info">
                           {entry.status === "NOTIFIED" &&
                           s.available > 0
-                            ? "PowerBank available for you"
+                            ? t("PowerBank available for you")
                             : `Waiting list · position ${entry.queuePosition ?? "—"}`}
                         </span>
                       )}
@@ -545,15 +545,11 @@ export default function MapPage() {
                           onClick={() =>
                             selectStation(s, true)
                           }
-                        >
-                          View on map
-                        </button>
+                        >{t("View on map")}</button>
                         <Link
                           className="btn btn-light"
                           to={`/pages/customer/station-details.html?id=${encodeURIComponent(s.id)}`}
-                        >
-                          Details
-                        </Link>
+                        >{t("Details")}</Link>
                         {s.available > 0 ? (
                           <button
                             type="button"
@@ -564,8 +560,8 @@ export default function MapPage() {
                             }
                           >
                             {busyId === s.id
-                              ? "Reserving…"
-                              : "Reserve"}
+                              ? t("Reserving…")
+                              : t("Reserve")}
                           </button>
                         ) : entry ? (
                           <button
@@ -575,9 +571,7 @@ export default function MapPage() {
                             onClick={() =>
                               action("leave", s, entry)
                             }
-                          >
-                            Leave waitlist
-                          </button>
+                          >{t("Leave waitlist")}</button>
                         ) : (
                           <button
                             type="button"
@@ -586,9 +580,7 @@ export default function MapPage() {
                             onClick={() =>
                               action("waitlist", s)
                             }
-                          >
-                            Join waitlist
-                          </button>
+                          >{t("Join waitlist")}</button>
                         )}
                         {s.available > 0 && entry && (
                           <button
@@ -598,9 +590,7 @@ export default function MapPage() {
                             onClick={() =>
                               action("leave", s, entry)
                             }
-                          >
-                            Leave waitlist
-                          </button>
+                          >{t("Leave waitlist")}</button>
                         )}
                       </div>
                     </div>
@@ -608,9 +598,7 @@ export default function MapPage() {
                 );
               })
             ) : (
-              <li className="empty-list">
-                No stations match these filters.
-              </li>
+              <li className="empty-list">{t("No stations match these filters.")}</li>
             )}
           </ul>
 
@@ -624,19 +612,19 @@ export default function MapPage() {
           </div>
         </aside>
 
-        <section className="map-stage" aria-label="Map">
+        <section className="map-stage" aria-label={t("Map")}>
           <div
             id="map"
             className="map-canvas"
             role="region"
-            aria-label="OpenStreetMap of charging stations"
+            aria-label={t("OpenStreetMap of charging stations")}
           />
 
           <div className="map-top">
             <div
               className="filter-pills"
               role="group"
-              aria-label="Station filter"
+              aria-label={t("Station filter")}
             >
               <button
                 type="button"
@@ -686,19 +674,19 @@ export default function MapPage() {
               onClick={() => locate(true)}
             >
               <MapPinIcon size={15} />
-              <span>Near me</span>
+              <span>{t("Near me")}</span>
             </button>
           </div>
 
           <div
             className="map-controls"
-            aria-label="Map controls"
+            aria-label={t("Map controls")}
           >
             <button
               type="button"
               className="ctl"
               id="recenter"
-              aria-label="Recenter map"
+              aria-label={t("Recenter map")}
               onClick={() =>
                 mapRef.current?.panTo(
                   userPos
@@ -713,7 +701,7 @@ export default function MapPage() {
               type="button"
               className="ctl"
               id="zoom-in"
-              aria-label="Zoom in"
+              aria-label={t("Zoom in")}
               onClick={() =>
                 mapRef.current?.setZoom(
                   mapRef.current.getZoom() + 1,
@@ -726,7 +714,7 @@ export default function MapPage() {
               type="button"
               className="ctl"
               id="zoom-out"
-              aria-label="Zoom out"
+              aria-label={t("Zoom out")}
               onClick={() =>
                 mapRef.current?.setZoom(
                   mapRef.current.getZoom() - 1,

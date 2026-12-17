@@ -231,6 +231,7 @@ const ADMIN_KINDS = {
 };
 
 function NotificationsPage() {
+  const { t } = useI18n();
   const { signedIn, setUnreadCount } = useApp();
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
@@ -317,9 +318,7 @@ function NotificationsPage() {
   if (!signedIn) {
     return (
       <>
-        <a className="skip-link" href="#main-content">
-          Skip to main content
-        </a>
+        <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
         <main id="main-content" className="details-main">
           <section
             className="login-required-card"
@@ -331,17 +330,12 @@ function NotificationsPage() {
             >
               <LockIcon size={22} />
             </span>
-            <h1>Sign in to view notifications</h1>
-            <p>
-              Reservation updates, waitlist alerts, and
-              return notices appear here after you sign in.
-            </p>
+            <h1>{t("Sign in to view notifications")}</h1>
+            <p>{t("Reservation updates, waitlist alerts, and return notices appear here after you sign in.")}</p>
             <Link
               className="login-required-button"
               to="/pages/customer/login.html?next=%2Fpages%2Fcustomer%2Fnotifications.html"
-            >
-              Sign in
-            </Link>
+            >{t("Sign in")}</Link>
           </section>
         </main>
       </>
@@ -354,18 +348,13 @@ function NotificationsPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         <section className="card notifications-head">
           <div>
-            <h1>Notifications</h1>
-            <p className="muted-lg">
-              Updates about your reservations, rentals, and
-              returns.
-            </p>
+            <h1>{t("Notifications")}</h1>
+            <p className="muted-lg">{t("Updates about your reservations, rentals, and returns.")}</p>
           </div>
           <button
             type="button"
@@ -373,7 +362,7 @@ function NotificationsPage() {
             onClick={readAll}
             disabled={markingAll || !hasUnread}
           >
-            {markingAll ? "Marking…" : "Mark all as read"}
+            {markingAll ? t("Marking…") : t("Mark all as read")}
           </button>
         </section>
 
@@ -394,9 +383,7 @@ function NotificationsPage() {
             <div
               className="notifications-empty"
               role="status"
-            >
-              Loading notifications…
-            </div>
+            >{t("Loading notifications…")}</div>
           ) : items.length ? (
             items.map((item) => {
               const isRead = Boolean(
@@ -409,12 +396,10 @@ function NotificationsPage() {
                 >
                   <div>
                     {!isRead && (
-                      <span className="notification-state">
-                        Unread
-                      </span>
+                      <span className="notification-state">{t("Unread")}</span>
                     )}
                     <h2>
-                      {item.title || item.type || "Update"}
+                      {item.title || item.type || t("Update")}
                     </h2>
                     <p>{item.message || item.body}</p>
                     <time>
@@ -433,8 +418,8 @@ function NotificationsPage() {
                       onClick={() => markRead(item.id)}
                     >
                       {pendingReadId === item.id
-                        ? "Marking…"
-                        : "Mark read"}
+                        ? t("Marking…")
+                        : t("Mark read")}
                     </button>
                   )}
                 </article>
@@ -442,14 +427,33 @@ function NotificationsPage() {
             })
           ) : (
             !error && (
-              <div className="notifications-empty">
-                You’re all caught up.
-              </div>
+              <div className="notifications-empty">{t("You’re all caught up.")}</div>
             )
           )}
         </div>
       </main>
     </>
+  );
+}
+
+function ErrorPanel({ error }) {
+  const { t } = useI18n();
+  return (
+    <main className="details-main" role="alert">
+      <section className="card">
+        <h1>{t("Something went wrong")}</h1>
+        <p className="muted">
+          {error.message || t("Unexpected rendering error.")}
+        </p>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => window.location.reload()}
+        >
+          {t("Reload page")}
+        </button>
+      </section>
+    </main>
   );
 }
 
@@ -463,30 +467,14 @@ class PageErrorBoundary extends Component {
   }
   render() {
     if (this.state.error) {
-      return (
-        <main className="details-main" role="alert">
-          <section className="card">
-            <h1>Something went wrong</h1>
-            <p className="muted">
-              {this.state.error.message ||
-                "Unexpected rendering error."}
-            </p>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => window.location.reload()}
-            >
-              Reload page
-            </button>
-          </section>
-        </main>
-      );
+      return <ErrorPanel error={this.state.error} />;
     }
     return this.props.children;
   }
 }
 
 export default function App() {
+  const { t } = useI18n();
   const { signedIn } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
@@ -518,7 +506,7 @@ export default function App() {
     ? "Admin Sign In | PowerBank Stations"
     : customerMeta?.title ||
       adminMeta?.[1] ||
-      "PowerBank Stations";
+      t("PowerBank Stations");
   const bodyClass = isAdminLoginRoute
     ? "auth-page"
     : customerMeta?.bodyClass ||
@@ -606,7 +594,7 @@ export default function App() {
           <Suspense
             fallback={
               <main className="details-main" role="status">
-                <div className="card">Loading sign in…</div>
+                <div className="card">{t("Loading sign in…")}</div>
               </main>
             }
           >
@@ -617,7 +605,7 @@ export default function App() {
         <Suspense
           fallback={
             <main className="details-main" role="status">
-              <div className="card">Loading page…</div>
+              <div className="card">{t("Loading page…")}</div>
             </main>
           }
         >
@@ -628,7 +616,7 @@ export default function App() {
           <Suspense
             fallback={
               <main className="details-main" role="status">
-                <div className="card">Loading console…</div>
+                <div className="card">{t("Loading console…")}</div>
               </main>
             }
           >
@@ -638,17 +626,12 @@ export default function App() {
       ) : (
         <main className="details-main">
           <section className="card">
-            <h1>Page not found</h1>
-            <p className="muted">
-              The page you requested does not exist or has
-              moved.
-            </p>
+            <h1>{t("Page not found")}</h1>
+            <p className="muted">{t("The page you requested does not exist or has moved.")}</p>
             <Link
               className="btn-primary"
               to="/pages/customer/index.html"
-            >
-              Go to Home
-            </Link>
+            >{t("Go to Home")}</Link>
           </section>
         </main>
       )}

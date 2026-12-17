@@ -35,11 +35,10 @@ const statusText = (value) =>
     .toLowerCase();
 
 function LoginGate({ title, message, nextPath }) {
+  const { t } = useI18n();
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
       <main id="main-content" className="details-main">
         <section
           className="login-required-card"
@@ -56,9 +55,7 @@ function LoginGate({ title, message, nextPath }) {
           <Link
             className="login-required-button"
             to={`/pages/customer/login.html?next=${encodeURIComponent(nextPath)}`}
-          >
-            Sign in
-          </Link>
+          >{t("Sign in")}</Link>
         </section>
       </main>
     </>
@@ -80,6 +77,7 @@ async function getStations() {
 }
 
 export function ReturnPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
@@ -174,7 +172,7 @@ export function ReturnPage() {
   if (!signedIn) {
     return (
       <LoginGate
-        title="Sign in to return your PowerBank"
+        title={t("Sign in to return your PowerBank")}
         message="Sign in to choose a return station and complete your return."
         nextPath={`/pages/customer/return.html${window.location.search}`}
       />
@@ -185,24 +183,17 @@ export function ReturnPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         <div className="status-bar">
           <div>
-            <span className="label">
-              Docking and return
-            </span>
-            <h1>Return your PowerBank</h1>
-            <p className="muted-lg">
-              Choose a station with a free slot. Then insert
-              the PowerBank into an empty bay.
-            </p>
+            <span className="label">{t("Docking and return")}</span>
+            <h1>{t("Return your PowerBank")}</h1>
+            <p className="muted-lg">{t("Choose a station with a free slot. Then insert the PowerBank into an empty bay.")}</p>
           </div>
           <div className="unit-pill">
-            <span>Unit</span>
+            <span>{t("Unit")}</span>
             <strong id="unit">
               {text(rental?.powerBankSerial)}
             </strong>
@@ -222,12 +213,12 @@ export function ReturnPage() {
         {rental && (
           <div className="grid-main" id="content">
             <div className="col-left">
-              <h2>Select return station</h2>
+              <h2>{t("Select return station")}</h2>
               <ul
                 className="station-pick"
                 id="stations"
                 role="radiogroup"
-                aria-label="Select return station"
+                aria-label={t("Select return station")}
               >
                 {stations.length ? (
                   stations.map((station) => {
@@ -273,16 +264,14 @@ export function ReturnPage() {
                         >
                           {free
                             ? `${station.returnSlots} free slots`
-                            : "No free slots"}
+                            : t("No free slots")}
                         </span>
                       </li>
                     );
                   })
                 ) : (
                   <li className="disabled">
-                    <small>
-                      No stations are available.
-                    </small>
+                    <small>{t("No stations are available.")}</small>
                   </li>
                 )}
               </ul>
@@ -290,42 +279,36 @@ export function ReturnPage() {
 
             <aside className="col-right">
               <section className="card">
-                <h2>Rental summary</h2>
+                <h2>{t("Rental summary")}</h2>
                 <div className="line">
-                  <span>Reference</span>
+                  <span>{t("Reference")}</span>
                   <strong id="ref">
                     {text(rental.reference)}
                   </strong>
                 </div>
                 <div className="line">
-                  <span>Started</span>
+                  <span>{t("Started")}</span>
                   <strong id="started">
                     {dateTime(rental.startTime)}
                   </strong>
                 </div>
                 <div className="line">
-                  <span>Duration so far</span>
+                  <span>{t("Duration so far")}</span>
                   <strong id="duration">{elapsed}</strong>
                 </div>
                 <div className="line">
-                  <span>Rate</span>
+                  <span>{t("Rate")}</span>
                   <strong id="rate">
                     {rate(rental.pricePerMinute)} / min
                   </strong>
                 </div>
                 <div className="total">
-                  <span className="label">
-                    Estimated total
-                  </span>
+                  <span className="label">{t("Estimated total")}</span>
                   <strong id="total">
                     {cash(rental.cost)}
                   </strong>
                 </div>
-                <p className="note">
-                  The final total is calculated when you
-                  confirm. Your rental stays in your
-                  history.
-                </p>
+                <p className="note">{t("The final total is calculated when you confirm. Your rental stays in your history.")}</p>
               </section>
 
               <button
@@ -335,36 +318,30 @@ export function ReturnPage() {
                 disabled={!stationId || saving}
                 onClick={() => setConfirmOpen(true)}
               >
-                {saving ? "Submitting…" : "Confirm return"}
+                {saving ? t("Submitting…") : t("Confirm return")}
               </button>
               <Link
                 className="btn-secondary"
                 to="/pages/customer/active-rental.html"
-              >
-                Back to active rental
-              </Link>
+              >{t("Back to active rental")}</Link>
             </aside>
           </div>
         )}
 
         {empty && (
           <section className="card empty" id="empty">
-            <h2>No rental to return</h2>
-            <p>
-              Open your active rental to return a PowerBank.
-            </p>
+            <h2>{t("No rental to return")}</h2>
+            <p>{t("Open your active rental to return a PowerBank.")}</p>
             <Link
               className="btn-primary"
               to="/pages/customer/active-rental.html"
-            >
-              Go to active rental
-            </Link>
+            >{t("Go to active rental")}</Link>
           </section>
         )}
 
         <ConfirmDialog
           open={confirmOpen}
-          title="Confirm PowerBank return"
+          title={t("Confirm PowerBank return")}
           message={
             selectedStation
               ? `Return your PowerBank to ${selectedStation.name}? Your rental will be closed and you will proceed to photo upload.`
@@ -381,6 +358,7 @@ export function ReturnPage() {
 }
 
 export function ReturnPhotosPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
@@ -459,7 +437,7 @@ export function ReturnPhotosPage() {
       ),
     ];
     if ((record?.images?.length || 0) + merged.length > 6) {
-      setError("Only 6 photos are allowed for one return.");
+      setError(t("Only 6 photos are allowed for one return."));
       return;
     }
     setError("");
@@ -469,7 +447,7 @@ export function ReturnPhotosPage() {
   async function upload() {
     if (!record || !files.length || saving) {
       setError(
-        "Choose at least one photo before submitting.",
+        t("Choose at least one photo before submitting."),
       );
       return;
     }
@@ -489,7 +467,7 @@ export function ReturnPhotosPage() {
   if (!signedIn) {
     return (
       <LoginGate
-        title="Sign in to upload return photos"
+        title={t("Sign in to upload return photos")}
         message="Sign in to add photos and follow the return review."
         nextPath={`/pages/customer/return-photos.html${window.location.search}`}
       />
@@ -498,9 +476,7 @@ export function ReturnPhotosPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
       <main id="main-content" className="details-main">
         {error && (
@@ -515,12 +491,12 @@ export function ReturnPhotosPage() {
 
         <section className="workflow-head">
           <div>
-            <p className="label">Return inspection</p>
-            <h1>Document the PowerBank condition</h1>
+            <p className="label">{t("Return inspection")}</p>
+            <h1>{t("Document the PowerBank condition")}</h1>
             <p className="muted-lg" id="return-summary">
               {record
                 ? `${text(record.reference)} · ${text(record.returnStationName)}`
-                : "Loading return…"}
+                : t("Loading return…")}
             </p>
           </div>
           {record && (
@@ -536,12 +512,8 @@ export function ReturnPhotosPage() {
         {record && (
           <div className="workflow-grid" id="content">
             <section className="card">
-              <h2>Photos of the returned PowerBank</h2>
-              <p className="muted">
-                JPG or PNG, up to 5 MB each, maximum 6
-                photos. Images are stored securely and
-                reviewed manually.
-              </p>
+              <h2>{t("Photos of the returned PowerBank")}</h2>
+              <p className="muted">{t("JPG or PNG, up to 5 MB each, maximum 6 photos. Images are stored securely and reviewed manually.")}</p>
 
               <label
                 className={`upload-zone${dragOver ? " is-dragover" : ""}`}
@@ -570,7 +542,7 @@ export function ReturnPhotosPage() {
                 />
                 <UploadIcon size={24} />
                 <span>
-                  <strong>Choose photos</strong>
+                  <strong>{t("Choose photos")}</strong>
                   <br />
                   <small>
                     or drag and drop JPG/PNG files here
@@ -627,20 +599,18 @@ export function ReturnPhotosPage() {
                   disabled={saving || !files.length}
                   onClick={upload}
                 >
-                  {saving ? "Uploading…" : "Submit photos"}
+                  {saving ? t("Uploading…") : t("Submit photos")}
                 </button>
                 <Link
                   id="continue"
                   className="btn-secondary"
                   to={`/pages/customer/return-inspection.html?return=${record.id}`}
-                >
-                  Continue to inspection status
-                </Link>
+                >{t("Continue to inspection status")}</Link>
               </div>
             </section>
 
             <aside className="card">
-              <h2>Return details</h2>
+              <h2>{t("Return details")}</h2>
               <ul
                 id="return-details"
                 className="record-list"
@@ -650,7 +620,7 @@ export function ReturnPhotosPage() {
                   ["Station", record.returnStationName],
                   ["Returned", dateTime(record.returnedAt)],
                   [
-                    "Photos already saved",
+                    t("Photos already saved"),
                     `${record.images?.length || 0} / 6`,
                   ],
                 ].map(([label, value]) => (
@@ -663,26 +633,19 @@ export function ReturnPhotosPage() {
               <p
                 className="muted small"
                 style={{ marginTop: "12px" }}
-              >
-                Uploaded photos cannot be changed after
-                submission.
-              </p>
+              >{t("Uploaded photos cannot be changed after submission.")}</p>
             </aside>
           </div>
         )}
 
         {empty && (
           <section id="empty" className="card">
-            <h2>Return not found</h2>
-            <p className="muted">
-              Open this page from a return you own.
-            </p>
+            <h2>{t("Return not found")}</h2>
+            <p className="muted">{t("Open this page from a return you own.")}</p>
             <Link
               className="btn-primary"
               to="/pages/customer/rentals.html"
-            >
-              View rentals
-            </Link>
+            >{t("View rentals")}</Link>
           </section>
         )}
       </main>
