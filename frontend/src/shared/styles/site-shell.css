@@ -594,6 +594,12 @@ body.map-page .map-canvas {
     gap: 6px;
   }
 
+  .customer-lang-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+
   .customer-admin-signin-link {
     min-height: 36px;
     padding-inline: 8px;

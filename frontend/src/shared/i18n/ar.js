@@ -68,7 +68,7 @@ export const ar = {
   "Explore the map": "استكشف الخريطة",
   "Rental history": "سجل الإيجارات",
   "15 min": "15 دقيقة",
-  "EGP {rate} / min": "{rate} ج.م / دقيقة",
+  "EGP {rate} / min": "{rate} ج.م للدقيقة",
   "Check map": "راجع الخريطة",
   "Connecting to the station network…": "جارٍ الاتصال بشبكة المحطات…",
   "Live station availability from the network": "توفر المحطات لحظيًا من الشبكة",
