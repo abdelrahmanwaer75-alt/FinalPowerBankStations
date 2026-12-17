@@ -122,7 +122,10 @@ export function ArrowRightIcon({
   className = "",
 }) {
   return (
-    <Svg size={size} className={className}>
+    <Svg
+      size={size}
+      className={`icon-directional ${className}`.trim()}
+    >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </Svg>
   );
@@ -133,7 +136,10 @@ export function ArrowLeftIcon({
   className = "",
 }) {
   return (
-    <Svg size={size} className={className}>
+    <Svg
+      size={size}
+      className={`icon-directional ${className}`.trim()}
+    >
       <path d="M19 12H5M11 6l-6 6 6 6" />
     </Svg>
   );

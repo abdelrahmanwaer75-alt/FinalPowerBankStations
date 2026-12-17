@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "../styles/home.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   ArrowRightIcon,
   BatteryIcon,
@@ -13,10 +14,11 @@ import {
 
 export default function HomePage() {
   const { signedIn } = useApp();
+  const { t } = useI18n();
   const [summary, setSummary] = useState({
     stations: "—",
     available: "—",
-    price: "Check map",
+    rate: "",
     status: "Connecting to the station network…",
   });
 
@@ -43,12 +45,15 @@ export default function HomePage() {
         );
         const rate = Number(pricing?.pricePerMinute);
         const displayRate = Number.isFinite(rate)
-          ? `EGP ${rate.toFixed(6).replace(/0+$/, "").replace(/\.$/, "")} / min`
-          : "Check map";
+          ? rate
+              .toFixed(6)
+              .replace(/0+$/, "")
+              .replace(/\.$/, "")
+          : "";
         setSummary({
           stations: String(stations.length),
           available: String(available),
-          price: displayRate,
+          rate: displayRate,
           status: stations.length
             ? "Live station availability from the network"
             : "No active stations are listed right now",
@@ -62,7 +67,7 @@ export default function HomePage() {
         setSummary({
           stations: "—",
           available: "—",
-          price: "Check map",
+          rate: "",
           status:
             "Station data is unavailable. Open the map to retry when the service is online.",
         });
@@ -75,7 +80,7 @@ export default function HomePage() {
   return (
     <>
       <a className="skip-link" href="#main-content">
-        Skip to main content
+        {t("Skip to main content")}
       </a>
 
       <main id="main-content" className="home-main">
@@ -89,17 +94,17 @@ export default function HomePage() {
                 className="home-live-dot"
                 aria-hidden="true"
               />
-              Network across Cairo, Giza &amp; Alexandria
+              {t("Network across Cairo, Giza & Alexandria")}
             </span>
 
             <h1 id="home-title">
-              A little more power. A lot more freedom.
+              {t("A little more power. A lot more freedom.")}
             </h1>
 
             <p className="home-lead">
-              Find a nearby station, reserve a PowerBank in
-              seconds, and return it to any active station
-              when you’re done.
+              {t(
+                "Find a nearby station, reserve a PowerBank in seconds, and return it to any active station when you’re done.",
+              )}
             </p>
 
             <div className="home-actions">
@@ -107,7 +112,7 @@ export default function HomePage() {
                 className="home-button home-button-primary"
                 to="/pages/customer/map.html"
               >
-                <span>Find a station</span>
+                <span>{t("Find a station")}</span>
                 <ArrowRightIcon size={16} />
               </Link>
 
@@ -121,16 +126,16 @@ export default function HomePage() {
                 }
               >
                 {signedIn
-                  ? "Open my dashboard"
-                  : "Create an account"}
+                  ? t("Open my dashboard")
+                  : t("Create an account")}
               </Link>
             </div>
 
             {!signedIn && (
               <p className="home-signin-note">
-                Already have an account?
+                {t("Already have an account?")}
                 <Link to="/pages/customer/login.html">
-                  Log in
+                  {t("Log in")}
                 </Link>
               </p>
             )}
@@ -138,7 +143,7 @@ export default function HomePage() {
 
           <div
             className="home-hero-art"
-            aria-label="PowerBank charging station overview"
+            aria-label={t("PowerBank charging station overview")}
           >
             <picture>
               <source
@@ -149,7 +154,9 @@ export default function HomePage() {
               <img
                 className="home-hero-image"
                 src="/images/home-hero.png"
-                alt="A smartphone and PowerBank surrounded by charging indicator lights"
+                alt={t(
+                  "A smartphone and PowerBank surrounded by charging indicator lights",
+                )}
                 width="1536"
                 height="1024"
                 decoding="async"
@@ -172,7 +179,7 @@ export default function HomePage() {
                 <strong id="home-stations">
                   {summary.stations}
                 </strong>
-                <small>Stations in network</small>
+                <small>{t("Stations in network")}</small>
               </div>
             </div>
 
@@ -187,7 +194,7 @@ export default function HomePage() {
                 <strong id="home-available">
                   {summary.available}
                 </strong>
-                <small>Available to rent</small>
+                <small>{t("Available to rent")}</small>
               </div>
             </div>
           </div>
@@ -195,7 +202,7 @@ export default function HomePage() {
 
         <section
           className="home-live-band"
-          aria-label="Live pricing and hold terms"
+          aria-label={t("Live pricing and hold terms")}
         >
           <div className="home-live-info">
             <p
@@ -203,22 +210,26 @@ export default function HomePage() {
               role="status"
               aria-live="polite"
             >
-              {summary.status}
+              {t(summary.status)}
             </p>
             <div className="home-network-stats">
               <div>
                 <strong id="home-price">
-                  {summary.price}
+                  {summary.rate
+                    ? t("EGP {rate} / min", {
+                        rate: summary.rate,
+                      })
+                    : t("Check map")}
                 </strong>
-                <small>Per-minute rate</small>
+                <small>{t("Per-minute rate")}</small>
               </div>
               <div>
-                <strong>15 min</strong>
-                <small>Standard hold</small>
+                <strong>{t("15 min")}</strong>
+                <small>{t("Standard hold")}</small>
               </div>
               <div>
-                <strong>Any station</strong>
-                <small>Flexible return network</small>
+                <strong>{t("Any station")}</strong>
+                <small>{t("Flexible return network")}</small>
               </div>
             </div>
           </div>
@@ -226,11 +237,11 @@ export default function HomePage() {
 
         <section className="home-how" id="how-it-works">
           <div className="home-section-heading">
-            <h2>Charge in three simple steps</h2>
+            <h2>{t("Charge in three simple steps")}</h2>
             <p>
-              Everything you need is in one place, from
-              finding a nearby bay to checking your return
-              receipt.
+              {t(
+                "Everything you need is in one place, from finding a nearby bay to checking your return receipt.",
+              )}
             </p>
           </div>
 
@@ -242,11 +253,11 @@ export default function HomePage() {
               >
                 <MapPinIcon size={22} />
               </span>
-              <h3>Find a station</h3>
+              <h3>{t("Find a station")}</h3>
               <p>
-                Browse nearby stations on the live map and
-                check unit and return bay availability
-                before you go.
+                {t(
+                  "Browse nearby stations on the live map and check unit and return bay availability before you go.",
+                )}
               </p>
             </article>
 
@@ -257,11 +268,11 @@ export default function HomePage() {
               >
                 <BoltIcon size={22} />
               </span>
-              <h3>Reserve and rent</h3>
+              <h3>{t("Reserve and rent")}</h3>
               <p>
-                Hold an available PowerBank for 5 to 120
-                minutes, then start your session when you
-                pick it up.
+                {t(
+                  "Hold an available PowerBank for 5 to 120 minutes, then start your session when you pick it up.",
+                )}
               </p>
             </article>
 
@@ -272,11 +283,11 @@ export default function HomePage() {
               >
                 <ReturnIcon size={22} />
               </span>
-              <h3>Return anywhere</h3>
+              <h3>{t("Return anywhere")}</h3>
               <p>
-                Dock your PowerBank at any active station
-                with an open slot, add photos, and follow
-                the inspection status.
+                {t(
+                  "Dock your PowerBank at any active station with an open slot, add photos, and follow the inspection status.",
+                )}
               </p>
             </article>
           </div>
@@ -284,17 +295,18 @@ export default function HomePage() {
 
         <section className="home-bottom-cta">
           <div>
-            <h2>Keep your day moving.</h2>
+            <h2>{t("Keep your day moving.")}</h2>
             <p>
-              View real-time availability and walking or
-              driving routes to the closest station.
+              {t(
+                "View real-time availability and walking or driving routes to the closest station.",
+              )}
             </p>
           </div>
           <Link
             className="home-button home-button-primary"
             to="/pages/customer/map.html"
           >
-            <span>Explore the map</span>
+            <span>{t("Explore the map")}</span>
             <ArrowRightIcon size={16} />
           </Link>
         </section>
@@ -315,10 +327,10 @@ export default function HomePage() {
         </Link>
         <div className="home-footer-links">
           <Link to="/pages/customer/map.html">
-            Find a station
+            {t("Find a station")}
           </Link>
           <Link to="/pages/customer/rentals.html">
-            Rental history
+            {t("Rental history")}
           </Link>
         </div>
       </footer>

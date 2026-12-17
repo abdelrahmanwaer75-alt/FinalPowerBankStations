@@ -1,0 +1,52 @@
+/* Arabic (RTL) adjustments.
+   The layout is flex/grid based, so most of it mirrors on its own. These
+   rules cover what does not: directional icons, the Arabic typeface, and the
+   handful of physical offsets in the shell. */
+
+[dir="rtl"] body {
+  font-family:
+    "Tajawal", "Cairo", Inter, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+}
+
+/* Arrows point the other way when the page reads right to left. */
+[dir="rtl"] .pb-icon.icon-directional {
+  transform: scaleX(-1);
+}
+
+/* Latin brand text, numbers and prices stay left-to-right inside Arabic. */
+[dir="rtl"] [translate="no"],
+[dir="rtl"] #home-stations,
+[dir="rtl"] #home-available,
+[dir="rtl"] #home-price,
+[dir="rtl"] .customer-badge,
+[dir="rtl"] .customer-lang-btn {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Arabic is a connected script: no tracking, no uppercase transforms. */
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .home-status-pill,
+[dir="rtl"] .home-footer-links {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Outer corners mirror with the reading direction. */
+[dir="rtl"] .customer-badge {
+  right: auto;
+  left: -5px;
+}
+
+[dir="rtl"] .home-card-top {
+  left: auto;
+  right: 16px;
+}
+
+[dir="rtl"] .home-card-bottom {
+  right: auto;
+  left: 16px;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../../shared/context/AppContext.jsx";
+import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   BellIcon,
   BoltIcon,
@@ -51,6 +52,7 @@ export default function CustomerHeader({ pathname }) {
     toggleTheme,
     logout,
   } = useApp();
+  const { lang, toggleLang, t } = useI18n();
 
   useEffect(() => {
     setOpen(false);
@@ -97,7 +99,7 @@ export default function CustomerHeader({ pathname }) {
       <Link
         className="customer-brand"
         to="/pages/customer/index.html"
-        aria-label="PowerBank Stations home"
+        aria-label={t("PowerBank Stations home")}
       >
         <span
           className="customer-brand-mark"
@@ -111,14 +113,14 @@ export default function CustomerHeader({ pathname }) {
       <nav
         id="customer-navigation"
         className={`customer-navigation${open ? " is-open" : ""}`}
-        aria-label="Main navigation"
+        aria-label={t("Main navigation")}
       >
         <div className="customer-drawer-heading">
           <strong translate="no">PowerBank Stations</strong>
           <button
             ref={closeBtnRef}
             type="button"
-            aria-label="Close navigation menu"
+            aria-label={t("Close navigation menu")}
             onClick={() => {
               setOpen(false);
               toggleRef.current?.focus();
@@ -137,7 +139,7 @@ export default function CustomerHeader({ pathname }) {
               aria-current={active ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              {label}
+              {t(label)}
             </Link>
           );
         })}
@@ -151,7 +153,7 @@ export default function CustomerHeader({ pathname }) {
                 onClick={handleLogout}
               >
                 <LogOutIcon size={16} />
-                <span>Sign out</span>
+                <span>{t("Sign out")}</span>
               </button>
             </div>
           ) : (
@@ -162,7 +164,7 @@ export default function CustomerHeader({ pathname }) {
                 onClick={() => setOpen(false)}
               >
                 <UserIcon size={16} />
-                <span>Sign in</span>
+                <span>{t("Sign in")}</span>
               </Link>
             </div>
           )}
@@ -172,15 +174,38 @@ export default function CustomerHeader({ pathname }) {
       <div className="customer-toolbar-actions">
         <button
           type="button"
+          className="customer-icon-btn customer-lang-btn"
+          aria-label={
+            lang === "ar"
+              ? t("Switch to English")
+              : t("Switch to Arabic")
+          }
+          title={
+            lang === "ar"
+              ? t("Switch to English")
+              : t("Switch to Arabic")
+          }
+          lang={lang === "ar" ? "en" : "ar"}
+          onClick={toggleLang}
+        >
+          <span aria-hidden="true">
+            {lang === "ar" ? "EN" : "ع"}
+          </span>
+        </button>
+
+        <button
+          type="button"
           className="customer-icon-btn"
           aria-label={
             theme === "dark"
-              ? "Switch to light mode"
-              : "Switch to dark mode"
+              ? t("Switch to light mode")
+              : t("Switch to dark mode")
           }
           aria-pressed={theme === "dark"}
           title={
-            theme === "dark" ? "Light mode" : "Dark mode"
+            theme === "dark"
+              ? t("Light mode")
+              : t("Dark mode")
           }
           onClick={toggleTheme}
         >
@@ -197,13 +222,15 @@ export default function CustomerHeader({ pathname }) {
             className={`customer-icon-btn${isNotifications ? " is-active" : ""}`}
             aria-label={
               unreadCount > 0
-                ? `Notifications (${unreadCount} unread)`
-                : "Notifications"
+                ? t("Notifications ({count} unread)", {
+                    count: unreadCount,
+                  })
+                : t("Notifications")
             }
             aria-current={
               isNotifications ? "page" : undefined
             }
-            title="Notifications"
+            title={t("Notifications")}
           >
             <BellIcon size={18} />
             {unreadCount > 0 && (
@@ -223,7 +250,7 @@ export default function CustomerHeader({ pathname }) {
               <Link
                 to="/pages/customer/profile.html"
                 className="customer-account-chip"
-                title={profile?.email || "Account profile"}
+                title={profile?.email || t("Account profile")}
               >
                 <span
                   className="customer-account-avatar"
@@ -233,15 +260,15 @@ export default function CustomerHeader({ pathname }) {
                 </span>
                 <span className="customer-account-name">
                   {profile?.fullName?.split(" ")[0] ||
-                    "Account"}
+                    t("Account")}
                 </span>
               </Link>
               <button
                 type="button"
                 className="customer-signout-btn"
                 onClick={handleLogout}
-                aria-label="Sign out"
-                title="Sign out"
+                aria-label={t("Sign out")}
+                title={t("Sign out")}
               >
                 <LogOutIcon size={16} />
               </button>
@@ -253,7 +280,7 @@ export default function CustomerHeader({ pathname }) {
               to="/pages/customer/login.html"
               className="customer-signin-btn"
             >
-              Sign in
+              {t("Sign in")}
             </Link>
           </div>
         )}
@@ -263,17 +290,17 @@ export default function CustomerHeader({ pathname }) {
           target="_blank"
           rel="noopener noreferrer"
           className="customer-admin-signin-link"
-          aria-label="Admin sign in"
-          title="Admin sign in"
+          aria-label={t("Admin sign in")}
+          title={t("Admin sign in")}
         >
           <span className="customer-admin-signin-full">
-            Admin sign in
+            {t("Admin sign in")}
           </span>
           <span
             className="customer-admin-signin-short"
             aria-hidden="true"
           >
-            Admin
+            {t("Admin")}
           </span>
         </Link>
 
@@ -283,8 +310,8 @@ export default function CustomerHeader({ pathname }) {
           className="customer-menu-toggle"
           aria-label={
             open
-              ? "Close navigation menu"
-              : "Open navigation menu"
+              ? t("Close navigation menu")
+              : t("Open navigation menu")
           }
           aria-expanded={open}
           aria-controls="customer-navigation"
@@ -298,7 +325,7 @@ export default function CustomerHeader({ pathname }) {
         <button
           className="customer-drawer-backdrop"
           type="button"
-          aria-label="Close navigation menu"
+          aria-label={t("Close navigation menu")}
           onClick={() => {
             setOpen(false);
             toggleRef.current?.focus();
