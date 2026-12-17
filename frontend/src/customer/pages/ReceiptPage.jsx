@@ -7,12 +7,19 @@ import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import { BoltIcon } from "../../shared/components/Icons.jsx";
 
-const money = (value) =>
-  new Intl.NumberFormat("en-EG", {
+const money = (value, lang) =>
+  new Intl.NumberFormat(lang === "ar" ? "ar-EG" : "en-EG", {
     style: "currency",
     currency: "EGP",
     maximumFractionDigits: 2,
   }).format(Number(value || 0));
+
+const rate = (value) => {
+  const number = Number(value || 0);
+  return Number.isFinite(number)
+    ? String(Number(number.toFixed(2)))
+    : "0";
+};
 
 function stamp(value, lang) {
   if (!value) return "—";
@@ -139,7 +146,7 @@ export default function ReceiptPage() {
                 <dt>{t("Rate")}</dt>
                 <dd>
                   {t("EGP {rate} / min", {
-                    rate: rental.pricePerMinute ?? 0,
+                    rate: rate(rental.pricePerMinute),
                   })}
                 </dd>
               </div>
@@ -147,7 +154,7 @@ export default function ReceiptPage() {
 
             <div className="receipt-total">
               <span>{rental.costIsFinal ? t("Total") : t("Cost so far")}</span>
-              <strong>{money(rental.cost)}</strong>
+              <strong>{money(rental.cost, lang)}</strong>
             </div>
 
             <p className="muted receipt-note">

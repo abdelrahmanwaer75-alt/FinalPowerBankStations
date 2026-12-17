@@ -806,4 +806,11 @@ export const ar = {
   "Pipeline A": "المسار A",
   "Pipeline B (C=33)": "المسار B (C=33)",
   "Pipeline C": "المسار C",
+
+  // Rental status codes
+  "ACTIVE": "نشطة",
+  "COMPLETED": "مكتملة",
+  "CANCELLED": "ملغاة",
+  "EXPIRED": "منتهية",
+  "PENDING": "معلقة",
 };
