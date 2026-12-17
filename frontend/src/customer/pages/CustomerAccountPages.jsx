@@ -658,34 +658,6 @@ export function ProfilePage() {
               </form>
             </section>
 
-            <section className="card">
-              <h2>{t("Appearance")}</h2>
-              <p className="muted-lg">{t("Choose your preferred theme across the entire website.")}</p>
-              <div
-                className="seg"
-                role="group"
-                aria-label={t("Theme")}
-              >
-                <button
-                  type="button"
-                  data-theme="LIGHT"
-                  className={theme === "light" ? "on" : ""}
-                  onClick={() => setTheme("light")}
-                >
-                  <SunIcon size={16} />
-                  <span>{t("Light")}</span>
-                </button>
-                <button
-                  type="button"
-                  data-theme="DARK"
-                  className={theme === "dark" ? "on" : ""}
-                  onClick={() => setTheme("dark")}
-                >
-                  <MoonIcon size={16} />
-                  <span>{t("Dark")}</span>
-                </button>
-              </div>
-            </section>
           </div>
 
           <aside className="col-right">

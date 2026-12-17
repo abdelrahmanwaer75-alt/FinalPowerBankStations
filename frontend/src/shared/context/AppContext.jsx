@@ -10,56 +10,25 @@ import { api, onAuthChange } from "../services/api.js";
 
 const AppContext = createContext(null);
 
-function readInitialTheme() {
-  if (typeof document !== "undefined") {
-    const attr = document.documentElement.dataset.theme;
-    if (attr === "dark" || attr === "light") return attr;
-  }
-  try {
-    const saved = localStorage.getItem("pb_theme");
-    if (saved === "dark" || saved === "light") return saved;
-  } catch {
-    // Storage may be disabled.
-  }
-  if (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-color-scheme: dark)")
-      .matches
-  ) {
-    return "dark";
-  }
-  return "light";
-}
-
-function applyThemeToDom(theme) {
+/* The site ships one theme: light. The dark palette and its controls are gone. */
+function applyThemeToDom() {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.theme = theme;
-  const meta = document.querySelector(
-    'meta[name="theme-color"]',
-  );
-  if (meta) {
-    meta.setAttribute(
-      "content",
-      theme === "dark" ? "#0f1318" : "#f8f9ff",
-    );
-  }
-  try {
-    localStorage.setItem("pb_theme", theme);
-  } catch {
-    // Ignore storage failures.
-  }
+  document.documentElement.dataset.theme = "light";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", "#f8f9ff");
 }
 
 export function AppProvider({ children }) {
   const [signedIn, setSignedIn] = useState(() =>
     api.hasToken(),
   );
-  const [theme, setThemeState] = useState(readInitialTheme);
+  const theme = "light";
+  const setThemeState = () => {};
   const [profile, setProfile] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
-    applyThemeToDom(theme);
+    applyThemeToDom();
   }, [theme]);
 
   useEffect(() => {
@@ -125,7 +94,7 @@ export function AppProvider({ children }) {
       const normalized =
         nextTheme === "dark" ? "dark" : "light";
       setThemeState(normalized);
-      applyThemeToDom(normalized);
+      applyThemeToDom();
       if (persistToServer && api.hasToken() && profile) {
         try {
           const updated = await api.customer.update({
