@@ -383,9 +383,9 @@ function AuditPage() {
     <Shell kind="admin-audit">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="System history"
+          eyebrow={t("System history")}
           title={t("Audit log")}
-          description="Review administrative changes and service activity."
+          description={t("Review administrative changes and service activity.")}
         />
         {forbidden ? (
           <ForbiddenNotice />
@@ -617,9 +617,9 @@ function MaintenancePage() {
     <Shell kind="admin-maintenance">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Operations"
+          eyebrow={t("Operations")}
           title={t("Maintenance")}
-          description="Track station and PowerBank repair work."
+          description={t("Track station and PowerBank repair work.")}
         />
         {forbidden ? (
           <ForbiddenNotice />
@@ -788,9 +788,9 @@ function MaintenancePage() {
           open={Boolean(promptTarget)}
           title={`Update ${promptTarget?.row?.reference || "request"}`}
           message={`Change status to ${promptTarget?.status?.replaceAll("_", " ") || ""}?`}
-          promptLabel="Optional note"
-          promptPlaceholder="Add a maintenance note…"
-          confirmLabel="Update status"
+          promptLabel={t("Optional note")}
+          promptPlaceholder={t("Add a maintenance note…")}
+          confirmLabel={t("Update status")}
           busy={saving}
           onConfirm={submitTransition}
           onCancel={() => !saving && setPromptTarget(null)}
@@ -825,9 +825,9 @@ function ReportsPage() {
     <Shell kind="admin-reports">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Operations report"
+          eyebrow={t("Operations report")}
           title={t("Reports")}
-          description="Rental activity, revenue, and station usage."
+          description={t("Rental activity, revenue, and station usage.")}
           actions={
             <button
               type="button"
@@ -945,9 +945,9 @@ function SettingsPage() {
     <Shell kind="admin-settings">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Network preferences"
+          eyebrow={t("Network preferences")}
           title={t("Settings")}
-          description="Configure account, map, and service preferences."
+          description={t("Configure account, map, and service preferences.")}
         />
         {forbidden ? (
           <ForbiddenNotice />
@@ -1029,9 +1029,9 @@ function DashboardPage() {
     <Shell kind="admin-dashboard">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Service overview"
+          eyebrow={t("Service overview")}
           title={t("Network operations")}
-          description="Live counts built from station and return records."
+          description={t("Live counts built from station and return records.")}
           actions={
             <div
               style={{
@@ -1217,9 +1217,9 @@ function InventoryPage() {
     <Shell kind="admin-inventory">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Operations"
+          eyebrow={t("Operations")}
           title={t("Inventory")}
-          description="Track PowerBank availability and return capacity at every station."
+          description={t("Track PowerBank availability and return capacity at every station.")}
         />
         {forbidden ? (
           <ForbiddenNotice />
@@ -1338,11 +1338,11 @@ function InventoryPage() {
         <ConfirmDialog
           open={Boolean(addBanksTarget)}
           title={`Add PowerBanks to ${addBanksTarget?.name || ""}`}
-          message="Enter how many new PowerBank units to add to this station (1–50)."
-          promptLabel="Number of PowerBanks"
+          message={t("Enter how many new PowerBank units to add to this station (1–50).")}
+          promptLabel={t("Number of PowerBanks")}
           defaultValue="4"
           promptRequired
-          confirmLabel="Add units"
+          confirmLabel={t("Add units")}
           busy={saving}
           onConfirm={confirmAddBanks}
           onCancel={() =>
@@ -1455,9 +1455,9 @@ function PricingPage() {
     <Shell kind="admin-pricing">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Business"
+          eyebrow={t("Business")}
           title={t("Pricing plans")}
-          description="Create rental price policies and select which one applies to new rentals."
+          description={t("Create rental price policies and select which one applies to new rentals.")}
           actions={
             !forbidden && (
               <button
@@ -1642,8 +1642,8 @@ function PricingPage() {
         <ConfirmDialog
           open={Boolean(activateId)}
           title={t("Activate pricing plan")}
-          message="Activate this plan for new rentals? Existing active rentals keep their saved rate."
-          confirmLabel="Activate plan"
+          message={t("Activate this plan for new rentals? Existing active rentals keep their saved rate.")}
+          confirmLabel={t("Activate plan")}
           busy={saving}
           onConfirm={confirmActivate}
           onCancel={() => !saving && setActivateId(null)}
@@ -1761,9 +1761,9 @@ function ReturnsPage() {
     <Shell kind="admin-returns">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Returns verification"
+          eyebrow={t("Returns verification")}
           title={t("Manual return review")}
-          description="Inspect uploaded photos and update the PowerBank state through the server workflow."
+          description={t("Inspect uploaded photos and update the PowerBank state through the server workflow.")}
           actions={
             !forbidden && (
               <label className="admin-inline-label">{t("Return status")}<select
@@ -2090,9 +2090,9 @@ function UsersPage() {
     <Shell kind="admin-users">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="People & permissions"
+          eyebrow={t("People & permissions")}
           title={t("Staff access")}
-          description="Staff accounts are activated only after the Super Admin approves the request."
+          description={t("Staff accounts are activated only after the Super Admin approves the request.")}
         />
         {forbidden ? (
           <ForbiddenNotice />
@@ -2342,7 +2342,7 @@ function UsersPage() {
           title={t("Remove staff account")}
           message={`Remove staff access for ${removeTarget?.fullName || "this account"}? Their account will be suspended, sign-in tokens revoked, and personal details anonymized. Operational history will remain for audit and database integrity.`}
           danger
-          confirmLabel="Remove access"
+          confirmLabel={t("Remove access")}
           busy={saving}
           onConfirm={confirmRemoveStaff}
           onCancel={() => !saving && setRemoveTarget(null)}
@@ -2498,9 +2498,9 @@ function StationManagementPage() {
     <Shell kind="admin">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Control center"
+          eyebrow={t("Control center")}
           title={t("Station management")}
-          description="Manage station details and docking capacity across the network."
+          description={t("Manage station details and docking capacity across the network.")}
           actions={
             !forbidden && (
               <button type="button" onClick={() => open()}>
@@ -2754,11 +2754,11 @@ function StationManagementPage() {
         <ConfirmDialog
           open={Boolean(addBanksStation)}
           title={`Add PowerBanks to ${addBanksStation?.name || ""}`}
-          message="Enter how many new PowerBank units to add to this station (1–50)."
-          promptLabel="Number of PowerBanks"
+          message={t("Enter how many new PowerBank units to add to this station (1–50).")}
+          promptLabel={t("Number of PowerBanks")}
           defaultValue="4"
           promptRequired
-          confirmLabel="Add units"
+          confirmLabel={t("Add units")}
           busy={saving}
           onConfirm={confirmAddBanks}
           onCancel={() =>
@@ -2780,9 +2780,9 @@ function AdminMapPage() {
     <Shell kind="admin-map">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Operations"
+          eyebrow={t("Operations")}
           title={t("Stations map")}
-          description="Live map of all stations, their exact locations, and PowerBank availability."
+          description={t("Live map of all stations, their exact locations, and PowerBank availability.")}
           actions={
             <Link
               className="admin-btn"
@@ -2830,9 +2830,9 @@ function AdminProfilePage() {
     <Shell kind="admin-profile">
       <main id="main-content" className="admin-content">
         <PageTitle
-          eyebrow="Account"
+          eyebrow={t("Account")}
           title={t("Admin profile")}
-          description="Your staff account details, permissions, and console preferences."
+          description={t("Your staff account details, permissions, and console preferences.")}
         />
         <Card title={t("Staff identity")}>
           <div
