@@ -76,7 +76,7 @@ function Shell({ kind, children }) {
   const { t, lang, toggleLang } = useI18n();
   const links = navLinks(t);
   const navigate = useNavigate();
-  const { signedIn, theme, toggleTheme, logout } = useApp();
+  const { signedIn, logout } = useApp();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   async function handleLogout() {
@@ -514,18 +514,18 @@ function AuditPage() {
                     {
                       key: "action",
                       label: t("Action"),
-                      render: (r) => actionLabel(r.action),
+                      render: (r) => t(actionLabel(r.action)),
                     },
                     {
                       key: "entityType",
                       label: t("Record"),
-                      render: (r) => entityLabel(r.entityType),
+                      render: (r) => t(entityLabel(r.entityType)),
                     },
                     { key: "entityId", label: t("Reference") },
                     {
                       key: "result",
                       label: t("Result"),
-                      render: (r) => resultLabel(r.result),
+                      render: (r) => t(resultLabel(r.result)),
                     },
                     {
                       key: "details",
@@ -1394,7 +1394,7 @@ function InventoryPage() {
                               setAddBanksTarget(station)
                             }
                           >
-                            + Add PowerBanks
+                            {t("+ Add PowerBanks")}
                           </button>
                         ),
                       },
@@ -1407,7 +1407,9 @@ function InventoryPage() {
         )}
         <ConfirmDialog
           open={Boolean(addBanksTarget)}
-          title={`Add PowerBanks to ${addBanksTarget?.name || ""}`}
+          title={t("Add PowerBanks to {station}", {
+            station: addBanksTarget?.name || "",
+          })}
           message={t("Enter how many new PowerBank units to add to this station (1–50).")}
           promptLabel={t("Number of PowerBanks")}
           defaultValue="4"
@@ -1862,7 +1864,7 @@ function ReturnsPage() {
               </Notice>
             )}
             <Card
-              title={`${returns.length} return${returns.length === 1 ? "" : "s"} in queue`}
+              title={t("{count} returns in queue", { count: returns.length })}
             >
               {loading ? (
                 <Notice>{t("Loading returns…")}</Notice>
@@ -1915,7 +1917,7 @@ function ReturnsPage() {
                     },
                     {
                       key: "durationMinutes",
-                      label: "Duration / cost",
+                      label: t("Duration / cost"),
                       render: (row) => (
                         <>
                           {row.durationMinutes ?? "—"} min
@@ -2262,8 +2264,9 @@ function UsersPage() {
                               : ""}
                           </small>
                           <small>
-                            Requested{" "}
-                            {date(row.requestedAt)}
+                            {t("Requested {date}", {
+                              date: date(row.requestedAt),
+                            })}
                           </small>
                         </>
                       ),
@@ -2825,7 +2828,9 @@ function StationManagementPage() {
 
         <ConfirmDialog
           open={Boolean(addBanksStation)}
-          title={`Add PowerBanks to ${addBanksStation?.name || ""}`}
+          title={t("Add PowerBanks to {station}", {
+            station: addBanksStation?.name || "",
+          })}
           message={t("Enter how many new PowerBank units to add to this station (1–50).")}
           promptLabel={t("Number of PowerBanks")}
           defaultValue="4"
@@ -2887,7 +2892,7 @@ function AdminMapPage() {
 
 function AdminProfilePage() {
   const { t } = useI18n();
-  const { profile, theme, toggleTheme, logout } = useApp();
+  const { profile, logout } = useApp();
   const navigate = useNavigate();
   const fullName = profile?.fullName || t("Staff member");
   const initialsText =
@@ -2973,14 +2978,6 @@ function AdminProfilePage() {
             className="admin-row-actions"
             style={{ marginTop: "20px", flexWrap: "wrap" }}
           >
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary"
-              onClick={toggleTheme}
-            >
-              Switch to{" "}
-              {theme === "dark" ? "light" : "dark"} mode
-            </button>
             <Link
               className="admin-btn admin-btn--secondary"
               to="/pages/admin/admin-users.html"
