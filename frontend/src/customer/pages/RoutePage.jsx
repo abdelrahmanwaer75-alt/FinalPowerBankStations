@@ -112,7 +112,9 @@ export default function RoutePage() {
       originMarkerRef.current = null;
       stationLayerRef.current = null;
     };
-  }, [chosen, t]);
+    // The map element only exists once the stations have loaded, so the effect
+    // has to run again when that flips.
+  }, [chosen, loading, t]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
