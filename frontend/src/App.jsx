@@ -262,6 +262,9 @@ const ADMIN_KINDS = {
 function NotificationsPage() {
   const { t } = useI18n();
   const { signedIn, setUnreadCount } = useApp();
+  const [permission, setPermission] = useState(
+    notificationPermission(),
+  );
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
