@@ -1255,9 +1255,17 @@ export function RentalsPage() {
                               </div>
                             </div>
                           ) : (
-                            <span className="history-badge history-badge--complete">
-                              {t("Completed")}
-                            </span>
+                            <div>
+                              <span className="history-badge history-badge--complete">
+                                {t("Completed")}
+                              </span>
+                              <div className="history-row-action">
+                                <Link
+                                  className="btn-secondary"
+                                  to={`/pages/customer/receipt.html?rental=${encodeURIComponent(rental.id)}`}
+                                >{t("Receipt")}</Link>
+                              </div>
+                            </div>
                           )}
                         </td>
                       </tr>

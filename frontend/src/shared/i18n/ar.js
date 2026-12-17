@@ -779,4 +779,16 @@ export const ar = {
   "This browser cannot show notifications. Open the site in Safari on iPhone or Chrome on Android.": "هذا المتصفح لا يدعم الإشعارات. افتح الموقع في Safari على iPhone أو Chrome على أندرويد.",
   "Turn on notifications to get an alert before your rental time ends and when a return is reviewed.": "شغّل الإشعارات لتصلك تنبيهات قبل انتهاء وقت الإيجار وعند مراجعة الإرجاع.",
   "Enable notifications": "تشغيل الإشعارات",
+
+  // Rental receipt
+  "The receipt is available after you sign in.": "يتوفر الإيصال بعد تسجيل الدخول.",
+  "Official rental receipt": "إيصال إيجار رسمي",
+  "Loading receipt…": "جارٍ تحميل الإيصال…",
+  "{minutes} min": "{minutes} دقيقة",
+  "Total": "الإجمالي",
+  "This rental is closed and the total above is final.": "هذا الإيجار مغلق والإجمالي أعلاه نهائي.",
+  "The rental is still running, so the total above is not final yet.": "الإيجار ما زال جاريًا، لذا الإجمالي أعلاه غير نهائي بعد.",
+  "Save as PDF": "حفظ كـPDF",
+  "Back to rental history": "رجوع إلى سجل الإيجارات",
+  "Receipt": "الإيصال",
 };

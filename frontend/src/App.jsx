@@ -93,6 +93,10 @@ const ReturnInspectionPage = lazy(() =>
 );
 import "./customer/styles/details.css";
 
+const ReceiptPage = lazy(() =>
+  import("./customer/pages/ReceiptPage.jsx"),
+);
+
 const ScanPage = lazy(() =>
   import("./customer/pages/ScanPage.jsx"),
 );
@@ -191,6 +195,11 @@ const ROUTE_META = {
     title: "Notifications | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <NotificationsPage />,
+  },
+  "/pages/customer/receipt.html": {
+    title: "Rental receipt | PowerBank Stations",
+    bodyClass: "details-page customer-shell-active",
+    render: () => <ReceiptPage />,
   },
   "/pages/customer/scan.html": {
     title: "Scan a PowerBank | PowerBank Stations",
