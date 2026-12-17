@@ -209,12 +209,7 @@ function Shell({ kind, children }) {
       <div className="admin-main">
         <header className="admin-topbar">
           <span className="admin-kicker">{t("Staff console")}</span>
-          <div className="admin-topbar-actions">
-            <Link
-              className="admin-user"
-              to="/pages/admin/admin-profile.html"
-            >{t("My profile")}</Link>
-          </div>
+          <div className="admin-topbar-actions" />
         </header>
         {children}
       </div>
