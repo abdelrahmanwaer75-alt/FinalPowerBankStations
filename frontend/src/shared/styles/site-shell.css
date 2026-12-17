@@ -911,10 +911,10 @@ body.map-page .map-canvas {
   .customer-sidebar {
     display: flex;
     grid-column: 1;
-    grid-row: 1 / -1;
+    grid-row: 2;
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: 59px;
+    height: calc(100vh - 59px);
     flex-direction: column;
     gap: 14px;
     padding: 18px 12px 16px;
