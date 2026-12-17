@@ -6,6 +6,40 @@
  * falls back to the English text instead of showing a raw key.
  */
 export const ar = {
+  // Crack complaints
+  "Report damage": "الإبلاغ عن تلف",
+  "Report a damaged PowerBank": "الإبلاغ عن باور بانك تالف",
+  "Take a photo of the cracked case. The check runs in your browser and the maintenance team gets the photo with the measurement.":
+    "صوّر الجهاز إن كان به شقوق. يتم الفحص في متصفحك، ويصل فريق الصيانة الصورة ونتيجة القياس.",
+  "Photo of the device": "صورة الجهاز",
+  "Reading the photo…": "جارٍ قراءة الصورة…",
+  "Measuring the cracks…": "جارٍ قياس الشقوق…",
+  "Your photo": "صورتك",
+  "Detected cracks": "الشقوق المكتشفة",
+  "Cracks cover {percent}% of the photo · {objects} regions": "تغطي الشقوق {percent}% من الصورة · {objects} منطقة",
+  "Detection method": "طريقة الكشف",
+  "PowerBank serial number": "الرقم التسلسلي للباور بانك",
+  "Or choose the station": "أو اختر المحطة",
+  "Not sure": "غير متأكد",
+  "Your name": "اسمك",
+  "Your phone number": "رقم هاتفك",
+  "What happened?": "ما الذي حدث؟",
+  "Send the complaint": "إرسال الشكوى",
+  "Sending…": "جارٍ الإرسال…",
+  "Complaint received": "تم استلام الشكوى",
+  "Your reference number: {reference}": "رقم الشكوى: {reference}",
+  "The maintenance team reviews the photos and the measurement. Keep this number if you need to follow up.":
+    "يراجع فريق الصيانة الصور ونتيجة القياس. احتفظ بهذا الرقم للمتابعة.",
+  "Send another complaint": "إرسال شكوى أخرى",
+  "The photo could not be analysed. Try a closer, well-lit picture.": "تعذّر تحليل الصورة. جرّب صورة أقرب وبإضاءة أفضل.",
+  "This file is not a readable photo.": "هذا الملف ليس صورة مقروءة.",
+  "Add a photo of the device first.": "أضف صورة الجهاز أولًا.",
+  "Type the PowerBank serial number or choose the station.": "اكتب الرقم التسلسلي أو اختر المحطة.",
+  "The complaint could not be sent.": "تعذّر إرسال الشكوى.",
+  "Complaint photos": "صور الشكوى",
+  "Loading complaint photos…": "جارٍ تحميل صور الشكوى…",
+  "No complaint photos on this request.": "لا توجد صور شكوى على هذا الطلب.",
+
   // Shared chrome
   "Skip to main content": "تخطَّ إلى المحتوى الرئيسي",
   "PowerBank Stations home": "الصفحة الرئيسية لباور بانك ستيشنز",

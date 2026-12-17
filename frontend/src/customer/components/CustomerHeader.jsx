@@ -35,6 +35,11 @@ const links = [
     "/pages/customer/rentals.html",
     ["rentals.html"],
   ],
+  [
+    "Report damage",
+    "/pages/customer/report-crack.html",
+    ["report-crack.html"],
+  ],
 ];
 
 export default function CustomerHeader({ pathname }) {

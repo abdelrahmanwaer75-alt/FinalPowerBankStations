@@ -105,6 +105,10 @@ const ScanPage = lazy(() =>
   import("./customer/pages/ScanPage.jsx"),
 );
 
+const ReportCrackPage = lazy(() =>
+  import("./customer/pages/ReportCrackPage.jsx"),
+);
+
 const CrackDemoPage = lazy(() =>
   import("./customer/pages/CrackDemoPage.jsx"),
 );
@@ -204,6 +208,11 @@ const ROUTE_META = {
     title: "Rental receipt | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ReceiptPage />,
+  },
+  "/pages/customer/report-crack.html": {
+    title: "Report a damaged PowerBank | PowerBank Stations",
+    bodyClass: "details-page customer-shell-active",
+    render: () => <ReportCrackPage />,
   },
   "/pages/customer/scan.html": {
     title: "Scan a PowerBank | PowerBank Stations",

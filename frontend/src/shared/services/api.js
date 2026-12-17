@@ -195,6 +195,9 @@ export const api = {
       ),
   },
   settings: { public: () => get("/settings/public") },
+  complaints: {
+    create: (form, opts) => request("/complaints", { method: "POST", form, ...opts }),
+  },
   stations: {
     list: (opts) => get("/stations", opts),
     get: (id, opts) => get(`/stations/${id}`, opts),
@@ -271,6 +274,10 @@ export const api = {
         `/admin/returns/${returnId}/images/${imageId}`,
         opts,
       ),
+    maintenanceImages: (id, opts) =>
+      get(`/admin/maintenance/${id}/images`, opts),
+    maintenanceImageBlob: (id, imageId, opts) =>
+      fetchBlob(`/admin/maintenance/${id}/images/${imageId}`, opts),
     review: (id, action, notes) =>
       post(`/admin/returns/${id}/${action}`, { notes }),
     pricing: () => get("/admin/pricing"),

@@ -613,6 +613,13 @@ function MaintenancePage() {
   const [saving, setSaving] = useState(false);
   const [promptTarget, setPromptTarget] = useState(null);
   const [target, setTarget] = useState("");
+  const [photoModal, setPhotoModal] = useState({
+    open: false,
+    row: null,
+    items: [],
+    loading: false,
+    error: "",
+  });
 
   useEffect(() => {
     if (!signedIn) return;
@@ -693,6 +700,39 @@ function MaintenancePage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  useEffect(
+    () => () => {
+      photoModal.items.forEach((item) => URL.revokeObjectURL(item.url));
+    },
+    [photoModal.items],
+  );
+
+  async function openPhotos(row) {
+    setPhotoModal({ open: true, row, items: [], loading: true, error: "" });
+    try {
+      const list = await api.admin.maintenanceImages(row.id);
+      const images = Array.isArray(list) ? list : [];
+      const loaded = await Promise.all(
+        images.map(async (img) => {
+          const blob = await api.admin.maintenanceImageBlob(row.id, img.id);
+          return {
+            id: img.id,
+            name: img.originalName || `Photo #${img.id}`,
+            url: URL.createObjectURL(blob),
+          };
+        }),
+      );
+      setPhotoModal((prev) => ({ ...prev, items: loaded, loading: false }));
+    } catch (err) {
+      setPhotoModal((prev) => ({ ...prev, loading: false, error: err.message }));
+    }
+  }
+
+  function closePhotos() {
+    photoModal.items.forEach((item) => URL.revokeObjectURL(item.url));
+    setPhotoModal({ open: false, row: null, items: [], loading: false, error: "" });
   }
 
   const rows = rowsOf(data);
@@ -835,6 +875,13 @@ function MaintenancePage() {
                       label: t("Update"),
                       render: (r) => (
                         <span className="admin-row-actions">
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => openPhotos(r)}
+                          >
+                            {t("Complaint photos")}
+                          </button>
                           {r.status !== "COMPLETED" &&
                             r.status !== "CANCELLED" &&
                             [
@@ -878,6 +925,30 @@ function MaintenancePage() {
           onConfirm={submitTransition}
           onCancel={() => !saving && setPromptTarget(null)}
         />
+
+        <Modal
+          open={photoModal.open}
+          title={`${t("Complaint photos")} · ${photoModal.row?.reference || ""}`}
+          onClose={closePhotos}
+          maxWidth="720px"
+        >
+          {photoModal.loading ? (
+            <Notice>{t("Loading complaint photos…")}</Notice>
+          ) : photoModal.error ? (
+            <Notice error>{photoModal.error}</Notice>
+          ) : photoModal.items.length ? (
+            <div className="admin-photo-grid">
+              {photoModal.items.map((img) => (
+                <figure className="admin-photo-card" key={img.id}>
+                  <img src={img.url} alt={img.name} />
+                  <figcaption>{img.name}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <Notice>{t("No complaint photos on this request.")}</Notice>
+          )}
+        </Modal>
       </main>
     </Shell>
   );

@@ -45,6 +45,8 @@ public class SecurityConfig {
                         "/api/auth/admin-request").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/stations", "/api/stations/**", "/api/pricing/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/settings/public").permitAll()
+                // Crack complaints are open to any customer, signed in or not.
+                .requestMatchers(HttpMethod.POST, "/api/complaints").permitAll()
                 .anyRequest().authenticated())
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
