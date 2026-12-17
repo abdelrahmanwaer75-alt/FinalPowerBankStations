@@ -2363,7 +2363,7 @@ function UsersPage() {
                       label: t("Status"),
                       render: (row) => (
                         <>
-                          {row.status}
+                          {t(row.status)}
                           {row.reviewNotes && (
                             <small>{row.reviewNotes}</small>
                           )}
@@ -3020,7 +3020,7 @@ function AdminProfilePage() {
                 style={{ margin: "4px 0 0" }}
               >
                 {profile?.email || "—"} ·{" "}
-                <strong>{profile?.role || "STAFF"}</strong>
+                <strong>{t(profile?.role || "STAFF")}</strong>
               </p>
             </div>
           </div>
@@ -3036,7 +3036,7 @@ function AdminProfilePage() {
               />
             </label>
             <label>{t("Role")}<input
-                value={profile?.role || "STAFF"}
+                value={t(profile?.role || "STAFF")}
                 readOnly
               />
             </label>

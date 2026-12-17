@@ -758,7 +758,7 @@ export function ProfilePage() {
             <section className="card">
               <h2>{t("Account")}</h2>
               <p className="muted-lg">
-                Member since{" "}
+                {t("Member since")}{" "}
                 <span id="since">
                   {profile?.createdAt
                     ? new Date(

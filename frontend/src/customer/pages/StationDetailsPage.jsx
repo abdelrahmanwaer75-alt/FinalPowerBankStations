@@ -451,14 +451,14 @@ export default function StationDetailsPage() {
                   className="sw sw-green"
                   aria-hidden="true"
                 />{" "}
-                Available PowerBank
+                {t("Available PowerBank")}
               </span>
               <span>
                 <i
                   className="sw sw-grey"
                   aria-hidden="true"
                 />{" "}
-                Empty slot
+                {t("Empty slot")}
               </span>
             </div>
           </section>
@@ -523,7 +523,7 @@ export default function StationDetailsPage() {
                   : "—"}
               </strong>
               <small>
-                Selected hold: {duration} minutes
+                {t("Selected hold: {duration} minutes", { duration })}
               </small>
             </div>
           </div>
@@ -531,11 +531,11 @@ export default function StationDetailsPage() {
         </section>
 
         <p className="muted small">
-          Opening hours:{" "}
+          {t("Opening hours")}:{" "}
           <span id="hours">
             {station?.openingHours || "—"}
           </span>{" "}
-          · Contact:{" "}
+          · {t("Contact")}:{" "}
           <span id="contact">
             {station?.contactPhone || "—"}
           </span>

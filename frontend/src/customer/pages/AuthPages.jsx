@@ -1241,7 +1241,7 @@ export function RentalsPage() {
                           {isActive && (
                             <span className="muted">
                               {" "}
-                              (est.)
+                              {t("(est.)")}
                             </span>
                           )}
                         </td>
