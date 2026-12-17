@@ -87,6 +87,10 @@ const ReturnInspectionPage = lazy(() =>
 );
 import "./customer/styles/details.css";
 
+const ScanPage = lazy(() =>
+  import("./customer/pages/ScanPage.jsx"),
+);
+
 const CrackDemoPage = lazy(() =>
   import("./customer/pages/CrackDemoPage.jsx"),
 );
@@ -181,6 +185,11 @@ const ROUTE_META = {
     title: "Notifications | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <NotificationsPage />,
+  },
+  "/pages/customer/scan.html": {
+    title: "Scan a PowerBank | PowerBank Stations",
+    bodyClass: "details-page customer-shell-active",
+    render: () => <ScanPage />,
   },
   "/crack-demo": {
     title: "PowerBank image inspection demo | PowerBank Stations",

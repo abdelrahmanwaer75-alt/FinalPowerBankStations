@@ -746,4 +746,20 @@ export const ar = {
   "Staff access removed": "تمت إزالة صلاحية الموظف",
   "Staff account": "حساب موظف",
   "Success": "نجاح",
+
+  // QR scan landing page
+  "Scan a PowerBank": "امسح باور بانك",
+  "This page opens from the QR label on a PowerBank. Scan the label again, or find a station on the map.": "تُفتح هذه الصفحة من ملصق QR على الباور بانك. امسح الملصق مرة أخرى، أو ابحث عن محطة على الخريطة.",
+  "Unit serial: {serial}": "رقم الجهاز: {serial}",
+  "{available} of {total} units available · {slots} return slots free": "{available} من {total} جهاز متاح · {slots} مكان إرجاع فارغ",
+  "Sign in to continue": "سجّل الدخول للمتابعة",
+  "Return my PowerBank": "إرجاع الباور بانك الخاصة بي",
+  "Reserve a PowerBank here": "احجز باور بانك هنا",
+  "Open the map": "افتح الخريطة",
+  "You have a PowerBank out. Return it at this station.": "لديك باور بانك مستأجر. أعده في هذه المحطة.",
+  "Label for this unit": "ملصق هذا الجهاز",
+  "Print this and stick it on the PowerBank. Scanning it opens this page.": "اطبع هذا الملصق وألصقه على الباور بانك، ومسحه يفتح هذه الصفحة.",
+  "QR code for this PowerBank": "رمز QR لهذا الباور بانك",
+  "Print label": "طباعة الملصق",
+  "Open the printable label view": "افتح عرض الملصق القابل للطباعة",
 };
