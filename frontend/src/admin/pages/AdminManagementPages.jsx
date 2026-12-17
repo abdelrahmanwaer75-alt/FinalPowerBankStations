@@ -654,9 +654,9 @@ function MaintenancePage() {
                     name="priority"
                     defaultValue="MEDIUM"
                   >
-                    <option>LOW</option>
-                    <option>MEDIUM</option>
-                    <option>HIGH</option>
+                    <option value="LOW">{t("Low")}</option>
+                    <option value="MEDIUM">{t("Medium")}</option>
+                    <option value="HIGH">{t("High")}</option>
                   </select>
                 </label>
                 <label className="wide">{t("Issue description")}<textarea
@@ -915,7 +915,7 @@ const settingFields = (t) => [
   ],
   [
     "default_search_radius_km",
-    "Default radius (km)",
+    t("Default radius (km)"),
     "number",
   ],
 ];
@@ -1505,7 +1505,7 @@ function PricingPage() {
                     ],
                     [
                       "dailyMaxFee",
-                      "Daily maximum (optional)",
+                      t("Daily maximum (optional)"),
                       "number",
                     ],
                     [
@@ -1934,7 +1934,9 @@ function ReturnsPage() {
                 ? t("Reject return")
                 : t("Send to manual review")
           }
-          message={`Update return ${reviewTarget?.item?.reference || ""}?`}
+          message={t("Update return {reference}?", {
+            reference: reviewTarget?.item?.reference || "",
+          })}
           promptLabel={
             reviewTarget?.action === "reject"
               ? t("Reason for rejection")
@@ -2279,7 +2281,7 @@ function UsersPage() {
               ) : (
                 <Table
                   rows={staff}
-                  empty="No staff accounts found."
+                  empty={t("No staff accounts found.")}
                   columns={[
                     {
                       key: "fullName",
@@ -2641,7 +2643,7 @@ function StationManagementPage() {
               ["longitude", t("Longitude"), "number"],
               [
                 "totalCapacity",
-                "Capacity (docking slots)",
+                t("Capacity (docking slots)"),
                 "number",
               ],
               ["openingHours", t("Opening hours"), "text"],

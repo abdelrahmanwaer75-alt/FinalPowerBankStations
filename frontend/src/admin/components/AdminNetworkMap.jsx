@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useI18n } from "../../shared/i18n/index.jsx";
 
 export default function AdminNetworkMap({ stations }) {
+  const { t } = useI18n();
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -33,15 +35,15 @@ export default function AdminNetworkMap({ stations }) {
         `<div style="min-width:210px;line-height:1.45">` +
           `<strong style="font-size:14px">${station.name}</strong><br/>` +
           `<span style="opacity:.8">${station.address || "—"}, ${station.city || "—"}</span><hr style="margin:6px 0;opacity:.2"/>` +
-          `<b>Status:</b> ${station.status === "ACTIVE" ? "Open" : "Closed"}<br/>` +
-          `<b>PowerBanks:</b> ${station.availableCount ?? 0} available / ${station.totalCapacity ?? 0} total<br/>` +
-          `<b>Free slots:</b> ${Math.max(0, Number(station.totalCapacity || 0) - Number(station.availableCount || 0))}<br/>` +
-          `<b>Hours:</b> ${station.openingHours || "24/7"}<br/>` +
+          `<b>${t("Status")}:</b> ${station.status === "ACTIVE" ? t("Open") : t("Closed")}<br/>` +
+          `<b>${t("PowerBanks")}:</b> ${station.availableCount ?? 0} / ${station.totalCapacity ?? 0}<br/>` +
+          `<b>${t("Free slots")}:</b> ${Math.max(0, Number(station.totalCapacity || 0) - Number(station.availableCount || 0))}<br/>` +
+          `<b>${t("Hours")}:</b> ${station.openingHours || "24/7"}<br/>` +
           (station.contactPhone
-            ? `<b>Phone:</b> ${station.contactPhone}<br/>`
+            ? `<b>${t("Phone")}:</b> ${station.contactPhone}<br/>`
             : "") +
           (station.description
-            ? `<b>Notes:</b> ${station.description}<br/>`
+            ? `<b>${t("Notes")}:</b> ${station.description}<br/>`
             : "") +
           `<small style="opacity:.7">(${Number(station.latitude).toFixed(4)}, ${Number(station.longitude).toFixed(4)})</small>` +
           `</div>`,

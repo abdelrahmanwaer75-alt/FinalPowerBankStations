@@ -346,11 +346,11 @@ export default function StationDetailsPage() {
                     setDuration(event.target.value)
                   }
                 >
-                  <option value="5">5 minutes</option>
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="120">2 hours</option>
+                  <option value="5">{t("5 minutes")}</option>
+                  <option value="15">{t("15 minutes")}</option>
+                  <option value="30">{t("30 minutes")}</option>
+                  <option value="60">{t("1 hour")}</option>
+                  <option value="120">{t("2 hours")}</option>
                 </select>
               </label>
 

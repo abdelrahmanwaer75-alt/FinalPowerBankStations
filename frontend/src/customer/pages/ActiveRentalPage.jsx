@@ -365,7 +365,7 @@ export default function ActiveRentalPage() {
                     />
                   </svg>
                   <div className="ring-text">
-                    <span>ELAPSED TIME</span>
+                    <span>{t("Elapsed time")}</span>
                     <strong id="elapsed">
                       {elapsedFormatted}
                     </strong>
@@ -411,7 +411,7 @@ export default function ActiveRentalPage() {
               </section>
 
               <section className="card">
-                <h2>3-step return</h2>
+                <h2>{t("3-step return")}</h2>
                 <div className="steps3">
                   <div>
                     <b>1</b>

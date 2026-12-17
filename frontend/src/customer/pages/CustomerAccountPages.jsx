@@ -124,7 +124,9 @@ export function DashboardPage() {
     return (
       <SignedOutCard
         title={t("Sign in to see your dashboard")}
-        description="Your account summary, reservations, and recent rentals appear here after you sign in."
+        description={t(
+          "Your account summary, reservations, and recent rentals appear here after you sign in.",
+        )}
         nextPath="/pages/customer/dashboard.html"
       />
     );
@@ -546,7 +548,9 @@ export function ProfilePage() {
     return (
       <SignedOutCard
         title={t("Sign in to see your profile")}
-        description="Your name, contact details, theme preference, and password are kept on your account."
+        description={t(
+          "Your name, contact details, theme preference, and password are kept on your account.",
+        )}
         nextPath="/pages/customer/profile.html"
       />
     );
@@ -733,7 +737,7 @@ export function ProfilePage() {
                   role="status"
                   aria-live="polite"
                 >
-                  {passwordMessage}
+                  {t(passwordMessage)}
                 </p>
 
                 <div style={{ marginTop: "14px" }}>

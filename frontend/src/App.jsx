@@ -596,11 +596,13 @@ export default function App() {
   const customerMeta = ROUTE_META[pathname];
   const adminMeta = ADMIN_KINDS[pathname];
   const isCustomer = Boolean(customerMeta);
-  const title = isAdminLoginRoute
-    ? "Admin Sign In | PowerBank Stations"
-    : customerMeta?.title ||
-      adminMeta?.[1] ||
-      t("PowerBank Stations");
+  const title = t(
+    isAdminLoginRoute
+      ? "Admin Sign In | PowerBank Stations"
+      : customerMeta?.title ||
+        adminMeta?.[1] ||
+        "PowerBank Stations",
+  );
   const bodyClass = isAdminLoginRoute
     ? "auth-page"
     : customerMeta?.bodyClass ||

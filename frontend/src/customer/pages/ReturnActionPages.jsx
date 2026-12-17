@@ -174,7 +174,7 @@ export function ReturnPage() {
     return (
       <LoginGate
         title={t("Sign in to return your PowerBank")}
-        message="Sign in to choose a return station and complete your return."
+        message={t("Sign in to choose a return station and complete your return.")}
         nextPath={`/pages/customer/return.html${window.location.search}`}
       />
     );
@@ -345,10 +345,13 @@ export function ReturnPage() {
           title={t("Confirm PowerBank return")}
           message={
             selectedStation
-              ? `Return your PowerBank to ${selectedStation.name}? Your rental will be closed and you will proceed to photo upload.`
+              ? t(
+                  "Return your PowerBank to {station}? Your rental will be closed and you will proceed to photo upload.",
+                  { station: selectedStation.name },
+                )
               : ""
           }
-          confirmLabel="Confirm return"
+          confirmLabel={t("Confirm return")}
           busy={saving}
           onConfirm={confirmReturn}
           onCancel={() => !saving && setConfirmOpen(false)}
@@ -469,7 +472,7 @@ export function ReturnPhotosPage() {
     return (
       <LoginGate
         title={t("Sign in to upload return photos")}
-        message="Sign in to add photos and follow the return review."
+        message={t("Sign in to add photos and follow the return review.")}
         nextPath={`/pages/customer/return-photos.html${window.location.search}`}
       />
     );
@@ -617,7 +620,7 @@ export function ReturnPhotosPage() {
                 className="record-list"
               >
                 {[
-                  ["Return reference", record.reference],
+                  [t("Return reference"), record.reference],
                   ["Station", record.returnStationName],
                   ["Returned", dateTime(record.returnedAt)],
                   [

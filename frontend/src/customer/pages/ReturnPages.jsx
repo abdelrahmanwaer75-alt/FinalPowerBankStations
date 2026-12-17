@@ -102,7 +102,7 @@ export function ReturnConfirmationPage() {
     return (
       <RequireSignIn
         title={t("Sign in to view your receipt")}
-        message="Sign in to view the return receipt associated with your account."
+        message={t("Sign in to view the return receipt associated with your account.")}
         nextPath={`/pages/customer/return-confirmation.html${window.location.search}`}
       />
     );
@@ -314,7 +314,7 @@ export function ReturnInspectionPage() {
     return (
       <RequireSignIn
         title={t("Sign in to see the return review")}
-        message="Sign in to view the status and details of this return."
+        message={t("Sign in to view the status and details of this return.")}
         nextPath={`/pages/customer/return-inspection.html${window.location.search}`}
       />
     );

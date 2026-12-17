@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { CloseIcon } from "./Icons.jsx";
+import { useI18n } from "../i18n/index.jsx";
 
 export default function Modal({
   open,
@@ -8,6 +9,7 @@ export default function Modal({
   children,
   maxWidth = "520px",
 }) {
+  const { t } = useI18n();
   const titleId = useId();
   const panelRef = useRef(null);
   const openerRef = useRef(null);
@@ -99,7 +101,7 @@ export default function Modal({
             type="button"
             className="pb-modal-close"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
           >
             <CloseIcon size={18} />
           </button>

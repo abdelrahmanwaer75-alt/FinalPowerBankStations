@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import Modal from "./Modal.jsx";
+import { useI18n } from "../i18n/index.jsx";
 
 export default function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   danger = false,
   promptLabel = "",
   promptPlaceholder = "",
@@ -16,6 +17,9 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }) {
+  const { t } = useI18n();
+  const confirmText = confirmLabel ?? t("Confirm");
+  const cancelText = cancelLabel ?? t("Cancel");
   const [input, setInput] = useState(defaultValue);
   const [validationError, setValidationError] =
     useState("");
@@ -31,7 +35,7 @@ export default function ConfirmDialog({
     event.preventDefault();
     if (promptLabel && promptRequired && !input.trim()) {
       setValidationError(
-        "Please enter a value to continue.",
+        t("Please enter a value to continue."),
       );
       return;
     }
@@ -81,14 +85,14 @@ export default function ConfirmDialog({
             onClick={onCancel}
             disabled={busy}
           >
-            {cancelLabel}
+            {cancelText}
           </button>
           <button
             type="submit"
             className={`pb-btn ${danger ? "pb-btn-danger" : "pb-btn-primary"}`}
             disabled={busy}
           >
-            {busy ? "Please wait…" : confirmLabel}
+            {busy ? t("Please wait…") : confirmText}
           </button>
         </div>
       </form>

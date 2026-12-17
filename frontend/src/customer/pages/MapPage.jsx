@@ -221,13 +221,13 @@ export default function MapPage() {
       address.textContent = `${station.address} · ${distanceLabel(station.distance)}`;
       address.style.margin = "4px 0 8px";
       details.href = `/pages/customer/station-details.html?id=${encodeURIComponent(station.id)}`;
-      details.textContent = "Station details";
+      details.textContent = t("Station details");
       popup.append(title, address, details);
       marker.bindPopup(popup);
       marker.on("click", () => setSelectedId(station.id));
       markersRef.current.set(station.id, marker);
     });
-  }, [filtered]);
+  }, [filtered, t]);
 
   useEffect(() => {
     if (userPos && mapRef.current) {
