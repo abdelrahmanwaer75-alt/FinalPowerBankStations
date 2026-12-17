@@ -2427,7 +2427,11 @@ function UsersPage() {
                         </>
                       ),
                     },
-                    { key: "role", label: t("Role") },
+                    {
+                      key: "role",
+                      label: t("Role"),
+                      render: (row) => t(row.role),
+                    },
                     { key: "phone", label: t("Phone") },
                     {
                       key: "actions",

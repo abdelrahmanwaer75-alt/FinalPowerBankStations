@@ -145,8 +145,10 @@ export function ReturnConfirmationPage() {
               </span>
               <h1>{t("Return complete. Thank you!")}</h1>
               <p className="muted-lg" id="done-line">
-                {text(rental.powerBankSerial)} is back at{" "}
-                {text(ret.returnStationName)}.
+                {t("{serial} is back at {station}.", {
+                  serial: text(rental.powerBankSerial),
+                  station: text(ret.returnStationName),
+                })}
               </p>
             </section>
 
