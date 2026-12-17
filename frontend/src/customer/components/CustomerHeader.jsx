@@ -164,6 +164,36 @@ export default function CustomerHeader({ pathname }) {
               </Link>
             </div>
           )}
+
+          <button
+            type="button"
+            className="customer-drawer-auth"
+            aria-label={
+              lang === "ar"
+                ? t("Switch to English")
+                : t("Switch to Arabic")
+            }
+            lang={lang === "ar" ? "en" : "ar"}
+            onClick={toggleLang}
+          >
+            <span aria-hidden="true">
+              {lang === "ar" ? "EN" : "ع"}
+            </span>
+            <span>
+              {lang === "ar" ? "English" : "العربية"}
+            </span>
+          </button>
+
+          <Link
+            to="/pages/admin/admin-login.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="customer-drawer-auth"
+            onClick={() => setOpen(false)}
+          >
+            <BoltIcon size={16} />
+            <span>{t("Admin sign in")}</span>
+          </Link>
         </div>
       </nav>
 
