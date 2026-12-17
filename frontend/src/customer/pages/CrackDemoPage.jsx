@@ -1,21 +1,20 @@
+import { useEffect } from "react";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import "../styles/crack-demo.css";
 
 /**
  * The image inspection page is the CSE281 project's own frontend, served as
- * static files from /crack/. Nothing is redesigned here: the page is embedded
- * as it ships in the project, and /crack/shim.js answers its three API calls in
- * the browser (see that file for why).
+ * static files from /crack/. This route hands the browser straight over to it
+ * so nothing of the site's own design sits around it. /crack/shim.js answers
+ * the page's three API calls in the browser (see that file for why).
  */
 export default function CrackDemoPage() {
   const { t } = useI18n();
+  useEffect(() => {
+    window.location.replace("/crack/index.html");
+  }, []);
   return (
-    <div className="crack-embed">
-      <iframe
-        src="/crack/index.html"
-        title={t("PowerBank image inspection demo")}
-        loading="eager"
-      />
-    </div>
+    <main id="main-content" className="crack-embed">
+      <p className="muted">{t("Opening the inspection page…")}</p>
+    </main>
   );
 }
