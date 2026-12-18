@@ -7,6 +7,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { rentalStationName } from "../../shared/utils/station.js";
 import {
   CheckIcon,
   LockIcon,
@@ -61,7 +62,7 @@ function RequireSignIn({ title, message, nextPath }) {
 }
 
 export function ReturnConfirmationPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
 
@@ -204,7 +205,7 @@ export function ReturnConfirmationPage() {
                   <div className="row">
                     <span>{t("Pick-up station")}</span>
                     <strong id="pickup">
-                      {text(rental.pickupStationName)}
+                      {rentalStationName(rental, lang)}
                     </strong>
                   </div>
                   <div className="row">

@@ -281,7 +281,7 @@ export function DashboardPage() {
                 </h2>
                 <p className="muted-lg" id="active-station">
                   {t("Picked up at {station}", {
-                    station: active.pickupStationName,
+                    station: rentalStationName(active, lang),
                   })}
                 </p>
                 <div className="times">
@@ -370,7 +370,7 @@ export function DashboardPage() {
                     <li key={rental.id}>
                       <div>
                         <strong>
-                          {rental.pickupStationName || "—"}
+                          {rentalStationName(rental, lang) || "—"}
                         </strong>
                         <small>
                           {dateTime(rental.startTime)} ·{" "}

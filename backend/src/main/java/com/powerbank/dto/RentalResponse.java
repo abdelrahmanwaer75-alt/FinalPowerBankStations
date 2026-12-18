@@ -8,6 +8,9 @@ public record RentalResponse(
         String reference,
         String status,
         String pickupStationName,
+        /** The same station name in each language, so the site can show the one it is in. */
+        String pickupStationNameAr,
+        String pickupStationNameEn,
         /** Needed to rebuild the label URL the staff scanner reads. */
         Long pickupStationId,
         String powerBankSerial,

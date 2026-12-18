@@ -37,3 +37,14 @@ export function stationLanguages(station) {
     descriptionEn: station?.descriptionEn || "",
   };
 }
+
+/** The pickup station's name on a rental, in the language the site is in. */
+export function rentalStationName(rental, lang) {
+  if (!rental) return "";
+  const arabic = lang === "ar";
+  return (
+    (arabic ? rental.pickupStationNameAr : rental.pickupStationNameEn) ||
+    rental.pickupStationName ||
+    ""
+  );
+}

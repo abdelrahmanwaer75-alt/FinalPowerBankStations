@@ -180,7 +180,9 @@ public class RentalService {
 
         return new RentalResponse(
                 r.getId(), r.getReference(), r.getStatus().name(),
-                r.getPickupStation().getName(), r.getPickupStation().getId(), r.getPowerBank().getSerialNumber(),
+                r.getPickupStation().getName(), r.getPickupStation().getNameAr(),
+                r.getPickupStation().getNameEn(),
+                r.getPickupStation().getId(), r.getPowerBank().getSerialNumber(),
                 snap.getPlanName(), snap.getPricePerMinute(),
                 r.getStartTime(), r.getEndTime(), minutes, cost, finished,
                 rentalCost, reservationFee, lateFee);

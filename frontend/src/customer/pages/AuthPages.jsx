@@ -9,6 +9,7 @@ import "../styles/details.css";
 import "../styles/history.css";
 import { api } from "../../shared/services/api.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { rentalStationName } from "../../shared/utils/station.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import ConfirmDialog from "../../shared/components/ConfirmDialog.jsx";
 import {
@@ -1037,7 +1038,7 @@ export function AuthPage({ register = false }) {
 }
 
 export function RentalsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { signedIn } = useApp();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -1290,7 +1291,7 @@ export function RentalsPage() {
                           {rental.reference || "—"}
                         </td>
                         <td data-label={t("Station")}>
-                          {rental.pickupStationName || "—"}
+                          {rentalStationName(rental, lang) || "—"}
                         </td>
                         <td data-label={t("Started")}>
                           {dateTime(rental.startTime)}

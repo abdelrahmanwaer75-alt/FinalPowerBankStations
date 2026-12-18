@@ -5,6 +5,7 @@ import "../styles/receipt.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { rentalStationName } from "../../shared/utils/station.js";
 import { BoltIcon } from "../../shared/components/Icons.jsx";
 import { formatDateTime } from "../../shared/utils/locale.js";
 
@@ -128,7 +129,7 @@ export default function ReceiptPage() {
               </div>
               <div>
                 <dt>{t("Pick-up station")}</dt>
-                <dd>{rental.pickupStationName || "—"}</dd>
+                <dd>{rentalStationName(rental, lang) || "—"}</dd>
               </div>
               <div>
                 <dt>{t("PowerBank")}</dt>

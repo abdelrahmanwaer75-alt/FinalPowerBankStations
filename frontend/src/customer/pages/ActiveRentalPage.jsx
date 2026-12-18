@@ -393,7 +393,7 @@ export default function ActiveRentalPage() {
                   {records.active.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.powerBankSerial} ·{" "}
-                      {item.pickupStationName}
+                      {rentalStationName(item, lang)}
                     </option>
                   ))}
                 </select>
@@ -547,7 +547,7 @@ export default function ActiveRentalPage() {
                 <div className="origin">
                   <span className="label">{t("Pick-up station")}</span>
                   <strong id="origin">
-                    {active.pickupStationName || "—"}
+                    {rentalStationName(active, lang) || "—"}
                   </strong>
                 </div>
               </section>
