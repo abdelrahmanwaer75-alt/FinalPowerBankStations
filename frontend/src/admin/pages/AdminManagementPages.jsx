@@ -46,6 +46,7 @@ const navLinks = (t) => [
   { slug: "admin", label: t("Stations") },
   { slug: "admin-map", label: t("Stations map") },
   { slug: "admin-inventory", label: t("Inventory") },
+  { slug: "admin-qr", label: t("QR labels") },
   { slug: "admin-maintenance", label: t("Maintenance") },
   { group: t("Bookings") },
   { slug: "admin-returns", label: t("Returns") },
