@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { api, onAuthChange } from "../services/api.js";
@@ -26,6 +27,12 @@ export function AppProvider({ children }) {
   const setThemeState = () => {};
   const [profile, setProfile] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
+  // Kept in a ref so setTheme stays stable: an identity that changes with the
+  // profile re-runs every page effect that lists it in its dependencies.
+  const profileRef = useRef(null);
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
 
   useEffect(() => {
     applyThemeToDom();
@@ -95,13 +102,14 @@ export function AppProvider({ children }) {
         nextTheme === "dark" ? "dark" : "light";
       setThemeState(normalized);
       applyThemeToDom();
-      if (persistToServer && api.hasToken() && profile) {
+      const current = profileRef.current;
+      if (persistToServer && api.hasToken() && current) {
         try {
           const updated = await api.customer.update({
-            fullName: profile.fullName,
-            phone: profile.phone || null,
+            fullName: current.fullName,
+            phone: current.phone || null,
             languagePreference:
-              profile.languagePreference || "EN",
+              current.languagePreference || "EN",
             themePreference: normalized.toUpperCase(),
           });
           setProfile(updated);
@@ -110,7 +118,7 @@ export function AppProvider({ children }) {
         }
       }
     },
-    [profile],
+    [],
   );
 
   const toggleTheme = useCallback(() => {

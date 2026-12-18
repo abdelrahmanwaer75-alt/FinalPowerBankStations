@@ -64,6 +64,20 @@ function LoginGate({ title, message, nextPath }) {
   );
 }
 
+/** Straight-line distance in km; used only to order the return list. */
+function distanceKm(from, station) {
+  const lat = Number(station.lat);
+  const lng = Number(station.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const rad = (value) => (value * Math.PI) / 180;
+  const dLat = rad(lat - from.lat);
+  const dLng = rad(lng - from.lng);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(from.lat)) * Math.cos(rad(lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
 async function getStations() {
   const [rows, pricing] = await Promise.all([
     api.stations.list(),
@@ -74,6 +88,8 @@ async function getStations() {
     name: station.name,
     address: station.address,
     returnSlots: Number(station.returnSlotsLeft ?? station.returnSlots ?? 0),
+    lat: Number(station.latitude ?? station.lat),
+    lng: Number(station.longitude ?? station.lng),
     price: pricing?.pricePerMinute ?? null,
   }));
 }
@@ -92,8 +108,41 @@ export function ReturnPage() {
   const [empty, setEmpty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [coords, setCoords] = useState(null);
 
   const paramRentalId = Number(searchParams.get("rental"));
+
+  // Ordered by how close the customer is, so a station 200 km away is not offered first.
+  useEffect(() => {
+    if (!navigator.geolocation) return undefined;
+    let active = true;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (active) {
+          setCoords({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          });
+        }
+      },
+      () => {},
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const orderedStations = useMemo(() => {
+    if (!coords) return stations;
+    const measured = stations
+      .map((station) => ({ ...station, distance: distanceKm(coords, station) }))
+      .filter((station) => station.distance != null)
+      .sort((a, b) => a.distance - b.distance);
+    if (!measured.length) return stations;
+    const nearby = measured.filter((station) => station.distance <= 50);
+    return nearby.length ? nearby : measured;
+  }, [stations, coords]);
 
   useEffect(() => {
     let active = true;
@@ -222,8 +271,8 @@ export function ReturnPage() {
                 role="radiogroup"
                 aria-label={t("Select return station")}
               >
-                {stations.length ? (
-                  stations.map((station) => {
+                {orderedStations.length ? (
+                  orderedStations.map((station) => {
                     const free = station.returnSlots > 0;
                     const selected =
                       String(station.id) ===
@@ -259,6 +308,11 @@ export function ReturnPage() {
                           </strong>
                           <small>
                             {text(station.address)}
+                            {station.distance != null
+                              ? ` · ${t("{distance} km away", {
+                                  distance: station.distance.toFixed(1),
+                                })}`
+                              : ""}
                           </small>
                         </div>
                         <span

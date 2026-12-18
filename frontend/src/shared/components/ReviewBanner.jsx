@@ -6,6 +6,11 @@ import {
 } from "./Icons.jsx";
 
 const COPY = {
+  AWAITING_PHOTOS: {
+    label: "Waiting for your photos",
+    note: "This return reaches our team as soon as you add at least one photo of the device.",
+    icon: "clock",
+  },
   PENDING_REVIEW: {
     label: "Pending review",
     note: "Your photos are with our team. We check them and tell you the result as soon as it is done.",

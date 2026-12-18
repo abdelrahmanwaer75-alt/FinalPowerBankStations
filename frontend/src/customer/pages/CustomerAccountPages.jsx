@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/details.css";
 import "../styles/dashboard.css";
@@ -415,8 +415,6 @@ export function ProfilePage() {
     signedIn,
     profile,
     setProfile,
-    theme,
-    setTheme,
     logout,
   } = useApp();
 
@@ -424,6 +422,7 @@ export function ProfilePage() {
   const [profileMessage, setProfileMessage] = useState("");
   const [passwordMessage, setPasswordMessage] =
     useState("");
+  const [passwordChanged, setPasswordChanged] = useState(false);
   const [profileBusy, setProfileBusy] = useState(false);
   const [passwordBusy, setPasswordBusy] = useState(false);
   const [name, setName] = useState(profile?.fullName || "");
@@ -434,6 +433,9 @@ export function ProfilePage() {
     confirm: "",
   });
 
+  // Load the profile once per signed-in session. The form is only overwritten
+  // while the customer has not edited it, so a late response cannot undo an edit.
+  const editedRef = useRef(false);
   useEffect(() => {
     let active = true;
     if (!signedIn)
@@ -445,15 +447,9 @@ export function ProfilePage() {
       .then((result) => {
         if (!active) return;
         setProfile(result);
-        setName(result.fullName || "");
-        setPhone(result.phone || "");
-        if (result.themePreference) {
-          setTheme(
-            String(result.themePreference).toLowerCase(),
-            {
-              persistToServer: false,
-            },
-          );
+        if (!editedRef.current) {
+          setName(result.fullName || "");
+          setPhone(result.phone || "");
         }
         setError("");
       })
@@ -464,7 +460,7 @@ export function ProfilePage() {
     return () => {
       active = false;
     };
-  }, [signedIn, setProfile, setTheme]);
+  }, [signedIn, setProfile]);
 
   async function saveProfile(event) {
     event.preventDefault();
@@ -533,6 +529,7 @@ export function ProfilePage() {
       setPasswordMessage(
         result?.message || t("Password updated."),
       );
+      setPasswordChanged(true);
     } catch (cause) {
       setPasswordMessage(cause.message);
     } finally {
@@ -543,6 +540,11 @@ export function ProfilePage() {
   async function handleLogout() {
     await logout();
     navigate("/pages/customer/index.html");
+  }
+
+  async function signInAgain() {
+    await logout();
+    navigate("/pages/customer/login.html");
   }
 
   if (!signedIn) {
@@ -605,9 +607,10 @@ export function ProfilePage() {
                     maxLength={120}
                     required
                     value={name}
-                    onChange={(event) =>
-                      setName(event.target.value)
-                    }
+                    onChange={(event) => {
+                      editedRef.current = true;
+                      setName(event.target.value);
+                    }}
                   />
                 </label>
 
@@ -633,9 +636,10 @@ export function ProfilePage() {
                     maxLength={20}
                     placeholder="+20 1xx xxx xxxx…"
                     value={phone}
-                    onChange={(event) =>
-                      setPhone(event.target.value)
-                    }
+                    onChange={(event) => {
+                      editedRef.current = true;
+                      setPhone(event.target.value);
+                    }}
                   />
                 </label>
 
@@ -741,12 +745,30 @@ export function ProfilePage() {
                   {t(passwordMessage)}
                 </p>
 
+                {passwordChanged && (
+                  <div
+                    className="data-banner"
+                    role="alert"
+                    id="password-changed"
+                  >
+                    <p style={{ margin: "0 0 10px" }}>
+                      {t("Your password has changed. For your safety every signed-in device, including this one, has been signed out. Sign in again with the new password.")}
+                    </p>
+                    <button
+                      className="btn-primary"
+                      type="button"
+                      id="password-sign-in-again"
+                      onClick={signInAgain}
+                    >{t("Sign in again")}</button>
+                  </div>
+                )}
+
                 <div style={{ marginTop: "14px" }}>
                   <button
                     className="btn-primary"
                     type="submit"
                     id="save-password"
-                    disabled={passwordBusy}
+                    disabled={passwordBusy || passwordChanged}
                   >
                     {passwordBusy
                       ? t("Updating…")

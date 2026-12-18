@@ -329,7 +329,9 @@ export function VerifyPage() {
                 {!identifier.trim()
                   ? t("Enter your email first")
                   : remaining
-                    ? `Resend code in ${remaining}s`
+                    ? t("Resend code in {seconds}s", {
+                        seconds: remaining,
+                      })
                     : t("Resend code")}
               </button>
               <Link

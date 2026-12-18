@@ -82,6 +82,8 @@ public class ReturnService {
         bank.setStatus(PowerBankStatus.RETURNED_PENDING_REVIEW);
 
         RentalReturn ret = new RentalReturn(ref("RET"), rental, station, now, (int) minutes, cost);
+        // A return is not queued for staff review until the customer adds a photo.
+        ret.setStatus(ReturnStatus.AWAITING_PHOTOS);
         returns.save(ret);
         return toResponse(ret, List.of());
     }

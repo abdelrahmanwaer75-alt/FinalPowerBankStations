@@ -3,8 +3,10 @@ package com.powerbank.service;
 import com.powerbank.dto.ImageResponse;
 import com.powerbank.entity.ImageOwnerType;
 import com.powerbank.entity.InspectionImage;
+import com.powerbank.entity.InspectionImageData;
 import com.powerbank.entity.ReturnStatus;
 import com.powerbank.exception.ApiException;
+import com.powerbank.repository.InspectionImageDataRepository;
 import com.powerbank.repository.InspectionImageRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -22,23 +24,31 @@ import java.util.UUID;
 
 import static com.powerbank.service.ReservationService.conflict;
 
-/** Stores return photos on disk and their metadata in the database. Only JPEG and PNG, up to 5 MB, max 6 per return. */
+/**
+ * Stores return photos in the database and keeps only their metadata on the image row.
+ * Only JPEG and PNG, up to 5 MB, max 6 per return. The first photo moves the return
+ * from AWAITING_PHOTOS into the staff review queue.
+ */
 @Service
 @Transactional
 public class ReturnImageService {
 
     static final int MAX_FILES = 6;
     static final long MAX_BYTES = 5L * 1024 * 1024;
-    static final Set<ReturnStatus> OPEN_FOR_UPLOAD = Set.of(ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
+    static final Set<ReturnStatus> OPEN_FOR_UPLOAD = Set.of(ReturnStatus.AWAITING_PHOTOS,
+            ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
 
     private final ReturnService returns;
     private final InspectionImageRepository images;
+    private final InspectionImageDataRepository blobs;
     private final Path root;
 
     public ReturnImageService(ReturnService returns, InspectionImageRepository images,
+                              InspectionImageDataRepository blobs,
                               @Value("${app.uploads.dir}") String uploadDir) {
         this.returns = returns;
         this.images = images;
+        this.blobs = blobs;
         this.root = Path.of(uploadDir).toAbsolutePath().normalize();
     }
 
@@ -63,35 +73,23 @@ public class ReturnImageService {
         }
 
         List<ImageResponse> saved = new ArrayList<>();
-        List<Path> written = new ArrayList<>();
-        Path dir = root.resolve("returns").resolve(String.valueOf(returnId));
-        try {
-            Files.createDirectories(dir);
-            for (int i = 0; i < files.size(); i++) {
-                MultipartFile f = files.get(i);
-                String ext = isPng(contents.get(i)) ? "png" : "jpg";
-                String name = UUID.randomUUID() + "." + ext;
-                Path target = dir.resolve(name).normalize();
-                if (!target.startsWith(root)) {
-                    throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PATH", "Invalid file path");
-                }
-                Files.write(target, contents.get(i));
-                written.add(target);
-
-                String relative = "returns/" + returnId + "/" + name;
-                InspectionImage img = new InspectionImage(ImageOwnerType.RETURN, returnId, relative,
-                        safeName(f.getOriginalFilename()), isPng(contents.get(i)) ? "image/png" : "image/jpeg",
-                        contents.get(i).length, userId);
-                images.save(img);
-                saved.add(new ImageResponse(img.getId(), safeName(f.getOriginalFilename()),
-                        isPng(contents.get(i)) ? "image/png" : "image/jpeg", contents.get(i).length));
-            }
-        } catch (IOException e) {
-            deleteQuietly(written);
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "UPLOAD_FAILED", "The photos could not be saved");
-        } catch (RuntimeException e) {
-            deleteQuietly(written);
-            throw e;
+        for (int i = 0; i < files.size(); i++) {
+            MultipartFile f = files.get(i);
+            byte[] bytes = contents.get(i);
+            boolean png = isPng(bytes);
+            String mime = png ? "image/png" : "image/jpeg";
+            // The row keeps a stable logical path; the bytes live in inspection_image_data,
+            // so a redeploy that replaces the container disk cannot lose the photo.
+            String storedPath = "db/returns/" + returnId + "/" + UUID.randomUUID() + (png ? ".png" : ".jpg");
+            InspectionImage img = new InspectionImage(ImageOwnerType.RETURN, returnId, storedPath,
+                    safeName(f.getOriginalFilename()), mime, bytes.length, userId);
+            images.save(img);
+            blobs.save(new InspectionImageData(img.getId(), bytes));
+            saved.add(new ImageResponse(img.getId(), safeName(f.getOriginalFilename()), mime, bytes.length));
+        }
+        // The return only reaches the staff queue once at least one photo exists.
+        if (ret.getStatus() == ReturnStatus.AWAITING_PHOTOS) {
+            ret.setStatus(ReturnStatus.PENDING_REVIEW);
         }
         return saved;
     }
@@ -100,6 +98,11 @@ public class ReturnImageService {
         returns.ownedForStaff(returnId);
         InspectionImage image = images.findByIdAndOwnerTypeAndOwnerId(imageId, ImageOwnerType.RETURN, returnId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "IMAGE_NOT_FOUND", "Photo not found"));
+        var stored = blobs.findById(imageId);
+        if (stored.isPresent()) {
+            return new StoredImage(image.getMimeType(), image.getOriginalName(), stored.get().getContent());
+        }
+        // Rows uploaded before photos moved into the database still point at a file on disk.
         Path file = root.resolve(image.getFilePath()).normalize();
         if (!file.startsWith(root)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "IMAGE_NOT_FOUND", "Photo not found");
@@ -108,12 +111,6 @@ public class ReturnImageService {
             return new StoredImage(image.getMimeType(), image.getOriginalName(), Files.readAllBytes(file));
         } catch (IOException e) {
             throw new ApiException(HttpStatus.NOT_FOUND, "IMAGE_FILE_MISSING", "The stored photo is not available");
-        }
-    }
-
-    private static void deleteQuietly(List<Path> paths) {
-        for (Path path : paths) {
-            try { Files.deleteIfExists(path); } catch (IOException ignored) { /* best effort cleanup */ }
         }
     }
 

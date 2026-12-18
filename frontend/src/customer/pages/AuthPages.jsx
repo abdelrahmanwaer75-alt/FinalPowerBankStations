@@ -14,11 +14,17 @@ import ConfirmDialog from "../../shared/components/ConfirmDialog.jsx";
 import {
   ArrowRightIcon,
   BoltIcon,
+  CheckIcon,
   EyeIcon,
   EyeOffIcon,
   LockIcon,
+  UserIcon,
 } from "../../shared/components/Icons.jsx";
-import { currencyLocale, formatDateTime } from "../../shared/utils/locale.js";
+import {
+  currencyLabel,
+  currencyLocale,
+  formatDateTime,
+} from "../../shared/utils/locale.js";
 
 const money = (value) =>
   new Intl.NumberFormat(currencyLocale(), {
@@ -1127,7 +1133,7 @@ export function RentalsPage() {
               className="history-metric-icon"
               aria-hidden="true"
             >
-              {t("نشط")}
+              <BoltIcon size={16} />
             </span>
             <span className="label">{t("Active rentals")}</span>
             <strong id="rental-active-count">
@@ -1141,7 +1147,7 @@ export function RentalsPage() {
               className="history-metric-icon history-metric-icon--green"
               aria-hidden="true"
             >
-              {t("تم")}
+              <CheckIcon size={16} />
             </span>
             <span className="label">{t("Completed rentals")}</span>
             <strong id="rental-completed-count">
@@ -1155,7 +1161,7 @@ export function RentalsPage() {
               className="history-metric-icon"
               aria-hidden="true"
             >
-              {t("ج.م")}
+              {currencyLabel()}
             </span>
             <span className="label">{t("Total spending")}</span>
             <strong id="rental-total-spending">
@@ -1177,7 +1183,7 @@ export function RentalsPage() {
               className="history-metric-icon history-metric-icon--green"
               aria-hidden="true"
             >
-              {t("نشط")}
+              <UserIcon size={16} />
             </span>
             <span className="label">{t("Account status")}</span>
             <strong id="rental-account-status">{t("Signed in")}</strong>

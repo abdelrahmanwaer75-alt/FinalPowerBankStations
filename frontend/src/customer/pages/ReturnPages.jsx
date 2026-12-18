@@ -326,7 +326,9 @@ export function ReturnInspectionPage() {
   }
 
   const outcome =
-    record?.status === "APPROVED"
+    record?.status === "AWAITING_PHOTOS"
+      ? t("No photo has been added yet, so this return is not in the staff queue. Add a photo of the device to send it for review.")
+      : record?.status === "APPROVED"
       ? t("The return was approved. The device can be placed back into available inventory.")
       : record?.status === "REJECTED"
         ? t("This return was rejected. Contact support if you need more information.")
@@ -406,6 +408,14 @@ export function ReturnInspectionPage() {
               <p id="outcome" className="flow-note">
                 {outcome}
               </p>
+              {record?.status === "AWAITING_PHOTOS" && (
+                <p>
+                  <Link
+                    className="btn-primary"
+                    to={`/pages/customer/return-photos.html?return=${record.id}`}
+                  >{t("Add a photo")}</Link>
+                </p>
+              )}
               <div
                 className="actions"
                 style={{ marginTop: "16px" }}

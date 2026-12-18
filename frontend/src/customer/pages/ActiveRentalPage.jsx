@@ -242,8 +242,9 @@ export default function ActiveRentalPage() {
               </div>
               <h2>{t("Start your reserved PowerBank")}</h2>
               <p id="hold-summary" className="muted-lg">
-                Unit {currentHold.powerBankSerial} is
-                reserved for you.
+                {t("Unit {serial} is reserved for you.", {
+                  serial: currentHold.powerBankSerial,
+                })}
               </p>
               <p className="reservation-panel__station">
                 <strong id="hold-station">

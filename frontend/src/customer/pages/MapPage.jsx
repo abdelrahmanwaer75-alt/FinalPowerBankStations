@@ -66,6 +66,8 @@ export default function MapPage() {
   const [error, setError] = useState("");
   const [geoNotice, setGeoNotice] = useState("");
   const [busyId, setBusyId] = useState(null);
+  // The customer picks how long the hold lasts; it used to be fixed at 15 minutes.
+  const [reserveMinutes, setReserveMinutes] = useState(15);
   const [updatedAt, setUpdatedAt] = useState(() =>
     new Date().toLocaleTimeString(),
   );
@@ -292,7 +294,7 @@ export default function MapPage() {
     markersRef.current.get(station.id)?.openPopup();
   }
 
-  async function action(type, station, entry) {
+  async function action(type, station, entry, minutes = reserveMinutes) {
     if (!api.hasToken()) {
       try {
         sessionStorage.setItem(
@@ -302,7 +304,7 @@ export default function MapPage() {
           JSON.stringify({
             stationId: station.id,
             stationName: station.name,
-            durationMinutes: 15,
+            durationMinutes: Number(minutes) || 15,
             createdAt: Date.now(),
           }),
         );
@@ -318,7 +320,10 @@ export default function MapPage() {
     setBusyId(station.id);
     try {
       if (type === "reserve") {
-        await api.reservations.create(station.id, 15);
+        await api.reservations.create(
+          station.id,
+          Number(minutes) || 15,
+        );
         navigate("/pages/customer/active-rental.html");
         return;
       }
@@ -564,6 +569,24 @@ export default function MapPage() {
                           className="btn btn-light"
                           to={`/pages/customer/station-details.html?id=${encodeURIComponent(s.id)}`}
                         >{t("Details")}</Link>
+                        {s.available > 0 ? (
+                          <label className="reserve-duration">
+                            <span className="sr-only">{t("Hold for")}</span>
+                            <select
+                              aria-label={t("Hold for")}
+                              value={reserveMinutes}
+                              onChange={(event) =>
+                                setReserveMinutes(Number(event.target.value))
+                              }
+                            >
+                              <option value={5}>{t("5 minutes")}</option>
+                              <option value={15}>{t("15 minutes")}</option>
+                              <option value={30}>{t("30 minutes")}</option>
+                              <option value={60}>{t("1 hour")}</option>
+                              <option value={120}>{t("2 hours")}</option>
+                            </select>
+                          </label>
+                        ) : null}
                         {s.available > 0 ? (
                           <button
                             type="button"

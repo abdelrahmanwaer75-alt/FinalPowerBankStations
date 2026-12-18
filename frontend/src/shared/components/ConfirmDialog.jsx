@@ -14,6 +14,7 @@ export default function ConfirmDialog({
   promptRequired = false,
   defaultValue = "",
   busy = false,
+  error = "",
   onConfirm,
   onCancel,
 }) {
@@ -77,6 +78,11 @@ export default function ConfirmDialog({
               </span>
             )}
           </label>
+        )}
+        {error && (
+          <p className="pb-confirm-error" role="alert">
+            {error}
+          </p>
         )}
         <div className="pb-confirm-actions">
           <button

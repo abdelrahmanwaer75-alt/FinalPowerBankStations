@@ -154,6 +154,11 @@ const ROUTE_META = {
     bodyClass: "auth-page customer-shell-active",
     render: () => <ResetPasswordPage />,
   },
+  "/pages/customer/dashboard.html": {
+    title: "Your dashboard | PowerBank Stations",
+    bodyClass: "details-page customer-shell-active",
+    render: () => <DashboardPage />,
+  },
   "/pages/customer/profile.html": {
     title: "Profile and settings | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",

@@ -1198,11 +1198,13 @@ function DashboardPage() {
   const { t } = useI18n();
   const { data, loading, error, forbidden } =
     useAdminData(async () => {
-      const [stations, returns] = await Promise.all([
+      const [stations, pending, manual] = await Promise.all([
         api.admin.stations(),
         api.admin.returns("PENDING_REVIEW"),
+        api.admin.returns("REQUIRES_MANUAL_REVIEW"),
       ]);
-      return { stations, returns };
+      // Reports counts both queues, so the dashboard must too.
+      return { stations, returns: [...pending, ...manual] };
     }, []);
 
   const stations = data?.stations || [];
@@ -1347,6 +1349,7 @@ function InventoryPage() {
   const [search, setSearch] = useState("");
   const [addBanksTarget, setAddBanksTarget] =
     useState(null);
+  const [addBanksError, setAddBanksError] = useState("");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
 
@@ -1366,6 +1369,7 @@ function InventoryPage() {
     }
     setSaving(true);
     setNotice(null);
+    setAddBanksError("");
     try {
       await api.admin.addBanks(addBanksTarget.id, count);
       setNotice({
@@ -1375,10 +1379,9 @@ function InventoryPage() {
       setAddBanksTarget(null);
       refresh();
     } catch (err) {
-      setNotice({
-        text: err.message || t("Could not add PowerBanks."),
-        error: true,
-      });
+      const text = err?.message || t("Could not add PowerBanks.");
+      setAddBanksError(text);
+      setNotice({ text, error: true });
     } finally {
       setSaving(false);
     }
@@ -1517,9 +1520,10 @@ function InventoryPage() {
                             type="button"
                             className="admin-btn admin-btn--secondary"
                             disabled={saving}
-                            onClick={() =>
-                              setAddBanksTarget(station)
-                            }
+                            onClick={() => {
+                              setAddBanksError("");
+                              setAddBanksTarget(station);
+                            }}
                           >
                             {t("+ Add PowerBanks")}
                           </button>
@@ -1543,6 +1547,7 @@ function InventoryPage() {
           promptRequired
           confirmLabel={t("Add units")}
           busy={saving}
+          error={addBanksError}
           onConfirm={confirmAddBanks}
           onCancel={() =>
             !saving && setAddBanksTarget(null)
@@ -1796,7 +1801,7 @@ function PricingPage() {
                       key: "pricePerMinute",
                       label: t("Rate"),
                       render: (row) =>
-                        `${money(row.pricePerMinute)} / min`,
+                        `${money(row.pricePerMinute)} ${t("per minute")}`,
                     },
                     {
                       key: "dailyMaxFee",
@@ -2030,6 +2035,7 @@ function ReturnsPage() {
                   }
                 >
                   <option value="PENDING_REVIEW">{t("Pending review")}</option>
+                  <option value="AWAITING_PHOTOS">{t("Waiting for photos")}</option>
                   <option value="REQUIRES_MANUAL_REVIEW">{t("Manual review")}</option>
                   <option value="APPROVED">{t("Approved")}</option>
                   <option value="REJECTED">{t("Rejected")}</option>
@@ -3207,6 +3213,8 @@ function QrLabelsPage() {
   const [rows, setRows] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(60);
 
   useEffect(() => {
     let cancelled = false;
@@ -3227,7 +3235,17 @@ function QrLabelsPage() {
     };
   }, []);
 
-  const groups = rows.reduce((acc, row) => {
+  // The label list used to print every unit on one page: filter it and grow it in steps.
+  const filtered = rows.filter((row) => {
+    if (!query.trim()) return true;
+    const needle = query.trim().toLowerCase();
+    return (
+      String(row.serialNumber || "").toLowerCase().includes(needle) ||
+      String(row.stationName || "").toLowerCase().includes(needle)
+    );
+  });
+  const visible = filtered.slice(0, limit);
+  const groups = visible.reduce((acc, row) => {
     const key = row.stationName || t("No station");
     acc[key] = acc[key] || [];
     acc[key].push(row);
@@ -3248,6 +3266,25 @@ function QrLabelsPage() {
           {error}
         </div>
       )}
+      <div className="admin-toolbar" style={{ marginBottom: "16px" }}>
+        <input
+          type="search"
+          className="admin-input"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setLimit(60);
+          }}
+          placeholder={t("Search by serial or station")}
+          aria-label={t("Search by serial or station")}
+        />
+        <span className="muted" style={{ marginInlineStart: "12px" }}>
+          {t("{shown} of {total} units", {
+            shown: visible.length,
+            total: filtered.length,
+          })}
+        </span>
+      </div>
       {loading ? (
         <p className="muted">{t("Loading PowerBanks…")}</p>
       ) : Object.keys(groups).length === 0 ? (
@@ -3273,6 +3310,15 @@ function QrLabelsPage() {
             </ul>
           </Card>
         ))
+      )}
+      {!loading && filtered.length > visible.length && (
+        <button
+          type="button"
+          className="admin-btn admin-btn--secondary"
+          onClick={() => setLimit((current) => current + 60)}
+        >
+          {t("Show more units")}
+        </button>
       )}
     </Shell>
   );
