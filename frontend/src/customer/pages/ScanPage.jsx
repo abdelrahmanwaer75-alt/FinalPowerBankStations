@@ -93,7 +93,7 @@ export default function ScanPage() {
     };
   }, [selfUrl]);
 
-  const signInHref = `/pages/customer/login.html?next=${encodeURIComponent(
+  const signInHref = `/login?next=${encodeURIComponent(
     `${window.location.pathname}${window.location.search}`,
   )}`;
 
@@ -158,14 +158,14 @@ export default function ScanPage() {
           ) : active ? (
             <Link
               className="home-button home-button-primary"
-              to="/pages/customer/return.html"
+              to="/return"
             >
               <span>{t("Return my PowerBank")}</span>
             </Link>
           ) : station ? (
             <Link
               className="home-button home-button-primary"
-              to={`/pages/customer/station-details.html?id=${station.id}`}
+              to={`/station?id=${station.id}`}
             >
               <span>{t("Reserve a PowerBank here")}</span>
             </Link>
@@ -173,7 +173,7 @@ export default function ScanPage() {
 
           <Link
             className="home-button home-button-secondary"
-            to="/pages/customer/map.html"
+            to="/map"
           >
             <MapPinIcon size={16} />
             <span>{t("Open the map")}</span>

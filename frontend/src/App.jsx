@@ -120,108 +120,108 @@ const AdminManagementPage = lazy(
 );
 
 const ROUTE_META = {
-  "/pages/customer/index.html": {
+  "/": {
     title: "PowerBank Stations | More Power, More Freedom",
     bodyClass: "home-page customer-shell-active",
     render: () => <HomePage />,
   },
-  "/pages/customer/map.html": {
+  "/map": {
     title: "Stations Map | PowerBank Stations",
     bodyClass: "map-page customer-shell-active",
     render: () => <MapPage />,
   },
-  "/pages/customer/login.html": {
+  "/login": {
     title: "Sign in | PowerBank Stations",
     bodyClass: "auth-page customer-shell-active",
     render: () => <AuthPage register={false} />,
   },
-  "/pages/customer/register.html": {
+  "/register": {
     title: "Create account | PowerBank Stations",
     bodyClass: "auth-page customer-shell-active",
     render: () => <AuthPage register />,
   },
-  "/pages/customer/verify.html": {
+  "/verify": {
     title: "Verify account | PowerBank Stations",
     bodyClass: "auth-page customer-shell-active",
     render: () => <VerifyPage />,
   },
-  "/pages/customer/forgot-password.html": {
+  "/forgot-password": {
     title: "Reset your password | PowerBank Stations",
     bodyClass: "auth-page customer-shell-active",
     render: () => <ForgotPasswordPage />,
   },
-  "/pages/customer/reset-password.html": {
+  "/reset-password": {
     title: "Choose a new password | PowerBank Stations",
     bodyClass: "auth-page customer-shell-active",
     render: () => <ResetPasswordPage />,
   },
-  "/pages/customer/dashboard.html": {
+  "/dashboard": {
     title: "Your dashboard | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <DashboardPage />,
   },
-  "/pages/customer/profile.html": {
+  "/profile": {
     title: "Profile and settings | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ProfilePage />,
   },
-  "/pages/customer/rentals.html": {
+  "/rentals": {
     title: "Rental history | PowerBank Stations",
     bodyClass:
       "details-page history-page customer-shell-active",
     render: () => <RentalsPage />,
   },
-  "/pages/customer/active-rental.html": {
+  "/active-rental": {
     title: "Active rental | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ActiveRentalPage />,
   },
-  "/pages/customer/station-details.html": {
+  "/station": {
     title: "Station details | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <StationDetailsPage />,
   },
-  "/pages/customer/route.html": {
+  "/route": {
     title: "Route to station | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <RoutePage />,
   },
-  "/pages/customer/return.html": {
+  "/return": {
     title: "Return PowerBank | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ReturnPage />,
   },
-  "/pages/customer/return-photos.html": {
+  "/return-photos": {
     title: "Return photos | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ReturnPhotosPage />,
   },
-  "/pages/customer/return-inspection.html": {
+  "/return-inspection": {
     title: "Return inspection | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ReturnInspectionPage />,
   },
-  "/pages/customer/return-confirmation.html": {
+  "/return-confirmation": {
     title: "Return complete | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ReturnConfirmationPage />,
   },
-  "/pages/customer/notifications.html": {
+  "/notifications": {
     title: "Notifications | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <NotificationsPage />,
   },
-  "/pages/customer/receipt.html": {
+  "/receipt": {
     title: "Rental receipt | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ReceiptPage />,
   },
-  "/pages/customer/report-crack.html": {
+  "/report-crack": {
     title: "Report a damaged PowerBank | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ReportCrackPage />,
   },
-  "/pages/customer/scan.html": {
+  "/scan": {
     title: "Scan a PowerBank | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ScanPage />,
@@ -234,63 +234,63 @@ const ROUTE_META = {
 };
 
 const ADMIN_KINDS = {
-  "/pages/admin/admin.html": [
+  "/admin": [
     "admin",
     "Station management | PowerBank Stations",
   ],
-  "/pages/admin/admin-dashboard.html": [
+  "/admin/dashboard": [
     "admin-dashboard",
     "Staff dashboard | PowerBank Stations",
   ],
-  "/pages/admin/admin-inventory.html": [
+  "/admin/inventory": [
     "admin-inventory",
     "Inventory | PowerBank Stations",
   ],
-  "/pages/admin/admin-pricing.html": [
+  "/admin/pricing": [
     "admin-pricing",
     "Pricing plans | PowerBank Stations",
   ],
-  "/pages/admin/admin-returns.html": [
+  "/admin/returns": [
     "admin-returns",
     "Returns review | PowerBank Stations",
   ],
-  "/pages/admin/admin-customers.html": [
+  "/admin/customers": [
     "admin-customers",
     "Customers | PowerBank Stations",
   ],
-  "/pages/admin/admin-wallet.html": [
+  "/admin/wallet": [
     "admin-wallet",
     "Wallet | PowerBank Stations",
   ],
-  "/pages/admin/admin-users.html": [
+  "/admin/users": [
     "admin-users",
     "Users & access | PowerBank Stations",
   ],
-  "/pages/admin/admin-audit.html": [
+  "/admin/audit": [
     "admin-audit",
     "Audit log | PowerBank Stations",
   ],
-  "/pages/admin/admin-maintenance.html": [
+  "/admin/maintenance": [
     "admin-maintenance",
     "Maintenance | PowerBank Stations",
   ],
-  "/pages/admin/admin-qr.html": [
+  "/admin/qr": [
     "admin-qr",
     "QR labels | PowerBank Stations",
   ],
-  "/pages/admin/admin-reports.html": [
+  "/admin/reports": [
     "admin-reports",
     "Reports | PowerBank Stations",
   ],
-  "/pages/admin/admin-settings.html": [
+  "/admin/settings": [
     "admin-settings",
     "Settings | PowerBank Stations",
   ],
-  "/pages/admin/admin-map.html": [
+  "/admin/map": [
     "admin-map",
     "Stations Map | PowerBank Stations",
   ],
-  "/pages/admin/admin-profile.html": [
+  "/admin/profile": [
     "admin-profile",
     "Admin Profile | PowerBank Stations",
   ],
@@ -429,7 +429,7 @@ function NotificationsPage() {
             <p>{t("Reservation updates, waitlist alerts, and return notices appear here after you sign in.")}</p>
             <Link
               className="login-required-button"
-              to="/pages/customer/login.html?next=%2Fpages%2Fcustomer%2Fnotifications.html"
+              to="/login?next=%2Fpages%2Fcustomer%2Fnotifications.html"
             >{t("Sign in")}</Link>
           </section>
         </main>
@@ -611,20 +611,73 @@ export default function App() {
       window.location.port === "3001");
   const rootTarget = isAdminApp
     ? signedIn
-      ? "/pages/admin/admin-dashboard.html"
-      : "/pages/admin/admin-login.html"
-    : "/pages/customer/index.html";
+      ? "/admin/dashboard"
+      : "/admin/login"
+    : "/";
 
-  const redirects = {
-    "/": `${rootTarget}${location.search}${location.hash}`,
-    "/index.html": `${rootTarget}${location.search}${location.hash}`,
-    "/pages/index.html": `${rootTarget}${location.search}${location.hash}`,
-    "/pages/customer/reserve.html": `/pages/customer/active-rental.html${location.search}${location.hash}`,
-    "/pages/customer/stations.html": `/pages/customer/map.html${location.search}${location.hash}`,
+  // Every address the site has published before, and where it lands now.
+  // Old links, bookmarks, QR labels and emails keep working through this table.
+  const LEGACY_PATHS = {
+    "/index.html": rootTarget,
+    "/pages/index.html": rootTarget,
+    "/pages/customer/index.html": "/",
+    "/pages/customer/home.html": "/",
+    "/pages/customer/map.html": "/map",
+    "/pages/customer/stations.html": "/map",
+    "/pages/customer/login.html": "/login",
+    "/pages/customer/register.html": "/register",
+    "/pages/customer/verify.html": "/verify",
+    "/pages/customer/forgot-password.html": "/forgot-password",
+    "/pages/customer/reset-password.html": "/reset-password",
+    "/pages/customer/dashboard.html": "/dashboard",
+    "/pages/customer/profile.html": "/profile",
+    "/pages/customer/rentals.html": "/rentals",
+    "/pages/customer/active-rental.html": "/active-rental",
+    "/pages/customer/reserve.html": "/active-rental",
+    "/pages/customer/station-details.html": "/station",
+    "/pages/customer/route.html": "/route",
+    "/pages/customer/return.html": "/return",
+    "/pages/customer/return-photos.html": "/return-photos",
+    "/pages/customer/return-inspection.html":
+      "/return-inspection",
+    "/pages/customer/return-confirmation.html":
+      "/return-confirmation",
+    "/pages/customer/notifications.html": "/notifications",
+    "/pages/customer/receipt.html": "/receipt",
+    "/pages/customer/report-crack.html": "/report-crack",
+    "/pages/customer/scan.html": "/scan",
+    "/pages/admin/admin-login.html": "/admin/login",
+    "/pages/admin/admin.html": "/admin",
+    "/pages/admin/admin-dashboard.html": "/admin/dashboard",
+    "/pages/admin/admin-map.html": "/admin/map",
+    "/pages/admin/admin-inventory.html": "/admin/inventory",
+    "/pages/admin/admin-qr.html": "/admin/qr",
+    "/pages/admin/admin-maintenance.html":
+      "/admin/maintenance",
+    "/pages/admin/admin-returns.html": "/admin/returns",
+    "/pages/admin/admin-pricing.html": "/admin/pricing",
+    "/pages/admin/admin-users.html": "/admin/users",
+    "/pages/admin/admin-wallet.html": "/admin/wallet",
+    "/pages/admin/admin-customers.html": "/admin/customers",
+    "/pages/admin/admin-audit.html": "/admin/audit",
+    "/pages/admin/admin-reports.html": "/admin/reports",
+    "/pages/admin/admin-settings.html": "/admin/settings",
+    "/pages/admin/admin-profile.html": "/admin/profile",
   };
 
+  const redirects = Object.fromEntries(
+    Object.entries(LEGACY_PATHS).map(([from, to]) => [
+      from,
+      `${to}${location.search}${location.hash}`,
+    ]),
+  );
+  // The admin build has no home page of its own: its root belongs to the console.
+  if (isAdminApp) {
+    redirects["/"] = `${rootTarget}${location.search}${location.hash}`;
+  }
+
   const isAdminLoginRoute =
-    pathname === "/pages/admin/admin-login.html";
+    pathname === "/admin/login";
   const customerMeta = ROUTE_META[pathname];
   const adminMeta = ADMIN_KINDS[pathname];
   const isCustomer = Boolean(customerMeta);
@@ -648,12 +701,12 @@ export default function App() {
 
   useEffect(() => {
     const backendFirstRoutes = new Set([
-      "/pages/customer/login.html",
-      "/pages/customer/register.html",
-      "/pages/customer/verify.html",
-      "/pages/customer/forgot-password.html",
-      "/pages/customer/reset-password.html",
-      "/pages/admin/admin-login.html",
+      "/login",
+      "/register",
+      "/verify",
+      "/forgot-password",
+      "/reset-password",
+      "/admin/login",
     ]);
     if (backendFirstRoutes.has(pathname)) api.warmUp();
   }, [pathname]);
@@ -686,7 +739,7 @@ export default function App() {
       !ROUTE_META[target.pathname] &&
       !ADMIN_KINDS[target.pathname] &&
       !redirects[target.pathname] &&
-      target.pathname !== "/pages/admin/admin-login.html"
+      target.pathname !== "/admin/login"
     ) {
       return;
     }
@@ -760,7 +813,7 @@ export default function App() {
             <p className="muted">{t("The page you requested does not exist or has moved.")}</p>
             <Link
               className="btn-primary"
-              to="/pages/customer/index.html"
+              to="/"
             >{t("Go to Home")}</Link>
           </section>
         </main>

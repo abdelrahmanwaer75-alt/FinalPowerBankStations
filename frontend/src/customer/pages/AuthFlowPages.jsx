@@ -143,7 +143,7 @@ export function VerifyPage() {
       });
       api.setToken(result.token, true);
       await refreshSession();
-      navigate("/pages/customer/dashboard.html");
+      navigate("/dashboard");
     } catch (error) {
       setNotice(error.message);
       setBusy(false);
@@ -336,7 +336,7 @@ export function VerifyPage() {
               </button>
               <Link
                 className="flow-link"
-                to="/pages/customer/register.html"
+                to="/register"
               >{t("Back to registration")}</Link>
             </div>
           </form>
@@ -354,7 +354,7 @@ export function VerifyPage() {
       <footer className="auth-footer">
         <span>© 2026 PowerBank Stations Network</span>
         <span>
-          <Link to="/pages/customer/index.html">{t("Home")}</Link>
+          <Link to="/">{t("Home")}</Link>
         </span>
       </footer>
     </>
@@ -402,7 +402,7 @@ export function ForgotPasswordPage() {
       window.setTimeout(
         () =>
           navigate(
-            `/pages/customer/reset-password.html?identifier=${encodeURIComponent(value)}${adminReturn ? "&return=admin" : ""}`,
+            `/reset-password?identifier=${encodeURIComponent(value)}${adminReturn ? "&return=admin" : ""}`,
           ),
         700,
       );
@@ -478,8 +478,8 @@ export function ForgotPasswordPage() {
                 className="flow-link"
                 to={
                   adminReturn
-                    ? "/pages/customer/login.html?mode=admin"
-                    : "/pages/customer/login.html"
+                    ? "/login?mode=admin"
+                    : "/login"
                 }
               >{t("Back to sign in")}</Link>
             </div>
@@ -498,7 +498,7 @@ export function ForgotPasswordPage() {
       <footer className="auth-footer">
         <span>© 2026 PowerBank Stations Network</span>
         <span>
-          <Link to="/pages/customer/index.html">{t("Home")}</Link>
+          <Link to="/">{t("Home")}</Link>
         </span>
       </footer>
     </>
@@ -600,8 +600,8 @@ export function ResetPasswordPage() {
         () =>
           navigate(
             adminReturn
-              ? "/pages/customer/login.html?mode=admin"
-              : "/pages/customer/login.html",
+              ? "/login?mode=admin"
+              : "/login",
           ),
         800,
       );
@@ -755,16 +755,16 @@ export function ResetPasswordPage() {
                 className="flow-link"
                 to={
                   adminReturn
-                    ? "/pages/customer/forgot-password.html?return=admin"
-                    : "/pages/customer/forgot-password.html"
+                    ? "/forgot-password?return=admin"
+                    : "/forgot-password"
                 }
               >{t("Request another code")}</Link>
               <Link
                 className="flow-link"
                 to={
                   adminReturn
-                    ? "/pages/customer/login.html?mode=admin"
-                    : "/pages/customer/login.html"
+                    ? "/login?mode=admin"
+                    : "/login"
                 }
               >{t("Back to sign in")}</Link>
             </div>
@@ -783,7 +783,7 @@ export function ResetPasswordPage() {
       <footer className="auth-footer">
         <span>© 2026 PowerBank Stations Network</span>
         <span>
-          <Link to="/pages/customer/index.html">{t("Home")}</Link>
+          <Link to="/">{t("Home")}</Link>
         </span>
       </footer>
     </>

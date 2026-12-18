@@ -36,7 +36,7 @@ const dateTime = (value) =>
  */
 function labelUrl(serial, stationId) {
   if (!serial) return "";
-  const url = new URL("/pages/customer/scan.html", window.location.origin);
+  const url = new URL("/scan", window.location.origin);
   url.searchParams.set("u", String(serial));
   if (stationId) url.searchParams.set("s", String(stationId));
   return url.toString();
@@ -220,7 +220,7 @@ export default function ActiveRentalPage() {
             <p>{t("Your rental details and return options are available after you sign in.")}</p>
             <Link
               className="login-required-button"
-              to="/pages/customer/login.html?next=%2Fpages%2Fcustomer%2Factive-rental.html"
+              to="/login?next=%2Fpages%2Fcustomer%2Factive-rental.html"
             >{t("Sign in")}</Link>
           </section>
         </main>
@@ -529,7 +529,7 @@ export default function ActiveRentalPage() {
                   id="return-open"
                   onClick={() =>
                     navigate(
-                      `/pages/customer/return.html?rental=${encodeURIComponent(active.id)}`,
+                      `/return?rental=${encodeURIComponent(active.id)}`,
                     )
                   }
                 >{t("Return PowerBank")}</button>
@@ -650,7 +650,7 @@ export default function ActiveRentalPage() {
             <p>{t("You do not have a PowerBank out or on hold right now.")}</p>
             <Link
               className="btn-primary"
-              to="/pages/customer/map.html"
+              to="/map"
             >{t("Find a station")}</Link>
           </section>
         )}

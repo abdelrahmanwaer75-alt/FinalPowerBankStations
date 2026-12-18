@@ -179,7 +179,7 @@ export default function StationDetailsPage() {
         // Login can continue without persisted intent.
       }
       navigate(
-        `/pages/customer/login.html?next=${encodeURIComponent(`/pages/customer/station-details.html?id=${station.id}`)}`,
+        `/login?next=${encodeURIComponent(`/station?id=${station.id}`)}`,
       );
       return;
     }
@@ -191,7 +191,7 @@ export default function StationDetailsPage() {
         station.id,
         Number(duration),
       );
-      navigate("/pages/customer/active-rental.html");
+      navigate("/active-rental");
     } catch (cause) {
       if (
         cause.code === "NO_POWER_BANK_AVAILABLE" ||
@@ -238,7 +238,7 @@ export default function StationDetailsPage() {
         // Sign in can continue without persisted intent.
       }
       navigate(
-        `/pages/customer/login.html?next=${encodeURIComponent(`/pages/customer/station-details.html?id=${station.id}`)}`,
+        `/login?next=${encodeURIComponent(`/station?id=${station.id}`)}`,
       );
       return;
     }
@@ -288,7 +288,7 @@ export default function StationDetailsPage() {
             <p className="muted">
               {t("This station is not available right now. Pick another one from the map.")}
             </p>
-            <Link className="btn-primary" to="/pages/customer/map.html">
+            <Link className="btn-primary" to="/map">
               {t("Back to map")}
             </Link>
           </section>
@@ -303,11 +303,11 @@ export default function StationDetailsPage() {
 
       <main id="main-content" className="details-main">
         <p className="crumbs">
-          <Link to="/pages/customer/map.html">
+          <Link to="/map">
             ← {t("Back to map")}
           </Link>
           <span aria-hidden="true">/</span>
-          <Link to="/pages/customer/map.html">{t("Stations")}</Link>
+          <Link to="/map">{t("Stations")}</Link>
           <span aria-hidden="true">/</span>
           <strong id="crumb-name">
             {stationText(station, lang).name ||
@@ -470,7 +470,7 @@ export default function StationDetailsPage() {
                 <Link
                   className="btn-secondary"
                   id="route-link"
-                  to={`/pages/customer/route.html?station=${station.id}`}
+                  to={`/route?station=${station.id}`}
                 >{t("Plan route")}</Link>
               )}
             </div>

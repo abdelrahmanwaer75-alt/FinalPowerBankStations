@@ -53,7 +53,7 @@ function RequireSignIn({ title, message, nextPath }) {
           <p>{message}</p>
           <Link
             className="login-required-button"
-            to={`/pages/customer/login.html?next=${encodeURIComponent(nextPath)}`}
+            to={`/login?next=${encodeURIComponent(nextPath)}`}
           >{t("Sign in")}</Link>
         </section>
       </main>
@@ -107,7 +107,7 @@ export function ReturnConfirmationPage() {
       <RequireSignIn
         title={t("Sign in to view your receipt")}
         message={t("Sign in to view the return receipt associated with your account.")}
-        nextPath={`/pages/customer/return-confirmation.html${window.location.search}`}
+        nextPath={`/return-confirmation${window.location.search}`}
       />
     );
   }
@@ -240,11 +240,11 @@ export function ReturnConfirmationPage() {
                   <div className="receipt-actions">
                     <Link
                       className="btn-primary"
-                      to="/pages/customer/map.html"
+                      to="/map"
                     >{t("Back to map")}</Link>
                     <Link
                       className="btn-secondary"
-                      to="/pages/customer/rentals.html"
+                      to="/rentals"
                     >{t("View history")}</Link>
                   </div>
                 </section>
@@ -259,7 +259,7 @@ export function ReturnConfirmationPage() {
             <p>{t("Open your rental history to see completed returns.")}</p>
             <Link
               className="btn-primary"
-              to="/pages/customer/rentals.html"
+              to="/rentals"
             >{t("Go to history")}</Link>
           </section>
         )}
@@ -321,7 +321,7 @@ export function ReturnInspectionPage() {
       <RequireSignIn
         title={t("Sign in to see the return review")}
         message={t("Sign in to view the status and details of this return.")}
-        nextPath={`/pages/customer/return-inspection.html${window.location.search}`}
+        nextPath={`/return-inspection${window.location.search}`}
       />
     );
   }
@@ -413,7 +413,7 @@ export function ReturnInspectionPage() {
                 <p>
                   <Link
                     className="btn-primary"
-                    to={`/pages/customer/return-photos.html?return=${record.id}`}
+                    to={`/return-photos?return=${record.id}`}
                   >{t("Add a photo")}</Link>
                 </p>
               )}
@@ -424,11 +424,11 @@ export function ReturnInspectionPage() {
                 <Link
                   id="receipt"
                   className="btn-primary"
-                  to={`/pages/customer/return-confirmation.html?return=${record.id}`}
+                  to={`/return-confirmation?return=${record.id}`}
                 >{t("View return receipt")}</Link>
                 <Link
                   className="btn-secondary"
-                  to="/pages/customer/rentals.html"
+                  to="/rentals"
                 >{t("Go to rental history")}</Link>
               </div>
             </aside>
@@ -440,7 +440,7 @@ export function ReturnInspectionPage() {
             <h2>{t("Return not found")}</h2>
             <Link
               className="btn-primary"
-              to="/pages/customer/rentals.html"
+              to="/rentals"
             >{t("View rentals")}</Link>
           </section>
         )}

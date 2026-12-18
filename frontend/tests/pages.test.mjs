@@ -14,23 +14,23 @@ const read = (rel) =>
 test("App.jsx routes all customer, admin, and redirect paths directly without bindPage", () => {
   const app = read("src/App.jsx");
   for (const route of [
-    "/pages/customer/index.html",
-    "/pages/customer/map.html",
-    "/pages/customer/login.html",
-    "/pages/customer/register.html",
-    "/pages/customer/verify.html",
-    "/pages/customer/forgot-password.html",
-    "/pages/customer/reset-password.html",
-    "/pages/customer/profile.html",
-    "/pages/customer/rentals.html",
-    "/pages/customer/active-rental.html",
-    "/pages/customer/station-details.html",
-    "/pages/customer/route.html",
-    "/pages/customer/return.html",
-    "/pages/customer/return-photos.html",
-    "/pages/customer/return-inspection.html",
-    "/pages/customer/return-confirmation.html",
-    "/pages/customer/notifications.html",
+    "/",
+    "/map",
+    "/login",
+    "/register",
+    "/verify",
+    "/forgot-password",
+    "/reset-password",
+    "/profile",
+    "/rentals",
+    "/active-rental",
+    "/station",
+    "/route",
+    "/return",
+    "/return-photos",
+    "/return-inspection",
+    "/return-confirmation",
+    "/notifications",
   ]) {
     assert.ok(
       app.includes(`"${route}"`),
@@ -50,8 +50,22 @@ test("App.jsx routes all customer, admin, and redirect paths directly without bi
     "admin-settings",
   ]) {
     assert.ok(
-      app.includes(`"${adminKind}"`),
+      app.includes(`"/admin/${adminKind.replace(/^admin-?/, "")}"`) ||
+        app.includes(`"/${adminKind}"`),
       `App.jsx routes ${adminKind}`,
+    );
+  }
+  // Every address the site published before still resolves through the legacy table.
+  for (const legacy of [
+    "/pages/customer/dashboard.html",
+    "/pages/customer/active-rental.html",
+    "/pages/customer/scan.html",
+    "/pages/admin/admin-login.html",
+    "/pages/admin/admin-dashboard.html",
+  ]) {
+    assert.ok(
+      app.includes(`"${legacy}"`),
+      `App.jsx redirects the old address ${legacy}`,
     );
   }
   assert.match(
@@ -105,7 +119,7 @@ test("CustomerHeader provides accessible drawer, notifications, and auth control
     header,
     /aria-controls="customer-navigation"/,
   );
-  assert.match(header, /notifications\.html/);
+  assert.match(header, /"\/notifications"/);
   assert.match(header, /Sign out/);
   assert.match(header, /Sign in/);
   // The header collapses into the drawer at 1000px so the wider desktop bar never overflows.
@@ -120,7 +134,7 @@ test("HomePage uses unified site design system and absolute SPA links", () => {
 
   assert.match(home, /api\.stations\.list/);
   assert.match(home, /\/images\/home-hero\.png/);
-  assert.match(home, /to="\/pages\/customer\/map\.html"/);
+  assert.match(home, /to="\/map"/);
   assert.match(homeCss, /var\(--color-border\)/);
   assert.match(homeCss, /var\(--color-surface\)/);
   assert.match(homeCss, /var\(--color-primary\)/);

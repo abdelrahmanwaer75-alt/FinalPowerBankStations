@@ -15,34 +15,21 @@ import {
 import Avatar from "../../shared/components/Avatar.jsx";
 
 const links = [
-  ["Home", "/pages/customer/index.html", ["index.html"]],
-  [
-    "Map",
-    "/pages/customer/map.html",
-    ["map.html", "stations.html"],
-  ],
+  ["Home", "/", ["/"]],
+  ["Map", "/map", ["/map"]],
   [
     "Active rental",
-    "/pages/customer/active-rental.html",
+    "/active-rental",
     [
-      "active-rental.html",
-      "reserve.html",
-      "return.html",
-      "return-photos.html",
-      "return-inspection.html",
-      "return-confirmation.html",
+      "/active-rental",
+      "/return",
+      "/return-photos",
+      "/return-inspection",
+      "/return-confirmation",
     ],
   ],
-  [
-    "History",
-    "/pages/customer/rentals.html",
-    ["rentals.html"],
-  ],
-  [
-    "Report damage",
-    "/pages/customer/report-crack.html",
-    ["report-crack.html"],
-  ],
+  ["History", "/rentals", ["/rentals"]],
+  ["Report damage", "/report-crack", ["/report-crack"]],
 ];
 
 export default function CustomerHeader({ pathname }) {
@@ -114,20 +101,20 @@ export default function CustomerHeader({ pathname }) {
     };
   }, [open]);
 
-  const current = pathname.split("/").pop() || "index.html";
-  const isNotifications = current === "notifications.html";
+  const current = pathname.replace(/\/+$/, "") || "/";
+  const isNotifications = current === "/notifications";
 
   async function handleLogout() {
     setOpen(false);
     await logout();
-    navigate("/pages/customer/index.html");
+    navigate("/");
   }
 
   return (
     <header className="customer-toolbar">
       <Link
         className="customer-brand"
-        to="/pages/customer/index.html"
+        to="/"
         aria-label={t("PowerBank Stations home")}
       >
         <span
@@ -188,7 +175,7 @@ export default function CustomerHeader({ pathname }) {
           ) : (
             <div className="customer-drawer-auth-links">
               <Link
-                to="/pages/customer/login.html"
+                to="/login"
                 className="customer-drawer-auth is-primary"
                 onClick={() => setOpen(false)}
               >
@@ -199,7 +186,7 @@ export default function CustomerHeader({ pathname }) {
           )}
 
           <Link
-            to="/pages/customer/dashboard.html"
+            to="/dashboard"
             className="customer-drawer-auth"
             onClick={() => setOpen(false)}
           >
@@ -208,7 +195,7 @@ export default function CustomerHeader({ pathname }) {
           </Link>
 
           <Link
-            to="/pages/customer/profile.html"
+            to="/profile"
             className="customer-drawer-auth"
             onClick={() => setOpen(false)}
           >
@@ -236,7 +223,7 @@ export default function CustomerHeader({ pathname }) {
           </button>
 
           <Link
-            to="/pages/admin/admin-login.html"
+            to="/admin/login"
             target="_blank"
             rel="noopener noreferrer"
             className="customer-drawer-auth"
@@ -272,7 +259,7 @@ export default function CustomerHeader({ pathname }) {
 
         {signedIn && (
           <Link
-            to="/pages/customer/notifications.html"
+            to="/notifications"
             className={`customer-icon-btn${isNotifications ? " is-active" : ""}`}
             aria-label={
               unreadCount > 0
@@ -339,7 +326,7 @@ export default function CustomerHeader({ pathname }) {
                 </div>
                 <Link
                   role="menuitem"
-                  to="/pages/customer/dashboard.html"
+                  to="/dashboard"
                   onClick={() => setAccountOpen(false)}
                 >
                   <ReceiptIcon size={16} />
@@ -347,7 +334,7 @@ export default function CustomerHeader({ pathname }) {
                 </Link>
                 <Link
                   role="menuitem"
-                  to="/pages/customer/profile.html"
+                  to="/profile"
                   onClick={() => setAccountOpen(false)}
                 >
                   <UserIcon size={16} />
@@ -368,7 +355,7 @@ export default function CustomerHeader({ pathname }) {
         ) : (
           <div className="customer-auth-links">
             <Link
-              to="/pages/customer/login.html"
+              to="/login"
               className="customer-signin-btn"
             >
               {t("Sign in")}
@@ -377,7 +364,7 @@ export default function CustomerHeader({ pathname }) {
         )}
 
         <Link
-          to="/pages/admin/admin-login.html"
+          to="/admin/login"
           target="_blank"
           rel="noopener noreferrer"
           className="customer-admin-signin-link"

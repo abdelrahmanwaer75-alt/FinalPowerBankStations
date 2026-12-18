@@ -58,7 +58,7 @@ const safeNext = (value, fallback, denyAdmin = false) => {
       (denyAdmin &&
         target.pathname
           .toLowerCase()
-          .includes("/pages/admin/"))
+          .includes("/admin"))
     ) {
       return fallback;
     }
@@ -77,7 +77,7 @@ export function AuthPage({ register = false }) {
     (typeof window !== "undefined" &&
       (window.location.port === "3001" ||
         window.location.pathname ===
-          "/pages/admin/admin-login.html"));
+          "/admin/login"));
   const urlMode = isAdminHost ? "admin" : "customer";
   const [role, setRole] = useState(urlMode);
   const [email, setEmail] = useState("");
@@ -183,7 +183,7 @@ export function AuthPage({ register = false }) {
           password,
         });
         navigate(
-          `/pages/customer/verify.html?identifier=${encodeURIComponent(
+          `/verify?identifier=${encodeURIComponent(
             email.trim(),
           )}`,
         );
@@ -196,7 +196,7 @@ export function AuthPage({ register = false }) {
             email: email.trim(),
             password,
             // The console signs staff in; the site signs customers in. One login is one of the two.
-            space: window.location.pathname.startsWith("/pages/admin/")
+            space: window.location.pathname.startsWith("/admin")
               ? "STAFF"
               : "CUSTOMER",
           });
@@ -226,7 +226,7 @@ export function AuthPage({ register = false }) {
         navigate(
           safeNext(
             searchParams.get("next"),
-            "/pages/admin/admin-dashboard.html",
+            "/admin/dashboard",
           ),
         );
       } else {
@@ -250,7 +250,7 @@ export function AuthPage({ register = false }) {
             sessionStorage.removeItem(
               "pb_pending_reservation",
             );
-            navigate("/pages/customer/active-rental.html");
+            navigate("/active-rental");
             return;
           }
           if (pendingReservation) {
@@ -275,7 +275,7 @@ export function AuthPage({ register = false }) {
             sessionStorage.removeItem(
               "pb_pending_waitlist",
             );
-            navigate("/pages/customer/map.html");
+            navigate("/map");
             return;
           }
           if (pendingWaitlist)
@@ -290,7 +290,7 @@ export function AuthPage({ register = false }) {
         navigate(
           safeNext(
             searchParams.get("next"),
-            "/pages/customer/map.html",
+            "/map",
             true,
           ),
         );
@@ -299,7 +299,7 @@ export function AuthPage({ register = false }) {
       if (cause.code === "ACCOUNT_NOT_VERIFIED") {
         setBusy(false);
         navigate(
-          `/pages/customer/verify.html?identifier=${encodeURIComponent(
+          `/verify?identifier=${encodeURIComponent(
             email.trim(),
           )}`,
         );
@@ -727,8 +727,8 @@ export function AuthPage({ register = false }) {
                     <Link
                       to={
                         modeIsAdmin
-                          ? "/pages/customer/forgot-password.html?return=admin"
-                          : "/pages/customer/forgot-password.html"
+                          ? "/forgot-password?return=admin"
+                          : "/forgot-password"
                       }
                       className="link"
                       id="forgot-link"
@@ -1010,8 +1010,8 @@ export function AuthPage({ register = false }) {
               <Link
                 to={
                   register
-                    ? "/pages/customer/login.html"
-                    : "/pages/customer/register.html"
+                    ? "/login"
+                    : "/register"
                 }
               >
                 {register ? t("Log in") : t("Register")}
@@ -1033,10 +1033,10 @@ export function AuthPage({ register = false }) {
         <span>© 2026 PowerBank Stations Network</span>
         {!modeIsAdmin && (
           <span>
-            <Link to="/pages/customer/index.html">
+            <Link to="/">
               {t("Home")}
             </Link>
-            <Link to="/pages/customer/map.html">{t("Stations map")}</Link>
+            <Link to="/map">{t("Stations map")}</Link>
           </span>
         )}
       </footer>
@@ -1110,7 +1110,7 @@ export function RentalsPage() {
             <p>{t("Sign in to view your active rentals, past returns, and account totals.")}</p>
             <Link
               className="login-required-button"
-              to="/pages/customer/login.html?next=%2Fpages%2Fcustomer%2Frentals.html"
+              to="/login?next=%2Fpages%2Fcustomer%2Frentals.html"
             >{t("Sign in")}</Link>
           </section>
         </main>
@@ -1148,7 +1148,7 @@ export function RentalsPage() {
           </div>
           <Link
             className="btn-primary"
-            to="/pages/customer/map.html"
+            to="/map"
           >
             <span>{t("Find a station")}</span>
             <ArrowRightIcon size={16} />
@@ -1262,7 +1262,7 @@ export function RentalsPage() {
             </div>
             <Link
               className="btn-secondary"
-              to="/pages/customer/active-rental.html"
+              to="/active-rental"
             >{t("View active rental")}</Link>
           </div>
 
@@ -1331,7 +1331,7 @@ export function RentalsPage() {
                               <div className="history-row-action">
                                 <Link
                                   className="btn-secondary"
-                                  to={`/pages/customer/return.html?rental=${encodeURIComponent(rental.id)}`}
+                                  to={`/return?rental=${encodeURIComponent(rental.id)}`}
                                 >{t("Return PowerBank")}</Link>
                               </div>
                             </div>
@@ -1343,7 +1343,7 @@ export function RentalsPage() {
                               <div className="history-row-action">
                                 <Link
                                   className="btn-secondary"
-                                  to={`/pages/customer/receipt.html?rental=${encodeURIComponent(rental.id)}`}
+                                  to={`/receipt?rental=${encodeURIComponent(rental.id)}`}
                                 >{t("Receipt")}</Link>
                               </div>
                             </div>

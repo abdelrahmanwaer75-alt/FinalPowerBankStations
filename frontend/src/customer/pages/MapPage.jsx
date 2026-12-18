@@ -223,7 +223,7 @@ export default function MapPage() {
       title.textContent = station.name;
       address.textContent = `${station.address} · ${distanceLabel(station.distance, t)}`;
       address.style.margin = "4px 0 8px";
-      details.href = `/pages/customer/station-details.html?id=${encodeURIComponent(station.id)}`;
+      details.href = `/station?id=${encodeURIComponent(station.id)}`;
       details.textContent = t("Station details");
       popup.append(title, address, details);
       marker.bindPopup(popup);
@@ -313,7 +313,7 @@ export default function MapPage() {
         // Sign in can continue without persisted intent.
       }
       navigate(
-        `/pages/customer/login.html?next=${encodeURIComponent(`/pages/customer/map.html${window.location.search}`)}`,
+        `/login?next=${encodeURIComponent(`/map${window.location.search}`)}`,
       );
       return;
     }
@@ -325,7 +325,7 @@ export default function MapPage() {
           station.id,
           Number(minutes) || 15,
         );
-        navigate("/pages/customer/active-rental.html");
+        navigate("/active-rental");
         return;
       }
       if (type === "waitlist") {
@@ -568,7 +568,7 @@ export default function MapPage() {
                         >{t("View on map")}</button>
                         <Link
                           className="btn btn-light"
-                          to={`/pages/customer/station-details.html?id=${encodeURIComponent(s.id)}`}
+                          to={`/station?id=${encodeURIComponent(s.id)}`}
                         >{t("Details")}</Link>
                         {s.available > 0 ? (
                           <label className="reserve-duration">

@@ -34,6 +34,11 @@ import {
 } from "../../shared/components/Icons.jsx";
 import { currencyLocale, formatDateTime } from "../../shared/utils/locale.js";
 
+const adminHref = (slug) =>
+  slug === "admin"
+    ? "/admin"
+    : `/admin/${slug.replace(/^admin-/, "")}`;
+
 const StationPickerMap = lazy(
   () => import("../components/StationPickerMap.jsx"),
 );
@@ -145,7 +150,7 @@ function Shell({ kind, children }) {
 
   async function handleLogout() {
     await logout();
-    navigate("/pages/admin/admin-login.html");
+    navigate("/admin/login");
   }
 
   if (!signedIn) {
@@ -165,7 +170,7 @@ function Shell({ kind, children }) {
           <p>{t("Sign in with an assigned staff account to access the PowerBank Stations operations console.")}</p>
           <Link
             className="login-required-button"
-            to={`/pages/admin/admin-login.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}
+            to={`/admin/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`}
           >{t("Sign in as staff")}</Link>
         </section>
       </main>
@@ -179,7 +184,7 @@ function Shell({ kind, children }) {
       <header className="admin-topbar">
         <Link
           className="admin-brand admin-brand-topbar"
-          to="/pages/admin/admin-dashboard.html"
+          to="/admin/dashboard"
         >
           <span className="bolt" aria-hidden="true">
             <BoltIcon size={18} />
@@ -197,7 +202,7 @@ function Shell({ kind, children }) {
               <Link
                 key={item.slug}
                 className={item.slug === kind ? "active" : ""}
-                to={`/pages/admin/${item.slug}.html`}
+                to={adminHref(item.slug)}
                 aria-current={item.slug === kind ? "page" : undefined}
               >
                 {item.label}
@@ -221,7 +226,7 @@ function Shell({ kind, children }) {
           </button>
           <Link
             className="admin-topbar-action"
-            to="/pages/admin/admin-profile.html"
+            to="/admin/profile"
           >
             {t("My profile")}
           </Link>
@@ -253,7 +258,7 @@ function Shell({ kind, children }) {
       <aside className={`admin-sidebar${mobileNavOpen ? " is-open" : ""}`}>
         <Link
           className="admin-brand"
-          to="/pages/admin/admin-dashboard.html"
+          to="/admin/dashboard"
         >
           <span className="bolt" aria-hidden="true">
             <BoltIcon size={18} />
@@ -284,7 +289,7 @@ function Shell({ kind, children }) {
                 className={
                   item.slug === kind ? "active" : ""
                 }
-                to={`/pages/admin/${item.slug}.html`}
+                to={adminHref(item.slug)}
                 aria-current={
                   item.slug === kind ? "page" : undefined
                 }
@@ -314,7 +319,7 @@ function Shell({ kind, children }) {
           </button>
           <Link
             className="admin-sidebar-action"
-            to="/pages/admin/admin-profile.html"
+            to="/admin/profile"
           >{t("My profile")}</Link>
           <button
             type="button"
@@ -488,7 +493,7 @@ function ForbiddenNotice() {
       <div className="admin-row-actions">
         <Link
           className="admin-btn"
-          to="/pages/admin/admin-login.html"
+          to="/admin/login"
         >{t("Switch to staff account")}</Link>
       </div>
     </Card>
@@ -1283,15 +1288,15 @@ function DashboardPage() {
             >
               <Link
                 className="admin-btn admin-btn--secondary"
-                to="/pages/admin/admin-returns.html"
+                to="/admin/returns"
               >{t("Pending returns")}</Link>
               <Link
                 className="admin-btn admin-btn--secondary"
-                to="/pages/admin/admin-maintenance.html"
+                to="/admin/maintenance"
               >{t("Maintenance")}</Link>
               <Link
                 className="admin-btn"
-                to="/pages/admin/admin.html"
+                to="/admin"
               >
                 {t("Manage stations")} →
               </Link>
@@ -3341,7 +3346,7 @@ function AdminMapPage() {
           actions={
             <Link
               className="admin-btn"
-              to="/pages/admin/admin.html"
+              to="/admin"
             >
               {t("Manage stations")} →
             </Link>
@@ -3669,18 +3674,18 @@ function AdminProfilePage() {
           >
             <Link
               className="admin-btn admin-btn--secondary"
-              to="/pages/admin/admin-users.html"
+              to="/admin/users"
             >{t("Users & access")}</Link>
             <Link
               className="admin-btn admin-btn--secondary"
-              to="/pages/admin/admin-settings.html"
+              to="/admin/settings"
             >{t("Settings")}</Link>
             <button
               type="button"
               className="admin-btn danger"
               onClick={async () => {
                 await logout();
-                navigate("/pages/admin/admin-login.html");
+                navigate("/admin/login");
               }}
             >{t("Sign out")}</button>
           </div>
@@ -3782,7 +3787,7 @@ function QrLabelsPage() {
                   <span className="muted"> · {t(unit.status)}</span>
                   <a
                     className="admin-inline-link"
-                    href={`/pages/customer/scan.html?u=${encodeURIComponent(unit.serialNumber)}&s=${unit.stationId}&label=1`}
+                    href={`/scan?u=${encodeURIComponent(unit.serialNumber)}&s=${unit.stationId}&label=1`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

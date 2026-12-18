@@ -75,8 +75,8 @@ export default function ReceiptPage() {
           </p>
           <Link
             className="btn-primary"
-            to={`/pages/customer/login.html?next=${encodeURIComponent(
-              `/pages/customer/receipt.html?rental=${rentalId}`,
+            to={`/login?next=${encodeURIComponent(
+              `/receipt?rental=${rentalId}`,
             )}`}
           >
             {t("Sign in")}
@@ -207,7 +207,7 @@ export default function ReceiptPage() {
           >
             {t("Save as PDF")}
           </button>
-          <Link className="btn-secondary" to="/pages/customer/rentals.html">
+          <Link className="btn-secondary" to="/rentals">
             {t("Back to rental history")}
           </Link>
         </div>

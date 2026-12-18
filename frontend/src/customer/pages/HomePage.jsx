@@ -110,7 +110,7 @@ export default function HomePage() {
             <div className="home-actions">
               <Link
                 className="home-button home-button-primary"
-                to="/pages/customer/map.html"
+                to="/map"
               >
                 <span>{t("Find a station")}</span>
                 <ArrowRightIcon size={16} />
@@ -121,8 +121,8 @@ export default function HomePage() {
                 className="home-button home-button-secondary"
                 to={
                   signedIn
-                    ? "/pages/customer/map.html"
-                    : "/pages/customer/register.html"
+                    ? "/map"
+                    : "/register"
                 }
               >
                 {signedIn
@@ -143,7 +143,7 @@ export default function HomePage() {
             {!signedIn && (
               <p className="home-signin-note">
                 {t("Already have an account?")}
-                <Link to="/pages/customer/login.html">
+                <Link to="/login">
                   {t("Log in")}
                 </Link>
               </p>
@@ -313,7 +313,7 @@ export default function HomePage() {
           </div>
           <Link
             className="home-button home-button-primary"
-            to="/pages/customer/map.html"
+            to="/map"
           >
             <span>{t("Explore the map")}</span>
             <ArrowRightIcon size={16} />
@@ -324,7 +324,7 @@ export default function HomePage() {
       <footer className="home-footer">
         <Link
           className="home-footer-brand"
-          to="/pages/customer/index.html"
+          to="/"
         >
           <span
             className="home-footer-mark"
@@ -335,10 +335,10 @@ export default function HomePage() {
           <span translate="no">PowerBank Stations</span>
         </Link>
         <div className="home-footer-links">
-          <Link to="/pages/customer/map.html">
+          <Link to="/map">
             {t("Find a station")}
           </Link>
-          <Link to="/pages/customer/rentals.html">
+          <Link to="/rentals">
             {t("Rental history")}
           </Link>
         </div>

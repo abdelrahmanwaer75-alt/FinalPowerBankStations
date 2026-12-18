@@ -490,7 +490,7 @@ export default function RoutePage() {
               {chosen ? (
                 <Link
                   className="btn-secondary"
-                  to={`/pages/customer/station-details.html?id=${chosen.id}`}
+                  to={`/station?id=${chosen.id}`}
                 >{t("Open this station")}</Link>
               ) : null}
 

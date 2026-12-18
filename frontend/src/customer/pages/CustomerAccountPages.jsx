@@ -46,7 +46,7 @@ function SignedOutCard({ title, description, nextPath }) {
           <p>{description}</p>
           <Link
             className="login-required-button"
-            to={`/pages/customer/login.html?next=${encodeURIComponent(nextPath)}`}
+            to={`/login?next=${encodeURIComponent(nextPath)}`}
           >{t("Sign in")}</Link>
         </section>
       </main>
@@ -130,7 +130,7 @@ export function DashboardPage() {
         description={t(
           "Your account summary, reservations, and recent rentals appear here after you sign in.",
         )}
-        nextPath="/pages/customer/dashboard.html"
+        nextPath="/dashboard"
       />
     );
   }
@@ -205,11 +205,11 @@ export function DashboardPage() {
           <div className="dash-hero-actions">
             <Link
               className="btn-secondary"
-              to="/pages/customer/profile.html"
+              to="/profile"
             >{t("Profile and settings")}</Link>
             <Link
               className="btn-primary"
-              to="/pages/customer/map.html"
+              to="/map"
             >{t("Find a station")}</Link>
           </div>
         </section>
@@ -302,7 +302,7 @@ export function DashboardPage() {
                 </div>
                 <Link
                   className="btn-primary"
-                  to="/pages/customer/active-rental.html"
+                  to="/active-rental"
                 >{t("Open active rental")}</Link>
               </section>
             )}
@@ -333,7 +333,7 @@ export function DashboardPage() {
                 </p>
                 <Link
                   className="btn-primary"
-                  to="/pages/customer/active-rental.html"
+                  to="/active-rental"
                 >{t("Manage reservation")}</Link>
               </section>
             )}
@@ -348,7 +348,7 @@ export function DashboardPage() {
                 <div style={{ marginTop: "14px" }}>
                   <Link
                     className="btn-primary"
-                    to="/pages/customer/map.html"
+                    to="/map"
                   >{t("Find a station")}</Link>
                 </div>
               </section>
@@ -359,7 +359,7 @@ export function DashboardPage() {
                 <h2>{t("Recent rentals")}</h2>
                 <Link
                   className="text-link"
-                  to="/pages/customer/rentals.html"
+                  to="/rentals"
                 >
                   {t("View all")} →
                 </Link>
@@ -405,7 +405,7 @@ export function DashboardPage() {
               <h2>{t("Quick actions")}</h2>
               <div className="actions-col">
                 <Link
-                  to="/pages/customer/map.html"
+                  to="/map"
                   className="action"
                 >
                   <MapPinIcon size={16} />
@@ -413,7 +413,7 @@ export function DashboardPage() {
                   <ArrowRightIcon size={15} />
                 </Link>
                 <Link
-                  to="/pages/customer/active-rental.html"
+                  to="/active-rental"
                   className="action"
                 >
                   <BatteryIcon size={16} />
@@ -421,7 +421,7 @@ export function DashboardPage() {
                   <ArrowRightIcon size={15} />
                 </Link>
                 <Link
-                  to="/pages/customer/rentals.html"
+                  to="/rentals"
                   className="action"
                 >
                   <ReceiptIcon size={16} />
@@ -429,7 +429,7 @@ export function DashboardPage() {
                   <ArrowRightIcon size={15} />
                 </Link>
                 <Link
-                  to="/pages/customer/profile.html"
+                  to="/profile"
                   className="action"
                 >
                   <UserIcon size={16} />
@@ -444,7 +444,7 @@ export function DashboardPage() {
                 <h2>{t("Your points")}</h2>
                 <Link
                   className="text-link"
-                  to="/pages/customer/profile.html"
+                  to="/profile"
                 >{t("View points")}</Link>
               </div>
               <p className="points-mini-value">
@@ -479,7 +479,7 @@ export function DashboardPage() {
 
         <p className="dash-footnote">
           {t("This page is your account at a glance. Your name, phone, photo and password are in")}{" "}
-          <Link to="/pages/customer/profile.html">
+          <Link to="/profile">
             {t("Profile and settings")}
           </Link>
           .
@@ -877,12 +877,12 @@ export function ProfilePage() {
 
   async function handleLogout() {
     await logout();
-    navigate("/pages/customer/index.html");
+    navigate("/");
   }
 
   async function signInAgain() {
     await logout();
-    navigate("/pages/customer/login.html");
+    navigate("/login");
   }
 
   if (!signedIn) {
@@ -892,7 +892,7 @@ export function ProfilePage() {
         description={t(
           "Your name, contact details, theme preference, and password are kept on your account.",
         )}
-        nextPath="/pages/customer/profile.html"
+        nextPath="/profile"
       />
     );
   }
@@ -1003,7 +1003,7 @@ export function ProfilePage() {
               <span className="profile-hero-dot" aria-hidden="true">·</span>
               <Link
                 className="text-link"
-                to="/pages/customer/dashboard.html"
+                to="/dashboard"
               >
                 {t("Go to your dashboard")}
               </Link>

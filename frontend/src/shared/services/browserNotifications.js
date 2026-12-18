@@ -99,7 +99,7 @@ export async function notifyNewItems(items) {
     await show(
       notificationTitle(item.title, lang) || "PowerBank Stations",
       notificationBody(item.message || item.body || "", lang),
-      "/pages/customer/notifications.html",
+      "/notifications",
     );
   }
   writeSeen([...seen, ...fresh.map((item) => item.id)]);

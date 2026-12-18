@@ -57,7 +57,7 @@ function LoginGate({ title, message, nextPath }) {
           <p>{message}</p>
           <Link
             className="login-required-button"
-            to={`/pages/customer/login.html?next=${encodeURIComponent(nextPath)}`}
+            to={`/login?next=${encodeURIComponent(nextPath)}`}
           >{t("Sign in")}</Link>
         </section>
       </main>
@@ -212,7 +212,7 @@ export function ReturnPage() {
       );
       setConfirmOpen(false);
       navigate(
-        `/pages/customer/return-photos.html?return=${returned.id}`,
+        `/return-photos?return=${returned.id}`,
       );
     } catch (cause) {
       setError(cause.message);
@@ -226,7 +226,7 @@ export function ReturnPage() {
       <LoginGate
         title={t("Sign in to return your PowerBank")}
         message={t("Sign in to choose a return station and complete your return.")}
-        nextPath={`/pages/customer/return.html${window.location.search}`}
+        nextPath={`/return${window.location.search}`}
       />
     );
   }
@@ -381,7 +381,7 @@ export function ReturnPage() {
               </button>
               <Link
                 className="btn-secondary"
-                to="/pages/customer/active-rental.html"
+                to="/active-rental"
               >{t("Back to active rental")}</Link>
             </aside>
           </div>
@@ -393,7 +393,7 @@ export function ReturnPage() {
             <p>{t("Open your active rental to return a PowerBank.")}</p>
             <Link
               className="btn-primary"
-              to="/pages/customer/active-rental.html"
+              to="/active-rental"
             >{t("Go to active rental")}</Link>
           </section>
         )}
@@ -518,7 +518,7 @@ export function ReturnPhotosPage() {
     try {
       await api.returns.upload(record.id, files);
       navigate(
-        `/pages/customer/return-inspection.html?return=${record.id}`,
+        `/return-inspection?return=${record.id}`,
       );
     } catch (cause) {
       setError(cause.message);
@@ -531,7 +531,7 @@ export function ReturnPhotosPage() {
       <LoginGate
         title={t("Sign in to upload return photos")}
         message={t("Sign in to add photos and follow the return review.")}
-        nextPath={`/pages/customer/return-photos.html${window.location.search}`}
+        nextPath={`/return-photos${window.location.search}`}
       />
     );
   }
@@ -659,7 +659,7 @@ export function ReturnPhotosPage() {
                 <Link
                   id="continue"
                   className="btn-secondary"
-                  to={`/pages/customer/return-inspection.html?return=${record.id}`}
+                  to={`/return-inspection?return=${record.id}`}
                 >{t("Continue to inspection status")}</Link>
               </div>
             </section>
@@ -699,7 +699,7 @@ export function ReturnPhotosPage() {
             <p className="muted">{t("Open this page from a return you own.")}</p>
             <Link
               className="btn-primary"
-              to="/pages/customer/rentals.html"
+              to="/rentals"
             >{t("View rentals")}</Link>
           </section>
         )}
