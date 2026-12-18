@@ -1125,4 +1125,6 @@ export const ar = {
   "The check marks dark pixels with a fixed threshold. Strong light or deep shadow can change the result, so it is a demonstration and a staff member reviews the photos.": "الفحص يعلّم البكسلات الداكنة بعتبة ثابتة، والإضاءة القوية أو الظل العميق قد يغيّر النتيجة، لذلك هو عرض توضيحي وفريق الصيانة هو الذي يراجع الصور.",
 
   "Available now": "المتاح الآن",
+
+  "Welcome back, {name}": "أهلاً بعودتك، {name}",
 };

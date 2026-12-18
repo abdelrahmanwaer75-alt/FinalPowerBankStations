@@ -179,7 +179,7 @@ export function DashboardPage() {
           <div>
             <h1>
               {firstName
-                ? `Welcome back, ${firstName}`
+                ? t("Welcome back, {name}", { name: firstName })
                 : t("Welcome back")}
             </h1>
             <p className="muted-lg" id="summary">
@@ -489,7 +489,8 @@ export function ProfilePage() {
         phone: phone.trim() || null,
         languagePreference:
           profile?.languagePreference || "EN",
-        themePreference: theme.toUpperCase(),
+        themePreference:
+          profile?.themePreference || "LIGHT",
       });
       setProfile(updated);
       setName(updated.fullName || "");
