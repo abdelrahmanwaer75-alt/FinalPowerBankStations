@@ -3343,6 +3343,223 @@ function AdminMapPage() {
   );
 }
 
+
+/**
+ * A staff member's own name and email.
+ *
+ * A new email is proven first: the code goes to the address they want to move to.
+ * The Super Admin's change lands immediately; anyone else's becomes a request the
+ * Super Admin accepts or rejects, so a staff identity stays the owner's to control.
+ */
+function IdentityEditor() {
+  const { t } = useI18n();
+  const { profile } = useApp();
+  const isOwner = profile?.role === "SUPER_ADMIN";
+
+  const [name, setName] = useState(profile?.fullName || "");
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [awaitingCode, setAwaitingCode] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [mine, setMine] = useState([]);
+  const [pending, setPending] = useState([]);
+
+  const load = useCallback(async () => {
+    try {
+      setMine(await api.admin.myProfileChanges());
+      if (isOwner) setPending(await api.admin.pendingProfileChanges());
+    } catch {
+      /* the page still works without the history */
+    }
+  }, [isOwner]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function saveName(event) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await api.admin.changeStaffName(name.trim());
+      setNotice({ type: "success", text: result.message });
+      await load();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendCode(event) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await api.admin.startEmailChange(email.trim());
+      setAwaitingCode(true);
+      setNotice({ type: "success", text: result.message });
+      await load();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmCode(event) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await api.admin.verifyEmailChange(code.trim());
+      setAwaitingCode(false);
+      setCode("");
+      setNotice({ type: "success", text: result.message });
+      await load();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function decide(item, approve) {
+    setBusy(true);
+    try {
+      if (approve) await api.admin.approveProfileChange(item.id, null);
+      else await api.admin.rejectProfileChange(item.id, null);
+      setNotice({
+        type: "success",
+        text: approve ? t("Change approved.") : t("Change rejected."),
+      });
+      await load();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title={t("Your name and email")}>
+      {notice && <Notice type={notice.type}>{notice.text}</Notice>}
+
+      <form className="admin-form-grid" onSubmit={saveName}>
+        <label>
+          {t("Full name")}
+          <input value={name} onChange={(event) => setName(event.target.value)} required />
+        </label>
+        <div className="admin-row-actions" style={{ alignItems: "end" }}>
+          <button type="submit" disabled={busy}>
+            {busy ? t("Saving…") : t("Save name")}
+          </button>
+        </div>
+      </form>
+      <p className="admin-muted">
+        {isOwner
+          ? t("Your name changes immediately.")
+          : t("Your name change goes to the Super Admin to approve.")}
+      </p>
+
+      <form className="admin-form-grid" onSubmit={sendCode} style={{ marginTop: "18px" }}>
+        <label>
+          {t("New email")}
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder={profile?.email || ""}
+            required
+          />
+        </label>
+        <div className="admin-row-actions" style={{ alignItems: "end" }}>
+          <button type="submit" disabled={busy || !email}>
+            {t("Send a code to the new address")}
+          </button>
+        </div>
+      </form>
+
+      {awaitingCode && (
+        <form className="admin-form-grid" onSubmit={confirmCode}>
+          <label>
+            {t("The 6-digit code we sent")}
+            <input
+              inputMode="numeric"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              required
+            />
+          </label>
+          <div className="admin-row-actions" style={{ alignItems: "end" }}>
+            <button type="submit" disabled={busy || code.length < 6}>
+              {busy ? t("Checking…") : t("Confirm the code")}
+            </button>
+          </div>
+        </form>
+      )}
+      <p className="admin-muted">
+        {isOwner
+          ? t("A new email takes effect as soon as the code from that address is confirmed.")
+          : t("A new email needs the code first, then the Super Admin's approval.")}
+      </p>
+
+      {mine.length > 0 && (
+        <div style={{ marginTop: "16px" }}>
+          <h4>{t("Your recent changes")}</h4>
+          <ul className="admin-list">
+            {mine.slice(0, 5).map((item) => (
+              <li key={item.id}>
+                <strong>{item.kind === "EMAIL" ? t("Email") : t("Name")}</strong>{" "}
+                {item.newValue} ·{" "}
+                <span className="admin-muted">
+                  {item.status === "AWAITING_CODE"
+                    ? t("waiting for the code")
+                    : item.status === "PENDING_APPROVAL"
+                      ? t("waiting for the Super Admin")
+                      : item.status === "APPROVED"
+                        ? t("approved")
+                        : t("rejected")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {isOwner && pending.length > 0 && (
+        <div style={{ marginTop: "20px" }}>
+          <h4>{t("Changes waiting for you")}</h4>
+          <Table
+            rows={pending}
+            columns={[
+              { key: "who", label: t("Staff member"), render: (item) => `${item.currentName} · ${item.currentEmail}` },
+              { key: "kind", label: t("Changing"), render: (item) => (item.kind === "EMAIL" ? t("Email") : t("Name")) },
+              { key: "value", label: t("To"), render: (item) => item.newValue },
+              {
+                key: "actions",
+                label: t("Actions"),
+                render: (item) => (
+                  <div className="admin-row-actions">
+                    <button type="button" onClick={() => decide(item, true)} disabled={busy}>
+                      {t("Approve")}
+                    </button>
+                    <button type="button" className="secondary" onClick={() => decide(item, false)} disabled={busy}>
+                      {t("Reject")}
+                    </button>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function AdminProfilePage() {
   const { t } = useI18n();
   const { profile, logout } = useApp();
@@ -3364,6 +3581,8 @@ function AdminProfilePage() {
           title={t("Admin profile")}
           description={t("Your staff account details, permissions, and console preferences.")}
         />
+        <IdentityEditor />
+
         <SecurityCard />
 
         <Card title={t("Staff identity")}>
@@ -3408,16 +3627,6 @@ function AdminProfilePage() {
             </div>
           </div>
           <div className="admin-form-grid">
-            <label>{t("Full name")}<input
-                value={profile?.fullName || "—"}
-                readOnly
-              />
-            </label>
-            <label>{t("Email")}<input
-                value={profile?.email || "—"}
-                readOnly
-              />
-            </label>
             <label>{t("Role")}<input
                 value={t(profile?.role || "STAFF")}
                 readOnly

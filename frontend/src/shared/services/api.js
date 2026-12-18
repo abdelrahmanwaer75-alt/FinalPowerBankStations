@@ -311,6 +311,16 @@ export const api = {
       post(`/admin/stations/${id}/powerbanks`, { count }),
     /** The 500-station demo network: what it would create, what exists now, and one action each way. */
     /** The wallet: the numbers in force, the switch, the requests, and putting balance on an account. */
+    /** A staff member's own name and email, and the changes waiting for the owner. */
+    myProfileChanges: () => get("/admin/profile/changes"),
+    startEmailChange: (email) => post("/admin/profile/email/start", { email }),
+    verifyEmailChange: (code) => post("/admin/profile/email/verify", { code }),
+    changeStaffName: (fullName) => post("/admin/profile/name", { fullName }),
+    pendingProfileChanges: () => get("/admin/profile/changes/pending"),
+    approveProfileChange: (id, note) =>
+      post(`/admin/profile/changes/${id}/approve`, { note }),
+    rejectProfileChange: (id, note) =>
+      post(`/admin/profile/changes/${id}/reject`, { note }),
     wallet: () => get("/admin/wallet"),
     walletEnabled: () => get("/admin/wallet/enabled"),
     setWalletEnabled: (enabled) => put("/admin/wallet/enabled", { enabled }),
