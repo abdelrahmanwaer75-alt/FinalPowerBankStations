@@ -1,3 +1,5 @@
+import { tStatic } from "../i18n/index.jsx";
+
 const base = `${(import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "")}/api`;
 
 const AUTH_EVENT = "pb:auth-change";
@@ -110,8 +112,11 @@ export async function request(
     });
   } catch (error) {
     if (signal?.aborted) throw error;
+    // Written for the customer, not for whoever runs the server.
     throw new Error(
-      "The server is not reachable. Check that the backend is running.",
+      tStatic(
+        "We can't reach the server right now. Check your connection and try again.",
+      ),
     );
   }
 
@@ -127,7 +132,7 @@ export async function request(
     if (response.status === 403 && !data && hasToken()) setToken(null);
     const error = new Error(
       data?.message ||
-        `Request failed (${response.status})`,
+        tStatic("Something went wrong. Please try again in a moment."),
     );
     error.status = response.status;
     error.code = data?.code;

@@ -29,14 +29,50 @@ function applyLanguage(lang) {
   root.dataset.lang = lang;
 }
 
+/**
+ * Arabic counts in words, not digits: none, one, two, a few (3-10) and many (11+)
+ * each need their own form. A key may carry "|zero", "|one", "|two", "|few" and
+ * "|many" variants; the right one is chosen from vars.count, and the plain key is
+ * the fallback, so a missing variant still reads as a sentence.
+ */
+function arabicPluralForm(count) {
+  const n = Math.abs(Number(count));
+  if (!Number.isFinite(n)) return null;
+  if (n === 0) return "zero";
+  if (n === 1) return "one";
+  if (n === 2) return "two";
+  const rest = n % 100;
+  return rest >= 3 && rest <= 10 ? "few" : "many";
+}
+
 function translate(lang, key, vars) {
-  const text = (lang === "ar" && ar[key]) || key;
+  let text = key;
+  if (lang === "ar") {
+    const form =
+      vars && vars.count != null ? arabicPluralForm(vars.count) : null;
+    if (form && ar[`${key}|${form}`]) text = ar[`${key}|${form}`];
+    else if (ar[key]) text = ar[key];
+  }
   if (!vars) return text;
   return Object.keys(vars).reduce(
     (acc, name) =>
       acc.split(`{${name}}`).join(String(vars[name])),
     text,
   );
+}
+
+/**
+ * The language the page is in, for text built outside a component (an API
+ * error, for example). Reads the same stored preference the provider does.
+ */
+export function tStatic(key) {
+  let lang = "en";
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === "ar") lang = "ar";
+  } catch (error) {
+    /* storage can be blocked; English is the default */
+  }
+  return translate(lang, key, null);
 }
 
 export function LanguageProvider({ children }) {

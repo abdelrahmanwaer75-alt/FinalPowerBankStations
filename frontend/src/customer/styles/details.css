@@ -545,3 +545,13 @@ body.details-page {
   flex-wrap: wrap;
   margin: 16px 0;
 }
+
+/* Inline text links ("View all", "View points") are 16px tall on a phone;
+   give them a finger-sized box without changing how they look. */
+@media (max-width: 640px) {
+  .text-link {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+  }
+}

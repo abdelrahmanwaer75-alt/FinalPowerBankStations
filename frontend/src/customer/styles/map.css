@@ -634,3 +634,35 @@
     display: none;
   }
 }
+
+/* A finger is not a mouse: the filter chips were 29px tall on a phone. */
+@media (max-width: 640px) {
+  .chip-row .chip {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Station card actions and the remaining filter chip, finger-sized. */
+  .btn {
+    min-height: 42px;
+    font-size: 13px;
+    padding: 0 14px;
+  }
+
+  .chip {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .filter-pills .pill {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+}

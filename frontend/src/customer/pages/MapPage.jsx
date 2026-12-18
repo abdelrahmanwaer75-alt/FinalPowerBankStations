@@ -37,10 +37,10 @@ const kmBetween = (a, b) => {
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 };
 
-const distanceLabel = (km) =>
+const distanceLabel = (km, t) =>
   km < 1
-    ? `${Math.round(km * 1000)} m`
-    : `${km.toFixed(1)} km`;
+    ? `${Math.round(km * 1000)} ${t("m")}`
+    : `${km.toFixed(1)} ${t("km")}`;
 
 const formatRate = (value) =>
   value == null
@@ -220,7 +220,7 @@ export default function MapPage() {
       const address = document.createElement("p");
       const details = document.createElement("a");
       title.textContent = station.name;
-      address.textContent = `${station.address} · ${distanceLabel(station.distance)}`;
+      address.textContent = `${station.address} · ${distanceLabel(station.distance, t)}`;
       address.style.margin = "4px 0 8px";
       details.href = `/pages/customer/station-details.html?id=${encodeURIComponent(station.id)}`;
       details.textContent = t("Station details");
@@ -429,9 +429,9 @@ export default function MapPage() {
               aria-label={t("Distance")}
             >
               {[
-                [1, "1 km"],
-                [3, "3 km"],
-                [5, "5 km"],
+                [1, `1 ${t("km")}`],
+                [3, `3 ${t("km")}`],
+                [5, `5 ${t("km")}`],
                 [Infinity, t("All")],
               ].map(([value, label]) => (
                 <button
@@ -515,7 +515,7 @@ export default function MapPage() {
                         </p>
                       </div>
                       <span className="card-distance">
-                        {distanceLabel(s.distance)}
+                        {distanceLabel(s.distance, t)}
                       </span>
                     </div>
 
