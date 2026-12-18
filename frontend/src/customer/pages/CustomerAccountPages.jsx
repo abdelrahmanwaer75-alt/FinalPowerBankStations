@@ -912,13 +912,13 @@ export function ProfilePage() {
           </div>
         )}
 
-        <section className="card profile-hero" id="head">
+        <section className="card profile-summary" id="head">
           <div className="profile-photo">
             <div className="profile-photo-frame" id="avatar">
               <Avatar
                 name={profile?.fullName}
                 version={profile?.avatarVersion}
-                size={96}
+                size={104}
                 label={t("Your profile photo")}
               />
               {avatarBusy && (
@@ -979,43 +979,44 @@ export function ProfilePage() {
             </p>
           </div>
 
-          <div className="profile-hero-text">
+          <div className="profile-summary-text">
+            <p className="profile-eyebrow">{t("Your account")}</p>
             <h1 id="name">
               {profile?.fullName || t("Loading profile…")}
             </h1>
-            <p className="muted-lg" id="meta">
-              {profile?.email || "—"}
-            </p>
-            {profile?.phone ? (
-              <p className="muted-lg profile-hero-phone">
-                {profile.phone}
-              </p>
-            ) : null}
-            <p className="profile-hero-meta">
-              <span>
-                {t("Member since")}{" "}
-                <strong id="since">
-                  {profile?.createdAt
-                    ? formatDate(profile.createdAt)
-                    : "—"}
+            <ul className="profile-facts">
+              <li>
+                <span className="profile-fact-label">{t("Email")}</span>
+                <strong id="meta">{profile?.email || "—"}</strong>
+              </li>
+              <li>
+                <span className="profile-fact-label">{t("Mobile number")}</span>
+                <strong>
+                  {profile?.phone || t("Not added yet")}
                 </strong>
-              </span>
-              <span className="profile-hero-dot" aria-hidden="true">·</span>
-              <Link
-                className="text-link"
-                to="/dashboard"
-              >
-                {t("Go to your dashboard")}
-              </Link>
-            </p>
+              </li>
+              {profile?.createdAt ? (
+                <li>
+                  <span className="profile-fact-label">{t("Member since")}</span>
+                  <strong id="since">
+                    {formatDate(profile.createdAt)}
+                  </strong>
+                </li>
+              ) : null}
+            </ul>
           </div>
+          <Link className="btn-secondary profile-summary-link" to="/dashboard">
+            {t("Go to your dashboard")}
+          </Link>
         </section>
 
         <div className="profile-grid" id="content">
           <div className="col-left">
-            <section className="card">
-              <h2>{t("Personal information")}</h2>
-              <p className="muted-lg">{t("Your name and phone are used for reservation and return notices.")}</p>
+            <section className="card profile-section">
+              <header className="profile-section-head">
+                <h2>{t("Personal information")}</h2>
+                <p>{t("Your name and phone are used for reservation and return notices.")}</p>
+              </header>
               <form
                 id="profile-form"
                 noValidate
@@ -1093,9 +1094,11 @@ export function ProfilePage() {
           </div>
 
           <aside className="col-right">
-            <section className="card">
-              <h2>{t("Change password")}</h2>
-              <p className="muted-lg">{t("Use at least 8 characters. Your current password is required.")}</p>
+            <section className="card profile-section">
+              <header className="profile-section-head">
+                <h2>{t("Change password")}</h2>
+                <p>{t("Use at least 8 characters. Your current password is required.")}</p>
+              </header>
               <form
                 id="password-form"
                 noValidate

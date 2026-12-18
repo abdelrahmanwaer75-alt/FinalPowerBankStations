@@ -35,9 +35,10 @@
 
 .profile-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
+  margin-top: 20px;
 }
 
 .profile-field {
@@ -391,4 +392,135 @@
 }
 .wallet-entries .is-out {
   color: #b3261e;
+}
+
+/* The account page opens with one calm summary card, then two working cards. */
+.profile-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
+  flex-wrap: wrap;
+  padding: 24px 26px;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      130% 150% at 0% 0%,
+      color-mix(in srgb, var(--color-chip-blue) 62%, var(--color-surface)) 0%,
+      var(--color-surface) 58%
+    );
+}
+
+.profile-summary-text {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.profile-eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.profile-summary-text h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 31px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.profile-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-facts li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.profile-fact-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.profile-facts strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.profile-summary-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  margin-inline-start: auto;
+}
+
+.profile-section {
+  padding: 22px 24px;
+  border-radius: 16px;
+}
+
+.profile-section-head {
+  padding-bottom: 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profile-section-head h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.profile-section-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+@media (max-width: 900px) {
+  .profile-summary {
+    padding: 20px;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-summary {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .profile-facts {
+    justify-content: center;
+  }
+
+  /* In a column the flex basis turns into a height and leaves a gap. */
+  .profile-summary-text {
+    flex: 0 0 auto;
+  }
+
+  .profile-summary-link {
+    margin-inline-start: 0;
+    margin-top: 4px;
+  }
 }
