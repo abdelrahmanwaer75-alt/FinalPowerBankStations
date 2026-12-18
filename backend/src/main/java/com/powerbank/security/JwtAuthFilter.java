@@ -55,8 +55,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 request.setAttribute("pb.user", user);
                 var auth = new UsernamePasswordAuthenticationToken(userId, null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(auth);
-            } catch (RuntimeException ignored) {
-                // Expired or invalid token: the request stays anonymous and protected routes return 401.
+            } catch (RuntimeException expiredOrInvalid) {
+                // The client sent a token that no longer works. Answer 401, not an anonymous 403:
+                // the app clears its token on 401 and shows a clean sign-in instead of an error banner.
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
             }
         }
         chain.doFilter(request, response);

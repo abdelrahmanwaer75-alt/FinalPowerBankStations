@@ -122,6 +122,9 @@ export async function request(
 
   if (!response.ok) {
     if (response.status === 401) setToken(null);
+    // A 403 with no body is the server rejecting the token itself, not a permission rule:
+    // drop the stale token so the page can show a clean signed-out state.
+    if (response.status === 403 && !data && hasToken()) setToken(null);
     const error = new Error(
       data?.message ||
         `Request failed (${response.status})`,

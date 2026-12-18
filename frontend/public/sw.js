@@ -105,8 +105,10 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         try {
           const response = await fetch(request);
-          const cache = await caches.open(SHELL_CACHE);
-          cache.put("/index.html", response.clone()).catch(() => undefined);
+          if (response && response.ok) {
+            const cache = await caches.open(SHELL_CACHE);
+            cache.put("/index.html", response.clone()).catch(() => undefined);
+          }
           return response;
         } catch {
           const cache = await caches.open(SHELL_CACHE);
