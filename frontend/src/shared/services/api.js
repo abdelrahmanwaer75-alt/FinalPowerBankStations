@@ -303,6 +303,12 @@ export const api = {
       put(`/admin/stations/${id}`, body),
     addBanks: (id, count) =>
       post(`/admin/stations/${id}/powerbanks`, { count }),
+    /** The 500-station demo network: what it would create, what exists now, and one action each way. */
+    seedPreview: () => get("/admin/stations/seed/preview"),
+    seedStatus: () => get("/admin/stations/seed"),
+    runSeed: () => post("/admin/stations/seed"),
+    removeSeed: () =>
+      request("/admin/stations/seed", { method: "DELETE" }),
     returns: (status) =>
       get(
         `/admin/returns?status=${status || "PENDING_REVIEW"}`,

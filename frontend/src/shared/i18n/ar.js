@@ -723,6 +723,20 @@ export const ar = {
   "State": "المحافظة",
   "Station health": "حالة المحطات",
   "Station inventory": "مخزون المحطات",
+  "Demo network": "الشبكة التجريبية",
+  "Five hundred stations across Egypt, sized by area: a crowded Cairo district holds 100 slots and 90 power banks, a village 30 and 25. Stations inside a city sit about two kilometres apart; a village gets one.":
+    "٥٠٠ محطة على مستوى مصر، وسعة المحطة على حسب المنطقة: منطقة زحمة في القاهرة ١٠٠ مكان و٩٠ باور بانك، والقرية ٣٠ مكان و٢٥ باور بانك. المحطات جوه المدينة بينها حوالي ٢ كم، والقرية ليها محطة واحدة.",
+  "In the database now": "الموجود في قاعدة البيانات الآن",
+  "stations": "محطة",
+  "power banks": "باور بانك",
+  "Create the demo network": "إنشاء الشبكة التجريبية",
+  "Remove it": "إزالتها",
+  "Remove the demo network": "إزالة الشبكة التجريبية",
+  "Every station and power bank the demo network created goes away. Stations you added by hand stay.":
+    "كل محطة وباور بانك اتعملوا من الشبكة التجريبية هيتمسحوا. المحطات اللي ضفتها بنفسك هتفضل زي ما هي.",
+  "Working…": "جاري التنفيذ…",
+  "Creating writes straight into the live database. Removing takes back every station and power bank this button created, and nothing else.":
+    "الإنشاء بيكتب على قاعدة البيانات الحية على طول. الإزالة بتشيل كل محطة وباور بانك اتعملوا من الزرار ده، ومش بتلمس أي حاجة تانية.",
   "Station management": "إدارة المحطات",
   "Station manager": "مدير محطة",
   "Station name": "اسم المحطة",

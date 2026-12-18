@@ -1484,6 +1484,54 @@ function InventoryPage() {
                 </article>
               ))}
             </div>
+            <Card title={t("Demo network")}>
+              <div className="admin-seed-card">
+                <p>
+                  {t(
+                    "Five hundred stations across Egypt, sized by area: a crowded Cairo district holds 100 slots and 90 power banks, a village 30 and 25. Stations inside a city sit about two kilometres apart; a village gets one.",
+                  )}
+                </p>
+                <p>
+                  {t("In the database now")}:{" "}
+                  <strong>
+                    {seedInfo
+                      ? `${seedInfo.stations} ${t("stations")} · ${seedInfo.powerBanks} ${t("power banks")}`
+                      : "…"}
+                  </strong>
+                </p>
+                {seedNotice && (
+                  <Notice type={seedNotice.type}>
+                    {seedNotice.text}
+                  </Notice>
+                )}
+                <div className="admin-row-actions">
+                  <button
+                    type="button"
+                    onClick={runSeed}
+                    disabled={seedBusy}
+                  >
+                    {seedBusy
+                      ? t("Working…")
+                      : t("Create the demo network")}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setConfirmSeedRemoval(true)}
+                    disabled={
+                      seedBusy || !(seedInfo && seedInfo.stations)
+                    }
+                  >
+                    {t("Remove it")}
+                  </button>
+                </div>
+                <small>
+                  {t(
+                    "Creating writes straight into the live database. Removing takes back every station and power bank this button created, and nothing else.",
+                  )}
+                </small>
+              </div>
+            </Card>
             <Card title={t("Station inventory")}>
               <div
                 className="admin-filter"
@@ -2690,6 +2738,61 @@ function StationManagementPage() {
   });
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [seedInfo, setSeedInfo] = useState(null);
+  const [seedBusy, setSeedBusy] = useState(false);
+  const [seedNotice, setSeedNotice] = useState(null);
+  const [confirmSeedRemoval, setConfirmSeedRemoval] =
+    useState(false);
+
+  useEffect(() => {
+    let live = true;
+    api.admin
+      .seedStatus()
+      .then((value) => live && setSeedInfo(value))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  async function runSeed() {
+    setSeedBusy(true);
+    setSeedNotice(null);
+    try {
+      const result = await api.admin.runSeed();
+      setSeedNotice({
+        type: "success",
+        text: result.created
+          ? `${result.stations} stations and ${result.powerBanks} power banks created.`
+          : "The demo network is already in place.",
+      });
+      setSeedInfo(await api.admin.seedStatus());
+      await refresh();
+    } catch (cause) {
+      setSeedNotice({ type: "error", text: cause.message });
+    } finally {
+      setSeedBusy(false);
+    }
+  }
+
+  async function removeSeed() {
+    setConfirmSeedRemoval(false);
+    setSeedBusy(true);
+    setSeedNotice(null);
+    try {
+      const result = await api.admin.removeSeed();
+      setSeedNotice({
+        type: "success",
+        text: `${result.stations} stations and ${result.powerBanks} power banks removed.`,
+      });
+      setSeedInfo(await api.admin.seedStatus());
+      await refresh();
+    } catch (cause) {
+      setSeedNotice({ type: "error", text: cause.message });
+    } finally {
+      setSeedBusy(false);
+    }
+  }
 
   const stations = data?.stations || [];
   const returns = rowsOf(data?.returns);
@@ -2846,6 +2949,54 @@ function StationManagementPage() {
                 </article>
               ))}
             </div>
+            <Card title={t("Demo network")}>
+              <div className="admin-seed-card">
+                <p>
+                  {t(
+                    "Five hundred stations across Egypt, sized by area: a crowded Cairo district holds 100 slots and 90 power banks, a village 30 and 25. Stations inside a city sit about two kilometres apart; a village gets one.",
+                  )}
+                </p>
+                <p>
+                  {t("In the database now")}:{" "}
+                  <strong>
+                    {seedInfo
+                      ? `${seedInfo.stations} ${t("stations")} · ${seedInfo.powerBanks} ${t("power banks")}`
+                      : "…"}
+                  </strong>
+                </p>
+                {seedNotice && (
+                  <Notice type={seedNotice.type}>
+                    {seedNotice.text}
+                  </Notice>
+                )}
+                <div className="admin-row-actions">
+                  <button
+                    type="button"
+                    onClick={runSeed}
+                    disabled={seedBusy}
+                  >
+                    {seedBusy
+                      ? t("Working…")
+                      : t("Create the demo network")}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setConfirmSeedRemoval(true)}
+                    disabled={
+                      seedBusy || !(seedInfo && seedInfo.stations)
+                    }
+                  >
+                    {t("Remove it")}
+                  </button>
+                </div>
+                <small>
+                  {t(
+                    "Creating writes straight into the live database. Removing takes back every station and power bank this button created, and nothing else.",
+                  )}
+                </small>
+              </div>
+            </Card>
             <Card title={t("Station inventory")}>
               <div
                 className="admin-filter"
@@ -3076,6 +3227,19 @@ function StationManagementPage() {
           onCancel={() =>
             !saving && setAddBanksStation(null)
           }
+        />
+
+        <ConfirmDialog
+          open={confirmSeedRemoval}
+          title={t("Remove the demo network")}
+          message={t(
+            "Every station and power bank the demo network created goes away. Stations you added by hand stay.",
+          )}
+          confirmLabel={t("Remove it")}
+          danger
+          busy={seedBusy}
+          onConfirm={removeSeed}
+          onCancel={() => !seedBusy && setConfirmSeedRemoval(false)}
         />
       </main>
     </Shell>

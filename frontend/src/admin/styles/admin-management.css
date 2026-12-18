@@ -752,3 +752,21 @@
   border: 1px solid var(--color-border);
   border-radius: 10px;
 }
+
+/* Demo network card: a short explanation, the live count, and one button each way. */
+.admin-seed-card p {
+  margin: 0 0 8px;
+  color: var(--muted, #5b6472);
+  line-height: 1.6;
+}
+.admin-seed-card p strong {
+  color: var(--ink, #16202c);
+}
+.admin-seed-card .admin-row-actions {
+  margin: 12px 0 8px;
+}
+.admin-seed-card small {
+  display: block;
+  color: var(--muted, #5b6472);
+  line-height: 1.6;
+}

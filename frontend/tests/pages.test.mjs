@@ -108,7 +108,8 @@ test("CustomerHeader provides accessible drawer, notifications, and auth control
   assert.match(header, /notifications\.html/);
   assert.match(header, /Sign out/);
   assert.match(header, /Sign in/);
-  assert.match(shell, /@media \(max-width: 900px\)/);
+  // The header collapses into the drawer at 1000px so the wider desktop bar never overflows.
+  assert.match(shell, /@media \(max-width: 1000px\)/);
   assert.match(shell, /@media \(max-width: 860px\)/);
   assert.match(shell, /\.customer-navigation\.is-open/);
 });
