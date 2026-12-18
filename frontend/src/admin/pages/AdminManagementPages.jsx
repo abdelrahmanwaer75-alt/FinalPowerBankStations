@@ -55,6 +55,7 @@ const navLinks = (t) => [
   { slug: "admin-pricing", label: t("Pricing") },
   { slug: "admin-users", label: t("Users & access") },
   { slug: "admin-wallet", label: t("Wallet") },
+  { slug: "admin-customers", label: t("Customers") },
   { group: t("System") },
   { slug: "admin-audit", label: t("Audit log") },
   { slug: "admin-reports", label: t("Reports") },
@@ -67,6 +68,30 @@ const money = (value) =>
     currency: "EGP",
     maximumFractionDigits: 2,
   }).format(Number(value || 0));
+
+/** The day without the clock, for columns that only need the date. */
+const dayOnly = (value) =>
+  new Intl.DateTimeFormat(currencyLocale(), {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(new Date(value));
+
+/** Account states in words rather than database values. */
+const statusLabel = (value, t) => {
+  switch (value) {
+    case "ACTIVE":
+      return t("Active");
+    case "PENDING_VERIFICATION":
+      return t("Waiting for the code");
+    case "SUSPENDED":
+      return t("Suspended");
+    case "DISABLED":
+      return t("Disabled");
+    default:
+      return value || "—";
+  }
+};
 
 const date = (value) =>
   value ? formatDateTime(value) : "—";
@@ -4051,6 +4076,171 @@ function WalletPage() {
   );
 }
 
+
+/**
+ * The customer book: everyone registered on the site, with what they spent, what they
+ * hold now and their points. The numbers come from the wallet and point rows the
+ * customer's own pages read, so the two can never disagree.
+ */
+function CustomersPage() {
+  const { t } = useI18n();
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [term, setTerm] = useState("");
+
+  const { data, loading, error, forbidden } = useAdminData(
+    async () => api.admin.customersOverview({ search: term, page, size: 25 }),
+    [term, page],
+  );
+
+  const rows = data?.page?.content || [];
+  const summary = data?.summary || {};
+  const totalPages = data?.page?.totalPages || 0;
+
+  return (
+    <Shell kind="admin-customers">
+      <main id="main-content" className="admin-content">
+        <PageTitle
+          eyebrow={t("Business")}
+          title={t("Customers")}
+          description={t("Everyone registered on the site: what they spent, what they hold, and their points.")}
+        />
+
+        {forbidden ? (
+          <ForbiddenNotice />
+        ) : (
+          <>
+            {error && <Notice error>{error}</Notice>}
+
+            <div className="report-metrics">
+              {[
+                [t("Customers"), summary.customers ?? "—"],
+                [t("Active accounts"), summary.active ?? "—"],
+                [t("Spent in total"), money(summary.spent)],
+                [t("Held in wallets"), money(summary.balance)],
+                [t("Gift balance held"), money(summary.giftBalance)],
+                [t("Points outstanding"), summary.points ?? "—"],
+              ].map(([label, value]) => (
+                <article className="admin-card report-metric" key={label}>
+                  <span>{label}</span>
+                  <strong>{loading ? "…" : value}</strong>
+                </article>
+              ))}
+            </div>
+
+            <Card title={t("Registered customers")}>
+              <form
+                className="admin-filter"
+                style={{ marginBottom: "14px" }}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setPage(0);
+                  setTerm(search.trim());
+                }}
+              >
+                <label>
+                  {t("Search customers")}
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={t("Name, email or phone")}
+                  />
+                </label>
+                <button type="submit">{t("Search")}</button>
+              </form>
+
+              {loading ? (
+                <Notice>{t("Loading customers…")}</Notice>
+              ) : (
+                <Table
+                  rows={rows}
+                  columns={[
+                    {
+                      key: "name",
+                      label: t("Customer"),
+                      render: (row) => (
+                        <>
+                          <strong>{row.fullName}</strong>
+                          <small>{row.email}</small>
+                        </>
+                      ),
+                    },
+                    { key: "phone", label: t("Phone"), render: (row) => row.phone || "—" },
+                    {
+                      key: "status",
+                      label: t("Status"),
+                      render: (row) => statusLabel(row.status, t),
+                    },
+                    {
+                      key: "spent",
+                      label: t("Spent"),
+                      render: (row) => money(row.spent),
+                    },
+                    {
+                      key: "balance",
+                      label: t("Balance"),
+                      render: (row) => (
+                        <>
+                          <strong>{money(Number(row.balance) + Number(row.giftBalance))}</strong>
+                          <small>
+                            {money(row.balance)} + {money(row.giftBalance)} {t("gift")}
+                          </small>
+                        </>
+                      ),
+                    },
+                    { key: "points", label: t("Points"), render: (row) => row.points },
+                    { key: "rentals", label: t("Rentals"), render: (row) => row.rentals },
+                    {
+                      key: "joined",
+                      label: t("Joined"),
+                      render: (row) => (row.joinedAt ? dayOnly(row.joinedAt) : "—"),
+                    },
+                    {
+                      key: "last",
+                      label: t("Last seen"),
+                      render: (row) =>
+                        row.lastLoginAt
+                          ? dayOnly(row.lastLoginAt)
+                          : row.lastRentalAt
+                            ? `${t("Last rental")} ${dayOnly(row.lastRentalAt)}`
+                            : "—",
+                    },
+                  ]}
+                />
+              )}
+
+              {totalPages > 1 && (
+                <div className="admin-row-actions" style={{ justifyContent: "flex-end", marginTop: "14px" }}>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={page === 0}
+                    onClick={() => setPage((current) => Math.max(0, current - 1))}
+                  >
+                    {t("Previous")}
+                  </button>
+                  <span className="admin-muted">
+                    {page + 1} / {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={page + 1 >= totalPages}
+                    onClick={() => setPage((current) => current + 1)}
+                  >
+                    {t("Next")}
+                  </button>
+                </div>
+              )}
+            </Card>
+          </>
+        )}
+      </main>
+    </Shell>
+  );
+}
+
 export default function AdminManagementPage({ kind }) {
   if (kind === "admin") return <StationManagementPage />;
   if (kind === "admin-map") return <AdminMapPage />;
@@ -4062,6 +4252,7 @@ export default function AdminManagementPage({ kind }) {
   if (kind === "admin-returns") return <ReturnsPage />;
   if (kind === "admin-users") return <UsersPage />;
   if (kind === "admin-wallet") return <WalletPage />;
+  if (kind === "admin-customers") return <CustomersPage />;
   if (kind === "admin-audit") return <AuditPage />;
   if (kind === "admin-maintenance")
     return <MaintenancePage />;

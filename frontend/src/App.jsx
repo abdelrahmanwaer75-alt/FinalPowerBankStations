@@ -262,6 +262,10 @@ const ADMIN_KINDS = {
     "admin-returns",
     "Returns review | PowerBank Stations",
   ],
+  "/pages/admin/admin-customers.html": [
+    "admin-customers",
+    "Customers | PowerBank Stations",
+  ],
   "/pages/admin/admin-wallet.html": [
     "admin-wallet",
     "Wallet | PowerBank Stations",

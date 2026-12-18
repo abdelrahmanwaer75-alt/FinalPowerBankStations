@@ -311,6 +311,8 @@ export const api = {
       post(`/admin/stations/${id}/powerbanks`, { count }),
     /** The 500-station demo network: what it would create, what exists now, and one action each way. */
     /** The wallet: the numbers in force, the switch, the requests, and putting balance on an account. */
+    /** The customer book: everyone registered, what they spent, what they hold, their points. */
+    customersOverview: (params) => get(`/admin/customers/overview?${query(params)}`),
     /** A staff member's own name and email, and the changes waiting for the owner. */
     myProfileChanges: () => get("/admin/profile/changes"),
     startEmailChange: (email) => post("/admin/profile/email/start", { email }),
