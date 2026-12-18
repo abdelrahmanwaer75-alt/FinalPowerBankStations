@@ -3117,6 +3117,8 @@ function AdminProfilePage() {
           title={t("Admin profile")}
           description={t("Your staff account details, permissions, and console preferences.")}
         />
+        <SecurityCard />
+
         <Card title={t("Staff identity")}>
           <div
             style={{
@@ -3339,4 +3341,212 @@ export default function AdminManagementPage({ kind }) {
     return <MaintenancePage />;
   if (kind === "admin-reports") return <ReportsPage />;
   return <SettingsPage />;
+}
+
+/**
+ * Two-factor sign-in and the devices signed in to this account.
+ * Turning it on shows the recovery codes once; turning it off or replacing the codes
+ * always needs a current code, so a borrowed session cannot change them.
+ */
+function SecurityCard() {
+  const { t } = useI18n();
+  const [state, setState] = useState({ enabled: false, left: 0, loading: true });
+  const [setup, setSetup] = useState(null);
+  const [codes, setCodes] = useState(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [sessions, setSessions] = useState([]);
+
+  const refresh = useCallback(async () => {
+    try {
+      const [status, list] = await Promise.all([
+        api.customer.twoFactor.status(),
+        api.customer.sessions.list().catch(() => []),
+      ]);
+      setState({ enabled: Boolean(status?.enabled), left: Number(status?.recoveryCodesLeft || 0), loading: false });
+      setSessions(Array.isArray(list) ? list : []);
+    } catch (cause) {
+      setError(cause.message);
+      setState((previous) => ({ ...previous, loading: false }));
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  async function run(label, action) {
+    setBusy(label);
+    setError("");
+    setNotice("");
+    try {
+      return await action();
+    } catch (cause) {
+      setError(cause.message);
+      return null;
+    } finally {
+      setBusy("");
+    }
+  }
+
+  return (
+    <>
+      <Card title={t("Two-factor sign-in")}>
+        {error ? <Notice error>{error}</Notice> : null}
+        {notice ? <Notice>{notice}</Notice> : null}
+        <p className="muted small">
+          {state.enabled
+            ? t("Two-factor is on. Signing in asks for a code from your authenticator app.")
+            : t("Two-factor is off. Turning it on asks for a code at every sign-in.")}
+          {state.enabled ? ` ${t("Recovery codes left: {n}.", { n: state.left })}` : ""}
+        </p>
+
+        {setup ? (
+          <div className="security-setup">
+            <p className="muted small">{t("Add this key to your authenticator app, then enter the code it shows.")}</p>
+            <code className="security-secret">{setup.secret}</code>
+            <p className="muted small">{t("Or open this link on the phone that has the app:")}</p>
+            <code className="security-uri">{setup.otpauthUri}</code>
+            <label className="profile-field">
+              <span>{t("Code from the app")}</span>
+              <input value={code} onChange={(event) => setCode(event.target.value)} inputMode="numeric" maxLength={8} placeholder="123456" />
+            </label>
+            <div className="security-actions">
+              <button
+                type="button"
+                className="admin-btn"
+                disabled={Boolean(busy) || code.trim().length < 6}
+                onClick={() =>
+                  run("enable", async () => {
+                    const result = await api.customer.twoFactor.enable(code.trim());
+                    setSetup(null);
+                    setCode("");
+                    setCodes(result?.recoveryCodes || []);
+                    setNotice(t("Two-factor is on. Keep the recovery codes below somewhere safe."));
+                    await refresh();
+                  })
+                }
+              >{busy === "enable" ? t("Turning on…") : t("Confirm and turn on")}</button>
+              <button type="button" className="admin-btn admin-btn--secondary" onClick={() => { setSetup(null); setCode(""); }}>
+                {t("Cancel")}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {codes && codes.length ? (
+          <div className="security-codes">
+            <p><strong>{t("Recovery codes")}</strong> {t("Each one works once. This is the only time they are shown.")}</p>
+            <ul>
+              {codes.map((value) => <li key={value}><code>{value}</code></li>)}
+            </ul>
+            <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setCodes(null)}>
+              {t("I saved them")}
+            </button>
+          </div>
+        ) : null}
+
+        {!setup && !codes ? (
+          <div className="security-actions">
+            {state.enabled ? (
+              <>
+                <label className="profile-field">
+                  <span>{t("Current code")}</span>
+                  <input value={code} onChange={(event) => setCode(event.target.value)} inputMode="numeric" maxLength={20} placeholder="123456" />
+                </label>
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--secondary"
+                  disabled={Boolean(busy) || code.trim().length < 6}
+                  onClick={() =>
+                    run("recover", async () => {
+                      const result = await api.customer.twoFactor.newRecoveryCodes(code.trim());
+                      setCode("");
+                      setCodes(result?.recoveryCodes || []);
+                      setNotice(t("New recovery codes created. The old ones no longer work."));
+                      await refresh();
+                    })
+                  }
+                >{t("New recovery codes")}</button>
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--secondary"
+                  disabled={Boolean(busy) || code.trim().length < 6}
+                  onClick={() =>
+                    run("disable", async () => {
+                      await api.customer.twoFactor.disable(code.trim());
+                      setCode("");
+                      setNotice(t("Two-factor is off for this account."));
+                      await refresh();
+                    })
+                  }
+                >{t("Turn off")}</button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="admin-btn"
+                disabled={Boolean(busy) || state.loading}
+                onClick={() =>
+                  run("setup", async () => {
+                    const result = await api.customer.twoFactor.setup();
+                    setSetup(result);
+                    setCode("");
+                  })
+                }
+              >{busy === "setup" ? t("Preparing…") : t("Turn on two-factor")}</button>
+            )}
+          </div>
+        ) : null}
+      </Card>
+
+      <Card title={t("Signed-in devices")}>
+        <p className="muted small">{t("Signing a device out ends its session straight away.")}</p>
+        <ul className="session-list">
+          {sessions.map((session) => (
+            <li key={session.id} className="session-row">
+              <div>
+                <strong>{session.device || t("Unknown device")}</strong>
+                <span className="muted small">
+                  {session.current ? ` · ${t("This device")}` : ""}
+                  {session.ip ? ` · ${session.ip}` : ""}
+                  {session.lastSeenAt ? ` · ${new Date(session.lastSeenAt).toLocaleString()}` : ""}
+                </span>
+              </div>
+              {session.current ? null : (
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--secondary"
+                  disabled={Boolean(busy)}
+                  onClick={() =>
+                    run(`revoke-${session.id}`, async () => {
+                      await api.customer.sessions.revoke(session.id);
+                      setNotice(t("That device is signed out."));
+                      await refresh();
+                    })
+                  }
+                >{t("Sign out")}</button>
+              )}
+            </li>
+          ))}
+        </ul>
+        {sessions.filter((session) => !session.current).length ? (
+          <button
+            type="button"
+            className="admin-btn admin-btn--secondary"
+            disabled={Boolean(busy)}
+            onClick={() =>
+              run("revoke-others", async () => {
+                await api.customer.sessions.revokeOthers();
+                setNotice(t("Every other device is signed out."));
+                await refresh();
+              })
+            }
+          >{t("Sign out other devices")}</button>
+        ) : null}
+      </Card>
+    </>
+  );
 }

@@ -174,6 +174,9 @@ export const api = {
   warmUp,
   auth: {
     login: (body) => post("/auth/login", body),
+    /** Second step for an account with an authenticator: the challenge from login plus the code. */
+    loginWithTwoFactor: (challengeToken, code) =>
+      post("/auth/login/2fa", { challengeToken, code }),
     register: (body) => post("/auth/register", body),
     verify: (body) => post("/auth/verify", body),
     resend: (identifier) =>
@@ -187,6 +190,18 @@ export const api = {
     me: (opts) => get("/customers/me", opts),
     /** Profile and unread badge in one request: one round trip instead of two on every page. */
     bootstrap: (opts) => get("/customers/me/bootstrap", opts),
+    twoFactor: {
+      status: (opts) => get("/customers/me/2fa", opts),
+      setup: () => post("/customers/me/2fa/setup", {}),
+      enable: (code) => post("/customers/me/2fa/enable", { code }),
+      disable: (code) => post("/customers/me/2fa/disable", { code }),
+      newRecoveryCodes: (code) => post("/customers/me/2fa/recovery-codes", { code }),
+    },
+    sessions: {
+      list: (opts) => get("/customers/me/sessions", opts),
+      revoke: (id) => request(`/customers/me/sessions/${id}`, { method: "DELETE" }),
+      revokeOthers: () => request("/customers/me/sessions", { method: "DELETE" }),
+    },
     update: (body) => put("/customers/me", body),
     changePassword: (currentPassword, newPassword) =>
       post(

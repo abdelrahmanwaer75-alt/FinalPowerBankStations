@@ -88,6 +88,8 @@ export function AuthPage({ register = false }) {
   const [terms, setTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [challengeToken, setChallengeToken] = useState(null);
+  const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState({});
   const [adminRequestMode, setAdminRequestMode] =
@@ -183,10 +185,16 @@ export function AuthPage({ register = false }) {
         return;
       }
 
-      const result = await api.auth.login({
-        email: email.trim(),
-        password,
-      });
+      const result = challengeToken
+        ? await api.auth.loginWithTwoFactor(challengeToken, code.trim())
+        : await api.auth.login({ email: email.trim(), password });
+      if (result.twoFactorRequired) {
+        // Password accepted; the account needs its authenticator or a recovery code next.
+        setChallengeToken(result.challengeToken);
+        setCode("");
+        setBusy("");
+        return;
+      }
       api.setToken(result.token, remember);
 
       if (role === "admin") {
@@ -695,6 +703,26 @@ export function AuthPage({ register = false }) {
                     >{t("Forgot password?")}</Link>
                   )}
                 </div>
+                {challengeToken ? (
+                  <label className="profile-field">
+                    <span>{t("Authenticator or recovery code")}</span>
+                    <input
+                      id="two-factor-code"
+                      name="two-factor-code"
+                      inputMode="text"
+                      autoComplete="one-time-code"
+                      autoFocus
+                      maxLength={20}
+                      value={code}
+                      onChange={(event) => setCode(event.target.value)}
+                      placeholder="123 456"
+                    />
+                    <small className="muted small">
+                      {t("Enter the six digits from your authenticator app, or one of your recovery codes.")}
+                    </small>
+                  </label>
+                ) : null}
+
                 <div className="input-wrap">
                   <input
                     id="password"
