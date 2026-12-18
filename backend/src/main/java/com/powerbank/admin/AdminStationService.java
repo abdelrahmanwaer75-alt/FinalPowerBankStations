@@ -50,7 +50,27 @@ public class AdminStationService {
                 .toList();
     }
 
+    /** The areas the site plans routes for; a station outside them cannot be served. */
+    private static final double[][] SERVED_AREAS = {
+            {29.85, 30.80, 30.25, 31.50},   // Cairo and Giza
+            {31.00, 29.75, 31.40, 30.25},   // Alexandria
+            {30.70, 28.85, 30.95, 29.10},   // Alamein
+    };
+
+    private static void requireServedArea(java.math.BigDecimal latitude, java.math.BigDecimal longitude) {
+        double lat = latitude.doubleValue();
+        double lon = longitude.doubleValue();
+        for (double[] area : SERVED_AREAS) {
+            if (lat >= area[0] && lat <= area[2] && lon >= area[1] && lon <= area[3]) {
+                return;
+            }
+        }
+        throw new ApiException(HttpStatus.BAD_REQUEST, "STATION_OUTSIDE_AREA",
+                "These coordinates are outside the areas the site serves. Check the latitude and longitude.");
+    }
+
     public StationResponse create(StationUpsertRequest req) {
+        requireServedArea(req.latitude(), req.longitude());
         Station s = new Station(req.name().trim(), req.address().trim(), req.city().trim(),
                 req.latitude(), req.longitude(), req.totalCapacity(),
                 req.openingHours(), req.contactPhone(), req.description());
@@ -60,6 +80,7 @@ public class AdminStationService {
     }
 
     public StationResponse update(long id, StationUpsertRequest req) {
+        requireServedArea(req.latitude(), req.longitude());
         Station s = stations.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "STATION_NOT_FOUND", "Station not found"));
         long docked = powerBanks.countByStationIdAndStatus(id, PowerBankStatus.AVAILABLE)
@@ -86,6 +107,14 @@ public class AdminStationService {
     public StationResponse addPowerBanks(long stationId, AddPowerBanksRequest req) {
         Station s = stations.findById(stationId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "STATION_NOT_FOUND", "Station not found"));
+        // A station cannot hold more units than the capacity it advertises, or the
+        // availability numbers on the customer pages stop meaning anything.
+        long existing = powerBanks.countByStationId(stationId);
+        if (existing + req.count() > s.getTotalCapacity()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CAPACITY_EXCEEDED",
+                    "This station holds " + existing + " of " + s.getTotalCapacity()
+                            + " units. Raise the capacity before adding more.");
+        }
         for (int i = 0; i < req.count(); i++) {
             PowerBank bank = new PowerBank(
                     "PB-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase(), "PowerBank 10000mAh");

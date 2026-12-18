@@ -12,7 +12,7 @@ import "../styles/map.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import { sampleStations } from "../../shared/data/sampleStations.js";
+
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import {
   CrosshairIcon,
@@ -102,10 +102,10 @@ export default function MapPage() {
       setUpdatedAt(new Date().toLocaleTimeString());
       setError("");
     } catch (cause) {
-      setStations(sampleStations);
-      setUpdatedAt(new Date().toLocaleTimeString());
+      // Never show invented stations: a customer could walk to one.
+      setStations([]);
       setError(
-        `Station data could not be loaded: ${cause.message} Showing sample data.`,
+        t("Live station data could not be loaded. Check your connection and try again."),
       );
     }
   }, []);

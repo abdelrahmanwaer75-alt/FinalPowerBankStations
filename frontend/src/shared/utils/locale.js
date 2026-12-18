@@ -74,3 +74,47 @@ export function formatTime(value) {
     }).format(date),
   );
 }
+
+
+/**
+ * Opening hours are typed by staff as free text, so the common shorthands are
+ * mapped to the page language and anything else is shown as written.
+ */
+export function formatOpeningHours(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return "—";
+  const around = text.replace(/\s+/g, "").toLowerCase();
+  if (["24/7", "24h", "24hours", "24hour", "24ساعة", "24ساعه", "طوالاليوم"].includes(around)) {
+    return currentLang() === "ar" ? "24 ساعة" : "24 hours";
+  }
+  return text;
+}
+
+/**
+ * Arabic counts change shape with the number: one, two, a few (3-10) and many
+ * (11+). English only needs singular and plural.
+ */
+export function countText(count, forms) {
+  const number = Number(count) || 0;
+  if (currentLang() !== "ar") {
+    return number === 1 ? forms.enOne : forms.enMany.replace("{count}", String(number));
+  }
+  if (number === 0) return forms.arZero;
+  if (number === 1) return forms.arOne;
+  if (number === 2) return forms.arTwo;
+  if (number >= 3 && number <= 10) return forms.arFew.replace("{count}", String(number));
+  return forms.arMany.replace("{count}", String(number));
+}
+
+/** "3 minutes free" in the shape the language expects. */
+export function freeMinutesText(minutes) {
+  return countText(minutes, {
+    arZero: "لا دقائق مجانية",
+    arOne: "دقيقة واحدة مجانية",
+    arTwo: "دقيقتان مجانيتان",
+    arFew: "{count} دقائق مجانية",
+    arMany: "{count} دقيقة مجانية",
+    enOne: "1 minute free",
+    enMany: "{count} minutes free",
+  });
+}

@@ -239,6 +239,25 @@ export default function StationDetailsPage() {
     Number.isFinite(Number(station.latitude)) &&
     Number.isFinite(Number(station.longitude));
 
+  if (!loading && !station) {
+    return (
+      <>
+        <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
+        <main id="main-content" className="details-main">
+          <section className="card" id="station-missing">
+            <h1>{t("Station not found")}</h1>
+            <p className="muted">
+              {t("This station is not available right now. Pick another one from the map.")}
+            </p>
+            <Link className="btn-primary" to="/pages/customer/map.html">
+              {t("Back to map")}
+            </Link>
+          </section>
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
@@ -430,22 +449,19 @@ export default function StationDetailsPage() {
           <section className="card">
             <h2>{t("Availability")}</h2>
             <p className="muted">{t("Live counts from the backend. Individual device IDs are not shown to customers.")}</p>
-            <div
-              className="bays"
-              id="bays"
-              aria-label={`${capacity} station slots`}
-            >
-              {Array.from(
-                { length: capacity },
-                (_, index) => (
-                  <div
-                    key={index}
-                    className={`bay ${index < available ? "on" : "off"}`}
-                  >
-                    {index + 1}
-                  </div>
-                ),
-              )}
+            <div className="route-summary" id="bays">
+              <div>
+                <span>{t("Available now")}</span>
+                <strong>{available}</strong>
+              </div>
+              <div>
+                <span>{t("Total capacity")}</span>
+                <strong>{capacity}</strong>
+              </div>
+              <div>
+                <span>{t("Free slots")}</span>
+                <strong>{Math.max(0, capacity - available)}</strong>
+              </div>
             </div>
             <div className="legend">
               <span>
@@ -512,11 +528,7 @@ export default function StationDetailsPage() {
                   : "—"}
               </strong>
               <small id="rate-free">
-                {pricing?.freeMinutes
-                  ? t("{count} minutes free", {
-                      count: pricing.freeMinutes,
-                    })
-                  : ""}
+                {pricing?.freeMinutes ? freeMinutesText(pricing.freeMinutes) : ""}
               </small>
             </div>
             <div className="rate">
@@ -537,7 +549,7 @@ export default function StationDetailsPage() {
         <p className="muted small">
           {t("Opening hours")}:{" "}
           <span id="hours">
-            {station?.openingHours || "—"}
+            {formatOpeningHours(station?.openingHours)}
           </span>{" "}
           · {t("Contact")}:{" "}
           <span id="contact">

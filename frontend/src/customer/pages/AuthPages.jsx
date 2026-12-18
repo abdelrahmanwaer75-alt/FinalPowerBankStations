@@ -62,7 +62,7 @@ const safeNext = (value, fallback, denyAdmin = false) => {
 };
 
 export function AuthPage({ register = false }) {
-  const { t } = useI18n();
+  const { t, lang, toggleLang } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const isAdminHost =
@@ -865,6 +865,18 @@ export function AuthPage({ register = false }) {
                   </label>
                   <small className="remember-note">{t("Leave it unchecked to sign in for this browser session only.")}</small>
                 </>
+              )}
+
+              {modeIsAdmin && (
+                <p className="muted small" style={{ textAlign: "center" }}>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={toggleLang}
+                  >
+                    {lang === "ar" ? "English" : "العربية"}
+                  </button>
+                </p>
               )}
 
               <button

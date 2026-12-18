@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { formatOpeningHours } from "../../shared/utils/locale.js";
 import { planRoute as planRouteOverStreets } from "../../shared/routing/streetGraph.js";
 
 /**
@@ -48,7 +49,7 @@ export default function AdminNetworkMap({ stations }) {
           `<b>${t("Status")}:</b> ${station.status === "ACTIVE" ? t("Open") : t("Closed")}<br/>` +
           `<b>${t("PowerBanks")}:</b> ${station.availableCount ?? 0} / ${station.totalCapacity ?? 0}<br/>` +
           `<b>${t("Free slots")}:</b> ${Math.max(0, Number(station.totalCapacity || 0) - Number(station.availableCount || 0))}<br/>` +
-          `<b>${t("Hours")}:</b> ${station.openingHours || "24/7"}<br/>` +
+          `<b>${t("Hours")}:</b> ${formatOpeningHours(station.openingHours)}<br/>` +
           (station.contactPhone ? `<b>${t("Phone")}:</b> ${station.contactPhone}<br/>` : "") +
           (station.description ? `<b>${t("Notes")}:</b> ${station.description}<br/>` : "") +
           `<small style="opacity:.7">(${Number(station.latitude).toFixed(4)}, ${Number(station.longitude).toFixed(4)})</small>` +

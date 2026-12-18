@@ -20,6 +20,9 @@ public interface PowerBankRepository extends JpaRepository<PowerBank, Long> {
 
     long countByStationIdAndStatus(Long stationId, PowerBankStatus status);
 
+    /** Every unit a station holds, whatever its state, for capacity checks. */
+    long countByStationId(Long stationId);
+
     /** Locks the row so two customers cannot reserve the same device at the same time. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<PowerBank> findFirstByStationIdAndStatusOrderBySerialNumberAsc(Long stationId, PowerBankStatus status);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -16,6 +16,20 @@
       href="https://finalpowerbankstations-production.up.railway.app"
       crossorigin
     />
+    <script>
+      // Paint in the visitor's language before the app boots, so an Arabic
+      // reader never sees a flash of English left-to-right layout.
+      (function () {
+        try {
+          var stored = localStorage.getItem("pb_lang");
+          var lang = stored === "en" || stored === "ar" ? stored : "ar";
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        } catch (error) {
+          /* storage blocked: keep the Arabic default */
+        }
+      })();
+    </script>
     <title>PowerBank Stations</title>
     <link
       rel="preconnect"

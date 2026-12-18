@@ -3,9 +3,14 @@ package com.powerbank.exception;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,8 +37,11 @@ public class GlobalExceptionHandler {
         System.err.println("[DATA INTEGRITY] " + cause);
         String detail = cause == null ? "" : cause.toLowerCase(java.util.Locale.ROOT);
         if (detail.contains("uq_rentals_active_user")) {
-            return body(HttpStatus.CONFLICT, "OLD_ACTIVE_RENTAL_LIMIT",
-                    "The database still has the old one-active-rental limit. Stop the backend and apply the latest database migration, then restart it.", null);
+            // An operational problem, not something a customer can act on: log it
+            // for the team and give the customer a plain retry message.
+            System.err.println("[SCHEMA] uq_rentals_active_user still exists; the latest migration has not been applied");
+            return body(HttpStatus.CONFLICT, "RENTAL_NOT_ALLOWED",
+                    "This rental could not be started. Please refresh and try again.", null);
         }
         if (detail.contains("uq_rentals_active_powerbank") || detail.contains("uq_reservations_open_powerbank")) {
             return body(HttpStatus.CONFLICT, "POWERBANK_JUST_TAKEN",
@@ -45,6 +53,23 @@ public class GlobalExceptionHandler {
         }
         return body(HttpStatus.CONFLICT, "DATA_CONFLICT",
                 "This change conflicts with the current reservation or PowerBank status. Refresh the page and try again.", null);
+    }
+
+    /** A malformed or missing part of the request is the caller's problem, not a server fault. */
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class})
+    ResponseEntity<Map<String, Object>> handleBadRequest(Exception ex) {
+        return body(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "The request could not be read. Check the values you sent.", null);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    ResponseEntity<Map<String, Object>> handleMethod(HttpRequestMethodNotSupportedException ex) {
+        return body(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "This action does not accept that method.", null);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<Map<String, Object>> handleMissingPath(NoResourceFoundException ex) {
+        return body(HttpStatus.NOT_FOUND, "NOT_FOUND", "There is nothing at this address.", null);
     }
 
     @ExceptionHandler(Exception.class)

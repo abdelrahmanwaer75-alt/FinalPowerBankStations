@@ -307,7 +307,6 @@ export default function ReportCrackPage() {
             <label htmlFor="crack-station">{t("Station number")}</label>
             <select
               id="crack-station"
-              required
               value={values.stationId}
               onChange={(event) =>
                 setValues((prev) => ({ ...prev, stationId: event.target.value }))

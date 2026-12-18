@@ -206,8 +206,12 @@ export default function RoutePage() {
   }, [origin, t]);
 
   async function resolveOrigin() {
-    if (origin) return origin;
-    if (!originText.trim()) {
+    // A typed address beats a point picked earlier, so the box is never ignored.
+    const typed = originText.trim();
+    const labels = [t("Point chosen on the map"), t("Current location")];
+    const useTyped = typed && !labels.includes(typed);
+    if (!useTyped && origin) return origin;
+    if (!typed) {
       throw new Error(t("Pick your starting point on the map first."));
     }
     const response = await fetch(
@@ -323,6 +327,12 @@ export default function RoutePage() {
                   onChange={(event) => {
                     setOriginText(event.target.value);
                     setOrigin(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      planRoute();
+                    }
                   }}
                 />
               </label>

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /pages/customer/
+Disallow: /pages/admin/
+Disallow: /crack/
+
+Sitemap: https://www.powerpanks.store/sitemap.xml
