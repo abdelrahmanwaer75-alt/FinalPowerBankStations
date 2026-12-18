@@ -310,7 +310,7 @@ export default function StationDetailsPage() {
           <Link to="/pages/customer/map.html">{t("Stations")}</Link>
           <span aria-hidden="true">/</span>
           <strong id="crumb-name">
-            {station?.name ||
+            {stationText(station, lang).name ||
               (loading ? t("Loading…") : t("Station"))}
           </strong>
         </p>
