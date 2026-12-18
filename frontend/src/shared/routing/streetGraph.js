@@ -436,6 +436,10 @@ export async function planRoute({ origin, stations, mode, algorithm = "A_STAR" }
       if (data.status === "NO_ROUTE") return { status: "NO_ROUTE" };
       const station =
         stations.find((row) => Number(row.id) === Number(data.best.stationId)) || null;
+      // The service returns the chosen route first, then up to two different ones.
+      const options = Array.isArray(data.routes) && data.routes.length
+        ? data.routes
+        : [{ kind: "primary", durationSeconds: data.best.durationSeconds, distanceMeters: data.best.distanceMeters, path: data.path }];
       return {
         status: "OK",
         source: "service",
@@ -448,6 +452,12 @@ export async function planRoute({ origin, stations, mode, algorithm = "A_STAR" }
         sameCost: data.comparison?.sameCost ?? null,
         candidates: data.runs.length,
         points: data.path,
+        routes: options.map((option, index) => ({
+          kind: option.kind || (index === 0 ? "primary" : "alternative"),
+          durationSeconds: option.durationSeconds,
+          distanceMeters: option.distanceMeters,
+          points: option.path,
+        })),
       };
     } catch {
       /* fall through to the browser copy */

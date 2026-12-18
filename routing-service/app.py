@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from routing.alternatives import alternatives as alternative_routes
 from routing.astar import a_star_search
 from routing.graph import Graph, load
 from routing.ucs import uniform_cost_search
@@ -111,6 +112,21 @@ def plan(payload):
     best = finished[0]
     comparison = uniform_cost_search(graph, start, best["result"]["route"][-1], mode) if algorithm == "A_STAR" else None
 
+    # The chosen route plus up to two different ones, for the map to draw as options.
+    routes = []
+    try:
+        for index, option in enumerate(
+                alternative_routes(graph, start, best["result"]["route"][-1], mode, want=2)):
+            routes.append({
+                "kind": "primary" if index == 0 else "alternative",
+                "durationSeconds": round(option["cost"], 1),
+                "distanceMeters": round(option["distanceMeters"], 1),
+                "path": [[round(graph.lat[node], 6), round(graph.lon[node], 6)] for node in option["path"]],
+            })
+    except Exception as error:  # noqa: BLE001 - a route is still useful without alternatives
+        print("alternatives failed: %r" % (error,), flush=True)
+        routes = []
+
     return {
         "status": "OK",
         "area": graph.name,
@@ -131,6 +147,7 @@ def plan(payload):
             "sameCost": bool(comparison and abs((comparison["cost"] or 0) - best["result"]["cost"]) < 0.5),
         },
         "path": [[round(graph.lat[node], 6), round(graph.lon[node], 6)] for node in best["result"]["route"]],
+        "routes": routes,
         "runs": [
             {
                 "stationId": run["station"].get("id"),

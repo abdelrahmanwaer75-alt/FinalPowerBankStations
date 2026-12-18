@@ -49,13 +49,16 @@ export default function RoutePage() {
   const [chosenId, setChosenId] = useState(initialStation);
   const [mode, setMode] = useState("WALKING");
   const [route, setRoute] = useState(null);
+  const [options, setOptions] = useState([]);
+  const [activeOption, setActiveOption] = useState(0);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
 
   const mapElRef = useRef(null);
   const mapRef = useRef(null);
-  const routeRef = useRef(null);
+  const routeLayersRef = useRef([]);
+  const optionsRef = useRef([]);
   const originMarkerRef = useRef(null);
   const stationLayerRef = useRef(null);
   const stationMarkersRef = useRef(new Map());
@@ -128,7 +131,7 @@ export default function RoutePage() {
       stopObserving();
       map.remove();
       mapRef.current = null;
-      routeRef.current = null;
+      routeLayersRef.current = [];
       originMarkerRef.current = null;
       stationLayerRef.current = null;
     };
@@ -229,6 +232,35 @@ export default function RoutePage() {
     return point;
   }
 
+  /** Promotes one option to the chosen route: solid line, numbers above the map updated. */
+  function selectOption(index) {
+    const map = mapRef.current;
+    const list = optionsRef.current;
+    const picked = list[index];
+    if (!map || !picked) return;
+    routeLayersRef.current.forEach((layer, position) => {
+      const chosenNow = position === index;
+      layer.setStyle({
+        color: chosenNow ? "#1f6feb" : "#8a94a6",
+        weight: chosenNow ? 5 : 4,
+        opacity: chosenNow ? 0.9 : 0.75,
+        dashArray: chosenNow ? null : "9 8",
+      });
+      if (chosenNow) layer.bringToFront();
+    });
+    setActiveOption(index);
+    const metres = picked.distanceMeters ?? polylineMetres(picked.points);
+    setRoute((previous) =>
+      previous
+        ? {
+            ...previous,
+            distance: `${(metres / 1000).toFixed(2)} ${t("km")}`,
+            duration: `${Math.max(1, Math.round(picked.durationSeconds / 60))} ${t("min")}`,
+          }
+        : previous,
+    );
+  }
+
   async function planRoute() {
     const map = mapRef.current;
     if (!map) return;
@@ -251,24 +283,43 @@ export default function RoutePage() {
         throw new Error(t("No street route was found from this point."));
       }
 
-      if (routeRef.current) map.removeLayer(routeRef.current);
-      routeRef.current = L.polyline(plan.points, {
-        color: "#1f6feb",
-        weight: 5,
-        opacity: 0.9,
-      }).addTo(map);
+      // One line per option: the chosen route solid, the alternatives dashed, like a maps app.
+      const list = Array.isArray(plan.routes) && plan.routes.length
+        ? plan.routes
+        : [{
+            kind: "primary",
+            points: plan.points,
+            distanceMeters: plan.distanceMeters,
+            durationSeconds: plan.durationSeconds,
+          }];
+      routeLayersRef.current.forEach((layer) => map.removeLayer(layer));
+      routeLayersRef.current = list.map((option, index) => {
+        const layer = L.polyline(option.points, {
+          color: index === 0 ? "#1f6feb" : "#8a94a6",
+          weight: index === 0 ? 5 : 4,
+          opacity: index === 0 ? 0.9 : 0.75,
+          dashArray: index === 0 ? null : "9 8",
+        }).addTo(map);
+        layer.on("click", () => selectOption(index));
+        return layer;
+      });
       map.fitBounds(L.latLngBounds(plan.points).pad(0.12));
 
-      const metres = plan.distanceMeters ?? polylineMetres(plan.points);
+      optionsRef.current = list;
+      setOptions(list);
+      setActiveOption(0);
+      const first = list[0];
+      const metres = first.distanceMeters ?? polylineMetres(first.points);
       setChosenId(Number(plan.station.id));
       setRoute({
         station: plan.station,
         distance: `${(metres / 1000).toFixed(2)} ${t("km")}`,
-        duration: `${Math.max(1, Math.round(plan.durationSeconds / 60))} ${t("min")}`,
+        duration: `${Math.max(1, Math.round(first.durationSeconds / 60))} ${t("min")}`,
         expanded: plan.expanded,
         ucsExpanded: plan.ucsExpanded,
         candidates: plan.candidates,
         source: plan.source,
+        optionCount: list.length,
       });
       setNote(
         t(
@@ -370,6 +421,37 @@ export default function RoutePage() {
                   <strong id="duration">{route?.duration || "—"}</strong>
                 </div>
               </div>
+
+              {options.length > 1 ? (
+                <div className="route-options" role="list" aria-label={t("Route options")}>
+                  {options.map((option, index) => {
+                    const metres = option.distanceMeters ?? polylineMetres(option.points);
+                    const minutes = Math.max(1, Math.round(option.durationSeconds / 60));
+                    const selected = index === activeOption;
+                    return (
+                      <button
+                        key={`${option.kind}-${index}`}
+                        type="button"
+                        role="listitem"
+                        className={`route-option${selected ? " is-selected" : ""}`}
+                        aria-pressed={selected}
+                        onClick={() => selectOption(index)}
+                      >
+                        <span className={`route-option__line${selected ? "" : " is-dashed"}`} aria-hidden="true" />
+                        <span className="route-option__text">
+                          <strong>
+                            {index === 0 ? t("Fastest route") : t("Alternative {n}", { n: index })}
+                          </strong>
+                          <span className="muted small">
+                            {(metres / 1000).toFixed(2)} {t("km")} · {minutes} {t("min")}
+                          </span>
+                        </span>
+                        {selected ? <span className="route-option__badge">{t("Selected")}</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
 
               {route ? (
                 <p className="muted small" id="search-stats">

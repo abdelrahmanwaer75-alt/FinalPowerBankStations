@@ -480,3 +480,58 @@ button.btn-danger[disabled] {
 .history-state-cell .history-row-action {
   margin-top: 0;
 }
+
+/* Route options: the chosen route solid, the alternatives dashed, same as on the map. */
+.route-options {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+
+.route-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  text-align: start;
+  cursor: pointer;
+}
+
+.route-option:hover {
+  border-color: var(--color-primary);
+}
+
+.route-option.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft, #eef4ff);
+}
+
+.route-option__line {
+  width: 34px;
+  height: 0;
+  border-top: 4px solid #1f6feb;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+.route-option__line.is-dashed {
+  border-top-style: dashed;
+  border-top-color: #8a94a6;
+}
+
+.route-option__text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+}
+
+.route-option__badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-primary);
+  white-space: nowrap;
+}

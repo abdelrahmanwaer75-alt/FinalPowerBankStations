@@ -1133,4 +1133,9 @@ export const ar = {
   "QR labels": "ملصقات QR",
 
   "Switch language": "تغيير اللغة",
+
+  "Route options": "خيارات الطريق",
+  "Fastest route": "الطريق الأسرع",
+  "Alternative {n}": "بديل {n}",
+  "Selected": "مختار",
 };
