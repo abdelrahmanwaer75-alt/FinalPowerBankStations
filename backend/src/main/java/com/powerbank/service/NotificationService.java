@@ -34,6 +34,11 @@ public class NotificationService {
     public void markAllRead(long userId) {
         notifications.markAllRead(userId);
     }
+    /** In-app only: no email. Used for the running-rental notices he asked for. */
+    public void notifyInApp(long userId, String title, String message) {
+        notifications.save(new UserNotification(userId, title, message));
+    }
+
     public void notifyUser(long userId, String title, String message) {
         UserAccount user = users.findById(userId).orElse(null);
         if (user == null) return;

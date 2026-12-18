@@ -57,6 +57,12 @@ public class RentalService {
         if (r.getStatus() != ReservationStatus.PENDING) {
             throw conflict("RESERVATION_NOT_ACTIVE", "This reservation can no longer be started");
         }
+        BigDecimal owed = wallet.outstanding(userId);
+        if (owed.signum() > 0) {
+            throw conflict("OUTSTANDING_BALANCE",
+                    "You still owe " + owed.toPlainString() + " from an earlier rental. Clear it first.");
+        }
+
         PricingPlan plan = plans.findFirstByActiveTrueOrderByIdDesc()
                 .orElseThrow(() -> new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "NO_PRICING_PLAN",
                         "No pricing plan is active. Ask an administrator."));

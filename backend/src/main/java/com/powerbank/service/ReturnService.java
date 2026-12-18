@@ -32,10 +32,12 @@ public class ReturnService {
     private final RentalReturnRepository returns;
     private final InspectionImageRepository images;
     private final LoyaltyService loyalty;
+    private final WalletService wallet;
+    private final WalletSettings walletSettings;
 
     public ReturnService(RentalRepository rentals, StationRepository stations, PowerBankRepository powerBanks,
                          RentalPricingSnapshotRepository snapshots, RentalReturnRepository returns,
-                         InspectionImageRepository images, LoyaltyService loyalty) {
+                         InspectionImageRepository images, LoyaltyService loyalty, WalletService wallet, WalletSettings walletSettings) {
         this.rentals = rentals;
         this.stations = stations;
         this.powerBanks = powerBanks;
@@ -43,6 +45,8 @@ public class ReturnService {
         this.returns = returns;
         this.images = images;
         this.loyalty = loyalty;
+        this.wallet = wallet;
+        this.walletSettings = walletSettings;
     }
 
     public ReturnResponse create(long userId, long rentalId, long returnStationId) {
@@ -67,13 +71,36 @@ public class ReturnService {
 
         Instant now = Instant.now();
         long minutes = RentalService.minutesBetween(rental.getStartTime(), now);
-        BigDecimal rentalCost = PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
-                snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
         BigDecimal reservationFee = PricingCalculator.money(rental.getReservationFee());
-        Integer bookedMinutes = rental.getReservation() == null ? null : rental.getReservation().getDurationMinutes();
-        BigDecimal lateFee = PricingCalculator.lateFee(snap.getLateFee(), bookedMinutes,
-                snap.getFreeMinutes(), minutes);
-        BigDecimal cost = rentalCost.add(reservationFee).add(lateFee);
+        BigDecimal lateFee;
+        BigDecimal cost;
+        if (rental.getPrepaidAmount() != null) {
+            // The hours were bought up front: bill the hours actually used, count the hours
+            // beyond the ones bought as late, and leave an early return at the price paid.
+            WalletSettings.Settings money = walletSettings.current();
+            int usedHours = WalletService.billableHours(minutes);
+            int plannedHours = rental.getPlannedMinutes() == null ? 0 : rental.getPlannedMinutes() / 60;
+            int lateHours = Math.max(0, usedHours - plannedHours);
+            BigDecimal due = PricingCalculator.money(
+                    money.hourlyPrice().multiply(BigDecimal.valueOf(usedHours)));
+            lateFee = PricingCalculator.money(
+                    money.lateFeePerHour().multiply(BigDecimal.valueOf(lateHours)));
+            BigDecimal owed = due.add(lateFee).subtract(rental.getPrepaidAmount());
+            if (owed.signum() < 0) owed = BigDecimal.ZERO;
+            BigDecimal charged = wallet.chargeUpTo(userId, owed, WalletService.RENTAL_SETTLEMENT, rental.getId(),
+                    lateHours > 0 ? "Late by " + lateHours + " hour(s)" : "Extra time used");
+            // Whatever the wallet could not cover stays owed, and blocks the next rental.
+            rental.setOutstandingAmount(PricingCalculator.money(owed.subtract(charged)));
+            cost = PricingCalculator.money(rental.getPrepaidAmount().add(charged));
+        } else {
+            // Rentals started before the wallet existed are still billed per minute.
+            BigDecimal rentalCost = PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
+                    snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
+            Integer bookedMinutes = rental.getReservation() == null ? null : rental.getReservation().getDurationMinutes();
+            lateFee = PricingCalculator.lateFee(snap.getLateFee(), bookedMinutes,
+                    snap.getFreeMinutes(), minutes);
+            cost = rentalCost.add(reservationFee).add(lateFee);
+        }
 
         rental.setLateFee(lateFee);
         rental.complete(now, (int) minutes, cost);

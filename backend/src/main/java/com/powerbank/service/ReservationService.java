@@ -11,6 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -29,17 +30,21 @@ public class ReservationService {
     private final UserAccountRepository users;
     private final WaitingListService waitingList;
     private final RentalRepository rentals;
+    private final WalletService wallet;
+    private final WalletSettings walletSettings;
 
     public ReservationService(ReservationRepository reservations, StationRepository stations,
                               PowerBankRepository powerBanks,
                               UserAccountRepository users, WaitingListService waitingList,
-                              RentalRepository rentals) {
+                              RentalRepository rentals, WalletService wallet, WalletSettings walletSettings) {
         this.reservations = reservations;
         this.stations = stations;
         this.powerBanks = powerBanks;
         this.users = users;
         this.waitingList = waitingList;
         this.rentals = rentals;
+        this.wallet = wallet;
+        this.walletSettings = walletSettings;
     }
 
     public ReservationResponse create(long userId, long stationId, int durationMinutes) {
@@ -55,6 +60,19 @@ public class ReservationService {
 
         UserAccount user = users.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "NOT_AUTHENTICATED", "Please sign in first"));
+
+        // Money first: a hold costs the reserve fee, and nobody reserves with an empty wallet.
+        WalletSettings.Settings money = walletSettings.current();
+        BigDecimal owed = wallet.outstanding(userId);
+        if (owed.signum() > 0) {
+            throw conflict("OUTSTANDING_BALANCE",
+                    "You still owe " + owed.toPlainString() + " from an earlier rental. Clear it first.");
+        }
+        BigDecimal needed = walletSettings.requiredToReserve();
+        if (wallet.balance(userId).compareTo(needed) < 0) {
+            throw conflict("INSUFFICIENT_BALANCE",
+                    "Top up your wallet before reserving. You need at least " + needed.toPlainString() + ".");
+        }
 
         Station station = stations.findById(stationId)
                 .filter(s -> s.getStatus() == StationStatus.ACTIVE)
@@ -96,6 +114,10 @@ public class ReservationService {
         Reservation reservation = new Reservation(
                 ref("RSV"), user, station, bank, durationMinutes, now.plus(Duration.ofMinutes(durationMinutes)));
         reservations.save(reservation);
+        if (money.reserveFee().signum() > 0) {
+            wallet.debit(userId, money.reserveFee(), WalletService.RESERVATION_FEE, null, reservation.getId(),
+                    null, "Reservation fee for " + reservation.getReference(), null);
+        }
         waitingList.fulfill(userId, stationId);
         waitingList.reconcileAvailableStock(stationId);
         return toResponse(reservation);
@@ -135,6 +157,7 @@ public class ReservationService {
         r.setStatus(ReservationStatus.CANCELLED);
         r.setCancelledAt(Instant.now());
         releaseBank(r);
+        wallet.refundReservationFee(userId, r.getId());
         return toResponse(r);
     }
 
@@ -182,6 +205,9 @@ public class ReservationService {
     private void expire(Reservation r) {
         r.setStatus(ReservationStatus.EXPIRED);
         releaseBank(r);
+        if (r.getUser() != null) {
+            wallet.refundReservationFee(r.getUser().getId(), r.getId());
+        }
     }
 
     private void releaseBank(Reservation r) {

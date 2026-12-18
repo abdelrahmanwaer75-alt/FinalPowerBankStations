@@ -35,10 +35,12 @@ public class WalletService {
 
     private final JdbcTemplate jdbc;
     private final WalletSettings settings;
+    private final NotificationService notifications;
 
-    public WalletService(JdbcTemplate jdbc, WalletSettings settings) {
+    public WalletService(JdbcTemplate jdbc, WalletSettings settings, NotificationService notifications) {
         this.jdbc = jdbc;
         this.settings = settings;
+        this.notifications = notifications;
     }
 
     /** Creates the account on first use, so a customer who never topped up still has one. */
@@ -88,7 +90,18 @@ public class WalletService {
             throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
                     "Your balance is not enough for this.");
         }
+        BigDecimal before = lockBalance(userId);
         jdbc.update("UPDATE wallet_accounts SET balance = ? WHERE user_id = ?", after, userId);
+        // One notice as the balance falls below the price of an hour, not one per deduction.
+        BigDecimal hourPrice = settings.current().hourlyPrice();
+        if (delta.signum() < 0 && before.compareTo(hourPrice) >= 0 && after.compareTo(hourPrice) < 0) {
+            try {
+                notifications.notifyInApp(userId, "Your balance is running low",
+                        "You have " + after.toPlainString() + " left, less than an hour costs. Top up before your next rental.");
+            } catch (RuntimeException ignored) {
+                // A missing notice must never fail the payment.
+            }
+        }
         jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
                         + "topup_id, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 userId, kind, money(delta), after, rentalId, reservationId, topUpId, note, createdBy);
@@ -182,6 +195,48 @@ public class WalletService {
             return credit(userId, value, ADMIN_ADJUST, null, null, null, trim(note, 200), adminId);
         }
         return debit(userId, value.negate(), ADMIN_ADJUST, null, null, null, trim(note, 200), adminId);
+    }
+
+    /** What the customer still owes from an earlier late fee, if anything. */
+    @Transactional(readOnly = true)
+    public BigDecimal outstanding(long userId) {
+        BigDecimal sum = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(outstanding_amount), 0) FROM rentals WHERE user_id = ? AND outstanding_amount > 0",
+                BigDecimal.class, userId);
+        return money(sum);
+    }
+
+    /** Takes what the balance can cover and returns it; the caller keeps the rest as owed. */
+    public BigDecimal chargeUpTo(long userId, BigDecimal amount, String kind, Long rentalId, String note) {
+        BigDecimal value = money(amount);
+        if (value.signum() <= 0) return money(BigDecimal.ZERO);
+        BigDecimal available = balance(userId);
+        BigDecimal take = value.min(available);
+        if (take.signum() > 0) {
+            debit(userId, take, kind, rentalId, null, null, note, null);
+        }
+        return take;
+    }
+
+    /**
+     * A hold that expired or was cancelled before pickup gives the reserve fee back,
+     * once: the ledger is the record of whether it was taken and whether it was returned.
+     */
+    public void refundReservationFee(long userId, long reservationId) {
+        Integer taken = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ?",
+                Integer.class, userId, RESERVATION_FEE, reservationId);
+        if (taken == null || taken == 0) return;
+        Integer returned = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ?",
+                Integer.class, userId, REFUND, reservationId);
+        if (returned != null && returned > 0) return;
+        BigDecimal amount = jdbc.queryForObject(
+                "SELECT -amount FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ? "
+                        + "ORDER BY id DESC LIMIT 1",
+                BigDecimal.class, userId, RESERVATION_FEE, reservationId);
+        if (amount == null || amount.signum() <= 0) return;
+        credit(userId, amount, REFUND, null, reservationId, null, "Reservation fee returned", null);
     }
 
     public static BigDecimal money(BigDecimal value) {
