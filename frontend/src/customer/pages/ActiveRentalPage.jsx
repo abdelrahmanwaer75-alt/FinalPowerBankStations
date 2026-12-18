@@ -115,12 +115,13 @@ export default function ActiveRentalPage() {
 
   const load = useCallback(async () => {
     try {
-      const [active, holds, stationResponse, pricing] =
+      const [active, holds, stationResponse, pricing, wallet] =
         await Promise.all([
           api.rentals.active(),
           api.reservations.active(),
           api.stations.list().catch(() => []),
           api.pricing.active().catch(() => null),
+          api.customer.wallet().catch(() => null),
         ]);
       const stationsList = Array.isArray(stationResponse)
         ? stationResponse
@@ -134,6 +135,7 @@ export default function ActiveRentalPage() {
         holds: holds || [],
         stations: stationsWithSlots,
         pricing,
+        wallet,
       });
       setHoldId((current) =>
         (holds || []).some(
@@ -172,6 +174,13 @@ export default function ActiveRentalPage() {
     };
   }, [signedIn, load]);
 
+  /** The hours a customer may buy, and what each one costs, from the owner's settings. */
+  const walletSettings = records.wallet?.settings || null;
+  const minHours = Number(walletSettings?.minHours || 1);
+  const maxHours = Number(walletSettings?.maxHours || 12);
+  const hourlyPrice = Number(walletSettings?.hourlyPrice || 0);
+  const [hours, setHours] = useState(minHours);
+
   async function holdAction(action) {
     const hold = records.holds.find(
       (item) => String(item.id) === String(holdId),
@@ -181,7 +190,7 @@ export default function ActiveRentalPage() {
     setError("");
     try {
       if (action === "start")
-        await api.rentals.start(hold.id);
+        await api.rentals.start(hold.id, hours);
       else await api.reservations.cancel(hold.id);
       setHoldId(null);
       await load();
@@ -254,6 +263,14 @@ export default function ActiveRentalPage() {
     )
     .sort((a, b) => b.returnSlots - a.returnSlots)
     .slice(0, 5);
+
+  const warnBefore = Number(records.wallet?.settings?.warnMinutesBefore || 15);
+  const minutesLeft = (() => {
+    if (!active?.endTime) return null;
+    const end = new Date(active.endTime).getTime();
+    if (Number.isNaN(end)) return null;
+    return Math.max(0, Math.ceil((end - now) / 60000));
+  })();
 
   const elapsedFormatted = `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   const countdownFormatted = currentHold
@@ -340,6 +357,28 @@ export default function ActiveRentalPage() {
                   </select>
                 </>
               )}
+              <label htmlFor="hold-hours" id="hold-hours-label">
+                {t("How many hours?")}
+              </label>
+              <select
+                id="hold-hours"
+                name="hold-hours"
+                value={hours}
+                onChange={(event) => setHours(Number(event.target.value))}
+                disabled={busy}
+              >
+                {Array.from(
+                  { length: Math.max(0, maxHours - minHours + 1) },
+                  (_, index) => minHours + index,
+                ).map((value) => (
+                  <option key={value} value={value}>
+                    {t("{n} hour(s) · {price}", {
+                      n: value,
+                      price: `${(hourlyPrice * value).toFixed(2)} ${t("EGP")}`,
+                    })}
+                  </option>
+                ))}
+              </select>
               <button
                 className="btn-primary"
                 type="button"
@@ -450,7 +489,26 @@ export default function ActiveRentalPage() {
                       {dateTime(active.startTime)}
                     </strong>
                   </div>
+                  {active.endTime && (
+                    <div>
+                      <span className="label">{t("Time left")}</span>
+                      <strong id="time-left" className={minutesLeft !== null && minutesLeft <= warnBefore ? "is-warning" : ""}>
+                        {minutesLeft === null
+                          ? "—"
+                          : minutesLeft <= 0
+                            ? t("Time is up")
+                            : `${String(Math.floor(minutesLeft / 60)).padStart(2, "0")}:${String(minutesLeft % 60).padStart(2, "0")}`}
+                      </strong>
+                    </div>
+                  )}
                 </div>
+                {minutesLeft !== null && minutesLeft <= warnBefore && (
+                  <p className="data-banner is-warning" id="time-warning">
+                    {minutesLeft <= 0
+                      ? t("Your hours are used up. Return the PowerBank now to stop the extra charge.")
+                      : t("About {n} minutes left. Return the PowerBank before the time runs out.", { n: minutesLeft })}
+                  </p>
+                )}
 
                 <button
                   className="btn-danger"

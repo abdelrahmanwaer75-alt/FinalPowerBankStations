@@ -54,6 +54,7 @@ const navLinks = (t) => [
   { group: t("Business") },
   { slug: "admin-pricing", label: t("Pricing") },
   { slug: "admin-users", label: t("Users & access") },
+  { slug: "admin-wallet", label: t("Wallet") },
   { group: t("System") },
   { slug: "admin-audit", label: t("Audit log") },
   { slug: "admin-reports", label: t("Reports") },
@@ -3572,6 +3573,266 @@ function QrLabelsPage() {
   );
 }
 
+
+/**
+ * The wallet's numbers, its switch, the top-up requests waiting for a decision,
+ * and putting balance on an account by hand. Nothing here charges anybody: the
+ * switch decides that, and it ships off.
+ */
+function WalletPage() {
+  const { t } = useI18n();
+  const { data, loading, error, forbidden, refresh } =
+    useAdminData(async () => api.admin.wallet(), []);
+
+  const [form, setForm] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [adjust, setAdjust] = useState({ userId: "", amount: "", note: "" });
+
+  useEffect(() => {
+    if (data?.settings && !form) setForm(data.settings);
+  }, [data, form]);
+
+  const settings = form || data?.settings || {};
+  const pending = data?.pending || [];
+
+  function setField(key, value) {
+    setForm((current) => ({ ...(current || data.settings), [key]: value }));
+  }
+
+  async function toggleEnabled() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const next = await api.admin.setWalletEnabled(!data?.settings?.enabled);
+      setNotice({
+        type: "success",
+        text: next.enabled
+          ? t("The wallet is on. Rentals now charge the balance.")
+          : t("The wallet is off. Nothing is charged."),
+      });
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveSettings(event) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      const saved = await api.admin.saveWalletSettings({
+        hourlyPrice: Number(settings.hourlyPrice),
+        reserveFee: Number(settings.reserveFee),
+        lateFeePerHour: Number(settings.lateFeePerHour),
+        warnMinutesBefore: Number(settings.warnMinutesBefore),
+        minHours: Number(settings.minHours),
+        maxHours: Number(settings.maxHours),
+        minTopUp: Number(settings.minTopUp),
+        maxTopUp: Number(settings.maxTopUp),
+        minBalanceToRent: Number(settings.minBalanceToRent),
+        giftPerPoint: Number(settings.giftPerPoint),
+      });
+      setForm(saved);
+      setNotice({ type: "success", text: t("The wallet numbers are saved.") });
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function decide(item, approve) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      if (approve) await api.admin.approveTopUp(item.id, null);
+      else await api.admin.rejectTopUp(item.id, null);
+      setNotice({
+        type: "success",
+        text: approve
+          ? t("Top-up approved and added to the balance.")
+          : t("Top-up request rejected."),
+      });
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitAdjust(event) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await api.admin.adjustWallet(
+        Number(adjust.userId),
+        Number(adjust.amount),
+        adjust.note.trim() || null,
+      );
+      setNotice({ type: "success", text: result?.message || t("Balance adjusted.") });
+      setAdjust({ userId: "", amount: "", note: "" });
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fields = [
+    ["hourlyPrice", t("Price per hour")],
+    ["reserveFee", t("Reservation fee")],
+    ["lateFeePerHour", t("Late fee per hour")],
+    ["warnMinutesBefore", t("Warn this many minutes before the time runs out")],
+    ["minHours", t("Fewest hours a customer can buy")],
+    ["maxHours", t("Most hours a customer can buy")],
+    ["minTopUp", t("Smallest top-up")],
+    ["maxTopUp", t("Largest top-up")],
+    ["minBalanceToRent", t("Balance needed before reserving")],
+    ["giftPerPoint", t("Gift balance for each point")],
+  ];
+
+  return (
+    <Shell kind="admin-wallet">
+      <main id="main-content" className="admin-content">
+        <PageTitle
+          eyebrow={t("Business")}
+          title={t("Wallet")}
+          description={t("The numbers customers pay, the top-ups waiting for you, and balance you add by hand.")}
+        />
+
+        {forbidden ? (
+          <ForbiddenNotice />
+        ) : loading ? (
+          <Notice>{t("Loading the wallet…")}</Notice>
+        ) : error ? (
+          <Notice error>{error}</Notice>
+        ) : (
+          <>
+            {notice && <Notice type={notice.type}>{notice.text}</Notice>}
+
+            <Card title={t("Is the wallet on?")}>
+              <p className="muted">
+                {data?.settings?.enabled
+                  ? t("On: a rental takes its money from the customer's balance.")
+                  : t("Off: nobody is charged, and reserving and renting work exactly as they always have.")}
+              </p>
+              <div className="admin-row-actions">
+                <button type="button" onClick={toggleEnabled} disabled={busy}>
+                  {data?.settings?.enabled ? t("Switch it off") : t("Switch it on")}
+                </button>
+              </div>
+            </Card>
+
+            <Card title={t("Prices and limits")}>
+              <form className="admin-form-grid" onSubmit={saveSettings}>
+                {fields.map(([key, label]) => (
+                  <label key={key}>
+                    {label}
+                    <input
+                      type="number"
+                      step={key === "giftPerPoint" ? "0.0001" : "0.01"}
+                      min="0"
+                      value={settings[key] ?? ""}
+                      onChange={(event) => setField(key, event.target.value)}
+                    />
+                  </label>
+                ))}
+                <div className="admin-row-actions wide" style={{ justifyContent: "flex-end" }}>
+                  <button type="submit" disabled={busy}>
+                    {busy ? t("Saving…") : t("Save the numbers")}
+                  </button>
+                </div>
+              </form>
+            </Card>
+
+            <Card title={t("Top-up requests waiting")}>
+              {pending.length === 0 ? (
+                <p className="muted">{t("Nothing is waiting right now.")}</p>
+              ) : (
+                <Table
+                  rows={pending}
+                  columns={[
+                    { key: "user", label: t("Customer"), render: (item) => `#${item.userId}` },
+                    { key: "amount", label: t("Amount"), render: (item) => money(item.amount) },
+                    { key: "method", label: t("How they paid") },
+                    { key: "note", label: t("Note"), render: (item) => item.note || "—" },
+                    {
+                      key: "actions",
+                      label: t("Actions"),
+                      render: (item) => (
+                        <div className="admin-row-actions">
+                          <button type="button" onClick={() => decide(item, true)} disabled={busy}>
+                            {t("Approve")}
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => decide(item, false)}
+                            disabled={busy}
+                          >
+                            {t("Reject")}
+                          </button>
+                        </div>
+                      ),
+                    },
+                  ]}
+                />
+              )}
+            </Card>
+
+            <Card title={t("Put balance on an account")}>
+              <form className="admin-form-grid" onSubmit={submitAdjust}>
+                <label>
+                  {t("Customer number")}
+                  <input
+                    type="number"
+                    min="1"
+                    value={adjust.userId}
+                    onChange={(event) => setAdjust((c) => ({ ...c, userId: event.target.value }))}
+                    required
+                  />
+                </label>
+                <label>
+                  {t("Amount (a minus takes money out)")}
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={adjust.amount}
+                    onChange={(event) => setAdjust((c) => ({ ...c, amount: event.target.value }))}
+                    required
+                  />
+                </label>
+                <label className="wide">
+                  {t("Reason")}
+                  <input
+                    type="text"
+                    value={adjust.note}
+                    onChange={(event) => setAdjust((c) => ({ ...c, note: event.target.value }))}
+                    placeholder={t("Why the balance is changing")}
+                  />
+                </label>
+                <div className="admin-row-actions wide" style={{ justifyContent: "flex-end" }}>
+                  <button type="submit" disabled={busy}>
+                    {busy ? t("Saving…") : t("Adjust the balance")}
+                  </button>
+                </div>
+              </form>
+            </Card>
+          </>
+        )}
+      </main>
+    </Shell>
+  );
+}
+
 export default function AdminManagementPage({ kind }) {
   if (kind === "admin") return <StationManagementPage />;
   if (kind === "admin-map") return <AdminMapPage />;
@@ -3582,6 +3843,7 @@ export default function AdminManagementPage({ kind }) {
   if (kind === "admin-pricing") return <PricingPage />;
   if (kind === "admin-returns") return <ReturnsPage />;
   if (kind === "admin-users") return <UsersPage />;
+  if (kind === "admin-wallet") return <WalletPage />;
   if (kind === "admin-audit") return <AuditPage />;
   if (kind === "admin-maintenance")
     return <MaintenancePage />;

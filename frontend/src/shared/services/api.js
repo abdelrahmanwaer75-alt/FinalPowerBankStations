@@ -266,8 +266,8 @@ export const api = {
     leave: (id) => del(`/waitlist/${id}`),
   },
   rentals: {
-    start: (reservationId) =>
-      post("/rentals/start", { reservationId }),
+    start: (reservationId, hours) =>
+      post("/rentals/start", { reservationId, hours }),
     active: (opts) => get("/rentals/active", opts),
     history: (opts) => get("/rentals", opts),
     get: (id, opts) => get(`/rentals/${id}`, opts),
@@ -310,6 +310,15 @@ export const api = {
     addBanks: (id, count) =>
       post(`/admin/stations/${id}/powerbanks`, { count }),
     /** The 500-station demo network: what it would create, what exists now, and one action each way. */
+    /** The wallet: the numbers in force, the switch, the requests, and putting balance on an account. */
+    wallet: () => get("/admin/wallet"),
+    walletEnabled: () => get("/admin/wallet/enabled"),
+    setWalletEnabled: (enabled) => put("/admin/wallet/enabled", { enabled }),
+    saveWalletSettings: (body) => put("/admin/wallet/settings", body),
+    approveTopUp: (id, note) => post(`/admin/wallet/topups/${id}/approve`, { note }),
+    rejectTopUp: (id, note) => post(`/admin/wallet/topups/${id}/reject`, { note }),
+    adjustWallet: (userId, amount, note) =>
+      post(`/admin/wallet/accounts/${userId}/adjust`, { amount, note }),
     seedPreview: () => get("/admin/stations/seed/preview"),
     seedStatus: () => get("/admin/stations/seed"),
     runSeed: () => post("/admin/stations/seed"),
