@@ -51,6 +51,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     return;
                 }
                 sessions.touch(sessionId);
+                // The controller can reuse the row this filter already loaded instead of reading it again.
+                request.setAttribute("pb.user", user);
                 var auth = new UsernamePasswordAuthenticationToken(userId, null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(auth);
             } catch (RuntimeException ignored) {

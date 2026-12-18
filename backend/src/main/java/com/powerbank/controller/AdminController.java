@@ -53,11 +53,13 @@ public class AdminController {
     private final AdminAccountService adminAccounts;
     private final PowerBankStatusHistoryService statusHistory;
     private final com.powerbank.service.ReturnImageService returnImages;
+    private final com.powerbank.admin.ReportsService reports;
 
     public AdminController(AdminAccess access, ReturnReviewService reviews, AdminStationService stations,
                            PricingAdminService pricing, AuditService audit, AdminAccountService adminAccounts,
                            PowerBankStatusHistoryService statusHistory,
-                           com.powerbank.service.ReturnImageService returnImages) {
+                           com.powerbank.service.ReturnImageService returnImages,
+                           com.powerbank.admin.ReportsService reports) {
         this.access = access;
         this.reviews = reviews;
         this.stations = stations;
@@ -66,6 +68,7 @@ public class AdminController {
         this.adminAccounts = adminAccounts;
         this.statusHistory = statusHistory;
         this.returnImages = returnImages;
+        this.reports = reports;
     }
 
     private long staff(Authentication auth) {
@@ -165,6 +168,18 @@ public class AdminController {
     List<StationResponse> allStations(Authentication auth) {
         staff(auth);
         return stations.all();
+    }
+
+    /**
+     * The admin dashboard used to fetch the station list and two return queues separately.
+     * One call returns both, so the page waits on one round trip instead of three.
+     */
+    @GetMapping("/overview")
+    java.util.Map<String, Object> overview(Authentication auth) {
+        staff(auth);
+        return java.util.Map.of(
+                "stations", stations.all(),
+                "summary", reports.summary());
     }
 
     @PostMapping("/stations")

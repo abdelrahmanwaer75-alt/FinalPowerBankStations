@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.powerbank.dto.ActionResponse;
+import com.powerbank.dto.BootstrapResponse;
 import com.powerbank.dto.ChangePasswordRequest;
 import com.powerbank.dto.CustomerProfileResponse;
 import com.powerbank.dto.SessionResponse;
@@ -23,6 +24,7 @@ import com.powerbank.dto.UpdateProfileRequest;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.security.JwtService;
 import com.powerbank.service.CustomerService;
+import com.powerbank.service.NotificationService;
 import com.powerbank.service.SessionService;
 import com.powerbank.service.TwoFactorService;
 
@@ -37,18 +39,31 @@ public class CustomerController {
     private final SessionService sessions;
     private final TwoFactorService twoFactor;
     private final JwtService jwt;
+    private final NotificationService notifications;
 
     public CustomerController(CustomerService customers, SessionService sessions,
-                              TwoFactorService twoFactor, JwtService jwt) {
+                              TwoFactorService twoFactor, JwtService jwt,
+                              NotificationService notifications) {
         this.customers = customers;
         this.sessions = sessions;
         this.twoFactor = twoFactor;
         this.jwt = jwt;
+        this.notifications = notifications;
     }
 
     @GetMapping
-    CustomerProfileResponse me(Authentication auth) {
-        return customers.me(CurrentUser.id(auth));
+    CustomerProfileResponse me(Authentication auth, HttpServletRequest http) {
+        var loaded = (com.powerbank.entity.UserAccount) http.getAttribute("pb.user");
+        return loaded != null ? customers.me(loaded) : customers.me(CurrentUser.id(auth));
+    }
+
+    /** One call for the header: the profile and the unread badge together. */
+    @GetMapping("/bootstrap")
+    BootstrapResponse bootstrap(Authentication auth, HttpServletRequest http) {
+        long userId = CurrentUser.id(auth);
+        var loaded = (com.powerbank.entity.UserAccount) http.getAttribute("pb.user");
+        CustomerProfileResponse profile = loaded != null ? customers.me(loaded) : customers.me(userId);
+        return new BootstrapResponse(profile, notifications.unreadCount(userId));
     }
 
     @PutMapping

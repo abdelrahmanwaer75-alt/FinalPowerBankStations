@@ -28,6 +28,12 @@ public class CustomerService {
         return toResponse(load(userId));
     }
 
+    /** Same answer, without reading the row a second time: the auth filter already loaded it. */
+    @Transactional(readOnly = true)
+    public CustomerProfileResponse me(UserAccount loaded) {
+        return toResponse(loaded);
+    }
+
     public CustomerProfileResponse update(long userId, UpdateProfileRequest req) {
         UserAccount u = load(userId);
         String phone = req.phone() == null || req.phone().isBlank() ? null : req.phone().trim();

@@ -56,12 +56,15 @@ export function AppProvider({ children }) {
       return;
     }
     try {
-      const [me, unread] = await Promise.all([
-        api.customer.me().catch(() => null),
-        api.notifications
-          .count()
-          .catch(() => ({ count: 0 })),
-      ]);
+      // One request for the profile and the badge: the old pair cost two round trips per page.
+      const boot = await api.customer
+        .bootstrap()
+        .catch(async () => {
+          const me = await api.customer.me().catch(() => null);
+          return me ? { profile: me, unreadCount: 0 } : null;
+        });
+      const me = boot?.profile || null;
+      const unread = { count: boot?.unreadCount || 0 };
       if (me) {
         setProfile(me);
         if (me.themePreference) {

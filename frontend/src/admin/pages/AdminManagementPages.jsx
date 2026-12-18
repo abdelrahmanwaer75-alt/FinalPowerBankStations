@@ -1199,13 +1199,12 @@ function DashboardPage() {
   const { t } = useI18n();
   const { data, loading, error, forbidden } =
     useAdminData(async () => {
-      const [stations, pending, manual] = await Promise.all([
-        api.admin.stations(),
-        api.admin.returns("PENDING_REVIEW"),
-        api.admin.returns("REQUIRES_MANUAL_REVIEW"),
-      ]);
-      // Reports counts both queues, so the dashboard must too.
-      return { stations, returns: [...pending, ...manual] };
+      // One call: the station list and the queue counts arrive together.
+      const overview = await api.admin.overview();
+      return {
+        stations: overview?.stations || [],
+        returns: new Array(Number(overview?.summary?.pending_returns || 0)),
+      };
     }, []);
 
   const stations = data?.stations || [];

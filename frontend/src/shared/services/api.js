@@ -185,6 +185,8 @@ export const api = {
   },
   customer: {
     me: (opts) => get("/customers/me", opts),
+    /** Profile and unread badge in one request: one round trip instead of two on every page. */
+    bootstrap: (opts) => get("/customers/me/bootstrap", opts),
     update: (body) => put("/customers/me", body),
     changePassword: (currentPassword, newPassword) =>
       post(
@@ -256,6 +258,8 @@ export const api = {
   },
   admin: {
     dashboard: () => get("/admin/reports/summary"),
+    /** Station list plus the return/maintenance counts in one round trip. */
+    overview: (opts) => get("/admin/overview", opts),
     stations: (opts) => get("/admin/stations", opts),
     powerBanks: (opts) => get("/admin/powerbanks", opts),
     staff: (opts) => get("/admin/staff", opts),
