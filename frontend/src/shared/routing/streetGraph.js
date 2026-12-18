@@ -14,8 +14,20 @@ const STEP_CLASS = 1;
 
 /** The areas the site ships a street graph for. */
 export const AREAS = [
-  { key: "alexandria", label: "Alexandria", file: "/graphs/alexandria.json" },
-  { key: "alamein", label: "Alamein", file: "/graphs/alamein.json" },
+  {
+    key: "alexandria",
+    label: "Alexandria",
+    file: "/graphs/alexandria.json",
+    centre: [31.19, 29.98],
+    radiusKm: 30,
+  },
+  {
+    key: "alamein",
+    label: "Alamein",
+    file: "/graphs/alamein.json",
+    centre: [30.835, 28.945],
+    radiusKm: 15,
+  },
 ];
 
 const areaCache = new Map();
@@ -306,22 +318,28 @@ function rebuild(graph, parent, start, goal) {
   return path.reverse();
 }
 
-/** The area whose graph is closest to this point, or null when it is too far. */
-export async function areaFor(latitude, longitude, maxKm = 40) {
-  const candidates = await Promise.all(
-    AREAS.map(async (area) => {
-      try {
-        const graph = await loadArea(area);
-        const snapped = nearestNode(graph, latitude, longitude);
-        return snapped ? { graph, snapped } : null;
-      } catch {
-        return null;
+/**
+ * The area to search for this point. The area is chosen from the small
+ * centre/radius table first, so a visit downloads one graph, never both.
+ */
+export async function areaFor(latitude, longitude, maxKm = 5) {
+  const ranked = AREAS.map((area) => ({
+    area,
+    distance:
+      haversine(latitude, longitude, area.centre[0], area.centre[1]) - area.radiusKm * 1000,
+  })).sort((a, b) => a.distance - b.distance);
+  for (const entry of ranked) {
+    try {
+      const graph = await loadArea(entry.area);
+      const snapped = nearestNode(graph, latitude, longitude);
+      if (snapped && snapped.distance <= maxKm * 1000) {
+        return { graph, snapped };
       }
-    }),
-  );
-  const usable = candidates.filter(Boolean).sort((a, b) => a.snapped.distance - b.snapped.distance);
-  if (!usable.length || usable[0].snapped.distance > maxKm * 1000) return null;
-  return usable[0];
+    } catch {
+      /* try the next area */
+    }
+  }
+  return null;
 }
 
 /**
