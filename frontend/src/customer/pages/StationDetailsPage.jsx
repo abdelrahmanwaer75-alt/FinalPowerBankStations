@@ -42,6 +42,7 @@ export default function StationDetailsPage() {
   const [pricing, setPricing] = useState(null);
   const [entry, setEntry] = useState(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [duration, setDuration] = useState("15");
@@ -178,6 +179,7 @@ export default function StationDetailsPage() {
     }
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       await api.reservations.create(
         station.id,
@@ -195,7 +197,16 @@ export default function StationDetailsPage() {
             t("No PowerBanks are available now. You joined this station’s waiting list."),
           );
         } catch (waitError) {
-          setError(waitError.message);
+          // The waitlist refuses while stock exists, which means this was a race for one unit,
+          // not an empty station: say so as information and let the customer retry.
+          if (waitError.code === "POWERBANKS_AVAILABLE_NOW") {
+            setNotice(
+              t("Another customer took that unit a moment ago. Units are still available here, so try reserving again."),
+            );
+            await load();
+          } else {
+            setError(waitError.message);
+          }
         }
       } else {
         setError(cause.message);
@@ -297,6 +308,16 @@ export default function StationDetailsPage() {
               (loading ? t("Loading…") : t("Station"))}
           </strong>
         </p>
+
+        {notice && (
+          <div
+            id="notice"
+            className="data-banner is-info"
+            role="status"
+          >
+            {notice}
+          </div>
+        )}
 
         {error && (
           <div

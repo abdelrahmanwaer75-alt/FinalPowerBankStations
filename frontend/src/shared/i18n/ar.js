@@ -1127,4 +1127,6 @@ export const ar = {
   "Available now": "المتاح الآن",
 
   "Welcome back, {name}": "أهلاً بعودتك، {name}",
+
+  "Another customer took that unit a moment ago. Units are still available here, so try reserving again.": "عميل تاني حجز الوحدة دي قبل لحظات. لسه فيه وحدات متاحة هنا، جرّب تحجز تاني.",
 };

@@ -44,6 +44,9 @@ public class ReservationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_DURATION",
                     "Choose between " + MIN_MINUTES + " and " + MAX_MINUTES + " minutes");
         }
+        // Every customer's due hold is released first: a hold left behind by someone else still
+        // occupies the unique open-reservation slot on that device and would fail the insert below.
+        expireAllDue();
         expireDueFor(userId);
 
         UserAccount user = users.findById(userId)
@@ -56,6 +59,20 @@ public class ReservationService {
         // The row is locked here, so two customers cannot take the same device.
         List<PowerBank> availableBanks = powerBanks
                 .findByStationIdAndStatusOrderByIdAsc(stationId, PowerBankStatus.AVAILABLE);
+        // A device can show AVAILABLE while an open reservation still points at it; skip those.
+        if (!availableBanks.isEmpty()) {
+            java.util.Set<Long> heldBankIds = new java.util.HashSet<>();
+            reservations.findByStatusAndPowerBankIdIn(ReservationStatus.PENDING,
+                            availableBanks.stream().map(PowerBank::getId).toList())
+                    .forEach(r -> {
+                        if (r.getPowerBank() != null) heldBankIds.add(r.getPowerBank().getId());
+                    });
+            if (!heldBankIds.isEmpty()) {
+                availableBanks = availableBanks.stream()
+                        .filter(b -> !heldBankIds.contains(b.getId()))
+                        .toList();
+            }
+        }
         PowerBankBST inventory = new PowerBankBST();
         for (PowerBank candidate : availableBanks) {
             inventory.insert(new datastructure.models.PowerBank(candidate.getId(),

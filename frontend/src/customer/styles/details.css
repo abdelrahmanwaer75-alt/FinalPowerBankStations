@@ -56,6 +56,13 @@ body.details-page {
   color: var(--color-danger);
 }
 
+/* Informational: "a unit is available" is not a failure and must not read like one. */
+.data-banner.is-info {
+  background: var(--color-surface-low);
+  color: var(--color-ink);
+  border-color: var(--color-border);
+}
+
 .card {
   background: var(--color-surface);
   color: var(--color-ink);

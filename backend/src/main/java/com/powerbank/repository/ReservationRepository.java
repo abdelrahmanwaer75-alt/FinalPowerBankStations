@@ -14,5 +14,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     boolean existsByUserIdAndStatusIn(Long userId, Collection<ReservationStatus> statuses);
     List<Reservation> findByUserIdAndStatusIn(Long userId, Collection<ReservationStatus> statuses);
         List<Reservation> findByStatusAndExpiresAtBefore(ReservationStatus status, Instant before);
+    List<Reservation> findByStatusAndPowerBankIdIn(ReservationStatus status, Collection<Long> powerBankIds);
     List<Reservation> findByUserIdAndStatusAndExpiresAtBefore(Long userId, ReservationStatus status, Instant before);
 }
