@@ -1323,4 +1323,7 @@ export const ar = {
   "Compared {count} stations.|two": "تمت المقارنة بين محطتين.",
   "Compared {count} stations.|few": "تمت المقارنة بين {count} محطات.",
   "Compared {count} stations.|many": "تمت المقارنة بين {count} محطة.",
+
+  /* Station page: the line under the station name. */
+  "Open {hours}": "يعمل {hours}",
 };

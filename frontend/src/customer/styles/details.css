@@ -361,6 +361,33 @@ body.details-page {
   background: var(--color-surface-high);
 }
 
+.map-box-wide {
+  height: 340px;
+}
+
+@media (max-width: 640px) {
+  .map-box-wide {
+    height: 240px;
+  }
+}
+
+/* Opening hours and a phone number, right under the station name. */
+.station-facts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.station-facts a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .map-box {
   height: 300px;
   border-radius: 12px;
@@ -379,9 +406,10 @@ body.details-page {
 
 .rates {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* One, two or three cards, always filling the row. */
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 .rate {

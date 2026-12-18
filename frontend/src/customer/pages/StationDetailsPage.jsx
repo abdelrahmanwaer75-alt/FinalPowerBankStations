@@ -128,10 +128,15 @@ export default function StationDetailsPage() {
         attribution: `&copy; <a href="https://www.openstreetmap.org/copyright">${t("OpenStreetMap")}</a> contributors`,
       },
     ).addTo(map);
-    L.marker([lat, lng])
-      .addTo(map)
-      .bindPopup(station.name)
-      .openPopup();
+    // A plain dot: Leaflet's default marker image is not part of the bundle, so it
+    // rendered as a broken picture. A circle needs no image at all.
+    L.circleMarker([lat, lng], {
+      radius: 9,
+      weight: 3,
+      color: "#ffffff",
+      fillColor: "#1f6feb",
+      fillOpacity: 1,
+    }).addTo(map);
     const stopObserving = observeLeafletSize(map, mapEl);
     return () => {
       stopObserving();
@@ -364,6 +369,21 @@ export default function StationDetailsPage() {
               </p>
             )}
 
+            {station && (
+              <p className="station-facts">
+                <span>
+                  {t("Open {hours}", {
+                    hours: formatOpeningHours(station.openingHours),
+                  })}
+                </span>
+                {station.contactPhone && (
+                  <a href={`tel:${station.contactPhone}`}>
+                    {station.contactPhone}
+                  </a>
+                )}
+              </p>
+            )}
+
             <div className="stats">
               <div className="stat">
                 <span>{t("Available units")}</span>
@@ -443,16 +463,6 @@ export default function StationDetailsPage() {
                 >{t("Join waiting list")}</button>
               )}
 
-              {hasCoords && (
-                <a
-                  className="btn-secondary"
-                  id="directions"
-                  href={`https://www.openstreetmap.org/?mlat=${station.latitude}&mlon=${station.longitude}#map=17/${station.latitude}/${station.longitude}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >{t("Open in OpenStreetMap")}</a>
-              )}
-
               {station && (
                 <Link
                   className="btn-secondary"
@@ -488,62 +498,21 @@ export default function StationDetailsPage() {
           </section>
         )}
 
-        <div className="grid-two">
-          <section className="card">
-            <h2>{t("Availability")}</h2>
-            <p className="muted">{t("Live counts from the backend. Individual device IDs are not shown to customers.")}</p>
-            <div className="route-summary" id="bays">
-              <div>
-                <span>{t("Available now")}</span>
-                <strong>{available}</strong>
-              </div>
-              <div>
-                <span>{t("Total capacity")}</span>
-                <strong>{capacity}</strong>
-              </div>
-              <div>
-                <span>{t("Free slots")}</span>
-                <strong>
-                  {availability?.returnSlotsLeft ??
-                    Math.max(0, capacity - available)}
-                </strong>
-              </div>
-            </div>
-            <div className="legend">
-              <span>
-                <i
-                  className="sw sw-green"
-                  aria-hidden="true"
-                />{" "}
-                {t("Available PowerBank")}
-              </span>
-              <span>
-                <i
-                  className="sw sw-grey"
-                  aria-hidden="true"
-                />{" "}
-                {t("Empty slot")}
-              </span>
-            </div>
-          </section>
-
-          <section className="card">
-            <h2>{t("Location")}</h2>
-            <div
-              className="map-box"
-              id="map"
-              ref={mapElRef}
-            >
-              {!hasCoords && (
-                <p className="map-note" id="map-note">
-                  {station
-                    ? t("Station coordinates are not available.")
-                    : t("Loading map…")}
-                </p>
-              )}
-            </div>
-          </section>
-        </div>
+        <section className="card">
+          <div
+            className="map-box map-box-wide"
+            id="map"
+            ref={mapElRef}
+          >
+            {!hasCoords && (
+              <p className="map-note" id="map-note">
+                {station
+                  ? t("Station coordinates are not available.")
+                  : t("Loading map…")}
+              </p>
+            )}
+          </div>
+        </section>
 
         <section className="card">
           <h2>{t("Rental rates and terms")}</h2>
@@ -558,7 +527,7 @@ export default function StationDetailsPage() {
               <small id="rate-unit">
                 {pricing
                   ? t("per minute") +
-                    (pricing.freeMinutes
+                    (pricing.freeMinutes > 1
                       ? t(", after {count} free minutes", {
                           count: pricing.freeMinutes,
                         })
@@ -566,17 +535,19 @@ export default function StationDetailsPage() {
                   : ""}
               </small>
             </div>
-            <div className="rate">
-              <span>{t("Daily maximum")}</span>
-              <strong id="rate-daily">
-                {pricing?.dailyMaxFee != null
-                  ? cash(pricing.dailyMaxFee)
-                  : "—"}
-              </strong>
-              <small id="rate-free">
-                {pricing?.freeMinutes ? freeMinutesText(pricing.freeMinutes) : ""}
-              </small>
-            </div>
+            {pricing?.dailyMaxFee != null && (
+              <div className="rate">
+                <span>{t("Daily maximum")}</span>
+                <strong id="rate-daily">
+                  {cash(pricing.dailyMaxFee)}
+                </strong>
+                <small id="rate-free">
+                  {pricing?.freeMinutes
+                    ? freeMinutesText(pricing.freeMinutes)
+                    : ""}
+                </small>
+              </div>
+            )}
             <div className="rate">
               <span>{t("Reservation fee")}</span>
               <strong id="rate-reserve">
@@ -589,19 +560,8 @@ export default function StationDetailsPage() {
               </small>
             </div>
           </div>
-          <p className="muted">{t("Return the PowerBank to any active station with a free slot. Rates come from the active pricing plan.")}</p>
         </section>
 
-        <p className="muted small">
-          {t("Opening hours")}:{" "}
-          <span id="hours">
-            {formatOpeningHours(station?.openingHours)}
-          </span>{" "}
-          · {t("Contact")}:{" "}
-          <span id="contact">
-            {station?.contactPhone || "—"}
-          </span>
-        </p>
       </main>
     </>
   );
