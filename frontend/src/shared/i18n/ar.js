@@ -832,6 +832,8 @@ export const ar = {
   "Loading the wallet…": "جاري تحميل المحفظة…",
   "How many hours?": "كام ساعة؟",
   "{n} hour(s) · {price}": "{n} ساعة · {price}",
+  "Ends at {time}": "بينتهي {time}",
+  "How payment works (demo page)": "طريقة الدفع (صفحة تجريبية)",
   "Time left": "الوقت الباقي",
   "Time is up": "الوقت خلص",
   "Your hours are used up. Return the PowerBank now to stop the extra charge.":

@@ -1201,20 +1201,6 @@ export function ProfilePage() {
               </form>
             </section>
 
-            <section className="card">
-              <h2>{t("Account")}</h2>
-              <p className="muted-lg">
-                {t("Signing out ends this session on this device. Your rentals, points and photo stay on your account.")}
-              </p>
-              <div style={{ marginTop: "14px" }}>
-                <button
-                  className="btn-secondary"
-                  type="button"
-                  id="logout"
-                  onClick={handleLogout}
-                >{t("Sign out")}</button>
-              </div>
-            </section>
           </aside>
         </div>
 

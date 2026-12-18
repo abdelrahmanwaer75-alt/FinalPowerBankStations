@@ -254,8 +254,17 @@ export default function ActiveRentalPage() {
       )
     : 0;
   const minutesSec = seconds % 60;
-  const circleOffset =
-    circumference * (1 - minutesSec / 60);
+  // The ring drains as the bought hours are used: full at the start, empty when the time is up.
+  const totalSeconds = active?.endTime && active?.startTime
+    ? Math.max(1, Math.round((new Date(active.endTime).getTime() - new Date(active.startTime).getTime()) / 1000))
+    : 0;
+  const secondsLeftRental = active?.endTime
+    ? Math.max(0, Math.round((new Date(active.endTime).getTime() - now) / 1000))
+    : 0;
+  const remainingFormatted = `${String(Math.floor(secondsLeftRental / 3600)).padStart(2, "0")}:${String(Math.floor((secondsLeftRental % 3600) / 60)).padStart(2, "0")}:${String(secondsLeftRental % 60).padStart(2, "0")}`;
+  const circleOffset = totalSeconds
+    ? circumference * (1 - Math.min(1, secondsLeftRental / totalSeconds))
+    : circumference;
   const cap = Number(records.pricing?.dailyMaxFee || 0);
   const returnStations = records.stations
     .filter(
@@ -474,11 +483,15 @@ export default function ActiveRentalPage() {
                     />
                   </svg>
                   <div className="ring-text">
-                    <span>{t("Elapsed time")}</span>
-                    <strong id="elapsed">
-                      {elapsedFormatted}
+                    <span>{t("Time left")}</span>
+                    <strong id="elapsed" className={minutesLeft !== null && minutesLeft <= warnBefore ? "is-warning" : ""}>
+                      {remainingFormatted}
                     </strong>
-                    <small id="cycle-note">{t("In current billing minute")}</small>
+                    <small id="cycle-note">
+                      {active?.endTime
+                        ? t("Ends at {time}", { time: dateTime(active.endTime) })
+                        : t("In current billing minute")}
+                    </small>
                   </div>
                 </div>
 
@@ -584,13 +597,6 @@ export default function ActiveRentalPage() {
                       }}
                     />
                   </div>
-                  <p className="muted small" style={{ marginTop: "8px" }}>
-                    <Link to="/pages/customer/payment.html">
-                      {t("How payment works (demo page)")}
-                    </Link>
-                    {" · "}
-                    {t("Demonstration only: no money is charged.")}
-                  </p>
                   <small id="rate-note">
                     {t("Rate {price} per minute ({plan})", {
                       price: cash(active.pricePerMinute),

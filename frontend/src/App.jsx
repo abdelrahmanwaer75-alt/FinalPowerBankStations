@@ -102,9 +102,6 @@ const ReceiptPage = lazy(() =>
   import("./customer/pages/ReceiptPage.jsx"),
 );
 
-const DemoPaymentPage = lazy(() =>
-  import("./customer/pages/DemoPaymentPage.jsx"),
-);
 
 const ScanPage = lazy(() =>
   import("./customer/pages/ScanPage.jsx"),
@@ -167,11 +164,6 @@ const ROUTE_META = {
     title: "Profile and settings | PowerBank Stations",
     bodyClass: "details-page customer-shell-active",
     render: () => <ProfilePage />,
-  },
-  "/pages/customer/payment.html": {
-    title: "Payment demonstration | PowerBank Stations",
-    bodyClass: "details-page customer-shell-active",
-    render: () => <DemoPaymentPage />,
   },
   "/pages/customer/rentals.html": {
     title: "Rental history | PowerBank Stations",

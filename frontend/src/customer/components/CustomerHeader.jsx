@@ -16,7 +16,6 @@ import Avatar from "../../shared/components/Avatar.jsx";
 
 const links = [
   ["Home", "/pages/customer/index.html", ["index.html"]],
-  ["My account", "/pages/customer/dashboard.html", ["dashboard.html"]],
   [
     "Map",
     "/pages/customer/map.html",

@@ -207,9 +207,6 @@ export default function ReceiptPage() {
           >
             {t("Save as PDF")}
           </button>
-          <Link className="btn-secondary" to="/pages/customer/payment.html">
-            {t("How payment works (demo page)")}
-          </Link>
           <Link className="btn-secondary" to="/pages/customer/rentals.html">
             {t("Back to rental history")}
           </Link>
