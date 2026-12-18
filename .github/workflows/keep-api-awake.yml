@@ -1,7 +1,9 @@
 name: Keep API awake
 
-# Render's free web service sleeps after 15 minutes without traffic, and the
-# first request after that takes about 100 seconds. This ping keeps it warm.
+# The API runs on Railway at finalpowerbankstations-production.up.railway.app.
+# This scheduled ping keeps a warm instance and gives an early warning when the
+# public endpoint stops answering. It replaced the old Render host, which is
+# no longer used by the site.
 on:
   schedule:
     - cron: "*/10 * * * *"
@@ -11,5 +13,5 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping the public pricing endpoint
-        run: curl -fsS -m 90 --retry 1 https://powerbank-api-m46n.onrender.com/api/pricing/active -o /dev/null
+      - name: Ping the public stations endpoint
+        run: curl -fsS -m 60 --retry 2 --retry-delay 5 https://finalpowerbankstations-production.up.railway.app/api/stations -o /dev/null
