@@ -12,6 +12,7 @@ import {
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "../styles/details.css";
+import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
@@ -481,7 +482,10 @@ export default function StationDetailsPage() {
               </div>
               <div>
                 <span>{t("Free slots")}</span>
-                <strong>{Math.max(0, capacity - available)}</strong>
+                <strong>
+                  {availability?.returnSlotsLeft ??
+                    Math.max(0, capacity - available)}
+                </strong>
               </div>
             </div>
             <div className="legend">
