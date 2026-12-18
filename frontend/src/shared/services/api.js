@@ -190,6 +190,7 @@ export const api = {
     me: (opts) => get("/customers/me", opts),
     /** Profile and unread badge in one request: one round trip instead of two on every page. */
     bootstrap: (opts) => get("/customers/me/bootstrap", opts),
+    points: (opts) => get("/customers/me/points", opts),
     twoFactor: {
       status: (opts) => get("/customers/me/2fa", opts),
       setup: () => post("/customers/me/2fa/setup", {}),

@@ -1179,4 +1179,21 @@ export const ar = {
   "Points for each completed rental": "نقاط لكل إيجار مكتمل",
   "Points for the person who invites": "نقاط الشخص اللي بيدعي",
   "Points for the invited person": "نقاط الشخص المدعو",
+
+  "Your points": "نقاطك",
+  "Points come from completed rentals and from people you invite.": "النقاط بتيجي من الإيجارات المكتملة ومن الناس اللي بتدعيها.",
+  "Earn {n} points for each completed rental.": "بتكسب {n} نقطة عن كل إيجار مكتمل.",
+  "Invite a friend: you get {mine} and they get {theirs} after their first completed rental.": "ادعي صاحبك: إنت بتاخد {mine} وهو بياخد {theirs} بعد أول إيجار مكتمل له.",
+  "Your referral code": "كود الإحالة بتاعك",
+  "Copy": "نسخ",
+  "Referral code copied.": "كود الإحالة اتنسخ.",
+  "Copy the code above and share it.": "انسخ الكود اللي فوق وشاركه.",
+  "People who joined with your code: {n}.": "الناس اللي دخلوا بكودك: {n}.",
+  "Completed rental": "إيجار مكتمل",
+  "You invited someone": "إنت دعيت حد",
+  "You joined with an invite": "إنت دخلت بدعوة",
+  "No points yet. Finish a rental and they appear here.": "مفيش نقاط لسه. خلّص إيجار وهتظهر هنا.",
+
+  "Referral code (optional)": "كود الإحالة (اختياري)",
+  "If a friend gave you a code, both of you get points after your first completed rental.": "لو صاحبك أدالك كود، انت الاتنين بتاخدوا نقاط بعد أول إيجار مكتمل ليك.",
 };

@@ -425,6 +425,8 @@ export function ProfilePage() {
   } = useApp();
 
   const [error, setError] = useState("");
+  const [points, setPoints] = useState(null);
+  const [notice, setNotice] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
   const [passwordMessage, setPasswordMessage] =
     useState("");
@@ -438,6 +440,14 @@ export function ProfilePage() {
     next: "",
     confirm: "",
   });
+
+  useEffect(() => {
+    if (!signedIn) return;
+    api.customer
+      .points()
+      .then(setPoints)
+      .catch(() => setPoints(null));
+  }, [signedIn]);
 
   // Load the profile once per signed-in session. The form is only overwritten
   // while the customer has not edited it, so a late response cannot undo an edit.
@@ -580,6 +590,71 @@ export function ProfilePage() {
             {error}
           </div>
         )}
+
+        <section className="card points-card" id="points">
+          <div className="points-head">
+            <div>
+              <h2>{t("Your points")}</h2>
+              <p className="muted-lg">{t("Points come from completed rentals and from people you invite.")}</p>
+            </div>
+            <strong className="points-balance" id="points-balance">
+              {points ? points.balance : "—"}
+            </strong>
+          </div>
+          {points ? (
+            <>
+              <p className="muted small">
+                {t("Earn {n} points for each completed rental.", { n: points.rules?.pointsPerCompletedRental ?? 0 })}{" "}
+                {t("Invite a friend: you get {mine} and they get {theirs} after their first completed rental.", {
+                  mine: points.rules?.referralInviterPoints ?? 0,
+                  theirs: points.rules?.referralInviteePoints ?? 0,
+                })}
+              </p>
+              <div className="points-referral">
+                <span>{t("Your referral code")}</span>
+                <code id="referral-code">{points.referralCode || "—"}</code>
+                {points.referralCode ? (
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(points.referralCode);
+                        setNotice(t("Referral code copied."));
+                      } catch {
+                        setNotice(t("Copy the code above and share it."));
+                      }
+                    }}
+                  >{t("Copy")}</button>
+                ) : null}
+                <span className="muted small">
+                  {t("People who joined with your code: {n}.", { n: points.invitedCount ?? 0 })}
+                </span>
+              </div>
+              {points.history?.length ? (
+                <ul className="points-history">
+                  {points.history.slice(0, 8).map((entry, index) => (
+                    <li key={`${entry.at}-${index}`}>
+                      <span>
+                        {entry.reason === "RENTAL_COMPLETED"
+                          ? t("Completed rental")
+                          : entry.reason === "REFERRAL_INVITER"
+                            ? t("You invited someone")
+                            : entry.reason === "REFERRAL_INVITEE"
+                              ? t("You joined with an invite")
+                              : entry.reason}
+                      </span>
+                      <strong>{entry.points > 0 ? `+${entry.points}` : entry.points}</strong>
+                      <span className="muted small">{dateTime(entry.at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted small">{t("No points yet. Finish a rental and they appear here.")}</p>
+              )}
+            </>
+          ) : null}
+        </section>
 
         <section className="card head" id="head">
           <div className="avatar" id="avatar">

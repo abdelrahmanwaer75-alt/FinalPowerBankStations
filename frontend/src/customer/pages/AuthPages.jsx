@@ -89,6 +89,9 @@ export function AuthPage({ register = false }) {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [challengeToken, setChallengeToken] = useState(null);
+  const [referralCode, setReferralCode] = useState(
+    new URLSearchParams(window.location.search).get("ref") || "",
+  );
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState({});
@@ -175,6 +178,7 @@ export function AuthPage({ register = false }) {
           fullName: name.trim(),
           email: email.trim(),
           phone: phone.trim(),
+          referralCode: referralCode.trim() || null,
           password,
         });
         navigate(
@@ -685,6 +689,26 @@ export function AuthPage({ register = false }) {
                       ? t("Enter a valid mobile number.")
                       : ""}
                   </span>
+                </div>
+              )}
+
+              {register && (
+                <div className="field">
+                  <label htmlFor="referral-code">{t("Referral code (optional)")}</label>
+                  <div className="input-wrap">
+                    <input
+                      id="referral-code"
+                      name="referral-code"
+                      type="text"
+                      maxLength={12}
+                      placeholder="ABCD1234"
+                      value={referralCode}
+                      onChange={(event) => setReferralCode(event.target.value.toUpperCase())}
+                    />
+                  </div>
+                  <small className="muted small">
+                    {t("If a friend gave you a code, both of you get points after your first completed rental.")}
+                  </small>
                 </div>
               )}
 
