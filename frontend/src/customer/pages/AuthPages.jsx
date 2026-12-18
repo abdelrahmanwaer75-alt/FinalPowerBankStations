@@ -305,6 +305,16 @@ export function AuthPage({ register = false }) {
           className="auth-card"
           aria-labelledby="auth-heading"
         >
+          <div className="auth-lang-row">
+            <button
+              type="button"
+              className="auth-lang"
+              onClick={toggleLang}
+              aria-label={t("Switch language")}
+            >
+              {lang === "ar" ? "English" : "العربية"}
+            </button>
+          </div>
           <div className="auth-head">
             <div className="auth-icon" aria-hidden="true">
               <BoltIcon size={24} />
@@ -871,18 +881,6 @@ export function AuthPage({ register = false }) {
                   </label>
                   <small className="remember-note">{t("Leave it unchecked to sign in for this browser session only.")}</small>
                 </>
-              )}
-
-              {modeIsAdmin && (
-                <p className="muted small" style={{ textAlign: "center" }}>
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={toggleLang}
-                  >
-                    {lang === "ar" ? "English" : "العربية"}
-                  </button>
-                </p>
               )}
 
               <button

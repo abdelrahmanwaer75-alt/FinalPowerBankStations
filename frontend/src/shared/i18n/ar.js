@@ -1131,4 +1131,6 @@ export const ar = {
   "Another customer took that unit a moment ago. Units are still available here, so try reserving again.": "عميل تاني حجز الوحدة دي قبل لحظات. لسه فيه وحدات متاحة هنا، جرّب تحجز تاني.",
 
   "QR labels": "ملصقات QR",
+
+  "Switch language": "تغيير اللغة",
 };
