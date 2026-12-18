@@ -22,6 +22,13 @@ export const AREAS = [
     radiusKm: 30,
   },
   {
+    key: "cairo",
+    label: "Cairo and Giza",
+    file: "/graphs/cairo.json",
+    centre: [30.03, 31.22],
+    radiusKm: 25,
+  },
+  {
     key: "alamein",
     label: "Alamein",
     file: "/graphs/alamein.json",
