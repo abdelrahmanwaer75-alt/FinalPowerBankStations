@@ -164,7 +164,7 @@ export default function ScanPage() {
           ) : station ? (
             <Link
               className="home-button home-button-primary"
-              to={`/pages/customer/station-details.html?stationId=${station.id}`}
+              to={`/pages/customer/station-details.html?id=${station.id}`}
             >
               <span>{t("Reserve a PowerBank here")}</span>
             </Link>
