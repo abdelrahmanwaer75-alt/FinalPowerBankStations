@@ -731,6 +731,24 @@ export const ar = {
   "City (English)": "المدينة بالإنجليزي",
   "Description (Arabic)": "الوصف بالعربي",
   "Description (English)": "الوصف بالإنجليزي",
+  "Your wallet": "محفظتك",
+  "Pay for rentals from your balance, and top it up whenever you need to.":
+    "ادفع إيجارك من رصيدك، واشحنه وقت ما تحتاج.",
+  "Balance": "الرصيد",
+  "Gift balance from points": "رصيد الهدايا من النقاط",
+  "Needed to reserve": "المطلوب للحجز",
+  "The wallet is not switched on yet. Rentals work as they always have until it is.":
+    "المحفظة لسه مش مفعّلة. الإيجار شغال زي ما هو لحد ما تتفعّل.",
+  "Amount": "المبلغ",
+  "How you will pay": "طريقة الدفع",
+  "Note (optional)": "ملاحظة (اختياري)",
+  "Transfer reference or how you paid": "رقم التحويل أو طريقة الدفع",
+  "Request a top-up": "اطلب شحن",
+  "Sending…": "جاري الإرسال…",
+  "waiting for approval": "في انتظار الموافقة",
+  "Your top-up request is with us. It appears here once it is approved.":
+    "طلب الشحن وصلنا. هيظهر هنا بعد الموافقة عليه.",
+  "EGP": "ج.م",
   "Demo network": "الشبكة التجريبية",
   "Five hundred stations across Egypt, sized by area: a crowded Cairo district holds 100 slots and 90 power banks, a village 30 and 25. Stations inside a city sit about two kilometres apart; a village gets one.":
     "٥٠٠ محطة على مستوى مصر، وسعة المحطة على حسب المنطقة: منطقة زحمة في القاهرة ١٠٠ مكان و٩٠ باور بانك، والقرية ٣٠ مكان و٢٥ باور بانك. المحطات جوه المدينة بينها حوالي ٢ كم، والقرية ليها محطة واحدة.",

@@ -489,6 +489,212 @@ export function DashboardPage() {
   );
 }
 
+
+/**
+ * The customer's wallet: what they have, what came from points, and asking the
+ * owner to add more. Nothing here moves money by itself - a top-up is a request
+ * until an administrator approves it.
+ */
+function WalletCard() {
+  const { t, lang } = useI18n();
+  const [wallet, setWallet] = useState(null);
+  const [error, setError] = useState("");
+  const [amount, setAmount] = useState("");
+  const [method, setMethod] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  const load = () =>
+    api.customer
+      .wallet()
+      .then((data) => {
+        setWallet(data);
+        setError("");
+        if (!method && data?.topUp?.methods?.length) {
+          setMethod(data.topUp.methods[0]);
+        }
+      })
+      .catch((cause) => setError(cause.message));
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const money = (value) =>
+    `${Number(value || 0).toFixed(2)} ${t("EGP")}`;
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      await api.customer.requestTopUp({
+        amount: Number(amount),
+        method,
+        note: note.trim() || null,
+      });
+      setAmount("");
+      setNote("");
+      setMessage(t("Your top-up request is with us. It appears here once it is approved."));
+      await load();
+    } catch (cause) {
+      setMessage(cause.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancel(id) {
+    setBusy(true);
+    try {
+      await api.customer.cancelTopUp(id);
+      await load();
+    } catch (cause) {
+      setMessage(cause.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const enabled = wallet?.enabled !== false;
+  const pending = (wallet?.topUps || []).filter(
+    (item) => item.status === "PENDING",
+  );
+
+  return (
+    <section className="card wallet-card" id="wallet">
+      <div className="points-head">
+        <div>
+          <h2>{t("Your wallet")}</h2>
+          <p className="muted-lg">
+            {t("Pay for rentals from your balance, and top it up whenever you need to.")}
+          </p>
+        </div>
+        <strong className="points-balance" id="wallet-total">
+          {wallet ? money(wallet.total ?? wallet.balance) : "—"}
+        </strong>
+      </div>
+
+      {error && <p className="form-error">{error}</p>}
+
+      {wallet && (
+        <>
+          <div className="wallet-split">
+            <div>
+              <span className="muted-sm">{t("Balance")}</span>
+              <strong id="wallet-balance">{money(wallet.balance)}</strong>
+            </div>
+            <div>
+              <span className="muted-sm">{t("Gift balance from points")}</span>
+              <strong id="wallet-gift">{money(wallet.giftBalance)}</strong>
+            </div>
+            <div>
+              <span className="muted-sm">{t("Needed to reserve")}</span>
+              <strong>{money(wallet.requiredToReserve)}</strong>
+            </div>
+          </div>
+
+          {!enabled && (
+            <p className="muted small" id="wallet-off">
+              {t("The wallet is not switched on yet. Rentals work as they always have until it is.")}
+            </p>
+          )}
+
+          <form className="wallet-topup" onSubmit={submit}>
+            <label>
+              {t("Amount")}
+              <input
+                type="number"
+                min={wallet.settings?.minTopUp ?? 1}
+                max={wallet.settings?.maxTopUp ?? undefined}
+                step="0.5"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                placeholder={String(wallet.settings?.minTopUp ?? "")}
+                required
+                disabled={!enabled || busy}
+              />
+            </label>
+            {wallet.topUp?.methods?.length ? (
+              <label>
+                {t("How you will pay")}
+                <select
+                  value={method}
+                  onChange={(event) => setMethod(event.target.value)}
+                  disabled={!enabled || busy}
+                >
+                  {wallet.topUp.methods.map((item) => (
+                    <option key={item} value={item}>
+                      {wallet.topUp.describe?.[item] || item}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <label>
+              {t("Note (optional)")}
+              <input
+                type="text"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                placeholder={t("Transfer reference or how you paid")}
+                disabled={!enabled || busy}
+              />
+            </label>
+            <button type="submit" disabled={!enabled || busy || !amount}>
+              {busy ? t("Sending…") : t("Request a top-up")}
+            </button>
+          </form>
+
+          {message && <p className="muted small">{message}</p>}
+
+          {pending.length > 0 && (
+            <ul className="wallet-pending">
+              {pending.map((item) => (
+                <li key={item.id}>
+                  <span>
+                    {money(item.amount)} · {t("waiting for approval")}
+                  </span>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={() => cancel(item.id)}
+                    disabled={busy}
+                  >
+                    {t("Cancel")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {wallet.entries?.length > 0 && (
+            <ul className="wallet-entries">
+              {wallet.entries.slice(0, 6).map((entry) => (
+                <li key={entry.id}>
+                  <span className="muted-sm">
+                    {entry.note || entry.kind}
+                  </span>
+                  <strong
+                    className={
+                      Number(entry.amount) < 0 ? "is-out" : "is-in"
+                    }
+                  >
+                    {Number(entry.amount) < 0 ? "" : "+"}
+                    {Number(entry.amount).toFixed(2)}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function ProfilePage() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -1011,6 +1217,8 @@ export function ProfilePage() {
             </section>
           </aside>
         </div>
+
+        <WalletCard />
 
         <section className="card points-card" id="points">
           <div className="points-head">

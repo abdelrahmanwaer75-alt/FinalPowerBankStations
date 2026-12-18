@@ -199,6 +199,12 @@ export const api = {
     /** Profile and unread badge in one request: one round trip instead of two on every page. */
     bootstrap: (opts) => get("/customers/me/bootstrap", opts),
     points: (opts) => get("/customers/me/points", opts),
+    /** Balance, gift balance, the numbers in force and the last movements. */
+    wallet: (opts) => get("/wallet", opts),
+    walletEntries: (opts) => get("/wallet/entries", opts),
+    walletTopUps: (opts) => get("/wallet/topups", opts),
+    requestTopUp: (body) => post("/wallet/topups", body),
+    cancelTopUp: (id) => post(`/wallet/topups/${id}/cancel`),
     twoFactor: {
       status: (opts) => get("/customers/me/2fa", opts),
       setup: () => post("/customers/me/2fa/setup", {}),
