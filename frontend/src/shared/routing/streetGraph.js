@@ -417,7 +417,18 @@ async function planWithService(origin, stations, mode, algorithm) {
  * One entry point for both pages: the Python service when it is configured and
  * reachable, otherwise the same search in this tab.
  */
+/** Straight-line metres, used to keep the search to the nearest stations only. */
+function straightLine(origin, station) {
+  return haversine(origin.lat, origin.lng, Number(station.latitude), Number(station.longitude));
+}
+
 export async function planRoute({ origin, stations, mode, algorithm = "A_STAR" }) {
+  // Searching every station is wasted work when a station 30 km away can never
+  // win; six nearest is far more than a customer would ever walk or drive.
+  const nearest = [...stations]
+    .sort((a, b) => straightLine(origin, a) - straightLine(origin, b))
+    .slice(0, 6);
+  stations = nearest;
   if (SERVICE_URL) {
     try {
       const data = await planWithService(origin, stations, mode, algorithm);

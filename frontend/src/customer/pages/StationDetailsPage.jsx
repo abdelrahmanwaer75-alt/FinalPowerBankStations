@@ -133,6 +133,23 @@ export default function StationDetailsPage() {
     };
   }, [station]);
 
+  // Coming back from signing in, show the duration the customer had chosen.
+  useEffect(() => {
+    if (!station) return;
+    try {
+      const pending = JSON.parse(sessionStorage.getItem("pb_pending_reservation") || "null");
+      if (
+        pending &&
+        Number(pending.stationId) === Number(station.id) &&
+        Date.now() - Number(pending.createdAt || 0) < 30 * 60 * 1000
+      ) {
+        setDuration(String(pending.durationMinutes || "15"));
+      }
+    } catch {
+      /* no stored intent */
+    }
+  }, [station]);
+
   async function reserve() {
     if (!station || busy) return;
     if (!signedIn) {
