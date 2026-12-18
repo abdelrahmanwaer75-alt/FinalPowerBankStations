@@ -56,9 +56,7 @@ export default function RoutePage() {
   const [route, setRoute] = useState(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [note, setNote] = useState(
-    t("Tap a station on the map, then tap your starting point. The search draws the streets between them."),
-  );
+  const [note, setNote] = useState("");
 
   const mapElRef = useRef(null);
   const mapRef = useRef(null);
@@ -91,6 +89,29 @@ export default function RoutePage() {
       cancelled = true;
     };
   }, []);
+
+  // The starting point is the customer's own location, asked for once when the
+  // page opens. If it is refused, tapping the map or typing an address works.
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) return undefined;
+    let cancelled = false;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (cancelled) return;
+        const point = { lat: coords.latitude, lng: coords.longitude };
+        setOrigin(point);
+        setOriginText(t("Current location"));
+        mapRef.current?.setView([point.lat, point.lng], 14);
+      },
+      () => {
+        /* refused or unavailable: the map tap and the address box still work */
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [t]);
 
   // One map for the whole page: it is built once, after the stations arrive.
   useEffect(() => {
@@ -289,9 +310,7 @@ export default function RoutePage() {
             <p className="label">{t("Route planning")}</p>
             <h1>{t("Directions to a station")}</h1>
             <p className="muted-lg">
-              {chosen
-                ? `${chosen.id} · ${chosen.name}`
-                : t("Pick a station on the map, or let the search pick the closest one.")}
+              {chosen ? `${chosen.id} · ${chosen.name}` : ""}
             </p>
           </div>
         </section>
@@ -310,9 +329,6 @@ export default function RoutePage() {
 
             <aside className="card route-controls">
               <h2>{t("Plan your route")}</h2>
-              <p className="muted small">
-                {t("Tap a station on the map, then tap your starting point.")}
-              </p>
               <label className="profile-field">
                 <span>{t("Starting location")}</span>
                 <input
