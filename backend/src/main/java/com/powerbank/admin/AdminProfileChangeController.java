@@ -50,6 +50,17 @@ public class AdminProfileChangeController {
         return changes.verifyEmailChange(staff(auth), body.get("code"));
     }
 
+    @PostMapping("/mobile")
+    Map<String, Object> mobile(Authentication auth, @RequestBody Map<String, String> body) {
+        return changes.changeMobile(staff(auth), body.get("phone"));
+    }
+
+    /** Only the owner's own account: the service refuses anyone else. */
+    @PostMapping("/role")
+    Map<String, Object> role(Authentication auth, @RequestBody Map<String, String> body) {
+        return changes.changeRole(CurrentUser.id(auth), body.get("role"));
+    }
+
     @PostMapping("/name")
     Map<String, Object> name(Authentication auth, @RequestBody Map<String, String> body) {
         return changes.changeName(staff(auth), body.get("fullName"));

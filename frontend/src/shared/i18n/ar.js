@@ -1487,4 +1487,13 @@ export const ar = {
   "Rate {price} per minute ({plan})": "السعر {price} لكل دقيقة ({plan})",
   "capped at {cap} per day": "بحد أقصى {cap} في اليوم",
   "current plan": "الخطة الحالية",
+  "Save mobile": "حفظ الموبايل",
+  "Save role": "حفظ الدور",
+  "Your new number is with the Super Admin for approval.": "رقمك الجديد اتبعت للمسؤول الأعلى للموافقة.",
+  "Your mobile number is saved.": "تم حفظ رقم الموبايل.",
+  "Your role is now Super Admin.": "دورك بقى مسؤول أعلى.",
+  "Your role is saved. Sign in again to see the console change.": "تم حفظ الدور. سجّل الدخول تاني عشان تشوف التغيير في لوحة التحكم.",
+  "Could not save the number.": "مش قادر أحفظ الرقم.",
+  "Could not save the role.": "مش قادر أحفظ الدور.",
+  "A new number waits for the Super Admin before it takes effect.": "الرقم الجديد بيستنى موافقة المسؤول الأعلى قبل ما يتفعّل.",
 };

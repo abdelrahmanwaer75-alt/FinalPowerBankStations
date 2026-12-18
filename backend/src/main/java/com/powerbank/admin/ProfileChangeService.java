@@ -31,6 +31,7 @@ public class ProfileChangeService {
 
     public static final String KIND_NAME = "NAME";
     public static final String KIND_EMAIL = "EMAIL";
+    public static final String KIND_MOBILE = "MOBILE";
 
     private static final String AWAITING_CODE = "AWAITING_CODE";
     private static final String PENDING_APPROVAL = "PENDING_APPROVAL";
@@ -143,6 +144,52 @@ public class ProfileChangeService {
                 "message", "The Super Admin has to approve the new name.");
     }
 
+    /**
+     * A mobile number: the owner's own takes effect at once, anyone else's waits for the owner.
+     * A number is contact detail, not identity, so it needs no code, only the owner's word.
+     */
+    @Transactional
+    public Map<String, Object> changeMobile(long userId, String rawPhone) {
+        String phone = rawPhone == null ? "" : rawPhone.trim();
+        if (!phone.matches("^\\+?[0-9][0-9 ()-]{6,19}$")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PHONE", "Enter a valid mobile number.");
+        }
+        if (access.isSuperAdmin(userId)) {
+            jdbc.update("UPDATE users SET phone = ? WHERE id = ?", phone, userId);
+            return Map.of("status", APPROVED, "phone", phone, "message", "Your mobile number is updated.");
+        }
+        jdbc.update("UPDATE profile_change_requests SET status = 'REJECTED', note = 'Replaced by a newer request' "
+                + "WHERE user_id = ? AND kind = ? AND status = 'PENDING_APPROVAL'", userId, KIND_MOBILE);
+        jdbc.update("INSERT INTO profile_change_requests (user_id, kind, new_value, status) VALUES (?, ?, ?, ?)",
+                userId, KIND_MOBILE, phone, PENDING_APPROVAL);
+        tellOwners(userId, "A staff member wants to change their mobile number",
+                "Approve or reject the change to " + phone + " from the staff page.");
+        return Map.of("status", PENDING_APPROVAL, "phone", phone,
+                "message", "The Super Admin has to approve the new mobile number.");
+    }
+
+    /** The owner's own role. Only the owner decides this, and it applies at once. */
+    @Transactional
+    public Map<String, Object> changeRole(long userId, String rawRole) {
+        access.requireSuperAdmin(userId);
+        String role = rawRole == null ? "" : rawRole.trim().toUpperCase();
+        if (!role.equals("SUPER_ADMIN") && !role.equals("ADMIN") && !role.equals("STATION_MANAGER")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ROLE", "Choose a staff role.");
+        }
+        List<Long> roleIds = jdbc.queryForList(
+                "SELECT id FROM roles WHERE name = ? AND is_enabled = true", Long.class, role);
+        if (roleIds.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "ROLE_MISSING", "That role is not available.");
+        }
+        jdbc.update("DELETE ur FROM user_roles ur JOIN roles r ON r.id = ur.role_id "
+                + "WHERE ur.user_id = ? AND r.name IN ('SUPER_ADMIN','ADMIN','STATION_MANAGER')", userId);
+        jdbc.update("INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)", userId, roleIds.get(0));
+        String message = role.equals("SUPER_ADMIN")
+                ? "Your role is now Super Admin."
+                : "Your role is now " + role + ". No one else holds Super Admin, so nobody can approve staff changes until you give that role to an account you control.";
+        return Map.of("status", APPROVED, "role", role, "message", message);
+    }
+
     /** What the owner has to decide. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> pending(long actorId) {
@@ -187,6 +234,8 @@ public class ProfileChangeService {
                             "Another staff account took this email while the request was waiting.");
                 }
                 applyEmail(userId, value);
+            } else if (KIND_MOBILE.equals(row.get("kind"))) {
+                jdbc.update("UPDATE users SET phone = ? WHERE id = ?", value, userId);
             } else {
                 jdbc.update("UPDATE users SET full_name = ? WHERE id = ?", value, userId);
             }

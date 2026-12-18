@@ -318,6 +318,8 @@ export const api = {
     startEmailChange: (email) => post("/admin/profile/email/start", { email }),
     verifyEmailChange: (code) => post("/admin/profile/email/verify", { code }),
     changeStaffName: (fullName) => post("/admin/profile/name", { fullName }),
+    changeStaffMobile: (phone) => post("/admin/profile/mobile", { phone }),
+    changeStaffRole: (role) => post("/admin/profile/role", { role }),
     pendingProfileChanges: () => get("/admin/profile/changes/pending"),
     approveProfileChange: (id, note) =>
       post(`/admin/profile/changes/${id}/approve`, { note }),

@@ -3656,18 +3656,7 @@ function AdminProfilePage() {
               </p>
             </div>
           </div>
-          <div className="admin-form-grid">
-            <label>{t("Role")}<input
-                value={t(profile?.role || "STAFF")}
-                readOnly
-              />
-            </label>
-            <label>{t("Phone")}<input
-                value={profile?.phone || "—"}
-                readOnly
-              />
-            </label>
-          </div>
+<ContactAndRoleEditor />
           <div
             className="admin-row-actions"
             style={{ marginTop: "20px", flexWrap: "wrap" }}
@@ -3692,6 +3681,126 @@ function AdminProfilePage() {
         </Card>
       </main>
     </Shell>
+  );
+}
+
+
+/**
+ * The mobile number, and the owner's own role.
+ *
+ * The owner's changes land at once. Anyone else's number becomes a request the owner
+ * approves, so the owner keeps control of who is reachable as staff.
+ */
+function ContactAndRoleEditor() {
+  const { t } = useI18n();
+  const { profile, setProfile } = useApp();
+  const isOwner = profile?.role === "SUPER_ADMIN";
+  const [phone, setPhone] = useState(profile?.phone || "");
+  const [role, setRole] = useState(profile?.role || "ADMIN");
+  const [busy, setBusy] = useState("");
+  const [notice, setNotice] = useState("");
+  const [failed, setFailed] = useState("");
+
+  async function savePhone(event) {
+    event.preventDefault();
+    setBusy("phone");
+    setNotice("");
+    setFailed("");
+    try {
+      const result = await api.admin.changeStaffMobile(phone.trim());
+      const waiting = result?.status === "PENDING_APPROVAL";
+      setNotice(
+        waiting
+          ? t("Your new number is with the Super Admin for approval.")
+          : t("Your mobile number is saved."),
+      );
+      if (!waiting && profile) setProfile({ ...profile, phone: phone.trim() });
+    } catch (error) {
+      setFailed(error?.message || t("Could not save the number."));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function saveRole() {
+    setBusy("role");
+    setNotice("");
+    setFailed("");
+    try {
+      const result = await api.admin.changeStaffRole(role);
+      setNotice(
+        role === "SUPER_ADMIN"
+          ? t("Your role is now Super Admin.")
+          : t("Your role is saved. Sign in again to see the console change."),
+      );
+      if (profile) setProfile({ ...profile, role: result?.role || role });
+    } catch (error) {
+      setFailed(error?.message || t("Could not save the role."));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  return (
+    <form className="admin-form-grid" onSubmit={savePhone}>
+      <label>
+        {t("Phone")}
+        <input
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={20}
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          placeholder="+20 1xx xxx xxxx"
+        />
+      </label>
+      {isOwner ? (
+        <label>
+          {t("Role")}
+          <select
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+          >
+            <option value="SUPER_ADMIN">{t("SUPER_ADMIN")}</option>
+            <option value="ADMIN">{t("ADMIN")}</option>
+            <option value="STATION_MANAGER">{t("STATION_MANAGER")}</option>
+          </select>
+        </label>
+      ) : null}
+      <div className="admin-row-actions" style={{ marginTop: "14px" }}>
+        <button
+          type="submit"
+          className="admin-btn"
+          disabled={busy === "phone"}
+        >
+          {busy === "phone" ? t("Saving…") : t("Save mobile")}
+        </button>
+        {isOwner ? (
+          <button
+            type="button"
+            className="admin-btn admin-btn--secondary"
+            onClick={saveRole}
+            disabled={busy === "role"}
+          >
+            {busy === "role" ? t("Saving…") : t("Save role")}
+          </button>
+        ) : null}
+      </div>
+      <p
+        role="status"
+        aria-live="polite"
+        className={failed ? "admin-muted admin-error" : "admin-muted"}
+        style={{ margin: "8px 0 0" }}
+      >
+        {failed || notice}
+      </p>
+      {!isOwner ? (
+        <p className="admin-muted" style={{ margin: "4px 0 0" }}>
+          {t("A new number waits for the Super Admin before it takes effect.")}
+        </p>
+      ) : null}
+    </form>
   );
 }
 
