@@ -8,11 +8,17 @@ import "./shared/styles/tokens.css";
 import "./shared/styles/app.css";
 import "./shared/styles/site-shell.css";
 import "./shared/styles/rtl.css";
+import OfflineBanner from "./shared/components/OfflineBanner.jsx";
+import { registerServiceWorker } from "./shared/services/registerServiceWorker.js";
+
+// The worker caches the app shell, the map tiles and the graphs, so the site opens offline.
+registerServiceWorker();
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <AppProvider>
       <LanguageProvider>
+        <OfflineBanner />
         <App />
       </LanguageProvider>
     </AppProvider>

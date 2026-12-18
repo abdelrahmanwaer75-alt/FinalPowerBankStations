@@ -1173,4 +1173,6 @@ export const ar = {
   "That device is signed out.": "الجهاز ده اتسجل خروجه.",
   "Sign out other devices": "تسجيل خروج باقي الأجهزة",
   "Every other device is signed out.": "كل الأجهزة التانية اتسجل خروجها.",
+
+  "You are offline. Pages and the map you opened before still work; live station data will not update.": "أنت غير متصل بالإنترنت. الصفحات والخريطة اللي فتحتها قبل كده بتشتغل، لكن بيانات المحطات الحية مش هتتحدّث.",
 };

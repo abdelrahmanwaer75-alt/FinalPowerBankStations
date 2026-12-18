@@ -83,3 +83,17 @@ textarea,
     font-size: 16px;
   }
 }
+
+/* Offline notice: fixed at the top, above the page content. */
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  padding: 10px 16px;
+  background: #fef0c7;
+  color: #7a4b00;
+  border-bottom: 1px solid #f7d98a;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+}
