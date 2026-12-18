@@ -89,16 +89,27 @@ function detailKey(key) {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function detailValue(value) {
+function detailValue(value, t) {
   if (value === null || value === undefined || value === "") return "—";
-  if (Array.isArray(value)) return value.map(detailValue).join(", ");
-  if (typeof value === "object") return Object.entries(value).map(([k, v]) => `${detailKey(k)}: ${detailValue(v)}`).join(", ");
-  if (typeof value === "string" && /^[A-Z][A-Z0-9_]+$/.test(value)) return humanizeCode(value);
+  if (Array.isArray(value)) return value.map((item) => detailValue(item, t)).join(", ");
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([k, v]) => `${t(detailKey(k))}: ${detailValue(v, t)}`)
+      .join(", ");
+  }
+  if (typeof value === "string" && /^[A-Z][A-Z0-9_]+$/.test(value)) {
+    // Known status codes have a translation of their own; anything else is humanized.
+    const translated = t(value);
+    return translated && translated !== value ? translated : humanizeCode(value);
+  }
   return String(value);
 }
 
-/** Details arrive as a JSON string; anything else is shown as the plain text it already is. */
-export function detailsLabel(details) {
+/**
+ * Details arrive as a JSON string; anything else is shown as the plain text it already is.
+ * The translator is passed in so keys and status codes follow the page language.
+ */
+export function detailsLabel(details, t = (value) => value) {
   if (!details) return "—";
   let parsed = null;
   try {
@@ -106,8 +117,10 @@ export function detailsLabel(details) {
   } catch {
     return String(details);
   }
-  if (!parsed || typeof parsed !== "object") return detailValue(parsed);
+  if (!parsed || typeof parsed !== "object") return detailValue(parsed, t);
   const entries = Object.entries(parsed);
   if (!entries.length) return "—";
-  return entries.map(([k, v]) => `${detailKey(k)}: ${detailValue(v)}`).join(" · ");
+  return entries
+    .map(([k, v]) => `${t(detailKey(k))}: ${detailValue(v, t)}`)
+    .join(" · ");
 }

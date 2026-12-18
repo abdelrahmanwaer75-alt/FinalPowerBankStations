@@ -566,7 +566,7 @@ function AuditPage() {
                     {
                       key: "details",
                       label: t("Details"),
-                      render: (r) => detailsLabel(r.details),
+                      render: (r) => detailsLabel(r.details, t),
                     },
                   ]}
                 />
