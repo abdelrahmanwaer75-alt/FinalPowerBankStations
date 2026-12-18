@@ -34,6 +34,11 @@ public class EmailDeliveryService {
     }
 
     public void send(String recipient, String recipientName, String subject, String text) {
+        send(recipient, recipientName, subject, text, EmailTemplates.notice(subject, text));
+    }
+
+    /** Sends the branded HTML version with the plain-text part kept as the fallback. */
+    public void send(String recipient, String recipientName, String subject, String text, String html) {
         if (!enabled || apiKey.isBlank() || secretKey.isBlank() || from.isBlank()) {
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "EMAIL_NOT_CONFIGURED",
                     "Email delivery is not configured. Set MAILJET_API_KEY, MAILJET_SECRET_KEY, and MAIL_FROM.");
@@ -45,6 +50,7 @@ public class EmailDeliveryService {
                             "Name", recipientName == null ? "Customer" : recipientName)),
                     "Subject", subject,
                     "TextPart", text,
+                    "HTMLPart", html,
                     // Mailjet excludes ungrouped Send API mail from campaign
                     // statistics. Group OTP messages so they are visible there.
                     "CustomCampaign", "PowerBank-OTP");

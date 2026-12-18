@@ -28,8 +28,14 @@ public class AuthCodeDeliveryService {
             System.out.printf("[DEV OTP] purpose=%s code=%s expiresIn=10m%n", action, code);
             return;
         }
-        email.send(address, name, "PowerBank Stations " + action + " code",
-                "Your " + action + " code is: " + code
-                        + "\n\nThe code expires in 10 minutes. If you did not request it, you can ignore this email.");
+        String subject = "PowerBank Stations " + action + " code";
+        String text = "Your " + action + " code is: " + code
+                + "\n\nThe code expires in 10 minutes. If you did not request it, you can ignore this email.";
+        String html = EmailTemplates.code(
+                "Your " + action + " code",
+                "Enter this code to finish your " + action + ". It works once and expires in 10 minutes.",
+                code,
+                "If you did not ask for this, you can ignore the email. Your account stays as it is.");
+        email.send(address, name, subject, text, html);
     }
 }
