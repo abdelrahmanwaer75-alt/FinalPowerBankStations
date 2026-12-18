@@ -148,7 +148,7 @@ export function ReturnConfirmationPage() {
               <p className="muted-lg" id="done-line">
                 {t("{serial} is back at {station}.", {
                   serial: text(rental.powerBankSerial),
-                  station: text(ret.returnStationName),
+                  station: returnStationName(ret, lang),
                 })}
               </p>
             </section>
@@ -211,7 +211,7 @@ export function ReturnConfirmationPage() {
                   <div className="row">
                     <span>{t("Return station")}</span>
                     <strong id="return-station">
-                      {text(ret.returnStationName)}
+                      {returnStationName(ret, lang)}
                     </strong>
                   </div>
                   <div className="row">
@@ -269,7 +269,7 @@ export function ReturnConfirmationPage() {
 }
 
 export function ReturnInspectionPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
 
@@ -364,7 +364,7 @@ export function ReturnInspectionPage() {
               {record
                 ? t("{reference} · returned at {station}", {
                     reference: text(record.reference),
-                    station: text(record.returnStationName),
+                    station: returnStationName(record, lang),
                   })
                 : t("Loading return…")}
             </p>

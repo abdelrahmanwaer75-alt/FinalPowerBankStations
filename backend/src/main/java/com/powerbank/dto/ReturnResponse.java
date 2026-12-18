@@ -10,6 +10,9 @@ public record ReturnResponse(
         Long rentalId,
         String status,
         String returnStationName,
+        /** The same station name in each language. */
+        String returnStationNameAr,
+        String returnStationNameEn,
         Instant returnedAt,
         Integer durationMinutes,
         BigDecimal finalCost,

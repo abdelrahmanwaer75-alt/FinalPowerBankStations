@@ -11,6 +11,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { returnStationName } from "../../shared/utils/station.js";
 import ReviewBanner from "../../shared/components/ReviewBanner.jsx";
 import ConfirmDialog from "../../shared/components/ConfirmDialog.jsx";
 import {
@@ -419,7 +420,7 @@ export function ReturnPage() {
 }
 
 export function ReturnPhotosPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
@@ -556,7 +557,7 @@ export function ReturnPhotosPage() {
             <h1>{t("Document the PowerBank condition")}</h1>
             <p className="muted-lg" id="return-summary">
               {record
-                ? `${text(record.reference)} · ${text(record.returnStationName)}`
+                ? `${text(record.reference)} · ${returnStationName(record, lang)}`
                 : t("Loading return…")}
             </p>
           </div>
@@ -671,7 +672,7 @@ export function ReturnPhotosPage() {
               >
                 {[
                   [t("Return reference"), record.reference],
-                  [t("Station"), record.returnStationName],
+                  [t("Station"), returnStationName(record, lang)],
                   [t("Returned"), dateTime(record.returnedAt)],
                   [
                     t("Photos already saved"),

@@ -158,7 +158,8 @@ public class ReturnService {
         var rental = r.getRental();
         return new ReturnResponse(
                 r.getId(), r.getReference(), rental.getId(), r.getStatus().name(),
-                r.getReturnStation().getName(), r.getReturnedAt(),
+                r.getReturnStation().getName(), r.getReturnStation().getNameAr(),
+                r.getReturnStation().getNameEn(), r.getReturnedAt(),
                 r.getFinalDurationMinutes(), r.getFinalCost(),
                 PricingCalculator.money(rental.getReservationFee()),
                 PricingCalculator.money(rental.getLateFee()), imgs);

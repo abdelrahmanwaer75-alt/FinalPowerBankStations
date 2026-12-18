@@ -48,3 +48,14 @@ export function rentalStationName(rental, lang) {
     ""
   );
 }
+
+/** The station a rental was returned to, in the language the site is in. */
+export function returnStationName(ret, lang) {
+  if (!ret) return "";
+  const arabic = lang === "ar";
+  return (
+    (arabic ? ret.returnStationNameAr : ret.returnStationNameEn) ||
+    ret.returnStationName ||
+    ""
+  );
+}
