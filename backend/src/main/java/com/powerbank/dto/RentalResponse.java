@@ -15,5 +15,8 @@ public record RentalResponse(
         Instant endTime,
         long elapsedMinutes,
         BigDecimal cost,
-        boolean costIsFinal
+        boolean costIsFinal,
+        BigDecimal rentalCost,
+        BigDecimal reservationFee,
+        BigDecimal lateFee
 ) {}

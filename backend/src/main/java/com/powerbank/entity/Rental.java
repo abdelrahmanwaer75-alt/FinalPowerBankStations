@@ -66,6 +66,14 @@ public class Rental {
     @Column(name = "final_cost", precision = 10, scale = 2)
     private BigDecimal finalCost;
 
+    /** Charged once when the rental starts, from the plan the rental is priced on. */
+    @Column(name = "reservation_fee", precision = 10, scale = 2)
+    private BigDecimal reservationFee;
+
+    /** Charged once when the device comes back after the booked time. */
+    @Column(name = "late_fee", precision = 10, scale = 2)
+    private BigDecimal lateFee;
+
     protected Rental() {}
 
     public Rental(String reference, UserAccount user, PowerBank powerBank, Station pickupStation,
@@ -92,6 +100,11 @@ public class Rental {
     public Integer getDurationMinutes() { return durationMinutes; }
     public BigDecimal getEstimatedCost() { return estimatedCost; }
     public BigDecimal getFinalCost() { return finalCost; }
+
+    public BigDecimal getReservationFee() { return reservationFee; }
+    public void setReservationFee(BigDecimal value) { this.reservationFee = value; }
+    public BigDecimal getLateFee() { return lateFee; }
+    public void setLateFee(BigDecimal value) { this.lateFee = value; }
 
     public void complete(Instant end, int minutes, BigDecimal cost) {
         this.status = RentalStatus.COMPLETED;

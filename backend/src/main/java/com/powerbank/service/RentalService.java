@@ -63,6 +63,9 @@ public class RentalService {
 
         Instant now = Instant.now();
         Rental rental = new Rental(ref("RNT"), r.getUser(), bank, r.getStation(), r, plan, now);
+        // The reservation fee is charged once, when the device is actually taken.
+        rental.setReservationFee(PricingCalculator.money(plan.getReservationFee()));
+        rental.setLateFee(PricingCalculator.money(java.math.BigDecimal.ZERO));
         rentals.save(rental);
         snapshots.save(new RentalPricingSnapshot(rental, plan));
 
@@ -137,16 +140,20 @@ public class RentalService {
                 ? r.getDurationMinutes()
                 : minutesBetween(r.getStartTime(), Instant.now());
 
+        BigDecimal rentalCost = PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
+                snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
+        BigDecimal reservationFee = PricingCalculator.money(r.getReservationFee());
+        BigDecimal lateFee = PricingCalculator.money(r.getLateFee());
         BigDecimal cost = finished
                 ? r.getFinalCost()
-                : PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
-                        snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
+                : rentalCost.add(reservationFee);
 
         return new RentalResponse(
                 r.getId(), r.getReference(), r.getStatus().name(),
                 r.getPickupStation().getName(), r.getPowerBank().getSerialNumber(),
                 snap.getPlanName(), snap.getPricePerMinute(),
-                r.getStartTime(), r.getEndTime(), minutes, cost, finished);
+                r.getStartTime(), r.getEndTime(), minutes, cost, finished,
+                rentalCost, reservationFee, lateFee);
     }
 
     /** Whole minutes, rounded up, with a minimum of one. */

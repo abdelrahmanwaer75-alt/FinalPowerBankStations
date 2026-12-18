@@ -160,6 +160,23 @@ export default function ReceiptPage() {
               </div>
             </dl>
 
+            {(Number(rental.reservationFee) > 0 || Number(rental.lateFee) > 0) && (
+              <dl className="receipt-grid" id="fee-breakdown">
+                <div>
+                  <dt>{t("Rental charge")}</dt>
+                  <dd>{money(rental.rentalCost ?? rental.cost, lang)}</dd>
+                </div>
+                <div>
+                  <dt>{t("Reservation fee")}</dt>
+                  <dd>{money(rental.reservationFee || 0, lang)}</dd>
+                </div>
+                <div>
+                  <dt>{t("Late fee")}</dt>
+                  <dd>{money(rental.lateFee || 0, lang)}</dd>
+                </div>
+              </dl>
+            )}
+
             <div className="receipt-total">
               <span>{rental.costIsFinal ? t("Total") : t("Cost so far")}</span>
               <strong>{money(rental.cost, lang)}</strong>

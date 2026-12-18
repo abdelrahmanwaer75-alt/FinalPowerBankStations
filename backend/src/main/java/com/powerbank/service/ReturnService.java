@@ -65,9 +65,15 @@ public class ReturnService {
 
         Instant now = Instant.now();
         long minutes = RentalService.minutesBetween(rental.getStartTime(), now);
-        BigDecimal cost = PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
+        BigDecimal rentalCost = PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
                 snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
+        BigDecimal reservationFee = PricingCalculator.money(rental.getReservationFee());
+        Integer bookedMinutes = rental.getReservation() == null ? null : rental.getReservation().getDurationMinutes();
+        BigDecimal lateFee = PricingCalculator.lateFee(snap.getLateFee(), bookedMinutes,
+                snap.getFreeMinutes(), minutes);
+        BigDecimal cost = rentalCost.add(reservationFee).add(lateFee);
 
+        rental.setLateFee(lateFee);
         rental.complete(now, (int) minutes, cost);
 
         // The device waits for inspection before it becomes AVAILABLE again.
@@ -108,9 +114,12 @@ public class ReturnService {
     }
 
     ReturnResponse toResponse(RentalReturn r, List<ImageResponse> imgs) {
+        var rental = r.getRental();
         return new ReturnResponse(
-                r.getId(), r.getReference(), r.getRental().getId(), r.getStatus().name(),
+                r.getId(), r.getReference(), rental.getId(), r.getStatus().name(),
                 r.getReturnStation().getName(), r.getReturnedAt(),
-                r.getFinalDurationMinutes(), r.getFinalCost(), imgs);
+                r.getFinalDurationMinutes(), r.getFinalCost(),
+                PricingCalculator.money(rental.getReservationFee()),
+                PricingCalculator.money(rental.getLateFee()), imgs);
     }
 }

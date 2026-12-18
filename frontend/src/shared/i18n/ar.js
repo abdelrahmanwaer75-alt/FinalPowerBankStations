@@ -23,6 +23,9 @@ export const ar = {
   "Computed in your browser.": "محسوب في متصفحك.",
   "Route computed by A* on OpenStreetMap street data. Map data © OpenStreetMap contributors.":
     "المسار محسوب بخوارزمية A* على بيانات شوارع OpenStreetMap. بيانات الخريطة © مساهمو OpenStreetMap.",
+  "Rental charge": "قيمة الإيجار",
+  "Reservation fee": "رسوم الحجز",
+  "Late fee": "غرامة التأخير",
   // Route planning
   "The search picks the closest station for you.": "البحث يختار أقرب محطة لك.",
   "Pick a starting point on the map, or use your location, and the search finds the closest station along the streets.":

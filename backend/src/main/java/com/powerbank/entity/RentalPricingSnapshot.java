@@ -64,4 +64,6 @@ public class RentalPricingSnapshot {
     public BigDecimal getDailyMaxFee() { return dailyMaxFee; }
     public int getFreeMinutes() { return freeMinutes; }
     public String getPlanName() { return planName; }
+    public BigDecimal getLateFee() { return lateFee; }
+    public BigDecimal getReservationFee() { return reservationFee; }
 }

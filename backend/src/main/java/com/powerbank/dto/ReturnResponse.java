@@ -13,5 +13,7 @@ public record ReturnResponse(
         Instant returnedAt,
         Integer durationMinutes,
         BigDecimal finalCost,
+        BigDecimal reservationFee,
+        BigDecimal lateFee,
         List<ImageResponse> images
 ) {}
