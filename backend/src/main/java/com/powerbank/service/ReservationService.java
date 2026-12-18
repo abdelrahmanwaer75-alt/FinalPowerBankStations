@@ -231,7 +231,9 @@ public class ReservationService {
     private ReservationResponse toResponse(Reservation r) {
         return new ReservationResponse(
                 r.getId(), r.getReference(), r.getStatus().name(),
-                r.getStation().getId(), r.getStation().getName(), r.getStation().getAddress(),
+                r.getStation().getId(), r.getStation().getName(),
+                r.getStation().getNameAr(), r.getStation().getNameEn(), r.getStation().getAddress(),
+                r.getStation().getAddressAr(), r.getStation().getAddressEn(),
                 r.getPowerBank() == null ? null : r.getPowerBank().getSerialNumber(),
                 r.getDurationMinutes(), r.getExpiresAt());
     }

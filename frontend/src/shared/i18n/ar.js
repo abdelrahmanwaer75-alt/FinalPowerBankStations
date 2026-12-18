@@ -558,6 +558,8 @@ export const ar = {
   "All requests are shown. You can approve or reject pending requests.": "تُعرض كل الطلبات، ويمكنك الموافقة على الطلبات المعلقة أو رفضها.",
   "All statuses": "كل الحالات",
   "Apply filters": "تطبيق التصفية",
+  "Customer": "العميل",
+  "Note": "ملاحظة",
   "Approve": "موافقة",
   "Approve return": "الموافقة على الإرجاع",
   "Approve staff account": "الموافقة على حساب موظف",

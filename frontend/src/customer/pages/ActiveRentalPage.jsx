@@ -9,7 +9,7 @@ import "../styles/rental.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import { stationText } from "../../shared/utils/station.js";
+import { holdStationAddress, holdStationName, rentalStationName, stationText } from "../../shared/utils/station.js";
 import {
   BatteryIcon,
   LockIcon,
@@ -325,10 +325,10 @@ export default function ActiveRentalPage() {
               </p>
               <p className="reservation-panel__station">
                 <strong id="hold-station">
-                  {currentHold.stationName}
+                  {holdStationName(currentHold, lang)}
                 </strong>
                 <span id="hold-address">
-                  {currentHold.stationAddress}
+                  {holdStationAddress(currentHold, lang)}
                 </span>
               </p>
             </div>
@@ -351,7 +351,7 @@ export default function ActiveRentalPage() {
                     {records.holds.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.powerBankSerial} ·{" "}
-                        {item.stationName}
+                        {holdStationName(item, lang)}
                       </option>
                     ))}
                   </select>

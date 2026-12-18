@@ -3762,7 +3762,16 @@ function WalletPage() {
                   columns={[
                     { key: "user", label: t("Customer"), render: (item) => `#${item.userId}` },
                     { key: "amount", label: t("Amount"), render: (item) => money(item.amount) },
-                    { key: "method", label: t("How they paid") },
+                    {
+                      key: "method",
+                      label: t("How they paid"),
+                      render: (item) =>
+                        String(item.method || "")
+                          .toLowerCase()
+                          .split("_")
+                          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                          .join(" ") || "—",
+                    },
                     { key: "note", label: t("Note"), render: (item) => item.note || "—" },
                     {
                       key: "actions",

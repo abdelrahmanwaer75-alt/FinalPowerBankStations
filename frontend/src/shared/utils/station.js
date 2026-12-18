@@ -59,3 +59,22 @@ export function returnStationName(ret, lang) {
     ""
   );
 }
+
+/** The station on a reservation, in the language the site is in. */
+export function holdStationName(hold, lang) {
+  if (!hold) return "";
+  const arabic = lang === "ar";
+  return (
+    (arabic ? hold.stationNameAr : hold.stationNameEn) || hold.stationName || ""
+  );
+}
+
+export function holdStationAddress(hold, lang) {
+  if (!hold) return "";
+  const arabic = lang === "ar";
+  return (
+    (arabic ? hold.stationAddressAr : hold.stationAddressEn) ||
+    hold.stationAddress ||
+    ""
+  );
+}

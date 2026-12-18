@@ -335,7 +335,7 @@
 /* Wallet: the balance split, the top-up request, and the last movements. */
 .wallet-split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 14px 0;
 }
@@ -349,6 +349,11 @@
 }
 .wallet-split strong {
   font-size: 18px;
+}
+@media (max-width: 420px) {
+  .wallet-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .wallet-topup {
   display: grid;
