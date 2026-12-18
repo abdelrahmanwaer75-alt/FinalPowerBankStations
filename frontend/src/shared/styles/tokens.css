@@ -1,4 +1,4 @@
-/* Core design tokens for PowerBank Stations. Light is default; dark follows [data-theme="dark"] on <html>. */
+/* Core design tokens for PowerBank Stations. The site is light-theme only. */
 
 :root {
   color-scheme: light;
@@ -43,39 +43,6 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --focus-ring: #1f6feb;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-
-  --color-primary: #4d8eff;
-  --color-primary-strong: #6ea4ff;
-  --color-on-primary: #ffffff;
-  --color-green: #34d399;
-  --color-mint: #0f3a2e;
-  --color-on-mint: #a7f3d0;
-  --color-chip-blue: #172c4d;
-  --color-on-chip-blue: #bfdbfe;
-
-  --color-bg: #0f1318;
-  --color-surface: #171c23;
-  --color-surface-low: #1f2630;
-  --color-surface-high: #293240;
-  --color-border: #2e3847;
-  --color-ink: #eef2f8;
-  --color-muted: #a8b4c7;
-  --color-faint: #7f8ea3;
-
-  --color-danger: #f87171;
-  --color-danger-bg: #3b191d;
-  --color-warning: #fbbf24;
-  --color-warning-bg: #382811;
-
-  --shadow-card:
-    0 1px 3px rgba(0, 0, 0, 0.35),
-    0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-float: 0 20px 48px rgba(0, 0, 0, 0.55);
-  --focus-ring: #8bb4ff;
 }
 
 *,
@@ -163,14 +130,3 @@ body {
   transform: scale(0.97);
 }
 
-/* Native form control dark mode alignment */
-[data-theme="dark"] :is(input, select, textarea) {
-  background-color: var(--color-surface-low);
-  color: var(--color-ink);
-  border-color: var(--color-border);
-}
-
-[data-theme="dark"] select option {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
-}

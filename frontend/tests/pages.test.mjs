@@ -81,21 +81,21 @@ test("Map, StationDetails, and Route pages import Leaflet and observe container 
   );
 });
 
-test("Theme and Auth state are centralized in AppContext and persisted before paint", () => {
+test("Auth state is centralized in AppContext and the site stays light-theme only", () => {
   const html = read("index.html");
   const main = read("src/main.jsx");
   const ctx = read("src/shared/context/AppContext.jsx");
   const tokens = read("src/shared/styles/tokens.css");
 
-  assert.match(html, /pb_theme/);
-  assert.match(html, /dataset\.theme/);
+  // Dark mode was removed by the owner, so the page must not persist or apply a theme choice.
+  assert.doesNotMatch(html, /pb_theme/);
+  assert.doesNotMatch(tokens, /data-theme="dark"/);
+  assert.match(html, /pb_lang/);
   assert.match(main, /<AppProvider>/);
   assert.match(ctx, /onAuthChange/);
-  assert.match(ctx, /toggleTheme/);
-  assert.match(tokens, /:root\[data-theme="dark"\]/);
 });
 
-test("CustomerHeader provides accessible drawer, theme toggle, notifications, and auth controls", () => {
+test("CustomerHeader provides accessible drawer, notifications, and auth controls", () => {
   const header = read(
     "src/customer/components/CustomerHeader.jsx",
   );
@@ -105,7 +105,6 @@ test("CustomerHeader provides accessible drawer, theme toggle, notifications, an
     header,
     /aria-controls="customer-navigation"/,
   );
-  assert.match(header, /toggleTheme/);
   assert.match(header, /notifications\.html/);
   assert.match(header, /Sign out/);
   assert.match(header, /Sign in/);
