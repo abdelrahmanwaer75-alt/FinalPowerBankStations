@@ -388,7 +388,7 @@ export function pathLatLngs(graph, path) {
  * the course project's own algorithms. The browser copy stays as the fallback
  * so the page still works if the service is down.
  */
-const SERVICE_URL = String(import.meta.env?.VITE_ROUTING_API_URL || "").replace(/\/$/, "");
+const SERVICE_URL = String(import.meta.env.VITE_ROUTING_API_URL || "").replace(/\/$/, "");
 
 export function routingServiceUrl() {
   return SERVICE_URL;
