@@ -1196,4 +1196,18 @@ export const ar = {
 
   "Referral code (optional)": "كود الإحالة (اختياري)",
   "If a friend gave you a code, both of you get points after your first completed rental.": "لو صاحبك أدالك كود، انت الاتنين بتاخدوا نقاط بعد أول إيجار مكتمل ليك.",
+
+  "Demo page — no real payment": "صفحة تجريبية — مفيش دفع حقيقي",
+  "Paying inside the site (demonstration)": "الدفع من داخل الموقع (عرض تجريبي)",
+  "This screen shows how a payment step would look. It is not connected to any payment provider, it does not take card details, and no money is charged.": "الشاشة دي بتوضّح شكل خطوة الدفع. مش متوصلة بأي مزوّد دفع، ومش بتاخد بيانات كارت، ومفيش أي فلوس بتتخصم.",
+  "Card number": "رقم الكارت",
+  "Expiry": "تاريخ الانتهاء",
+  "Amount": "المبلغ",
+  "Not charged": "غير مدفوع",
+  "Show what would happen next": "اعرض اللي هيحصل بعد كده",
+  "Nothing was submitted. In a real integration this is where the provider would confirm the payment, and the rental would start.": "مفيش أي حاجة اتبعتت. في التكامل الحقيقي، هنا المزوّد بيكدّد الدفع والإيجار يبدأ.",
+  "Real payment is not enabled. Rentals are paid at the station for now.": "الدفع الحقيقي مش مفعّل. الإيجار بيتدفع في المحطة دلوقتي.",
+
+  "Low-stock alert threshold (units)": "حد تنبيه نقص المخزون (وحدات)",
+  "Low stock: {n} stations at or below {threshold} units.": "نقص مخزون: {n} محطة عندها {threshold} وحدة أو أقل.",
 };

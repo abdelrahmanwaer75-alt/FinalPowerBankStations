@@ -18,7 +18,9 @@ public class SettingsService {
             // Points and referral: the numbers live here so the owner can change them without a deploy.
             "points_per_completed_rental", "10",
             "referral_inviter_points", "50",
-            "referral_invitee_points", "50");
+            "referral_invitee_points", "50",
+            // A station at or below this many available units shows up in the admin low-stock alert.
+            "low_stock_threshold", "5");
     private static final Set<String> KEYS = DEFAULTS.keySet();
     private final JdbcTemplate jdbc;
     public SettingsService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -47,6 +49,7 @@ public class SettingsService {
             if (key.equals("points_per_completed_rental")) integerRange(value, 0, 10000);
             if (key.equals("referral_inviter_points")) integerRange(value, 0, 100000);
             if (key.equals("referral_invitee_points")) integerRange(value, 0, 100000);
+            if (key.equals("low_stock_threshold")) integerRange(value, 0, 1000);
             jdbc.update("""
                     INSERT INTO system_settings(setting_key, setting_value, updated_by)
                     VALUES (?, ?, ?)

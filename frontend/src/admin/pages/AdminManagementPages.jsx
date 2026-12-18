@@ -1110,6 +1110,7 @@ const settingFields = (t) => [
   ],
   ["referral_inviter_points", t("Points for the person who invites"), "number"],
   ["referral_invitee_points", t("Points for the invited person"), "number"],
+  ["low_stock_threshold", t("Low-stock alert threshold (units)"), "number"],
 ];
 
 function SettingsPage() {
@@ -1208,10 +1209,14 @@ function DashboardPage() {
   const { data, loading, error, forbidden } =
     useAdminData(async () => {
       // One call: the station list and the queue counts arrive together.
-      const overview = await api.admin.overview();
+      const [overview, settings] = await Promise.all([
+        api.admin.overview(),
+        api.admin.settings().catch(() => null),
+      ]);
       return {
         stations: overview?.stations || [],
         returns: new Array(Number(overview?.summary?.pending_returns || 0)),
+        threshold: Number(settings?.low_stock_threshold ?? 5),
       };
     }, []);
 
@@ -1228,6 +1233,11 @@ function DashboardPage() {
     (sum, station) => sum + Number(station.returnSlotsLeft || 0),
     0,
   );
+  // A station at or below the configured threshold needs someone to top it up.
+  const threshold = Number(data?.threshold ?? 5);
+  const lowStock = stations
+    .filter((station) => station.status === "ACTIVE" && Number(station.availableCount || 0) <= threshold)
+    .sort((a, b) => Number(a.availableCount || 0) - Number(b.availableCount || 0));
 
   return (
     <Shell kind="admin-dashboard">
@@ -1266,6 +1276,17 @@ function DashboardPage() {
         ) : (
           <>
             {error && <Notice error>{error}</Notice>}
+            {!loading && lowStock.length ? (
+              <div className="data-banner is-info" role="status">
+                <strong>{t("Low stock: {n} stations at or below {threshold} units.", { n: lowStock.length, threshold })}</strong>
+                {" "}
+                {lowStock
+                  .slice(0, 4)
+                  .map((station) => `${station.name} (${Number(station.availableCount || 0)})`)
+                  .join(" · ")}
+                {lowStock.length > 4 ? " …" : ""}
+              </div>
+            ) : null}
             <div className="report-metrics">
               {[
                 [
