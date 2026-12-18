@@ -31,7 +31,7 @@ public class RentalController {
 
     @PostMapping("/start")
     ResponseEntity<RentalResponse> start(Authentication auth, @Valid @RequestBody StartRentalRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(rentals.start(CurrentUser.id(auth), req.reservationId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(rentals.start(CurrentUser.id(auth), req.reservationId(), req.hours()));
     }
 
     @GetMapping

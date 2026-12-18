@@ -28,16 +28,21 @@ public class RentalService {
     private final RentalRepository rentals;
     private final PricingPlanRepository plans;
     private final RentalPricingSnapshotRepository snapshots;
+    private final WalletService wallet;
+    private final WalletSettings walletSettings;
 
     public RentalService(ReservationRepository reservations, RentalRepository rentals,
-                         PricingPlanRepository plans, RentalPricingSnapshotRepository snapshots) {
+                         PricingPlanRepository plans, RentalPricingSnapshotRepository snapshots,
+                         WalletService wallet, WalletSettings walletSettings) {
         this.reservations = reservations;
         this.rentals = rentals;
         this.plans = plans;
         this.snapshots = snapshots;
+        this.wallet = wallet;
+        this.walletSettings = walletSettings;
     }
 
-    public RentalResponse start(long userId, long reservationId) {
+    public RentalResponse start(long userId, long reservationId, Integer hours) {
         Reservation r = reservations.findById(reservationId)
                 .filter(x -> x.getUser().getId() == userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RESERVATION_NOT_FOUND", "Reservation not found"));
@@ -56,6 +61,19 @@ public class RentalService {
                 .orElseThrow(() -> new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "NO_PRICING_PLAN",
                         "No pricing plan is active. Ask an administrator."));
 
+        // The hours are bought here, out of the wallet, before the device leaves the station.
+        WalletSettings.Settings money = walletSettings.current();
+        int bought = hours == null ? money.minHours() : hours;
+        if (bought < money.minHours() || bought > money.maxHours()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_HOURS",
+                    "Choose between " + money.minHours() + " and " + money.maxHours() + " hours");
+        }
+        BigDecimal prepaid = PricingCalculator.money(money.hourlyPrice().multiply(BigDecimal.valueOf(bought)));
+        if (wallet.balance(userId).compareTo(prepaid) < 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
+                    "Your balance does not cover " + bought + " hours. Top up or choose fewer hours.");
+        }
+
         // The reservation becomes "ACTIVE" (in use). The device moves from RESERVED to RENTED.
         r.setStatus(ReservationStatus.ACTIVE);
         PowerBank bank = r.getPowerBank();
@@ -66,8 +84,14 @@ public class RentalService {
         // The reservation fee is charged once, when the device is actually taken.
         rental.setReservationFee(PricingCalculator.money(plan.getReservationFee()));
         rental.setLateFee(PricingCalculator.money(java.math.BigDecimal.ZERO));
+        rental.setPlannedMinutes(bought * 60);
+        rental.setPrepaidAmount(prepaid);
         rentals.save(rental);
         snapshots.save(new RentalPricingSnapshot(rental, plan));
+        // Taken after the rental exists so the ledger entry can point at it. A failure here
+        // rolls the whole start back, so no device leaves without being paid for.
+        wallet.debit(userId, prepaid, WalletService.RENTAL_PREPAID, rental.getId(), reservationId, null,
+                bought + " hours paid up front", null);
 
         return toResponse(rental, snapshotFor(rental));
     }

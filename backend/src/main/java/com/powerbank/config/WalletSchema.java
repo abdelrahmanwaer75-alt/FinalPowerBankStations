@@ -71,6 +71,15 @@ public class WalletSchema {
         } catch (Exception e) {
             log.warn("Could not create wallet_topups: {}", e.getMessage());
         }
+        // The rental needs the hours the customer bought and what they paid up front.
+        try {
+            addColumn("rentals", "planned_minutes", "INT NULL");
+            addColumn("rentals", "prepaid_amount", "DECIMAL(10,2) NULL");
+            addColumn("rentals", "outstanding_amount", "DECIMAL(10,2) NULL");
+            addColumn("rentals", "balance_warned_at", "TIMESTAMP NULL");
+        } catch (Exception e) {
+            log.warn("Could not add the wallet columns to rentals: {}", e.getMessage());
+        }
         try {
             jdbc.execute("CREATE TABLE IF NOT EXISTS wallet_settings ("
                     + "id INT NOT NULL PRIMARY KEY, "
@@ -88,6 +97,16 @@ public class WalletSchema {
             jdbc.update("INSERT IGNORE INTO wallet_settings (id) VALUES (1)");
         } catch (Exception e) {
             log.warn("Could not create wallet_settings: {}", e.getMessage());
+        }
+    }
+
+    private void addColumn(String table, String column, String definition) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() "
+                        + "AND TABLE_NAME = ? AND COLUMN_NAME = ?", Integer.class, table, column);
+        if (count == null || count == 0) {
+            jdbc.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
+            log.info("Added {}.{}", table, column);
         }
     }
 }

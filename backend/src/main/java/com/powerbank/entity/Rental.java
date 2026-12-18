@@ -74,6 +74,22 @@ public class Rental {
     @Column(name = "late_fee", precision = 10, scale = 2)
     private BigDecimal lateFee;
 
+    /** The hours the customer bought at pickup, in minutes. */
+    @Column(name = "planned_minutes")
+    private Integer plannedMinutes;
+
+    /** What those hours cost, taken from the wallet when the rental started. */
+    @Column(name = "prepaid_amount", precision = 10, scale = 2)
+    private BigDecimal prepaidAmount;
+
+    /** A late fee the wallet could not cover; the customer owes it before renting again. */
+    @Column(name = "outstanding_amount", precision = 10, scale = 2)
+    private BigDecimal outstandingAmount;
+
+    /** When the "time is nearly up" notice was sent, so it is sent once. */
+    @Column(name = "balance_warned_at")
+    private Instant balanceWarnedAt;
+
     protected Rental() {}
 
     public Rental(String reference, UserAccount user, PowerBank powerBank, Station pickupStation,
@@ -105,6 +121,14 @@ public class Rental {
     public void setReservationFee(BigDecimal value) { this.reservationFee = value; }
     public BigDecimal getLateFee() { return lateFee; }
     public void setLateFee(BigDecimal value) { this.lateFee = value; }
+    public Integer getPlannedMinutes() { return plannedMinutes; }
+    public void setPlannedMinutes(Integer value) { this.plannedMinutes = value; }
+    public BigDecimal getPrepaidAmount() { return prepaidAmount; }
+    public void setPrepaidAmount(BigDecimal value) { this.prepaidAmount = value; }
+    public BigDecimal getOutstandingAmount() { return outstandingAmount; }
+    public void setOutstandingAmount(BigDecimal value) { this.outstandingAmount = value; }
+    public Instant getBalanceWarnedAt() { return balanceWarnedAt; }
+    public void setBalanceWarnedAt(Instant value) { this.balanceWarnedAt = value; }
 
     public void complete(Instant end, int minutes, BigDecimal cost) {
         this.status = RentalStatus.COMPLETED;
