@@ -1,0 +1,117 @@
+package com.powerbank.admin;
+
+import com.powerbank.dto.ActionResponse;
+import com.powerbank.security.CurrentUser;
+import com.powerbank.service.WalletService;
+import com.powerbank.service.WalletSettings;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The owner's side of the wallet: the numbers in force, the top-up requests
+ * waiting for him, and the ability to put balance on any account by hand.
+ */
+@RestController
+@RequestMapping("/api/admin/wallet")
+public class AdminWalletController {
+
+    private final AdminAccess access;
+    private final WalletService wallet;
+    private final WalletSettings settings;
+
+    public AdminWalletController(AdminAccess access, WalletService wallet, WalletSettings settings) {
+        this.access = access;
+        this.wallet = wallet;
+        this.settings = settings;
+    }
+
+    private long staff(Authentication auth) {
+        long id = CurrentUser.id(auth);
+        access.requireStaff(id);
+        return id;
+    }
+
+    private long superAdmin(Authentication auth) {
+        long id = CurrentUser.id(auth);
+        access.requireSuperAdmin(id);
+        return id;
+    }
+
+    @GetMapping
+    Map<String, Object> overview(Authentication auth) {
+        staff(auth);
+        return Map.of(
+                "settings", settings.current(),
+                "pending", wallet.topUpsByStatus("PENDING"));
+    }
+
+    @GetMapping("/settings")
+    WalletSettings.Settings currentSettings(Authentication auth) {
+        staff(auth);
+        return settings.current();
+    }
+
+    @PutMapping("/settings")
+    WalletSettings.Settings saveSettings(Authentication auth, @RequestBody SettingsRequest body) {
+        superAdmin(auth);
+        return settings.update(body.hourlyPrice(), body.reserveFee(), body.lateFeePerHour(),
+                body.warnMinutesBefore(), body.minHours(), body.maxHours(), body.minTopUp(),
+                body.maxTopUp(), body.minBalanceToRent());
+    }
+
+    @GetMapping("/topups")
+    List<WalletService.TopUp> topUps(Authentication auth) {
+        staff(auth);
+        return wallet.topUpsByStatus("PENDING");
+    }
+
+    @PostMapping("/topups/{id}/approve")
+    WalletService.TopUp approve(Authentication auth, @PathVariable long id,
+                                @RequestBody(required = false) DecisionRequest body) {
+        long actor = staff(auth);
+        return wallet.decideTopUp(actor, id, true, body == null ? null : body.note());
+    }
+
+    @PostMapping("/topups/{id}/reject")
+    WalletService.TopUp reject(Authentication auth, @PathVariable long id,
+                               @RequestBody(required = false) DecisionRequest body) {
+        long actor = staff(auth);
+        return wallet.decideTopUp(actor, id, false, body == null ? null : body.note());
+    }
+
+    /** Balance by hand, for cash taken at a station or a correction. */
+    @PostMapping("/accounts/{userId}/adjust")
+    ActionResponse adjust(Authentication auth, @PathVariable long userId,
+                          @RequestBody AdjustRequest body) {
+        long actor = staff(auth);
+        BigDecimal after = wallet.adjust(actor, userId, body.amount(), body.note());
+        return new ActionResponse("The new balance is " + after.toPlainString());
+    }
+
+    @GetMapping("/accounts/{userId}")
+    Map<String, Object> account(Authentication auth, @PathVariable long userId) {
+        staff(auth);
+        return Map.of(
+                "balance", wallet.balance(userId),
+                "entries", wallet.entries(userId, 100),
+                "topUps", wallet.topUpsOf(userId));
+    }
+
+    public record SettingsRequest(BigDecimal hourlyPrice, BigDecimal reserveFee, BigDecimal lateFeePerHour,
+                                  Integer warnMinutesBefore, Integer minHours, Integer maxHours,
+                                  BigDecimal minTopUp, BigDecimal maxTopUp, BigDecimal minBalanceToRent) {}
+
+    public record DecisionRequest(String note) {}
+
+    public record AdjustRequest(BigDecimal amount, String note) {}
+}
