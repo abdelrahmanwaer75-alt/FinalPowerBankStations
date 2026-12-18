@@ -14,5 +14,13 @@ public record StationUpsertRequest(
         @Size(max = 120) String openingHours,
         @Size(max = 20) String contactPhone,
         @Size(max = 2000) String description,
-        @NotNull String status
+        @NotNull String status,
+        @Size(max = 120) String nameAr,
+        @Size(max = 120) String nameEn,
+        @Size(max = 255) String addressAr,
+        @Size(max = 255) String addressEn,
+        @Size(max = 100) String cityAr,
+        @Size(max = 100) String cityEn,
+        @Size(max = 2000) String descriptionAr,
+        @Size(max = 2000) String descriptionEn
 ) {}

@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "../styles/admin-shell.css";
 import "../styles/admin-management.css";
 import { api } from "../../shared/services/api.js";
+import { stationLanguages, stationText } from "../../shared/utils/station.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   actionLabel,
@@ -2711,7 +2712,7 @@ function UsersPage() {
 }
 
 function StationManagementPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { data, loading, error, forbidden, refresh } =
     useAdminData(async () => {
       const [stations, returns] = await Promise.all([
@@ -2807,7 +2808,17 @@ function StationManagementPage() {
       Number(station.availableCount || 0) < 3,
   ).length;
   const filtered = stations.filter((station) =>
-    `${station.name} ${station.address} ${station.city}`
+    [
+      station.name,
+      station.address,
+      station.city,
+      station.nameAr,
+      station.nameEn,
+      station.addressAr,
+      station.addressEn,
+    ]
+      .filter(Boolean)
+      .join(" ")
       .toLowerCase()
       .includes(search.trim().toLowerCase()),
   );
@@ -2828,6 +2839,7 @@ function StationManagementPage() {
             ),
             openingHours: station.openingHours || "",
             status: station.status || "ACTIVE",
+            ...stationLanguages(station),
           }
         : {
             name: "",
@@ -2838,6 +2850,14 @@ function StationManagementPage() {
             totalCapacity: "4",
             openingHours: "",
             status: "ACTIVE",
+            nameAr: "",
+            nameEn: "",
+            addressAr: "",
+            addressEn: "",
+            cityAr: "",
+            cityEn: "",
+            descriptionAr: "",
+            descriptionEn: "",
           },
     );
     setNotice(null);
@@ -2849,6 +2869,9 @@ function StationManagementPage() {
     setNotice(null);
     const body = {
       ...form,
+      name: form.nameEn?.trim() || form.name?.trim() || form.nameAr?.trim() || "",
+      address: form.addressEn?.trim() || form.address?.trim() || form.addressAr?.trim() || "",
+      city: form.cityEn?.trim() || form.city?.trim() || form.cityAr?.trim() || "",
       latitude: Number(form.latitude),
       longitude: Number(form.longitude),
       totalCapacity: Number(form.totalCapacity),
@@ -3024,8 +3047,12 @@ function StationManagementPage() {
                         label: t("Station"),
                         render: (station) => (
                           <>
-                            <strong>{station.name}</strong>
-                            <small>{station.city}</small>
+                            <strong>
+                              {stationText(station, lang).name}
+                            </strong>
+                            <small>
+                              {stationText(station, lang).city}
+                            </small>
                           </>
                         ),
                       },
@@ -3127,6 +3154,32 @@ function StationManagementPage() {
                   }
                   required={key !== "openingHours"}
                   value={form[key]}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      [key]: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+            ))}
+            {[
+              ["nameAr", t("Name (Arabic)")],
+              ["nameEn", t("Name (English)")],
+              ["addressAr", t("Address (Arabic)")],
+              ["addressEn", t("Address (English)")],
+              ["cityAr", t("City (Arabic)")],
+              ["cityEn", t("City (English)")],
+              ["descriptionAr", t("Description (Arabic)")],
+              ["descriptionEn", t("Description (English)")],
+            ].map(([key, label]) => (
+              <label key={key}>
+                {label}
+                <input
+                  name={key}
+                  type="text"
+                  dir={key.endsWith("Ar") ? "rtl" : "ltr"}
+                  value={form[key] || ""}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,

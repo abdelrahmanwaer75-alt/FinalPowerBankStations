@@ -15,5 +15,13 @@ public record StationResponse(
         String openingHours,
         String contactPhone,
         String description,
-        int returnSlotsLeft
+        int returnSlotsLeft,
+        String nameAr,
+        String nameEn,
+        String addressAr,
+        String addressEn,
+        String cityAr,
+        String cityEn,
+        String descriptionAr,
+        String descriptionEn
 ) {}

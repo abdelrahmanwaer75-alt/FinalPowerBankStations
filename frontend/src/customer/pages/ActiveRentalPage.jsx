@@ -9,6 +9,7 @@ import "../styles/rental.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { stationText } from "../../shared/utils/station.js";
 import {
   BatteryIcon,
   LockIcon,
@@ -43,7 +44,7 @@ function labelUrl(serial, stationId) {
 
 /** The customer's own rental code: the same code the staff scanner reads. */
 function RentalCodeCard({ serial, stationId, note }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [qr, setQr] = useState("");
 
   useEffect(() => {
@@ -87,7 +88,7 @@ function RentalCodeCard({ serial, stationId, note }) {
 }
 
 export default function ActiveRentalPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { signedIn } = useApp();
@@ -558,8 +559,8 @@ export default function ActiveRentalPage() {
                     returnStations.map((station) => (
                       <li key={station.id}>
                         <div>
-                          <strong>{station.name}</strong>
-                          <small>{station.address}</small>
+                          <strong>{stationText(station, lang).name}</strong>
+                          <small>{stationText(station, lang).address}</small>
                         </div>
                         <span className="free">
                           {t("{count} free return slots", {

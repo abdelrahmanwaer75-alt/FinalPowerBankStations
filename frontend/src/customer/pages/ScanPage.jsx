@@ -6,6 +6,7 @@ import "../styles/print-label.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { stationText } from "../../shared/utils/station.js";
 import { BoltIcon, MapPinIcon } from "../../shared/components/Icons.jsx";
 
 /**
@@ -20,7 +21,7 @@ import { BoltIcon, MapPinIcon } from "../../shared/components/Icons.jsx";
 export default function ScanPage() {
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const serial = (searchParams.get("u") || "").trim();
   const stationId = Number(searchParams.get("s") || 0);
   const labelMode = searchParams.get("label") === "1";
@@ -127,9 +128,9 @@ export default function ScanPage() {
 
         {station ? (
           <>
-            <h2>{station.name}</h2>
+            <h2>{stationText(station, lang).name}</h2>
             <p className="muted">
-              {[station.address, station.city]
+              {[stationText(station, lang).address, stationText(station, lang).city]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

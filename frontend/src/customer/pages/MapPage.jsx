@@ -12,6 +12,7 @@ import "../styles/map.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { stationText } from "../../shared/utils/station.js";
 
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import {
@@ -52,7 +53,7 @@ const formatRate = (value) =>
       }).format(value)}${currentLang() === "ar" ? " / دقيقة" : " / min"}`;
 
 export default function MapPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { signedIn } = useApp();
   const [stations, setStations] = useState([]);
@@ -90,8 +91,8 @@ export default function MapPage() {
       setStations(
         list.map((station) => ({
           id: station.id,
-          name: station.name,
-          address: station.address,
+          name: stationText(station, lang).name,
+          address: stationText(station, lang).address,
           lat: Number(station.latitude),
           lng: Number(station.longitude),
           hours: station.openingHours || "—",

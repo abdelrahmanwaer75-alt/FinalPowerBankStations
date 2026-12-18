@@ -6,6 +6,7 @@ import "../styles/profile.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { stationText } from "../../shared/utils/station.js";
 import {
   ArrowRightIcon,
   BatteryIcon,
@@ -53,15 +54,15 @@ function SignedOutCard({ title, description, nextPath }) {
   );
 }
 
-async function stationSummary() {
+async function stationSummary(lang) {
   const [stations, pricing] = await Promise.all([
     api.stations.list(),
     api.pricing.active().catch(() => null),
   ]);
   return stations.map((station) => ({
     id: station.id,
-    name: station.name,
-    address: station.address,
+    name: stationText(station, lang).name,
+    address: stationText(station, lang).address,
     available: Number(station.availableCount || 0),
     returnSlots: Number(station.returnSlotsLeft || 0),
     price: pricing?.pricePerMinute ?? null,
@@ -69,7 +70,7 @@ async function stationSummary() {
 }
 
 export function DashboardPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { signedIn, profile } = useApp();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -86,7 +87,7 @@ export function DashboardPage() {
       api.reservations.active(),
       api.rentals.active(),
       api.rentals.history(),
-      stationSummary().catch(() => []),
+      stationSummary(lang).catch(() => []),
       api.customer.points().catch(() => null),
     ])
       .then(([holds, rentals, history, stations, points]) => {

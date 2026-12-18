@@ -156,6 +156,42 @@ public class StationSeedService {
             new Village("إطسا", "الفيوم", 29.2400, 30.7800),
             new Village("ببا", "بني سويف", 28.9300, 31.0400));
 
+    /** The English name of each city in the table above. */
+    private static final Map<String, String> CITY_EN = Map.ofEntries(
+            Map.entry("القاهرة", "Cairo"), Map.entry("الجيزة", "Giza"),
+            Map.entry("شبرا الخيمة", "Shubra El Kheima"), Map.entry("بنها", "Banha"),
+            Map.entry("القناطر الخيرية", "Qanater El Khayreya"), Map.entry("الإسكندرية", "Alexandria"),
+            Map.entry("طنطا", "Tanta"), Map.entry("المحلة الكبرى", "El Mahalla El Kubra"),
+            Map.entry("المنصورة", "Mansoura"), Map.entry("الزقازيق", "Zagazig"),
+            Map.entry("دمياط", "Damietta"), Map.entry("بورسعيد", "Port Said"),
+            Map.entry("الإسماعيلية", "Ismailia"), Map.entry("السويس", "Suez"),
+            Map.entry("دمنهور", "Damanhour"), Map.entry("كفر الشيخ", "Kafr El Sheikh"),
+            Map.entry("شبين الكوم", "Shebin El Kom"), Map.entry("بني سويف", "Beni Suef"),
+            Map.entry("الفيوم", "Fayoum"), Map.entry("المنيا", "Minya"),
+            Map.entry("أسيوط", "Assiut"), Map.entry("سوهاج", "Sohag"),
+            Map.entry("قنا", "Qena"), Map.entry("الأقصر", "Luxor"),
+            Map.entry("أسوان", "Aswan"), Map.entry("الغردقة", "Hurghada"),
+            Map.entry("شرم الشيخ", "Sharm El Sheikh"), Map.entry("العاشر من رمضان", "10th of Ramadan"),
+            Map.entry("مدينة السادات", "Sadat City"), Map.entry("مرسى مطروح", "Marsa Matrouh"),
+            Map.entry("ملوي", "Mallawi"), Map.entry("بني مزار", "Beni Mazar"),
+            Map.entry("طهطا", "Tahta"), Map.entry("جرجا", "Girga"),
+            Map.entry("نجع حمادي", "Nag Hammadi"), Map.entry("إسنا", "Esna"),
+            Map.entry("سفاجا", "Safaga"), Map.entry("مرسى علم", "Marsa Alam"),
+            Map.entry("الخارجة", "Kharga"), Map.entry("دهب", "Dahab"),
+            Map.entry("نويبع", "Nuweiba"), Map.entry("طور سيناء", "Tor Sinai"),
+            Map.entry("السلوم", "Sallum"), Map.entry("أبو سمبل", "Abu Simbel"),
+            Map.entry("رأس البر", "Ras El Bar"), Map.entry("بلبيس", "Bilbeis"),
+            Map.entry("منيا القمح", "Minya El Qamh"), Map.entry("كفر الدوار", "Kafr El Dawwar"),
+            Map.entry("دسوق", "Desouk"), Map.entry("قويسنا", "Quesna"),
+            Map.entry("أشمون", "Ashmoun"), Map.entry("المنوفية", "Menoufia"),
+            Map.entry("البحيرة", "Beheira"), Map.entry("الشرقية", "Sharqia"),
+            Map.entry("القليوبية", "Qalyubia"), Map.entry("الغربية", "Gharbia"),
+            Map.entry("الدقهلية", "Dakahlia"));
+
+    private static String english(String arabic) {
+        return CITY_EN.getOrDefault(arabic, arabic);
+    }
+
     private final JdbcTemplate jdbc;
 
     public StationSeedService(JdbcTemplate jdbc) {
@@ -173,7 +209,8 @@ public class StationSeedService {
             total++;
             units += plan.tier.units;
             if (sample.size() < 8) {
-                sample.add(Map.of("name", plan.name, "city", plan.city, "capacity", plan.tier.capacity,
+                sample.add(Map.of("name", plan.name, "nameEn", plan.nameEn, "city", plan.city,
+                        "capacity", plan.tier.capacity,
                         "units", plan.tier.units, "lat", plan.lat, "lng", plan.lng));
             }
         }
@@ -216,13 +253,19 @@ public class StationSeedService {
         int madeStations = 0;
         int madeUnits = 0;
         for (Planned plan : plans) {
-            jdbc.update("INSERT INTO stations (name, address, city, latitude, longitude, total_capacity, "
+            String cityEn = english(plan.city);
+            jdbc.update("INSERT INTO stations (name, address, city, name_ar, name_en, address_ar, address_en, "
+                            + "city_ar, city_en, latitude, longitude, total_capacity, "
                             + "opening_hours, contact_phone, description, status, seed_key) "
-                            + "VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, 'ACTIVE', ?)",
-                    plan.name, plan.address, plan.city, BigDecimal.valueOf(plan.lat).setScale(7, RoundingMode.HALF_UP),
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 'ACTIVE', ?)",
+                    plan.nameEn, plan.addressEn, cityEn,
+                    plan.name, plan.nameEn, plan.address, plan.addressEn, plan.city, cityEn,
+                    BigDecimal.valueOf(plan.lat).setScale(7, RoundingMode.HALF_UP),
                     BigDecimal.valueOf(plan.lng).setScale(7, RoundingMode.HALF_UP), plan.tier.capacity,
                     plan.tier == Tier.METRO || plan.tier == Tier.CITY ? "24 hours" : "09:00 - 23:00",
-                    plan.tier.name().equals("VILLAGE") ? "محطة تجريبية في قرية" : "محطة تجريبية ضمن تغطية الجمهورية",
+                    plan.tier == Tier.VILLAGE
+                            ? "محطة تجريبية في قرية / Demo station in a village"
+                            : "محطة تجريبية ضمن تغطية الجمهورية / Demo station in the national coverage",
                     key);
             Long stationId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
             madeStations++;
@@ -264,7 +307,8 @@ public class StationSeedService {
 
     // ------------------------------------------------------------------ plans
 
-    private record Planned(String name, String address, String city, double lat, double lng, Tier tier) {}
+    private record Planned(String name, String address, String city, String nameEn, String addressEn,
+                           double lat, double lng, Tier tier) {}
 
     private List<Planned> plan() {
         List<Planned> plans = new ArrayList<>();
@@ -272,8 +316,10 @@ public class StationSeedService {
             plans.addAll(place(city));
         }
         for (Village village : VILLAGES) {
+            String cityEn = english(village.city);
             plans.add(new Planned("محطة " + village.name, village.name + " - " + village.city,
-                    village.city, village.lat, village.lng, Tier.VILLAGE));
+                    village.city, "Station " + village.name + " - " + cityEn, village.name + ", " + cityEn,
+                    village.lat, village.lng, Tier.VILLAGE));
         }
         return plans;
     }
@@ -297,7 +343,10 @@ public class StationSeedService {
                 String name = lap == 0 ? area : area + " " + (lap + 1);
                 double lat = city.lat + cell[1] * latStep;
                 double lng = city.lng + cell[0] * lngStep;
-                out.add(new Planned("محطة " + name, name + " - " + city.city(), city.city(), lat, lng, city.tier));
+                String cityEn = english(city.city());
+                out.add(new Planned("محطة " + name, name + " - " + city.city(), city.city(),
+                        cityEn + " Station " + (placed + 1), cityEn + ", Egypt",
+                        lat, lng, city.tier));
                 placed++;
             }
             ring++;

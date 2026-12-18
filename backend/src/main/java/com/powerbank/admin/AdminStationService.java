@@ -51,10 +51,9 @@ public class AdminStationService {
     }
 
     /** The areas the site plans routes for; a station outside them cannot be served. */
+    // The network covers Egypt, so a station can be placed anywhere inside the country.
     private static final double[][] SERVED_AREAS = {
-            {29.85, 30.80, 30.25, 31.50},   // Cairo and Giza
-            {31.00, 29.75, 31.40, 30.25},   // Alexandria
-            {30.70, 28.85, 30.95, 29.10},   // Alamein
+            {22.00, 24.70, 31.70, 36.90},   // Egypt
     };
 
     private static void requireServedArea(java.math.BigDecimal latitude, java.math.BigDecimal longitude) {
@@ -69,12 +68,19 @@ public class AdminStationService {
                 "These coordinates are outside the areas the site serves. Check the latitude and longitude.");
     }
 
+    /** Writes both languages on the station; the plain columns follow the English side. */
+    private static void applyLanguages(Station s, StationUpsertRequest req) {
+        s.applyLocalized(req.nameAr(), req.nameEn(), req.addressAr(), req.addressEn(),
+                req.cityAr(), req.cityEn(), req.descriptionAr(), req.descriptionEn());
+    }
+
     public StationResponse create(StationUpsertRequest req) {
         requireServedArea(req.latitude(), req.longitude());
         Station s = new Station(req.name().trim(), req.address().trim(), req.city().trim(),
                 req.latitude(), req.longitude(), req.totalCapacity(),
                 req.openingHours(), req.contactPhone(), req.description());
         s.setStatus(parseStatus(req.status()));
+        applyLanguages(s, req);
         stations.save(s);
         return toResponse(s, new StockCounts(0, 0));
     }
@@ -94,6 +100,7 @@ public class AdminStationService {
                 req.latitude(), req.longitude(), req.totalCapacity(),
                 req.openingHours(), req.contactPhone(), req.description());
         s.setStatus(parseStatus(req.status()));
+        applyLanguages(s, req);
         if (s.getStatus() == StationStatus.ACTIVE) {
             waitingList.promoteForAvailableStock(id,
                     (int) powerBanks.countByStationIdAndStatus(id, PowerBankStatus.AVAILABLE));
@@ -142,7 +149,9 @@ public class AdminStationService {
         return new StationResponse(s.getId(), s.getName(), s.getAddress(), s.getCity(),
                 s.getLatitude(), s.getLongitude(), s.getTotalCapacity(), stock.available(),
                 s.getStatus().name(), s.getOpeningHours(), s.getContactPhone(), s.getDescription(),
-                returnSlotsLeft);
+                returnSlotsLeft,
+                s.getNameAr(), s.getNameEn(), s.getAddressAr(), s.getAddressEn(),
+                s.getCityAr(), s.getCityEn(), s.getDescriptionAr(), s.getDescriptionEn());
     }
 
     private record StockCounts(long available, long docked) {

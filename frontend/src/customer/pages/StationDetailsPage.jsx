@@ -16,6 +16,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { stationText } from "../../shared/utils/station.js";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import {
   currencyLocale,
@@ -31,7 +32,7 @@ const cash = (value) =>
   }).format(Number(value || 0));
 
 export default function StationDetailsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
@@ -353,19 +354,21 @@ export default function StationDetailsPage() {
             )}
 
             <h1 id="station-name">
-              {station?.name ||
+              {stationText(station, lang).name ||
                 (loading
                   ? t("Loading station…")
                   : t("Station not available"))}
             </h1>
             {station && (
               <p className="address" id="station-address">
-                {station.address}, {station.city}
+                {[stationText(station, lang).address, stationText(station, lang).city]
+                  .filter(Boolean)
+                  .join(", ")}
               </p>
             )}
-            {station?.description && (
+            {stationText(station, lang).description && (
               <p className="meta" id="station-meta">
-                {station.description}
+                {stationText(station, lang).description}
               </p>
             )}
 

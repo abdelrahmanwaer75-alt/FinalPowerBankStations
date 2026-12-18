@@ -97,7 +97,9 @@ public class StationService {
                 s.getId(), s.getName(), s.getAddress(), s.getCity(),
                 s.getLatitude(), s.getLongitude(), s.getTotalCapacity(), stock.available(),
                 s.getStatus().name(), s.getOpeningHours(), s.getContactPhone(), s.getDescription(),
-                Math.max(0, s.getTotalCapacity() - (int) stock.docked()));
+                Math.max(0, s.getTotalCapacity() - (int) stock.docked()),
+                s.getNameAr(), s.getNameEn(), s.getAddressAr(), s.getAddressEn(),
+                s.getCityAr(), s.getCityEn(), s.getDescriptionAr(), s.getDescriptionEn());
     }
 
     private record StockCounts(long available, long docked) {
