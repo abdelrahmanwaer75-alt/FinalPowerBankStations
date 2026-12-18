@@ -19,6 +19,10 @@ export const ar = {
   "Pick a station on the map, or let the search pick the closest one.": "اختر محطة من الخريطة، أو دع البحث يختار الأقرب.",
   "Pick your starting point on the map first.": "اختر نقطة البداية على الخريطة أولًا.",
   "Available PowerBanks": "باور بانك متاح",
+  "Computed by the Python routing service.": "محسوب على خدمة التوجيه المكتوبة ببايثون.",
+  "Computed in your browser.": "محسوب في متصفحك.",
+  "Route computed by A* on OpenStreetMap street data. Map data © OpenStreetMap contributors.":
+    "المسار محسوب بخوارزمية A* على بيانات شوارع OpenStreetMap. بيانات الخريطة © مساهمو OpenStreetMap.",
   // Route planning
   "The search picks the closest station for you.": "البحث يختار أقرب محطة لك.",
   "Pick a starting point on the map, or use your location, and the search finds the closest station along the streets.":

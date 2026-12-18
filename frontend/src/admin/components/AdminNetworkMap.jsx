@@ -2,12 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import {
-  areaFor,
-  pathLatLngs,
-  planToStations,
-  uniformCostSearch,
-} from "../../shared/routing/streetGraph.js";
+import { planRoute as planRouteOverStreets } from "../../shared/routing/streetGraph.js";
 
 /**
  * The admin network map, plus the same route search the customer page uses:
@@ -98,34 +93,24 @@ export default function AdminNetworkMap({ stations }) {
     setBusy(true);
     setError("");
     try {
-      const area = await areaFor(origin.lat, origin.lng);
-      if (!area) {
+      const plan = await planRouteOverStreets({ origin, stations, mode });
+      if (plan.status === "OUTSIDE_AREA") {
         throw new Error(t("This point is outside the areas the site plans routes for right now."));
       }
-      const graph = area.graph;
-      const candidates = stations.filter((row) => {
-        const lat = Number(row.latitude);
-        const lng = Number(row.longitude);
-        const { minLat, maxLat, minLon, maxLon } = graph.bounds;
-        return lat >= minLat && lat <= maxLat && lng >= minLon && lng <= maxLon;
-      });
-      const result = planToStations(graph, origin.lat, origin.lng, candidates, mode, "A_STAR");
-      if (!result) {
+      if (plan.status === "NO_ROUTE" || !plan.station) {
         throw new Error(t("No street route was found from this point."));
       }
-      const best = result.best;
-      const comparison = uniformCostSearch(graph, result.origin.node, best.snapped.node, mode);
-      const points = pathLatLngs(graph, best.result.path);
       if (routeRef.current) mapRef.current.removeLayer(routeRef.current);
-      routeRef.current = L.polyline(points, { color: "#1f6feb", weight: 5 }).addTo(mapRef.current);
-      mapRef.current.fitBounds(L.latLngBounds(points).pad(0.12));
+      routeRef.current = L.polyline(plan.points, { color: "#1f6feb", weight: 5 }).addTo(mapRef.current);
+      mapRef.current.fitBounds(L.latLngBounds(plan.points).pad(0.12));
       setPlan({
-        station: best.station,
-        minutes: Math.max(1, Math.round(best.result.cost / 60)),
-        expanded: best.result.expanded,
-        ucs: comparison.expanded,
-        sameCost: Math.abs((comparison.cost ?? -1) - best.result.cost) < 0.5,
-        compared: result.runs.length,
+        station: plan.station,
+        minutes: Math.max(1, Math.round(plan.durationSeconds / 60)),
+        expanded: plan.expanded,
+        ucs: plan.ucsExpanded,
+        sameCost: plan.sameCost,
+        compared: plan.candidates,
+        source: plan.source,
       });
     } catch (cause) {
       setError(cause.message);
@@ -164,6 +149,10 @@ export default function AdminNetworkMap({ stations }) {
             expanded: plan.expanded,
             ucs: plan.ucs,
           })}
+          {" "}
+          {plan.source === "service"
+            ? t("Computed by the Python routing service.")
+            : t("Computed in your browser.")}
         </p>
       ) : null}
     </div>

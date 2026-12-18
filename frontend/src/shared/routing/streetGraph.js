@@ -381,3 +381,93 @@ export function planToStations(graph, startLat, startLng, stations, mode, algori
 export function pathLatLngs(graph, path) {
   return path.map((node) => [graph.lat[node], graph.lon[node]]);
 }
+
+
+/**
+ * When a routing service is configured, the search runs there, in Python, with
+ * the course project's own algorithms. The browser copy stays as the fallback
+ * so the page still works if the service is down.
+ */
+const SERVICE_URL = String(import.meta.env?.VITE_ROUTING_API_URL || "").replace(/\/$/, "");
+
+export function routingServiceUrl() {
+  return SERVICE_URL;
+}
+
+async function planWithService(origin, stations, mode, algorithm) {
+  const response = await fetch(`${SERVICE_URL}/route`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      mode,
+      algorithm,
+      origin: { lat: origin.lat, lng: origin.lng },
+      stations: stations.map((station) => ({
+        id: station.id,
+        lat: Number(station.latitude),
+        lng: Number(station.longitude),
+      })),
+    }),
+  });
+  if (!response.ok) throw new Error(`routing service ${response.status}`);
+  return response.json();
+}
+
+/**
+ * One entry point for both pages: the Python service when it is configured and
+ * reachable, otherwise the same search in this tab.
+ */
+export async function planRoute({ origin, stations, mode, algorithm = "A_STAR" }) {
+  if (SERVICE_URL) {
+    try {
+      const data = await planWithService(origin, stations, mode, algorithm);
+      if (data.status === "OUTSIDE_AREA") return { status: "OUTSIDE_AREA" };
+      if (data.status === "NO_ROUTE") return { status: "NO_ROUTE" };
+      const station =
+        stations.find((row) => Number(row.id) === Number(data.best.stationId)) || null;
+      return {
+        status: "OK",
+        source: "service",
+        area: data.area,
+        station,
+        durationSeconds: data.best.durationSeconds,
+        distanceMeters: data.best.distanceMeters,
+        expanded: data.best.expanded,
+        ucsExpanded: data.comparison?.ucsExpanded ?? null,
+        sameCost: data.comparison?.sameCost ?? null,
+        candidates: data.runs.length,
+        points: data.path,
+      };
+    } catch {
+      /* fall through to the browser copy */
+    }
+  }
+
+  const area = await areaFor(origin.lat, origin.lng);
+  if (!area) return { status: "OUTSIDE_AREA" };
+  const graph = area.graph;
+  const candidates = stations.filter((row) => {
+    const lat = Number(row.latitude);
+    const lng = Number(row.longitude);
+    const { minLat, maxLat, minLon, maxLon } = graph.bounds;
+    return lat >= minLat && lat <= maxLat && lng >= minLon && lng <= maxLon;
+  });
+  if (!candidates.length) return { status: "NO_ROUTE" };
+  const plan = planToStations(graph, origin.lat, origin.lng, candidates, mode, algorithm);
+  if (!plan) return { status: "NO_ROUTE" };
+  const best = plan.best;
+  const comparison = uniformCostSearch(graph, plan.origin.node, best.snapped.node, mode);
+  return {
+    status: "OK",
+    source: "browser",
+    area: graph.area.key,
+    station: best.station,
+    durationSeconds: best.result.cost,
+    distanceMeters: null,
+    expanded: best.result.expanded,
+    ucsExpanded: comparison.expanded,
+    sameCost: Math.abs((comparison.cost ?? -1) - best.result.cost) < 0.5,
+    candidates: plan.runs.length,
+    points: pathLatLngs(graph, best.result.path),
+  };
+}

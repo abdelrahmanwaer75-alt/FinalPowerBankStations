@@ -7,12 +7,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import {
-  areaFor,
-  pathLatLngs,
-  planToStations,
-  uniformCostSearch,
-} from "../../shared/routing/streetGraph.js";
+import { planRoute as planRouteOverStreets } from "../../shared/routing/streetGraph.js";
 
 function polylineMetres(points) {
   let total = 0;
@@ -237,54 +232,43 @@ export default function RoutePage() {
     setError("");
     try {
       const start = await resolveOrigin();
-      const area = await areaFor(start.lat, start.lng);
-      if (!area) {
+      const candidates = chosen ? [chosen] : stations;
+      const plan = await planRouteOverStreets({
+        origin: start,
+        stations: candidates,
+        mode,
+      });
+      if (plan.status === "OUTSIDE_AREA") {
         throw new Error(
           t("This point is outside the areas the site plans routes for right now."),
         );
       }
-      const graph = area.graph;
-      const candidates = chosen
-        ? [chosen]
-        : stations.filter((row) => {
-            const lat = Number(row.latitude);
-            const lng = Number(row.longitude);
-            const { minLat, maxLat, minLon, maxLon } = graph.bounds;
-            return lat >= minLat && lat <= maxLat && lng >= minLon && lng <= maxLon;
-          });
-      if (!candidates.length) {
-        throw new Error(t("No station is covered by the street graph for this point."));
-      }
-
-      const plan = planToStations(graph, start.lat, start.lng, candidates, mode, "A_STAR");
-      if (!plan) {
+      if (plan.status === "NO_ROUTE" || !plan.station) {
         throw new Error(t("No street route was found from this point."));
       }
-      const best = plan.best;
-      const comparison = uniformCostSearch(graph, plan.origin.node, best.snapped.node, mode);
-      const points = pathLatLngs(graph, best.result.path);
-      const metres = polylineMetres(points);
 
       if (routeRef.current) map.removeLayer(routeRef.current);
-      routeRef.current = L.polyline(points, {
+      routeRef.current = L.polyline(plan.points, {
         color: "#1f6feb",
         weight: 5,
         opacity: 0.9,
       }).addTo(map);
-      map.fitBounds(L.latLngBounds(points).pad(0.12));
+      map.fitBounds(L.latLngBounds(plan.points).pad(0.12));
 
-      setChosenId(Number(best.station.id));
+      const metres = plan.distanceMeters ?? polylineMetres(plan.points);
+      setChosenId(Number(plan.station.id));
       setRoute({
-        station: best.station,
+        station: plan.station,
         distance: `${(metres / 1000).toFixed(2)} ${t("km")}`,
-        duration: `${Math.max(1, Math.round(best.result.cost / 60))} ${t("min")}`,
-        expanded: best.result.expanded,
-        ucsExpanded: comparison.expanded,
-        candidates: plan.runs.length,
+        duration: `${Math.max(1, Math.round(plan.durationSeconds / 60))} ${t("min")}`,
+        expanded: plan.expanded,
+        ucsExpanded: plan.ucsExpanded,
+        candidates: plan.candidates,
+        source: plan.source,
       });
       setNote(
         t(
-          "Route computed in your browser by A* on OpenStreetMap street data. Map data © OpenStreetMap contributors.",
+          "Route computed by A* on OpenStreetMap street data. Map data © OpenStreetMap contributors.",
         ),
       );
     } catch (cause) {
@@ -384,6 +368,10 @@ export default function RoutePage() {
                     { expanded: route.expanded, ucs: route.ucsExpanded },
                   )}{" "}
                   {t("Compared {count} stations.", { count: route.candidates })}
+                  {" "}
+                  {route.source === "service"
+                    ? t("Computed by the Python routing service.")
+                    : t("Computed in your browser.")}
                 </p>
               ) : null}
 
