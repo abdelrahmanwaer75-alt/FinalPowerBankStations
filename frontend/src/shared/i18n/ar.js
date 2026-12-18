@@ -1138,4 +1138,7 @@ export const ar = {
   "Fastest route": "الطريق الأسرع",
   "Alternative {n}": "بديل {n}",
   "Selected": "مختار",
+
+  "No PowerBank is available at the stations near you right now.": "لا يوجد باور بانك متاح في المحطات القريبة منك الآن.",
+  "The nearest station is {name}, with {count} units available.": "أقرب محطة هي {name}، وفيها {count} وحدة متاحة.",
 };

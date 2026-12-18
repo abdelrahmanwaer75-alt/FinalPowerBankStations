@@ -422,10 +422,26 @@ function straightLine(origin, station) {
   return haversine(origin.lat, origin.lng, Number(station.latitude), Number(station.longitude));
 }
 
-export async function planRoute({ origin, stations, mode, algorithm = "A_STAR" }) {
+/**
+ * A station is worth routing to only when it is open and actually holds a unit.
+ * "Old Station Closed" is still ACTIVE in the catalogue with 0 units, so the count
+ * is what decides, not the status alone.
+ */
+export function stationHasUnits(station) {
+  const status = String(station?.status || "").toUpperCase();
+  return status === "ACTIVE" && Number(station?.availableCount || 0) > 0;
+}
+
+export async function planRoute({ origin, stations, mode, algorithm = "A_STAR", requireAvailable = true }) {
+  // Only stations that can serve the customer; when none can, the nearest station is
+  // still the honest answer, so the page can say so instead of failing.
+  const usable = requireAvailable ? stations.filter(stationHasUnits) : stations;
+  const noUnitsNearby = requireAvailable && usable.length === 0;
+  const pool = usable.length ? usable : stations;
+
   // Searching every station is wasted work when a station 30 km away can never
   // win; six nearest is far more than a customer would ever walk or drive.
-  const nearest = [...stations]
+  const nearest = [...pool]
     .sort((a, b) => straightLine(origin, a) - straightLine(origin, b))
     .slice(0, 6);
   stations = nearest;
@@ -444,6 +460,7 @@ export async function planRoute({ origin, stations, mode, algorithm = "A_STAR" }
         status: "OK",
         source: "service",
         area: data.area,
+        noUnitsNearby,
         station,
         durationSeconds: data.best.durationSeconds,
         distanceMeters: data.best.distanceMeters,
@@ -482,6 +499,7 @@ export async function planRoute({ origin, stations, mode, algorithm = "A_STAR" }
     status: "OK",
     source: "browser",
     area: graph.area.key,
+    noUnitsNearby,
     station: best.station,
     durationSeconds: best.result.cost,
     distanceMeters: null,

@@ -7,7 +7,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import { planRoute as planRouteOverStreets } from "../../shared/routing/streetGraph.js";
+import { planRoute as planRouteOverStreets, stationHasUnits } from "../../shared/routing/streetGraph.js";
 
 function polylineMetres(points) {
   let total = 0;
@@ -51,6 +51,7 @@ export default function RoutePage() {
   const [route, setRoute] = useState(null);
   const [options, setOptions] = useState([]);
   const [activeOption, setActiveOption] = useState(0);
+  const [noUnits, setNoUnits] = useState(false);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -273,6 +274,9 @@ export default function RoutePage() {
         origin: start,
         stations: candidates,
         mode,
+        // A station the customer picked by hand is honoured as-is; otherwise the
+        // planner skips closed and empty stations.
+        requireAvailable: !chosen,
       });
       if (plan.status === "OUTSIDE_AREA") {
         throw new Error(
@@ -323,10 +327,14 @@ export default function RoutePage() {
         source: plan.source,
         optionCount: list.length,
       });
+      // Also warn when the customer picked a station that has no units left.
+      setNoUnits(Boolean(plan.noUnitsNearby) || (chosen ? !stationHasUnits(chosen) : false));
       setNote(
-        t(
-          "Route computed by A* on OpenStreetMap street data. Map data © OpenStreetMap contributors.",
-        ),
+        plan.noUnitsNearby
+          ? t("No PowerBank is available at the stations near you right now.")
+          : t(
+              "Route computed by A* on OpenStreetMap street data. Map data © OpenStreetMap contributors.",
+            ),
       );
     } catch (cause) {
       setError(cause.message);
@@ -345,6 +353,16 @@ export default function RoutePage() {
             {error}
           </div>
         )}
+
+        {noUnits && route?.station ? (
+          <div className="data-banner is-info" role="status">
+            {t("No PowerBank is available at the stations near you right now.")}{" "}
+            {t("The nearest station is {name}, with {count} units available.", {
+              name: route.station.name,
+              count: Number(route.station.availableCount || 0),
+            })}
+          </div>
+        ) : null}
 
         <section className="workflow-head">
           <div>

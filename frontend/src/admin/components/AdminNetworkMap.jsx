@@ -94,7 +94,9 @@ export default function AdminNetworkMap({ stations }) {
     setBusy(true);
     setError("");
     try {
-      const plan = await planRouteOverStreets({ origin, stations, mode });
+      // The admin map inspects the whole network, so it routes to the nearest station
+      // whatever its stock level; only the customer page filters by availability.
+      const plan = await planRouteOverStreets({ origin, stations, mode, requireAvailable: false });
       if (plan.status === "OUTSIDE_AREA") {
         throw new Error(t("This point is outside the areas the site plans routes for right now."));
       }
