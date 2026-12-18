@@ -192,7 +192,14 @@ export function AuthPage({ register = false }) {
 
       const result = challengeToken
         ? await api.auth.loginWithTwoFactor(challengeToken, code.trim())
-        : await api.auth.login({ email: email.trim(), password });
+        : await api.auth.login({
+            email: email.trim(),
+            password,
+            // The console signs staff in; the site signs customers in. One login is one of the two.
+            space: window.location.pathname.startsWith("/pages/admin/")
+              ? "STAFF"
+              : "CUSTOMER",
+          });
       if (result.twoFactorRequired) {
         // Password accepted; the account needs its authenticator or a recovery code next.
         setChallengeToken(result.challengeToken);

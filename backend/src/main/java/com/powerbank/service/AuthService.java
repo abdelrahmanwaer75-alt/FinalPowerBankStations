@@ -114,10 +114,14 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest req, String ip, String userAgent) {
         String identifier = req.email().trim();
+        String space = req.space() == null || req.space().isBlank()
+                ? "CUSTOMER" : req.space().trim().toUpperCase();
         UserAccount user = (identifier.contains("@")
-                ? bestMatch(users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(identifier), req.password())
-                : users.findByPhone(identifier)
-                        .filter(u -> encoder.matches(req.password(), u.getPasswordHash())))
+                ? bestMatch(users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(identifier), req.password(), space)
+                : (space.equals("CUSTOMER")
+                        ? users.findByPhone(identifier)
+                                .filter(u -> encoder.matches(req.password(), u.getPasswordHash()))
+                        : java.util.Optional.<UserAccount>empty()))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS",
                         "Incorrect email or phone number, or password"));
 
@@ -310,8 +314,12 @@ public class AuthService {
      * One address can belong to a customer account and a staff account. The customer row
      * is tried first, so a staff member who also rents keeps signing in as themselves.
      */
-    private java.util.Optional<UserAccount> bestMatch(java.util.List<UserAccount> candidates, String password) {
+    private java.util.Optional<UserAccount> bestMatch(java.util.List<UserAccount> candidates, String password,
+                                                     String space) {
+        // One login is one world: a staff account never signs in on the site, and a
+        // customer account never signs in on the console.
         return candidates.stream()
+                .filter(u -> space.equalsIgnoreCase(u.getSpace()))
                 .filter(u -> encoder.matches(password, u.getPasswordHash()))
                 .findFirst();
     }
@@ -319,8 +327,9 @@ public class AuthService {
     private java.util.Optional<UserAccount> findUser(String rawIdentifier) {
         String identifier = rawIdentifier.trim();
         if (!identifier.contains("@")) return users.findByPhone(identifier);
-        java.util.List<UserAccount> rows = users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(identifier.toLowerCase());
-        return rows.isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(rows.get(0));
+        return users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(identifier.toLowerCase()).stream()
+                .filter(u -> "CUSTOMER".equalsIgnoreCase(u.getSpace()))
+                .findFirst();
     }
 
     private static String hash(String value) {
