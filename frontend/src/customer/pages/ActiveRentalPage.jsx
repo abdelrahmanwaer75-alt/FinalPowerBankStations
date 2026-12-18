@@ -14,6 +14,7 @@ import {
   LockIcon,
 } from "../../shared/components/Icons.jsx";
 import { currencyLocale, formatDateTime } from "../../shared/utils/locale.js";
+import QRCode from "qrcode";
 
 const circumference = 2 * Math.PI * 108;
 
@@ -26,6 +27,64 @@ const cash = (value) =>
 
 const dateTime = (value) =>
   value ? formatDateTime(value) : "—";
+
+/**
+ * The code printed on a PowerBank's label is the URL of the scan page with the
+ * unit serial and its station. The customer's own code has to be that same
+ * string, or the staff scanner would read something it cannot act on.
+ */
+function labelUrl(serial, stationId) {
+  if (!serial) return "";
+  const url = new URL("/pages/customer/scan.html", window.location.origin);
+  url.searchParams.set("u", String(serial));
+  if (stationId) url.searchParams.set("s", String(stationId));
+  return url.toString();
+}
+
+/** The customer's own rental code: the same code the staff scanner reads. */
+function RentalCodeCard({ serial, stationId, note }) {
+  const { t } = useI18n();
+  const [qr, setQr] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const target = labelUrl(serial, stationId);
+    if (!target) {
+      setQr("");
+      return () => {};
+    }
+    QRCode.toDataURL(target, { margin: 1, width: 320 })
+      .then((dataUrl) => {
+        if (!cancelled) setQr(dataUrl);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [serial, stationId]);
+
+  if (!serial) return null;
+
+  return (
+    <section className="card rental-code">
+      <h2>{t("Your rental code")}</h2>
+      <p className="muted">{note}</p>
+      {qr ? (
+        <img
+          className="rental-code-qr"
+          src={qr}
+          alt={t("QR code for {serial}", { serial })}
+          width={220}
+          height={220}
+        />
+      ) : null}
+      <p className="rental-code-serial">
+        <span className="label">{t("PowerBank serial")}</span>
+        <strong translate="no">{serial}</strong>
+      </p>
+    </section>
+  );
+}
 
 export default function ActiveRentalPage() {
   const { t } = useI18n();
@@ -298,6 +357,14 @@ export default function ActiveRentalPage() {
           </section>
         )}
 
+        {currentHold && !active && (
+          <RentalCodeCard
+            serial={currentHold.powerBankSerial}
+            stationId={currentHold.stationId}
+            note={t("Show this code at the station to collect the PowerBank you reserved.")}
+          />
+        )}
+
         {active && (
           <div className="grid-main" id="content">
             {records.active.length > 1 && (
@@ -397,6 +464,12 @@ export default function ActiveRentalPage() {
                 <p className="note">{t("Choose a station with a free return slot. Your photos are added on the next step.")}</p>
               </section>
 
+              <RentalCodeCard
+                serial={active.powerBankSerial}
+                stationId={active.pickupStationId}
+                note={t("Show this code at the station. Staff scan it to take the PowerBank back.")}
+              />
+
               <section className="card">
                 <h2>{t("3-step return")}</h2>
                 <div className="steps3">
@@ -460,11 +533,12 @@ export default function ActiveRentalPage() {
                     {t("Demonstration only: no money is charged.")}
                   </p>
                   <small id="rate-note">
-                    Rate {cash(active.pricePerMinute)} per
-                    minute (
-                    {active.planName || "current plan"})
+                    {t("Rate {price} per minute ({plan})", {
+                      price: cash(active.pricePerMinute),
+                      plan: active.planName || t("current plan"),
+                    })}
                     {cap
-                      ? ` · capped at ${cash(cap)} per day`
+                      ? ` · ${t("capped at {cap} per day", { cap: cash(cap) })}`
                       : ""}
                   </small>
                 </div>

@@ -8,6 +8,8 @@ public record RentalResponse(
         String reference,
         String status,
         String pickupStationName,
+        /** Needed to rebuild the label URL the staff scanner reads. */
+        Long pickupStationId,
         String powerBankSerial,
         String planName,
         BigDecimal pricePerMinute,

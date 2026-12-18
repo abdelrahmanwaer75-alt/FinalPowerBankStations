@@ -1326,4 +1326,16 @@ export const ar = {
 
   /* Station page: the line under the station name. */
   "Open {hours}": "يعمل {hours}",
+
+  /* The customer's own rental code. */
+  "Your rental code": "كود الإيجار بتاعك",
+  "Show this code at the station. Staff scan it to take the PowerBank back.": "اعرض الكود ده في المحطة. الموظف بيمسحه عشان يستلم الباور بانك.",
+  "Show this code at the station to collect the PowerBank you reserved.": "اعرض الكود ده في المحطة عشان تستلم الباور بانك اللي حجزته.",
+  "QR code for {serial}": "كود QR للجهاز {serial}",
+  "PowerBank serial": "سيريال الباور بانك",
+
+  /* The running rental's rate line. */
+  "Rate {price} per minute ({plan})": "السعر {price} لكل دقيقة ({plan})",
+  "capped at {cap} per day": "بحد أقصى {cap} في اليوم",
+  "current plan": "الخطة الحالية",
 };
