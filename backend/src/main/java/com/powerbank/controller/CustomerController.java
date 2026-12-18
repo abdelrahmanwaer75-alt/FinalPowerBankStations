@@ -96,7 +96,16 @@ public class CustomerController {
 
     @GetMapping("/2fa")
     TwoFactorSetupResponse twoFactorState(Authentication auth) {
-        return new TwoFactorSetupResponse(null, null, twoFactor.isEnabled(CurrentUser.id(auth)));
+        long userId = CurrentUser.id(auth);
+        boolean enabled = twoFactor.isEnabled(userId);
+        return new TwoFactorSetupResponse(null, null, enabled, java.util.List.of(),
+                enabled ? twoFactor.recoveryCodesLeft(userId) : 0);
+    }
+
+    /** New recovery codes, shown once; needs a current authenticator code so a borrowed session cannot mint them. */
+    @PostMapping("/2fa/recovery-codes")
+    TwoFactorSetupResponse reissueRecoveryCodes(Authentication auth, @Valid @RequestBody TwoFactorCodeRequest req) {
+        return twoFactor.reissueRecoveryCodes(CurrentUser.id(auth), req.code());
     }
 
     @PostMapping("/2fa/setup")

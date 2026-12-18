@@ -26,6 +26,18 @@ public class TwoFactorSchema {
         addColumn("totp_secret", "VARCHAR(64) NULL");
         addColumn("totp_enabled_at", "TIMESTAMP NULL");
         try {
+            jdbc.execute("CREATE TABLE IF NOT EXISTS user_recovery_codes ("
+                    + "id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, "
+                    + "user_id BIGINT NOT NULL, "
+                    + "code_hash CHAR(64) NOT NULL, "
+                    + "created_at TIMESTAMP NOT NULL, "
+                    + "used_at TIMESTAMP NULL, "
+                    + "INDEX idx_recovery_user (user_id)"
+                    + ") ENGINE=InnoDB");
+        } catch (Exception e) {
+            log.warn("Could not create user_recovery_codes: {}", e.getMessage());
+        }
+        try {
             jdbc.execute("CREATE TABLE IF NOT EXISTS auth_sessions ("
                     + "id VARCHAR(40) NOT NULL PRIMARY KEY, "
                     + "user_id BIGINT NOT NULL, "

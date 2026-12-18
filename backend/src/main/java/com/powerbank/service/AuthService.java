@@ -42,10 +42,12 @@ public class AuthService {
     private final JwtService jwt;
     private final SessionService sessions;
     private final TotpService totp;
+    private final RecoveryCodeService recoveryCodes;
 
     public AuthService(UserAccountRepository users, AuthTokenRepository authTokens,
                        PendingRegistrationRepository pendings, AuthCodeDeliveryService codeDelivery,
-                       PasswordEncoder encoder, JwtService jwt, SessionService sessions, TotpService totp) {
+                       PasswordEncoder encoder, JwtService jwt, SessionService sessions, TotpService totp,
+                       RecoveryCodeService recoveryCodes) {
         this.users = users;
         this.authTokens = authTokens;
         this.pendings = pendings;
@@ -54,6 +56,7 @@ public class AuthService {
         this.jwt = jwt;
         this.sessions = sessions;
         this.totp = totp;
+        this.recoveryCodes = recoveryCodes;
     }
 
     /**
@@ -146,7 +149,13 @@ public class AuthService {
         }
         UserAccount user = users.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "Sign in again"));
-        if (!user.isTwoFactorEnabled() || !totp.verify(user.getTotpSecret(), code)) {
+        if (!user.isTwoFactorEnabled()) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "TWO_FACTOR_OFF", "Sign in again.");
+        }
+        boolean authenticator = totp.verify(user.getTotpSecret(), code);
+        // A recovery code is the way back in when the phone is gone; it works once.
+        boolean recovered = !authenticator && recoveryCodes.consume(user.getId(), code);
+        if (!authenticator && !recovered) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "TWO_FACTOR_CODE",
                     "That code is not right. Check your authenticator app and try again.");
         }

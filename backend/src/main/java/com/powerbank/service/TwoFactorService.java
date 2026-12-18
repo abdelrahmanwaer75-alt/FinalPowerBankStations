@@ -18,15 +18,37 @@ public class TwoFactorService {
 
     private final UserAccountRepository users;
     private final TotpService totp;
+    private final RecoveryCodeService recoveryCodes;
 
-    public TwoFactorService(UserAccountRepository users, TotpService totp) {
+    public TwoFactorService(UserAccountRepository users, TotpService totp, RecoveryCodeService recoveryCodes) {
         this.users = users;
         this.totp = totp;
+        this.recoveryCodes = recoveryCodes;
     }
 
     @Transactional(readOnly = true)
     public boolean isEnabled(long userId) {
         return load(userId).isTwoFactorEnabled();
+    }
+
+    @Transactional(readOnly = true)
+    public long recoveryCodesLeft(long userId) {
+        return recoveryCodes.remaining(userId);
+    }
+
+    /** A fresh set, shown once. Requires a current code, so a borrowed session cannot mint codes. */
+    public TwoFactorSetupResponse reissueRecoveryCodes(long userId, String code) {
+        UserAccount user = load(userId);
+        if (!user.isTwoFactorEnabled()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "TWO_FACTOR_OFF",
+                    "Turn two-factor on first.");
+        }
+        if (!totp.verify(user.getTotpSecret(), code)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "TWO_FACTOR_CODE",
+                    "Enter a current code from your app to get new recovery codes.");
+        }
+        java.util.List<String> codes = recoveryCodes.issue(userId);
+        return new TwoFactorSetupResponse(null, null, true, codes, codes.size());
     }
 
     /**
@@ -53,8 +75,11 @@ public class TwoFactorService {
                     "That code is not right. Check the app and try the current one.");
         }
         user.setTotpEnabledAt(Instant.now());
+        // The codes are the way back in if the phone is lost, so they are handed over exactly once.
+        java.util.List<String> codes = recoveryCodes.issue(userId);
         return new TwoFactorSetupResponse(null,
-                totp.otpauthUri("PowerBank Stations", user.getEmail(), user.getTotpSecret()), true);
+                totp.otpauthUri("PowerBank Stations", user.getEmail(), user.getTotpSecret()), true,
+                codes, codes.size());
     }
 
     public void disable(long userId, String code) {
@@ -66,6 +91,7 @@ public class TwoFactorService {
         }
         user.setTotpSecret(null);
         user.setTotpEnabledAt(null);
+        recoveryCodes.clear(userId);
     }
 
     private UserAccount load(long userId) {
