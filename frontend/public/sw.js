@@ -87,7 +87,8 @@ self.addEventListener("fetch", (event) => {
         const hit = await cache.match(request);
         const network = fetch(request)
           .then((response) => {
-            if (response && response.ok) {
+            // Cross-origin tiles come back opaque (status 0), so "ok" is false even on success.
+            if (response && (response.ok || response.type === "opaque")) {
               cache.put(request, response.clone()).then(trimTiles).catch(() => undefined);
             }
             return response;
