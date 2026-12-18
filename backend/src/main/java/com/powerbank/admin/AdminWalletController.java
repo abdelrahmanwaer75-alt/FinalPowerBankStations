@@ -124,7 +124,8 @@ public class AdminWalletController {
 
     public record SettingsRequest(BigDecimal hourlyPrice, BigDecimal reserveFee, BigDecimal lateFeePerHour,
                                   Integer warnMinutesBefore, Integer minHours, Integer maxHours,
-                                  BigDecimal minTopUp, BigDecimal maxTopUp, BigDecimal minBalanceToRent) {}
+                                  BigDecimal minTopUp, BigDecimal maxTopUp, BigDecimal minBalanceToRent,
+                                  BigDecimal giftPerPoint) {}
 
     public record DecisionRequest(String note) {}
 

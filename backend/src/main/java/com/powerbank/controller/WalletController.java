@@ -44,6 +44,9 @@ public class WalletController {
         WalletSettings.Settings s = settings.current();
         return Map.of(
                 "balance", wallet.balance(userId),
+                "giftBalance", wallet.giftBalance(userId),
+                "total", wallet.totalBalance(userId),
+                "enabled", settings.enabled(),
                 "entries", wallet.entries(userId, 20),
                 "topUps", wallet.topUpsOf(userId),
                 "settings", s,
@@ -51,7 +54,8 @@ public class WalletController {
                         "methods", topUps.methods(),
                         "describe", topUps.describe(),
                         "requiresApproval", topUps.requiresApproval()),
-                "canReserve", wallet.balance(userId).compareTo(settings.requiredToReserve()) >= 0,
+                "canReserve", !settings.enabled()
+                        || wallet.totalBalance(userId).compareTo(settings.requiredToReserve()) >= 0,
                 "requiredToReserve", settings.requiredToReserve());
     }
 

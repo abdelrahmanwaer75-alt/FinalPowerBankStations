@@ -29,6 +29,7 @@ public class WalletSchema {
             jdbc.execute("CREATE TABLE IF NOT EXISTS wallet_accounts ("
                     + "user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY, "
                     + "balance DECIMAL(10,2) NOT NULL DEFAULT 0.00, "
+                    + "gift_balance DECIMAL(10,2) NOT NULL DEFAULT 0.00, "
                     + "updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
                     + ") ENGINE=InnoDB");
         } catch (Exception e) {
@@ -93,11 +94,15 @@ public class WalletSchema {
                     + "max_topup DECIMAL(10,2) NOT NULL DEFAULT 500.00, "
                     + "min_balance_to_rent DECIMAL(10,2) NOT NULL DEFAULT 0.00, "
                     + "enabled TINYINT(1) NOT NULL DEFAULT 0, "
+                    + "gift_per_point DECIMAL(10,4) NOT NULL DEFAULT 0.0500, "
                     + "updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
                     + ") ENGINE=InnoDB");
             jdbc.update("INSERT IGNORE INTO wallet_settings (id) VALUES (1)");
+            addColumn("wallet_accounts", "gift_balance", "DECIMAL(10,2) NOT NULL DEFAULT 0.00");
             // The wallet ships switched off: nothing is charged until the owner turns it on.
             addColumn("wallet_settings", "enabled", "TINYINT(1) NOT NULL DEFAULT 0");
+            // Gift balance earned from points: five piastres for every point by default.
+            addColumn("wallet_settings", "gift_per_point", "DECIMAL(10,4) NOT NULL DEFAULT 0.0500");
         } catch (Exception e) {
             log.warn("Could not create wallet_settings: {}", e.getMessage());
         }

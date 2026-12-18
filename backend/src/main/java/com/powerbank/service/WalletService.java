@@ -32,6 +32,9 @@ public class WalletService {
     public static final String LATE_FEE = "LATE_FEE";
     public static final String REFUND = "REFUND";
     public static final String ADMIN_ADJUST = "ADMIN_ADJUST";
+    /** Gift balance: money earned from points, spent before the paid balance. */
+    public static final String GIFT_EARNED = "GIFT_EARNED";
+    public static final String GIFT_SPENT = "GIFT_SPENT";
 
     private final JdbcTemplate jdbc;
     private final WalletSettings settings;
@@ -55,7 +58,38 @@ public class WalletService {
         return rows.isEmpty() ? money(BigDecimal.ZERO) : money(rows.get(0));
     }
 
-    /** Takes money out. Refuses, and changes nothing, when the balance cannot cover it. */
+    /** The part of the balance that came from points. */
+    @Transactional(readOnly = true)
+    public BigDecimal giftBalance(long userId) {
+        List<BigDecimal> rows = jdbc.queryForList(
+                "SELECT gift_balance FROM wallet_accounts WHERE user_id = ?", BigDecimal.class, userId);
+        return rows.isEmpty() ? money(BigDecimal.ZERO) : money(rows.get(0));
+    }
+
+    /** Everything the customer can spend: the paid balance plus the gift balance. */
+    @Transactional(readOnly = true)
+    public BigDecimal totalBalance(long userId) {
+        return money(balance(userId).add(giftBalance(userId)));
+    }
+
+    /** Points become gift balance at the rate the owner sets. */
+    public BigDecimal creditGiftForPoints(long userId, int points, String reason) {
+        if (points <= 0) return BigDecimal.ZERO;
+        BigDecimal perPoint = settings.current().giftPerPoint();
+        BigDecimal amount = money(perPoint.multiply(BigDecimal.valueOf(points)));
+        if (amount.signum() <= 0) return BigDecimal.ZERO;
+        ensureAccount(userId);
+        lockBoth(userId);
+        jdbc.update("UPDATE wallet_accounts SET gift_balance = gift_balance + ? WHERE user_id = ?", amount, userId);
+        BigDecimal gift = giftBalance(userId);
+        jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                        + "topup_id, note, created_by) VALUES (?, ?, ?, ?, NULL, NULL, NULL, ?, NULL)",
+                userId, GIFT_EARNED, amount, balance(userId),
+                points + " points from " + reason.toLowerCase().replace('_', ' ') + " became gift balance");
+        return gift;
+    }
+
+    /** Takes money out. Gift balance goes first, then the paid balance. Refuses when neither covers it. */
     public BigDecimal debit(long userId, BigDecimal amount, String kind, Long rentalId, Long reservationId,
                             Long topUpId, String note, Long createdBy) {
         BigDecimal value = money(amount);
@@ -63,12 +97,37 @@ public class WalletService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT", "The amount must be more than zero");
         }
         ensureAccount(userId);
-        BigDecimal current = lockBalance(userId);
-        if (current.compareTo(value) < 0) {
+        BigDecimal[] held = lockBoth(userId);
+        BigDecimal paid = held[0];
+        BigDecimal gift = held[1];
+        if (paid.add(gift).compareTo(value) < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
                     "Your balance is not enough for this. Top up your wallet first.");
         }
-        return write(userId, current.subtract(value).negate(), kind, rentalId, reservationId, topUpId, note, createdBy);
+        BigDecimal fromGift = gift.min(value);
+        BigDecimal fromPaid = value.subtract(fromGift);
+        if (fromGift.signum() > 0) {
+            jdbc.update("UPDATE wallet_accounts SET gift_balance = gift_balance - ? WHERE user_id = ?",
+                    fromGift, userId);
+            jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                            + "topup_id, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    userId, GIFT_SPENT, fromGift.negate(), paid, rentalId, reservationId, topUpId,
+                    note == null || note.isBlank() ? "Paid from gift balance" : note + " (from gift balance)",
+                    createdBy);
+        }
+        if (fromPaid.signum() > 0) {
+            return write(userId, fromPaid.negate(), kind, rentalId, reservationId, topUpId, note, createdBy);
+        }
+        return paid;
+    }
+
+    /** The paid balance and the gift balance, locked together so a payment cannot race another. */
+    private BigDecimal[] lockBoth(long userId) {
+        return jdbc.query("SELECT balance, gift_balance FROM wallet_accounts WHERE user_id = ? FOR UPDATE",
+                rs -> rs.next()
+                        ? new BigDecimal[]{money(rs.getBigDecimal("balance")), money(rs.getBigDecimal("gift_balance"))}
+                        : new BigDecimal[]{money(BigDecimal.ZERO), money(BigDecimal.ZERO)},
+                userId);
     }
 
     public BigDecimal credit(long userId, BigDecimal amount, String kind, Long rentalId, Long reservationId,

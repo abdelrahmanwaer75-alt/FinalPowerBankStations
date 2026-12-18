@@ -35,10 +35,12 @@ public class LoyaltyService {
     private final SecureRandom random = new SecureRandom();
     private final JdbcTemplate jdbc;
     private final SettingsService settings;
+    private final WalletService wallet;
 
-    public LoyaltyService(JdbcTemplate jdbc, SettingsService settings) {
+    public LoyaltyService(JdbcTemplate jdbc, SettingsService settings, WalletService wallet) {
         this.jdbc = jdbc;
         this.settings = settings;
+        this.wallet = wallet;
     }
 
     /** The account's own code, created the first time it is asked for. */
@@ -97,11 +99,22 @@ public class LoyaltyService {
     }
 
     private void add(long userId, int points, String reason, Long rentalId) {
+        int written;
         try {
-            jdbc.update("INSERT INTO point_entries (user_id, points, reason, rental_id, created_at) VALUES (?, ?, ?, ?, ?)",
+            written = jdbc.update("INSERT INTO point_entries (user_id, points, reason, rental_id, created_at) "
+                            + "VALUES (?, ?, ?, ?, ?)",
                     userId, points, reason, rentalId, Timestamp.from(Instant.now()));
         } catch (Exception duplicate) {
             /* the same rental already earned its points */
+            return;
+        }
+        if (written > 0) {
+            // Points are worth money: they turn into gift balance at the owner's rate.
+            try {
+                wallet.creditGiftForPoints(userId, points, reason);
+            } catch (RuntimeException ignored) {
+                // A points award must never fail a return; the points are already recorded.
+            }
         }
     }
 
