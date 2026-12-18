@@ -1210,4 +1210,7 @@ export const ar = {
 
   "Low-stock alert threshold (units)": "حد تنبيه نقص المخزون (وحدات)",
   "Low stock: {n} stations at or below {threshold} units.": "نقص مخزون: {n} محطة عندها {threshold} وحدة أو أقل.",
+
+  "How payment works (demo page)": "طريقة الدفع (صفحة تجريبية)",
+  "Demonstration only: no money is charged.": "عرض تجريبي فقط: مفيش أي فلوس بتتخصم.",
 };

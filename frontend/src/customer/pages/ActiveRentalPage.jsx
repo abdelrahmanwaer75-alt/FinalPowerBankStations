@@ -452,6 +452,13 @@ export default function ActiveRentalPage() {
                       }}
                     />
                   </div>
+                  <p className="muted small" style={{ marginTop: "8px" }}>
+                    <Link to="/pages/customer/payment.html">
+                      {t("How payment works (demo page)")}
+                    </Link>
+                    {" · "}
+                    {t("Demonstration only: no money is charged.")}
+                  </p>
                   <small id="rate-note">
                     Rate {cash(active.pricePerMinute)} per
                     minute (
