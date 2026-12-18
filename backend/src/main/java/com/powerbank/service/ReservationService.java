@@ -68,10 +68,13 @@ public class ReservationService {
             throw conflict("OUTSTANDING_BALANCE",
                     "You still owe " + owed.toPlainString() + " from an earlier rental. Clear it first.");
         }
-        BigDecimal needed = walletSettings.requiredToReserve();
-        if (wallet.balance(userId).compareTo(needed) < 0) {
-            throw conflict("INSUFFICIENT_BALANCE",
-                    "Top up your wallet before reserving. You need at least " + needed.toPlainString() + ".");
+        // While the wallet is switched off nobody has a balance to check: reserving works as before.
+        if (walletSettings.enabled()) {
+            BigDecimal needed = walletSettings.requiredToReserve();
+            if (wallet.balance(userId).compareTo(needed) < 0) {
+                throw conflict("INSUFFICIENT_BALANCE",
+                        "Top up your wallet before reserving. You need at least " + needed.toPlainString() + ".");
+            }
         }
 
         Station station = stations.findById(stationId)
@@ -114,7 +117,7 @@ public class ReservationService {
         Reservation reservation = new Reservation(
                 ref("RSV"), user, station, bank, durationMinutes, now.plus(Duration.ofMinutes(durationMinutes)));
         reservations.save(reservation);
-        if (money.reserveFee().signum() > 0) {
+        if (walletSettings.enabled() && money.reserveFee().signum() > 0) {
             wallet.debit(userId, money.reserveFee(), WalletService.RESERVATION_FEE, null, reservation.getId(),
                     null, "Reservation fee for " + reservation.getReference(), null);
         }

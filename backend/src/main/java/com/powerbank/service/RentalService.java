@@ -74,8 +74,9 @@ public class RentalService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_HOURS",
                     "Choose between " + money.minHours() + " and " + money.maxHours() + " hours");
         }
+        boolean walletOn = walletSettings.enabled();
         BigDecimal prepaid = PricingCalculator.money(money.hourlyPrice().multiply(BigDecimal.valueOf(bought)));
-        if (wallet.balance(userId).compareTo(prepaid) < 0) {
+        if (walletOn && wallet.balance(userId).compareTo(prepaid) < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
                     "Your balance does not cover " + bought + " hours. Top up or choose fewer hours.");
         }
@@ -91,13 +92,16 @@ public class RentalService {
         rental.setReservationFee(PricingCalculator.money(plan.getReservationFee()));
         rental.setLateFee(PricingCalculator.money(java.math.BigDecimal.ZERO));
         rental.setPlannedMinutes(bought * 60);
-        rental.setPrepaidAmount(prepaid);
+        // Nothing is prepaid while the wallet is off, so the return bills per minute as it always did.
+        rental.setPrepaidAmount(walletOn ? prepaid : null);
         rentals.save(rental);
         snapshots.save(new RentalPricingSnapshot(rental, plan));
         // Taken after the rental exists so the ledger entry can point at it. A failure here
         // rolls the whole start back, so no device leaves without being paid for.
-        wallet.debit(userId, prepaid, WalletService.RENTAL_PREPAID, rental.getId(), reservationId, null,
-                bought + " hours paid up front", null);
+        if (walletOn) {
+            wallet.debit(userId, prepaid, WalletService.RENTAL_PREPAID, rental.getId(), reservationId, null,
+                    bought + " hours paid up front", null);
+        }
 
         return toResponse(rental, snapshotFor(rental));
     }

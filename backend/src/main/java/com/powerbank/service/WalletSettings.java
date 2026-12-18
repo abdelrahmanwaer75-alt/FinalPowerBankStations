@@ -83,6 +83,23 @@ public class WalletSettings {
         return next;
     }
 
+    /**
+     * Whether money is being taken at all. It ships off, so a deploy changes nothing
+     * about reserving or renting until the owner turns it on from the admin panel.
+     */
+    public boolean enabled() {
+        try {
+            Boolean on = jdbc.queryForObject("SELECT enabled FROM wallet_settings WHERE id = 1", Boolean.class);
+            return Boolean.TRUE.equals(on);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public void setEnabled(boolean on) {
+        jdbc.update("UPDATE wallet_settings SET enabled = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1", on);
+    }
+
     /** What a customer needs in the wallet before reserving: the fee, or the admin's floor, whichever is higher. */
     public BigDecimal requiredToReserve() {
         Settings s = current();

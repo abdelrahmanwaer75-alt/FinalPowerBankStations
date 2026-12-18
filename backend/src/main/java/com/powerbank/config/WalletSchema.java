@@ -92,9 +92,12 @@ public class WalletSchema {
                     + "min_topup DECIMAL(10,2) NOT NULL DEFAULT 20.00, "
                     + "max_topup DECIMAL(10,2) NOT NULL DEFAULT 500.00, "
                     + "min_balance_to_rent DECIMAL(10,2) NOT NULL DEFAULT 0.00, "
+                    + "enabled TINYINT(1) NOT NULL DEFAULT 0, "
                     + "updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
                     + ") ENGINE=InnoDB");
             jdbc.update("INSERT IGNORE INTO wallet_settings (id) VALUES (1)");
+            // The wallet ships switched off: nothing is charged until the owner turns it on.
+            addColumn("wallet_settings", "enabled", "TINYINT(1) NOT NULL DEFAULT 0");
         } catch (Exception e) {
             log.warn("Could not create wallet_settings: {}", e.getMessage());
         }

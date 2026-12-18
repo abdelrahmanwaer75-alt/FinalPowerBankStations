@@ -69,6 +69,21 @@ public class AdminWalletController {
                 body.maxTopUp(), body.minBalanceToRent());
     }
 
+    /** The master switch. It ships off, and nothing is charged until it is on. */
+    @GetMapping("/enabled")
+    Map<String, Object> enabled(Authentication auth) {
+        staff(auth);
+        return Map.of("enabled", settings.enabled());
+    }
+
+    @PutMapping("/enabled")
+    Map<String, Object> setEnabled(Authentication auth, @RequestBody Map<String, Object> body) {
+        superAdmin(auth);
+        boolean on = Boolean.TRUE.equals(body.get("enabled"));
+        settings.setEnabled(on);
+        return Map.of("enabled", on);
+    }
+
     @GetMapping("/topups")
     List<WalletService.TopUp> topUps(Authentication auth) {
         staff(auth);
