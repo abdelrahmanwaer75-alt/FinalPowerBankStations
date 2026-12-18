@@ -112,11 +112,11 @@ public class LoyaltyService {
         return total == null ? 0 : total;
     }
 
-    @Transactional(readOnly = true)
+    /** Creates the account's code the first time the page asks, so nobody is left without one. */
     public Map<String, Object> summary(long userId) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("balance", balance(userId));
-        result.put("referralCode", referralCodeReadOnly(userId));
+        result.put("referralCode", referralCode(userId));
         result.put("rules", Map.of(
                 "pointsPerCompletedRental", intSetting("points_per_completed_rental", 10),
                 "referralInviterPoints", intSetting("referral_inviter_points", 50),

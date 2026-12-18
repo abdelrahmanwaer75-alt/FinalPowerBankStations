@@ -24,8 +24,15 @@ public class SettingsService {
     private static final Set<String> KEYS = DEFAULTS.keySet();
     private final JdbcTemplate jdbc;
     public SettingsService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    /** Settings any visitor may see. Operational numbers such as the low-stock threshold stay internal. */
+    private static final Set<String> INTERNAL_KEYS = Set.of("low_stock_threshold");
+
     @Transactional(readOnly = true)
-    public Map<String, String> publicSettings() { return read(); }
+    public Map<String, String> publicSettings() {
+        Map<String, String> all = read();
+        all.keySet().removeAll(INTERNAL_KEYS);
+        return all;
+    }
     @Transactional(readOnly = true)
     public Map<String, String> read() {
         Map<String, String> result = new LinkedHashMap<>(DEFAULTS);
