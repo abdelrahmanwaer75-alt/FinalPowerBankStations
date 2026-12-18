@@ -84,7 +84,7 @@ export function formatOpeningHours(value) {
   const text = String(value ?? "").trim();
   if (!text) return "—";
   const around = text.replace(/\s+/g, "").toLowerCase();
-  if (["24/7", "24h", "24hours", "24hour", "24ساعة", "24ساعه", "طوالاليوم"].includes(around)) {
+  if (["24", "24/7", "24h", "24hours", "24hour", "24ساعة", "24ساعه", "طوالاليوم"].includes(around)) {
     return currentLang() === "ar" ? "24 ساعة" : "24 hours";
   }
   return text;

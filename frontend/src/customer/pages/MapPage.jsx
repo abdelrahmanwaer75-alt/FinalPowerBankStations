@@ -21,7 +21,7 @@ import {
   PlusIcon,
   SearchIcon,
 } from "../../shared/components/Icons.jsx";
-import { currencyLocale, currentLang } from "../../shared/utils/locale.js";
+import { currencyLocale, currentLang, formatOpeningHours } from "../../shared/utils/locale.js";
 
 const cairo = { lat: 30.0444, lng: 31.2357 };
 
@@ -549,7 +549,7 @@ export default function MapPage() {
                         </span>
                       )}
                       <span className="badge">
-                        {s.hours}
+                        {formatOpeningHours(s.hours)}
                       </span>
                     </div>
 
