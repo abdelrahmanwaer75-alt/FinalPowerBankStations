@@ -43,11 +43,12 @@ public class AuthService {
     private final SessionService sessions;
     private final TotpService totp;
     private final RecoveryCodeService recoveryCodes;
+    private final LoyaltyService loyalty;
 
     public AuthService(UserAccountRepository users, AuthTokenRepository authTokens,
                        PendingRegistrationRepository pendings, AuthCodeDeliveryService codeDelivery,
                        PasswordEncoder encoder, JwtService jwt, SessionService sessions, TotpService totp,
-                       RecoveryCodeService recoveryCodes) {
+                       RecoveryCodeService recoveryCodes, LoyaltyService loyalty) {
         this.users = users;
         this.authTokens = authTokens;
         this.pendings = pendings;
@@ -57,6 +58,7 @@ public class AuthService {
         this.sessions = sessions;
         this.totp = totp;
         this.recoveryCodes = recoveryCodes;
+        this.loyalty = loyalty;
     }
 
     /**
@@ -92,6 +94,7 @@ public class AuthService {
 
         String code = newCode();
         pending.setCodeHash(hash(code));
+        pending.setReferralCode(req.referralCode() == null ? null : req.referralCode().trim().toUpperCase());
         pending.setAttempts(0);
         pending.setCreatedAt(now);
         pending.setExpiresAt(now.plus(Duration.ofMinutes(10)));
@@ -256,6 +259,8 @@ public class AuthService {
         user.setAccountStatus(AccountStatus.ACTIVE);
         user.setEmailVerifiedAt(now);
         users.save(user);
+        // Whoever invited this account is recorded now, and rewarded after its first rental.
+        loyalty.applyReferral(user.getId(), pending.getReferralCode());
         pendings.delete(pending);
         return signIn(user, null, null);
     }

@@ -31,16 +31,18 @@ public class ReturnService {
     private final RentalPricingSnapshotRepository snapshots;
     private final RentalReturnRepository returns;
     private final InspectionImageRepository images;
+    private final LoyaltyService loyalty;
 
     public ReturnService(RentalRepository rentals, StationRepository stations, PowerBankRepository powerBanks,
                          RentalPricingSnapshotRepository snapshots, RentalReturnRepository returns,
-                         InspectionImageRepository images) {
+                         InspectionImageRepository images, LoyaltyService loyalty) {
         this.rentals = rentals;
         this.stations = stations;
         this.powerBanks = powerBanks;
         this.snapshots = snapshots;
         this.returns = returns;
         this.images = images;
+        this.loyalty = loyalty;
     }
 
     public ReturnResponse create(long userId, long rentalId, long returnStationId) {
@@ -75,6 +77,8 @@ public class ReturnService {
 
         rental.setLateFee(lateFee);
         rental.complete(now, (int) minutes, cost);
+        // Finishing a rental earns points; the first one also settles the referral reward.
+        loyalty.awardForCompletedRental(rental);
 
         // The reservation is finished with the rental. Leaving it open keeps the device's unique
         // open-reservation key occupied, which stops the next customer from reserving it.

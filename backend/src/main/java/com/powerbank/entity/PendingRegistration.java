@@ -33,6 +33,9 @@ public class PendingRegistration {
     @Column(name = "code_hash", nullable = false, length = 64)
     private String codeHash;
 
+    @Column(name = "referral_code", length = 12)
+    private String referralCode;
+
     @Column(nullable = false)
     private int attempts;
 
@@ -69,4 +72,12 @@ public class PendingRegistration {
     public void setAttempts(int attempts) { this.attempts = attempts; }
     public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+
+    public String getReferralCode() {
+        return referralCode;
+    }
+
+    public void setReferralCode(String referralCode) {
+        this.referralCode = referralCode;
+    }
 }

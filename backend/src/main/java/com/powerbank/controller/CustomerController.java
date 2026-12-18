@@ -24,6 +24,7 @@ import com.powerbank.dto.UpdateProfileRequest;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.security.JwtService;
 import com.powerbank.service.CustomerService;
+import com.powerbank.service.LoyaltyService;
 import com.powerbank.service.NotificationService;
 import com.powerbank.service.SessionService;
 import com.powerbank.service.TwoFactorService;
@@ -40,15 +41,17 @@ public class CustomerController {
     private final TwoFactorService twoFactor;
     private final JwtService jwt;
     private final NotificationService notifications;
+    private final LoyaltyService loyalty;
 
     public CustomerController(CustomerService customers, SessionService sessions,
                               TwoFactorService twoFactor, JwtService jwt,
-                              NotificationService notifications) {
+                              NotificationService notifications, LoyaltyService loyalty) {
         this.customers = customers;
         this.sessions = sessions;
         this.twoFactor = twoFactor;
         this.jwt = jwt;
         this.notifications = notifications;
+        this.loyalty = loyalty;
     }
 
     @GetMapping
@@ -92,6 +95,12 @@ public class CustomerController {
     ResponseEntity<Void> revokeOtherSessions(Authentication auth, HttpServletRequest http) {
         sessions.revokeAll(CurrentUser.id(auth), currentSessionId(http));
         return ResponseEntity.noContent().build();
+    }
+
+    /** Points balance, referral code, the rules in force, and what earned what. */
+    @GetMapping("/points")
+    java.util.Map<String, Object> points(Authentication auth) {
+        return loyalty.summary(CurrentUser.id(auth));
     }
 
     @GetMapping("/2fa")
