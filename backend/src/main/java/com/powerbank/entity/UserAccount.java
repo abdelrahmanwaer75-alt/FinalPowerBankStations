@@ -37,6 +37,12 @@ public class UserAccount {
     @Column(name = "auth_version", nullable = false)
     private int authVersion;
 
+    @Column(name = "totp_secret", length = 64)
+    private String totpSecret;
+
+    @Column(name = "totp_enabled_at")
+    private Instant totpEnabledAt;
+
     // Defaults match the database defaults. They must be set here, because Hibernate writes NULL
     // explicitly for unset fields and the database rejects NULL in these columns.
     @Column(name = "language_preference", nullable = false, length = 2)
@@ -69,6 +75,12 @@ public class UserAccount {
     public Instant getLastLoginAt() { return lastLoginAt; }
     public int getAuthVersion() { return authVersion; }
     public void revokeSessions() { this.authVersion++; }
+
+    public String getTotpSecret() { return totpSecret; }
+    public void setTotpSecret(String secret) { this.totpSecret = secret; }
+    public java.time.Instant getTotpEnabledAt() { return totpEnabledAt; }
+    public void setTotpEnabledAt(java.time.Instant at) { this.totpEnabledAt = at; }
+    public boolean isTwoFactorEnabled() { return totpSecret != null && !totpSecret.isBlank() && totpEnabledAt != null; }
     public void setLastLoginAt(Instant t) { this.lastLoginAt = t; }
     public Instant getCreatedAt() { return createdAt; }
     public String getLanguagePreference() { return languagePreference; }

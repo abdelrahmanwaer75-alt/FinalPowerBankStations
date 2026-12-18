@@ -19,6 +19,7 @@ import com.powerbank.repository.AuthTokenRepository;
 import com.powerbank.repository.PendingRegistrationRepository;
 import com.powerbank.repository.UserAccountRepository;
 import com.powerbank.security.JwtService;
+import com.powerbank.security.TotpService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -39,16 +40,20 @@ public class AuthService {
     private final AuthCodeDeliveryService codeDelivery;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
+    private final SessionService sessions;
+    private final TotpService totp;
 
     public AuthService(UserAccountRepository users, AuthTokenRepository authTokens,
                        PendingRegistrationRepository pendings, AuthCodeDeliveryService codeDelivery,
-                       PasswordEncoder encoder, JwtService jwt) {
+                       PasswordEncoder encoder, JwtService jwt, SessionService sessions, TotpService totp) {
         this.users = users;
         this.authTokens = authTokens;
         this.pendings = pendings;
         this.codeDelivery = codeDelivery;
         this.encoder = encoder;
         this.jwt = jwt;
+        this.sessions = sessions;
+        this.totp = totp;
     }
 
     /**
@@ -97,6 +102,10 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest req) {
+        return login(req, null, null);
+    }
+
+    public AuthResponse login(LoginRequest req, String ip, String userAgent) {
         String identifier = req.email().trim();
         UserAccount user = (identifier.contains("@")
                 ? users.findByEmailIgnoreCase(identifier)
@@ -115,7 +124,39 @@ public class AuthService {
         }
 
         user.setLastLoginAt(Instant.now());
-        return new AuthResponse(jwt.issue(user), summary(user));
+        if (user.isTwoFactorEnabled()) {
+            // The password is right, but this account needs its authenticator code before a token exists.
+            return AuthResponse.challenge(jwt.issueChallenge(user));
+        }
+        return signIn(user, ip, userAgent);
+    }
+
+    /** Exchanges a challenge token and a valid authenticator code for a real token. */
+    @Transactional
+    public AuthResponse loginWithTwoFactor(String challengeToken, String code, String ip, String userAgent) {
+        Long userId;
+        try {
+            userId = jwt.challengeUserId(challengeToken);
+        } catch (RuntimeException e) {
+            userId = null;
+        }
+        if (userId == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "TWO_FACTOR_EXPIRED",
+                    "That sign-in took too long. Enter your password again.");
+        }
+        UserAccount user = users.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS", "Sign in again"));
+        if (!user.isTwoFactorEnabled() || !totp.verify(user.getTotpSecret(), code)) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "TWO_FACTOR_CODE",
+                    "That code is not right. Check your authenticator app and try again.");
+        }
+        return signIn(user, ip, userAgent);
+    }
+
+    /** Opens a session row and signs the token with it, so this device can be revoked on its own. */
+    private AuthResponse signIn(UserAccount user, String ip, String userAgent) {
+        String sessionId = sessions.open(user.getId(), ip, userAgent);
+        return new AuthResponse(jwt.issue(user, sessionId), summary(user));
     }
 
     @Transactional
@@ -131,7 +172,7 @@ public class AuthService {
         consumeCode(user, AuthTokenPurpose.VERIFY_ACCOUNT, request.code());
         user.setAccountStatus(AccountStatus.ACTIVE);
         user.setEmailVerifiedAt(Instant.now());
-        return new AuthResponse(jwt.issue(user), summary(user));
+        return signIn(user, null, null);
     }
 
     @Transactional
@@ -207,7 +248,7 @@ public class AuthService {
         user.setEmailVerifiedAt(now);
         users.save(user);
         pendings.delete(pending);
-        return new AuthResponse(jwt.issue(user), summary(user));
+        return signIn(user, null, null);
     }
 
     private void resendPendingCode(PendingRegistration pending) {

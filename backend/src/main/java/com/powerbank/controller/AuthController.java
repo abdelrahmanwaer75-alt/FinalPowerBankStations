@@ -17,8 +17,10 @@ import com.powerbank.dto.LoginRequest;
 import com.powerbank.dto.RegisterRequest;
 import com.powerbank.dto.RegisterStartResponse;
 import com.powerbank.dto.ResetPasswordRequest;
+import com.powerbank.dto.TwoFactorLoginRequest;
 import com.powerbank.dto.VerificationRequest;
 import com.powerbank.service.AuthService;
+import com.powerbank.service.SessionService;
 import com.powerbank.security.CurrentUser;
 import org.springframework.security.core.Authentication;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,11 +36,16 @@ public class AuthController {
     private final AuthService auth;
     private final AuthRateLimitService limiter;
     private final AdminAccountService adminAccounts;
+    private final SessionService sessions;
+    private final com.powerbank.security.JwtService jwt;
 
-    public AuthController(AuthService auth, AuthRateLimitService limiter, AdminAccountService adminAccounts) {
+    public AuthController(AuthService auth, AuthRateLimitService limiter, AdminAccountService adminAccounts,
+                          SessionService sessions, com.powerbank.security.JwtService jwt) {
         this.auth = auth;
         this.limiter = limiter;
         this.adminAccounts = adminAccounts;
+        this.sessions = sessions;
+        this.jwt = jwt;
     }
 
     @PostMapping("/admin-request")
@@ -57,7 +64,14 @@ public class AuthController {
     @PostMapping("/login")
     AuthResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
         limiter.check("login", req.email(), http.getRemoteAddr(), 8, Duration.ofMinutes(15));
-        return auth.login(req);
+        return auth.login(req, http.getRemoteAddr(), http.getHeader("User-Agent"));
+    }
+
+    /** Second step for an account with an authenticator: the challenge token plus the six digits. */
+    @PostMapping("/login/2fa")
+    AuthResponse loginWithTwoFactor(@Valid @RequestBody TwoFactorLoginRequest req, HttpServletRequest http) {
+        limiter.check("login-2fa", "code", http.getRemoteAddr(), 10, Duration.ofMinutes(10));
+        return auth.loginWithTwoFactor(req.challengeToken(), req.code(), http.getRemoteAddr(), http.getHeader("User-Agent"));
     }
 
     @PostMapping("/verify")
@@ -84,10 +98,18 @@ public class AuthController {
         return auth.resetPassword(req);
     }
 
-    /** Tokens are stateless. The client drops its token. The server keeps no session to clear. */
+    /** Signs this device out only: the other devices on the account keep working. */
     @PostMapping("/logout")
-    ResponseEntity<Void> logout(Authentication authentication) {
-        auth.logout(CurrentUser.id(authentication));
+    ResponseEntity<Void> logout(Authentication authentication, HttpServletRequest http) {
+        long userId = CurrentUser.id(authentication);
+        String header = http.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            try {
+                sessions.revoke(userId, jwt.sessionIdFrom(header.substring(7)));
+            } catch (RuntimeException ignored) {
+                // A token we cannot read has nothing to revoke.
+            }
+        }
         return ResponseEntity.noContent().build();
     }
 }

@@ -8,6 +8,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import com.powerbank.entity.AccountStatus;
 import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.service.SessionService;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -21,10 +22,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserAccountRepository users;
+    private final SessionService sessions;
 
-    public JwtAuthFilter(JwtService jwtService, UserAccountRepository users) {
+    public JwtAuthFilter(JwtService jwtService, UserAccountRepository users, SessionService sessions) {
         this.jwtService = jwtService;
         this.users = users;
+        this.sessions = sessions;
     }
 
     @Override
@@ -41,6 +44,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
                 }
+                String sessionId = jwtService.sessionIdFrom(header.substring(7));
+                // A token whose session row was revoked stops working immediately.
+                if (!sessions.isActive(sessionId)) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
+                }
+                sessions.touch(sessionId);
                 var auth = new UsernamePasswordAuthenticationToken(userId, null, List.of());
                 SecurityContextHolder.getContext().setAuthentication(auth);
             } catch (RuntimeException ignored) {

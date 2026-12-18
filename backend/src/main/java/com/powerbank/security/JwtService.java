@@ -30,15 +30,46 @@ public class JwtService {
     }
 
     public String issue(UserAccount user) {
+        return issue(user, null);
+    }
+
+    /** The token names the session row it belongs to, so one device can be signed out on its own. */
+    public String issue(UserAccount user, String sessionId) {
         Instant now = Instant.now();
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim("ver", user.getAuthVersion())
                 .claim("email", user.getEmail())
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(Duration.ofMinutes(ttlMinutes))))
+                .expiration(Date.from(now.plus(Duration.ofMinutes(ttlMinutes))));
+        if (sessionId != null) builder.claim("sid", sessionId);
+        return builder.signWith(key).compact();
+    }
+
+    /** Five minutes to enter an authenticator code. It opens nothing else. */
+    public String issueChallenge(UserAccount user) {
+        Instant now = Instant.now();
+        return Jwts.builder()
+                .subject(String.valueOf(user.getId()))
+                .claim("scope", "2fa")
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(Duration.ofMinutes(5))))
                 .signWith(key)
                 .compact();
+    }
+
+    /** The user id behind a challenge token, or null when the token is not a live challenge. */
+    public Long challengeUserId(String token) {
+        Claims claims = Jwts.parser().verifyWith(key).build()
+                .parseSignedClaims(token).getPayload();
+        if (!"2fa".equals(claims.get("scope", String.class))) return null;
+        return Long.parseLong(claims.getSubject());
+    }
+
+    public String sessionIdFrom(String token) {
+        Claims claims = Jwts.parser().verifyWith(key).build()
+                .parseSignedClaims(token).getPayload();
+        return claims.get("sid", String.class);
     }
 
     /** Returns the user id if the token is valid and not expired, otherwise throws. */

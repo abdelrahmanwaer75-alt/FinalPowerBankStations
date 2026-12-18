@@ -1,19 +1,32 @@
 package com.powerbank.controller;
 
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.powerbank.dto.ActionResponse;
 import com.powerbank.dto.ChangePasswordRequest;
 import com.powerbank.dto.CustomerProfileResponse;
+import com.powerbank.dto.SessionResponse;
+import com.powerbank.dto.TwoFactorCodeRequest;
+import com.powerbank.dto.TwoFactorSetupResponse;
 import com.powerbank.dto.UpdateProfileRequest;
 import com.powerbank.security.CurrentUser;
+import com.powerbank.security.JwtService;
 import com.powerbank.service.CustomerService;
+import com.powerbank.service.SessionService;
+import com.powerbank.service.TwoFactorService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -21,9 +34,16 @@ import jakarta.validation.Valid;
 public class CustomerController {
 
     private final CustomerService customers;
+    private final SessionService sessions;
+    private final TwoFactorService twoFactor;
+    private final JwtService jwt;
 
-    public CustomerController(CustomerService customers) {
+    public CustomerController(CustomerService customers, SessionService sessions,
+                              TwoFactorService twoFactor, JwtService jwt) {
         this.customers = customers;
+        this.sessions = sessions;
+        this.twoFactor = twoFactor;
+        this.jwt = jwt;
     }
 
     @GetMapping
@@ -39,5 +59,54 @@ public class CustomerController {
     @PostMapping("/password")
     void changePassword(Authentication auth, @Valid @RequestBody ChangePasswordRequest req) {
         customers.changePassword(CurrentUser.id(auth), req);
+    }
+
+    /** The devices signed in to this account, newest activity first, with this one marked. */
+    @GetMapping("/sessions")
+    List<SessionResponse> sessions(Authentication auth, HttpServletRequest http) {
+        return sessions.list(CurrentUser.id(auth), currentSessionId(http));
+    }
+
+    @DeleteMapping("/sessions/{id}")
+    ResponseEntity<Void> revokeSession(Authentication auth, @PathVariable String id) {
+        sessions.revoke(CurrentUser.id(auth), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/sessions")
+    ResponseEntity<Void> revokeOtherSessions(Authentication auth, HttpServletRequest http) {
+        sessions.revokeAll(CurrentUser.id(auth), currentSessionId(http));
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/2fa")
+    TwoFactorSetupResponse twoFactorState(Authentication auth) {
+        return new TwoFactorSetupResponse(null, null, twoFactor.isEnabled(CurrentUser.id(auth)));
+    }
+
+    @PostMapping("/2fa/setup")
+    TwoFactorSetupResponse setupTwoFactor(Authentication auth) {
+        return twoFactor.setup(CurrentUser.id(auth));
+    }
+
+    @PostMapping("/2fa/enable")
+    TwoFactorSetupResponse enableTwoFactor(Authentication auth, @Valid @RequestBody TwoFactorCodeRequest req) {
+        return twoFactor.enable(CurrentUser.id(auth), req.code());
+    }
+
+    @PostMapping("/2fa/disable")
+    ActionResponse disableTwoFactor(Authentication auth, @Valid @RequestBody TwoFactorCodeRequest req) {
+        twoFactor.disable(CurrentUser.id(auth), req.code());
+        return new ActionResponse("Two-factor sign-in is off for this account.");
+    }
+
+    private String currentSessionId(HttpServletRequest http) {
+        String header = http.getHeader("Authorization");
+        if (header == null || !header.startsWith("Bearer ")) return null;
+        try {
+            return jwt.sessionIdFrom(header.substring(7));
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 }
