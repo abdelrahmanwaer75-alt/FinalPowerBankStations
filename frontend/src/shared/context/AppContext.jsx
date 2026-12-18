@@ -85,14 +85,15 @@ export function AppProvider({ children }) {
   useEffect(() => {
     if (!signedIn) return undefined;
     refreshSession();
-    const timer = window.setInterval(() => {
+    // Polling only while the tab is visible: a hidden tab does not need a request every 30 seconds.
+    const poll = () => {
+      if (document.visibilityState !== "visible") return;
       api.notifications
         .count()
-        .then((res) =>
-          setUnreadCount(Number(res?.count || 0)),
-        )
+        .then((res) => setUnreadCount(Number(res?.count || 0)))
         .catch(() => {});
-    }, 30000);
+    };
+    const timer = window.setInterval(poll, 60000);
     return () => window.clearInterval(timer);
   }, [signedIn, refreshSession]);
 
