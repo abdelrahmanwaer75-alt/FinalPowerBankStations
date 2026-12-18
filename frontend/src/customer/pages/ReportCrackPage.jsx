@@ -12,8 +12,15 @@ import {
 
 /** Longest side the browser measures. A phone photo is far bigger than needed. */
 const MAX_SIDE = 1400;
-/** The strongest of the five methods. The customer never picks one. */
-const BEST_METHOD = "Pipeline C";
+/**
+ * The method the report pins. It is not the strongest of the five: Baseline 1 is
+ * a fixed inverse threshold at 127, and the project's evaluation gave it the best
+ * IoU of the set (0.1322 against 0.0467 for Pipeline C), which is why the app
+ * matches the report. A global threshold reacts more to phone-camera light and
+ * shadow than Pipeline C does, so the copy must not call it the best method.
+ * The customer never picks a method.
+ */
+const PINNED_METHOD = "Baseline 1";
 const MAX_PHOTOS = 6;
 
 function readPicked(file) {
@@ -68,8 +75,8 @@ function imageDataToBlob(imageData) {
 
 /**
  * Crack complaint for any customer, signed in or not. The measurement runs in
- * this browser tab with the strongest of the project's five methods; the server
- * only stores the photos and opens a maintenance ticket.
+ * this browser tab with the method the project's report pins (Baseline 1); the
+ * server only stores the photos and opens a maintenance ticket.
  */
 export default function ReportCrackPage() {
   const { t } = useI18n();
@@ -112,7 +119,7 @@ export default function ReportCrackPage() {
     // loadEngine() resolves with nothing on purpose (the OpenCV module is a
     // thenable), so the module itself comes from getEngine().
     await loadEngine();
-    const measured = analyzePixels(getEngine(), picked.imageData, BEST_METHOD);
+    const measured = analyzePixels(getEngine(), picked.imageData, PINNED_METHOD);
     const overlayData = paintOverlay(measured, picked.imageData);
     const overlayBlob = await imageDataToBlob(overlayData);
     return { ...picked, measured, overlayBlob };
@@ -192,7 +199,7 @@ export default function ReportCrackPage() {
     if (values.reporterName.trim()) form.append("reporterName", values.reporterName.trim());
     if (values.reporterPhone.trim()) form.append("reporterPhone", values.reporterPhone.trim());
     if (values.note.trim()) form.append("note", values.note.trim());
-    form.append("method", BEST_METHOD);
+    form.append("method", PINNED_METHOD);
     if (worst) {
       form.append("crackPercent", (worst.fraction * 100).toFixed(2));
       form.append("objectCount", String(regions));
@@ -245,6 +252,11 @@ export default function ReportCrackPage() {
         <p className="muted-lg">
           {t(
             "Photograph the crack from a close distance. Up to six photos, and the check runs inside your browser.",
+          )}
+        </p>
+        <p className="muted">
+          {t(
+            "The check marks dark pixels with a fixed threshold. Strong light or deep shadow can change the result, so it is a demonstration and a staff member reviews the photos.",
           )}
         </p>
 
