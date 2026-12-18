@@ -26,6 +26,7 @@ import {
   notificationTitle,
 } from "./shared/i18n/notificationCopy.js";
 import CustomerHeader from "./customer/components/CustomerHeader.jsx";
+import { formatDateTime } from "./shared/utils/locale.js";
 import { LockIcon } from "./shared/components/Icons.jsx";
 import HomePage from "./customer/pages/HomePage.jsx";
 const MapPage = lazy(
@@ -715,15 +716,17 @@ export default function App() {
           </Suspense>
         </PageErrorBoundary>
       ) : customerMeta ? (
-        <Suspense
-          fallback={
-            <main className="details-main" role="status">
-              <div className="card">{t("Loading page…")}</div>
-            </main>
-          }
-        >
-          {customerMeta.render()}
-        </Suspense>
+        <PageErrorBoundary>
+          <Suspense
+            fallback={
+              <main className="details-main" role="status">
+                <div className="card">{t("Loading page…")}</div>
+              </main>
+            }
+          >
+            {customerMeta.render()}
+          </Suspense>
+        </PageErrorBoundary>
       ) : adminMeta ? (
         <PageErrorBoundary>
           <Suspense

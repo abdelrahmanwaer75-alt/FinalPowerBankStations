@@ -16,7 +16,11 @@ import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
-import { currencyLocale } from "../../shared/utils/locale.js";
+import {
+  currencyLocale,
+  formatOpeningHours,
+  freeMinutesText,
+} from "../../shared/utils/locale.js";
 
 const cash = (value) =>
   new Intl.NumberFormat(currencyLocale(), {
