@@ -70,7 +70,8 @@ public class AuthService {
         String email = req.email().trim().toLowerCase();
         String phone = req.phone() == null || req.phone().isBlank() ? null : req.phone().trim();
 
-        if (users.existsByEmailIgnoreCase(email)) {
+        // Only the customer world matters here: a staff account with this address does not block a customer.
+        if (users.existsByEmailIgnoreCaseAndSpace(email, "CUSTOMER")) {
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN", "This email is already registered");
         }
         if (phone != null && users.existsByPhone(phone)) {
@@ -114,9 +115,9 @@ public class AuthService {
     public AuthResponse login(LoginRequest req, String ip, String userAgent) {
         String identifier = req.email().trim();
         UserAccount user = (identifier.contains("@")
-                ? users.findByEmailIgnoreCase(identifier)
-                : users.findByPhone(identifier))
-                .filter(u -> encoder.matches(req.password(), u.getPasswordHash()))
+                ? bestMatch(users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(identifier), req.password())
+                : users.findByPhone(identifier)
+                        .filter(u -> encoder.matches(req.password(), u.getPasswordHash())))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS",
                         "Incorrect email or phone number, or password"));
 
@@ -251,11 +252,12 @@ public class AuthService {
             pending.setAttempts(pending.getAttempts() + 1);
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CODE", "This code is invalid or has expired.");
         }
-        if (users.existsByEmailIgnoreCase(pending.getEmail())) {
+        if (users.existsByEmailIgnoreCaseAndSpace(pending.getEmail(), "CUSTOMER")) {
             pendings.delete(pending);
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN", "This email is already registered");
         }
         UserAccount user = new UserAccount(pending.getFullName(), pending.getEmail(), pending.getPhone(), pending.getPasswordHash());
+        user.setSpace("CUSTOMER");
         user.setAccountStatus(AccountStatus.ACTIVE);
         user.setEmailVerifiedAt(now);
         users.save(user);
@@ -304,9 +306,21 @@ public class AuthService {
         return findUser(identifier).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND", "No account matches this email or phone number."));
     }
 
+    /**
+     * One address can belong to a customer account and a staff account. The customer row
+     * is tried first, so a staff member who also rents keeps signing in as themselves.
+     */
+    private java.util.Optional<UserAccount> bestMatch(java.util.List<UserAccount> candidates, String password) {
+        return candidates.stream()
+                .filter(u -> encoder.matches(password, u.getPasswordHash()))
+                .findFirst();
+    }
+
     private java.util.Optional<UserAccount> findUser(String rawIdentifier) {
         String identifier = rawIdentifier.trim();
-        return identifier.contains("@") ? users.findByEmailIgnoreCase(identifier.toLowerCase()) : users.findByPhone(identifier);
+        if (!identifier.contains("@")) return users.findByPhone(identifier);
+        java.util.List<UserAccount> rows = users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(identifier.toLowerCase());
+        return rows.isEmpty() ? java.util.Optional.empty() : java.util.Optional.of(rows.get(0));
     }
 
     private static String hash(String value) {

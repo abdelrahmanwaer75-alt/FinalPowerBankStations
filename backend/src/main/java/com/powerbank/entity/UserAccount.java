@@ -15,8 +15,12 @@ public class UserAccount {
     @Column(name = "full_name", nullable = false, length = 120)
     private String fullName;
 
-    @Column(nullable = false, unique = true, length = 190)
+    @Column(nullable = false, length = 190)
     private String email;
+
+    /** Which world the account belongs to: CUSTOMER or STAFF. The email is unique within a world. */
+    @Column(nullable = false, length = 20)
+    private String space = "CUSTOMER";
 
     @Column(unique = true, length = 20)
     private String phone;
@@ -66,6 +70,8 @@ public class UserAccount {
     public Long getId() { return id; }
     public String getFullName() { return fullName; }
     public String getEmail() { return email; }
+    public String getSpace() { return space; }
+    public void setSpace(String space) { this.space = space; }
     public String getPhone() { return phone; }
     public String getPasswordHash() { return passwordHash; }
     public AccountStatus getAccountStatus() { return accountStatus; }

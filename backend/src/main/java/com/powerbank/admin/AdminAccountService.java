@@ -87,7 +87,8 @@ public class AdminAccountService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_STAFF_ROLE",
                     "New staff requests may only be ADMIN or STATION_MANAGER.");
         }
-        if (users.existsByEmailIgnoreCase(email)) {
+        // Only the staff world matters here: a customer account with this address does not block it.
+        if (users.existsByEmailIgnoreCaseAndSpace(email, "STAFF")) {
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN", "An account already uses this email.");
         }
         if (phone != null && users.existsByPhone(phone)) {
@@ -122,9 +123,9 @@ public class AdminAccountService {
             throw new ApiException(HttpStatus.CONFLICT, "ADMIN_REQUEST_ALREADY_REVIEWED",
                     "This staff account request has already been reviewed.");
         }
-        if (users.existsByEmailIgnoreCase(request.getEmail())) {
+        if (users.existsByEmailIgnoreCaseAndSpace(request.getEmail(), "STAFF")) {
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN",
-                    "An account with this email was created while the request was pending.");
+                    "A staff account with this email was created while the request was pending.");
         }
         if (request.getPhone() != null && users.existsByPhone(request.getPhone())) {
             throw new ApiException(HttpStatus.CONFLICT, "PHONE_TAKEN",
@@ -137,6 +138,7 @@ public class AdminAccountService {
                 : passwordEncoder.encode(UUID.randomUUID().toString() + "-Aa1!");
         UserAccount account = new UserAccount(request.getFullName(), request.getEmail(), request.getPhone(),
                 passwordHash);
+        account.setSpace("STAFF");
         account.setAccountStatus(AccountStatus.ACTIVE);
         account.setEmailVerifiedAt(Instant.now());
         account = users.saveAndFlush(account);

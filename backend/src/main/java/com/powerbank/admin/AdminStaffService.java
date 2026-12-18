@@ -31,7 +31,7 @@ public class AdminStaffService {
                    CASE WHEN SUM(r.name = 'SUPER_ADMIN') > 0
                         THEN 'SUPER_ADMIN' ELSE MIN(r.name) END AS role_name
             FROM users u JOIN user_roles ur ON ur.user_id=u.id JOIN roles r ON r.id=ur.role_id
-            WHERE u.account_status='ACTIVE' AND r.is_enabled=TRUE
+            WHERE u.account_status='ACTIVE' AND u.space='STAFF' AND r.is_enabled=TRUE
               AND r.name IN ('SUPER_ADMIN','ADMIN','STATION_MANAGER')
             GROUP BY u.id,u.full_name,u.email ORDER BY u.full_name
             """,(rs,i)->new StaffOption(rs.getLong("id"),rs.getString("full_name"),rs.getString("email"),rs.getString("role_name")));}
