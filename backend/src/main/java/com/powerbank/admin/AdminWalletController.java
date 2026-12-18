@@ -66,7 +66,7 @@ public class AdminWalletController {
         superAdmin(auth);
         return settings.update(body.hourlyPrice(), body.reserveFee(), body.lateFeePerHour(),
                 body.warnMinutesBefore(), body.minHours(), body.maxHours(), body.minTopUp(),
-                body.maxTopUp(), body.minBalanceToRent());
+                body.maxTopUp(), body.minBalanceToRent(), body.giftPerPoint());
     }
 
     /** The master switch. It ships off, and nothing is charged until it is on. */

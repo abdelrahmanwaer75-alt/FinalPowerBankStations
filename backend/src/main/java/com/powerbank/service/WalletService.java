@@ -186,7 +186,7 @@ public class WalletService {
 
     /** What a top-up costs the customer right now: the amount, checked against the limits. */
     public TopUp requestTopUp(long userId, BigDecimal amount, String method, String reference, String note) {
-        Settings s = settings.current();
+        WalletSettings.Settings s = settings.current();
         BigDecimal value = money(amount);
         if (value.compareTo(s.minTopUp()) < 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "TOPUP_TOO_SMALL",

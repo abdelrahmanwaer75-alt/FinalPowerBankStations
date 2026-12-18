@@ -165,7 +165,7 @@ public class StationSeedService {
             new City("الفرافرة", 27.0600, 27.9700, Tier.TOWN, 1, new String[]{"الفرافرة"}),
             new City("السلوم", 31.5500, 25.1500, Tier.TOWN, 1, new String[]{"السلوم"}),
             new City("أبو سمبل", 22.3400, 31.6200, Tier.TOWN, 1, new String[]{"أبو سمبل"}),
-            new City("رأس البر", 31.5200, 31.8400, Tier.TOWN, 1, new String[]{"رأس البر"}),);
+            new City("رأس البر", 31.5200, 31.8400, Tier.TOWN, 1, new String[]{"رأس البر"}));
 
     /** One station each: the smallest places, at the smallest size. */
     /**
@@ -270,7 +270,7 @@ public class StationSeedService {
             new Village("يوسف الصديق", "الفيوم"),
             new Village("أبشواي", "الفيوم"),
             new Village("طامية", "الفيوم"),
-            new Village("منشأة ناصر", "المنيا"),);
+            new Village("منشأة ناصر", "المنيا"));
 
     /** The English name of each city in the table above. */
     private static final Map<String, String> CITY_EN = Map.ofEntries(
@@ -385,7 +385,7 @@ public class StationSeedService {
             Map.entry("الفرافرة", "Farafra"),
             Map.entry("السلوم", "Sallum"),
             Map.entry("أبو سمبل", "Abu Simbel"),
-            Map.entry("رأس البر", "Ras El Bar"),
+            Map.entry("رأس البر", "Ras El Bar")
     );
 
     private static String english(String arabic) {
