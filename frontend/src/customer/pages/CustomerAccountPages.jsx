@@ -724,6 +724,8 @@ export function ProfilePage() {
               className="profile-photo-input"
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              aria-label={t("Your profile photo")}
+              tabIndex={-1}
               onChange={pickAvatar}
             />
             <div className="profile-photo-actions">

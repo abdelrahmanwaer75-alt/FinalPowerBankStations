@@ -616,22 +616,39 @@ body.map-page .map-canvas {
   inset: 0;
 }
 
-@media (max-width: 1080px) {
-  .customer-navigation > a {
-    padding: 0 9px;
-    font-size: 13px;
-  }
-
+/* Six nav items plus the account chip need more room than a 1024-wide laptop
+   has, so the chip drops the name first and the links tighten before that. */
+@media (max-width: 1240px) {
   .customer-account-name {
     display: none;
   }
 
   .customer-account-chip {
-    padding: 0 6px;
+    padding: 0 8px 0 5px;
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1140px) {
+  .customer-navigation > a {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 1040px) {
+  .customer-navigation > a {
+    padding: 0 5px;
+    font-size: 12.5px;
+  }
+
+  .customer-brand > span:last-child {
+    font-size: 15px;
+  }
+}
+
+/* The full nav needs ~1000px once the account chip is in the header; below that
+   the drawer takes over, as it already did on phones. */
+@media (max-width: 1000px) {
   .customer-toolbar {
     min-height: 60px;
     gap: 10px;
