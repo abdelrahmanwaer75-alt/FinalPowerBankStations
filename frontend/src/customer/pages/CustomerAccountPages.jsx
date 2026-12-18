@@ -264,7 +264,9 @@ export function DashboardPage() {
                   {active.powerBankSerial}
                 </h2>
                 <p className="muted-lg" id="active-station">
-                  Picked up at {active.pickupStationName}
+                  {t("Picked up at {station}", {
+                    station: active.pickupStationName,
+                  })}
                 </p>
                 <div className="times">
                   <div>
@@ -333,7 +335,7 @@ export function DashboardPage() {
                   className="text-link"
                   to="/pages/customer/rentals.html"
                 >
-                  View all →
+                  {t("View all")} →
                 </Link>
               </div>
               <ul className="list" id="recent">
@@ -395,7 +397,11 @@ export function DashboardPage() {
               <h2>{t("Best return point")}</h2>
               <p className="muted-lg" id="return-point">
                 {best
-                  ? `${best.name} · ${best.address} (${best.returnSlots} free slots)`
+                  ? t("{station} · {address} ({count} free slots)", {
+                      station: best.name,
+                      address: best.address,
+                      count: best.returnSlots,
+                    })
                   : data
                     ? t("No station has a free return slot right now.")
                     : t("Loading stations…")}

@@ -1117,4 +1117,8 @@ export const ar = {
   "{shown} of {total} units": "{shown} من {total} وحدة",
   "Show more units": "عرض وحدات أكثر",
   "Add a photo": "أضف صورة",
+
+  "View all": "عرض الكل",
+  "Picked up at {station}": "استُلمت من {station}",
+  "{station} · {address} ({count} free slots)": "{station} · {address} ({count} فتحة فارغة)",
 };
