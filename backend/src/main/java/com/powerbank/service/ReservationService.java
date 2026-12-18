@@ -28,15 +28,18 @@ public class ReservationService {
     private final PowerBankRepository powerBanks;
     private final UserAccountRepository users;
     private final WaitingListService waitingList;
+    private final RentalRepository rentals;
 
     public ReservationService(ReservationRepository reservations, StationRepository stations,
                               PowerBankRepository powerBanks,
-                              UserAccountRepository users, WaitingListService waitingList) {
+                              UserAccountRepository users, WaitingListService waitingList,
+                              RentalRepository rentals) {
         this.reservations = reservations;
         this.stations = stations;
         this.powerBanks = powerBanks;
         this.users = users;
         this.waitingList = waitingList;
+        this.rentals = rentals;
     }
 
     public ReservationResponse create(long userId, long stationId, int durationMinutes) {
@@ -47,6 +50,7 @@ public class ReservationService {
         // Every customer's due hold is released first: a hold left behind by someone else still
         // occupies the unique open-reservation slot on that device and would fail the insert below.
         expireAllDue();
+        closeFinishedReservations();
         expireDueFor(userId);
 
         UserAccount user = users.findById(userId)
@@ -62,7 +66,7 @@ public class ReservationService {
         // A device can show AVAILABLE while an open reservation still points at it; skip those.
         if (!availableBanks.isEmpty()) {
             java.util.Set<Long> heldBankIds = new java.util.HashSet<>();
-            reservations.findByStatusAndPowerBankIdIn(ReservationStatus.PENDING,
+            reservations.findByStatusInAndPowerBankIdIn(OPEN_STATUSES,
                             availableBanks.stream().map(PowerBank::getId).toList())
                     .forEach(r -> {
                         if (r.getPowerBank() != null) heldBankIds.add(r.getPowerBank().getId());
@@ -139,6 +143,26 @@ public class ReservationService {
     public void expireAllDue() {
         for (Reservation r : reservations.findByStatusAndExpiresAtBefore(ReservationStatus.PENDING, Instant.now())) {
             expire(r);
+        }
+    }
+
+    /** The database keeps one open reservation per device, so these are the states that occupy it. */
+    static final java.util.List<ReservationStatus> OPEN_STATUSES = java.util.List.of(
+            ReservationStatus.PENDING, ReservationStatus.CONFIRMED, ReservationStatus.ACTIVE);
+
+    /**
+     * A reservation that was used for a rental stays open until something closes it, and the
+     * unique open-device key then blocks that device forever. Close the ones whose rental is done.
+     */
+    private void closeFinishedReservations() {
+        for (ReservationStatus status : java.util.List.of(ReservationStatus.CONFIRMED, ReservationStatus.ACTIVE)) {
+            for (Reservation r : reservations.findByStatus(status)) {
+                Rental rental = rentals.findByReservationId(r.getId()).orElse(null);
+                if (rental == null || rental.getStatus() != RentalStatus.ACTIVE) {
+                    r.setStatus(ReservationStatus.CANCELLED);
+                    r.setCancelledAt(Instant.now());
+                }
+            }
         }
     }
 

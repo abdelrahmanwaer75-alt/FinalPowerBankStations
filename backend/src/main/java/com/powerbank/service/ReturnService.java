@@ -76,6 +76,14 @@ public class ReturnService {
         rental.setLateFee(lateFee);
         rental.complete(now, (int) minutes, cost);
 
+        // The reservation is finished with the rental. Leaving it open keeps the device's unique
+        // open-reservation key occupied, which stops the next customer from reserving it.
+        if (rental.getReservation() != null
+                && rental.getReservation().getStatus() != ReservationStatus.CANCELLED) {
+            rental.getReservation().setStatus(ReservationStatus.CANCELLED);
+            rental.getReservation().setCancelledAt(now);
+        }
+
         // The device waits for inspection before it becomes AVAILABLE again.
         PowerBank bank = rental.getPowerBank();
         bank.setStation(station);
