@@ -1175,4 +1175,8 @@ export const ar = {
   "Every other device is signed out.": "كل الأجهزة التانية اتسجل خروجها.",
 
   "You are offline. Pages and the map you opened before still work; live station data will not update.": "أنت غير متصل بالإنترنت. الصفحات والخريطة اللي فتحتها قبل كده بتشتغل، لكن بيانات المحطات الحية مش هتتحدّث.",
+
+  "Points for each completed rental": "نقاط لكل إيجار مكتمل",
+  "Points for the person who invites": "نقاط الشخص اللي بيدعي",
+  "Points for the invited person": "نقاط الشخص المدعو",
 };

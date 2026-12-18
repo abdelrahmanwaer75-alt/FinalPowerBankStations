@@ -1102,6 +1102,14 @@ const settingFields = (t) => [
     t("Default radius (km)"),
     "number",
   ],
+  // Points and referral: changing these changes what customers earn, with no deploy.
+  [
+    "points_per_completed_rental",
+    t("Points for each completed rental"),
+    "number",
+  ],
+  ["referral_inviter_points", t("Points for the person who invites"), "number"],
+  ["referral_invitee_points", t("Points for the invited person"), "number"],
 ];
 
 function SettingsPage() {
