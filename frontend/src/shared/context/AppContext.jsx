@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { api, onAuthChange } from "../services/api.js";
+import { forgetAvatars } from "../components/Avatar.jsx";
 
 const AppContext = createContext(null);
 
@@ -45,6 +46,8 @@ export function AppProvider({ children }) {
       if (!next) {
         setProfile(null);
         setUnreadCount(0);
+        // Another customer may sign in next; their photo must not be this one.
+        forgetAvatars();
       }
     });
   }, []);
@@ -138,6 +141,7 @@ export function AppProvider({ children }) {
     api.setToken(null);
     setProfile(null);
     setUnreadCount(0);
+    forgetAvatars();
   }, []);
 
   const value = useMemo(

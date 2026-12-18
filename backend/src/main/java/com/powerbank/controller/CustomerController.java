@@ -1,7 +1,10 @@
 package com.powerbank.controller;
 
+import java.time.Duration;
 import java.util.List;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,7 +14,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.dto.BootstrapResponse;
@@ -23,6 +28,7 @@ import com.powerbank.dto.TwoFactorSetupResponse;
 import com.powerbank.dto.UpdateProfileRequest;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.security.JwtService;
+import com.powerbank.service.AvatarService;
 import com.powerbank.service.CustomerService;
 import com.powerbank.service.LoyaltyService;
 import com.powerbank.service.NotificationService;
@@ -42,16 +48,19 @@ public class CustomerController {
     private final JwtService jwt;
     private final NotificationService notifications;
     private final LoyaltyService loyalty;
+    private final AvatarService avatars;
 
     public CustomerController(CustomerService customers, SessionService sessions,
                               TwoFactorService twoFactor, JwtService jwt,
-                              NotificationService notifications, LoyaltyService loyalty) {
+                              NotificationService notifications, LoyaltyService loyalty,
+                              AvatarService avatars) {
         this.customers = customers;
         this.sessions = sessions;
         this.twoFactor = twoFactor;
         this.jwt = jwt;
         this.notifications = notifications;
         this.loyalty = loyalty;
+        this.avatars = avatars;
     }
 
     @GetMapping
@@ -72,6 +81,31 @@ public class CustomerController {
     @PutMapping
     CustomerProfileResponse update(Authentication auth, @Valid @RequestBody UpdateProfileRequest req) {
         return customers.update(CurrentUser.id(auth), req);
+    }
+
+    /** The profile photo. JPG or PNG, up to 2 MB; it replaces any earlier photo. */
+    @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    CustomerProfileResponse uploadAvatar(Authentication auth, @RequestParam("file") MultipartFile file) {
+        long userId = CurrentUser.id(auth);
+        avatars.save(userId, file);
+        return customers.me(userId);
+    }
+
+    /** The photo itself. Private to the signed-in customer, so no shared cache keeps a copy. */
+    @GetMapping("/avatar")
+    ResponseEntity<byte[]> avatar(Authentication auth) {
+        var stored = avatars.read(CurrentUser.id(auth));
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(stored.mimeType()))
+                .cacheControl(CacheControl.maxAge(Duration.ofMinutes(10)).cachePrivate())
+                .body(stored.content());
+    }
+
+    @DeleteMapping("/avatar")
+    CustomerProfileResponse removeAvatar(Authentication auth) {
+        long userId = CurrentUser.id(auth);
+        avatars.remove(userId);
+        return customers.me(userId);
     }
 
     @PostMapping("/password")

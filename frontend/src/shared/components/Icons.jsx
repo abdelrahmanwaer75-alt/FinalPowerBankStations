@@ -254,3 +254,20 @@ export function ShieldIcon({ size = 18, className = "" }) {
     </Svg>
   );
 }
+
+export function ChevronDownIcon({ size = 16, className = "" }) {
+  return (
+    <Svg size={size} className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function ReceiptIcon({ size = 18, className = "" }) {
+  return (
+    <Svg size={size} className={className}>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+      <path d="M9 8h6M9 12h6" />
+    </Svg>
+  );
+}

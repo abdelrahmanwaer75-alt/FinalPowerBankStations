@@ -119,7 +119,7 @@
 }
 
 /* Points and referral */
-.points-card { margin-bottom: 18px; }
+.points-card { margin: 0; }
 
 .points-head {
   display: flex;
@@ -174,4 +174,160 @@
   padding: 8px 10px;
   border-bottom: 1px solid var(--color-border);
   font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Profile: the photo editor and the name block at the top.            */
+/* ------------------------------------------------------------------ */
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      120% 140% at 0% 0%,
+      color-mix(in srgb, var(--color-chip-blue) 70%, var(--color-surface)) 0%,
+      var(--color-surface) 62%
+    );
+}
+
+.profile-photo {
+  display: flex;
+  width: 196px;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-photo-frame {
+  position: relative;
+  line-height: 0;
+  border-radius: 50%;
+}
+
+.profile-photo-frame .pb-avatar {
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 0 4px var(--color-border);
+}
+
+.profile-photo-busy {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.profile-photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.profile-photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.profile-photo-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.profile-photo-remove {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-photo-remove:disabled,
+.profile-photo-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-photo-feedback {
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+}
+
+.profile-photo-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--color-faint);
+  text-align: center;
+}
+
+.profile-hero-text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.profile-hero-text h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.profile-hero-phone {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.profile-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.profile-hero-dot {
+  color: var(--color-border);
+}
+
+@media (max-width: 640px) {
+  .profile-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* In a column the flex basis is a height, and 280px would leave a gap. */
+  .profile-hero-text {
+    flex: 0 0 auto;
+  }
+
+  .profile-hero-phone {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.profile-hero-meta {
+    justify-content: center;
+  }
 }

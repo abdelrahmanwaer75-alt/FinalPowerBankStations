@@ -17,10 +17,12 @@ public class CustomerService {
 
     private final UserAccountRepository users;
     private final PasswordEncoder encoder;
+    private final AvatarService avatars;
 
-    public CustomerService(UserAccountRepository users, PasswordEncoder encoder) {
+    public CustomerService(UserAccountRepository users, PasswordEncoder encoder, AvatarService avatars) {
         this.users = users;
         this.encoder = encoder;
+        this.avatars = avatars;
     }
 
     @Transactional(readOnly = true)
@@ -69,6 +71,6 @@ public class CustomerService {
         String lang = u.getLanguagePreference() == null ? "EN" : u.getLanguagePreference();
         String theme = u.getThemePreference() == null ? "LIGHT" : u.getThemePreference();
         return new CustomerProfileResponse(u.getId(), u.getFullName(), u.getEmail(), u.getPhone(),
-                lang, theme, u.getCreatedAt());
+                lang, theme, u.getCreatedAt(), avatars.version(u.getId()));
     }
 }

@@ -1213,4 +1213,27 @@ export const ar = {
 
   "How payment works (demo page)": "طريقة الدفع (صفحة تجريبية)",
   "Demonstration only: no money is charged.": "عرض تجريبي فقط: مفيش أي فلوس بتتخصم.",
+
+  /* Dashboard, profile photo and the account menu in the header. */
+  "Your account": "حسابك",
+  "Notifications": "الإشعارات",
+  "Profile and settings": "البروفايل والإعدادات",
+  "Reservations": "الحجوزات",
+  "left to pick it up": "متبقٍ للاستلام",
+  "View points": "عرض النقاط",
+  "points available": "نقطة متاحة",
+  "You earn points with every completed rental and every friend who joins with your code.": "تكسب نقاطًا مع كل إيجار مكتمل ومع كل صديق يشترك بكودك.",
+  "This page is your account at a glance. Your name, phone, photo and password are in": "هذه الصفحة نظرة سريعة على حسابك. اسمك ورقم هاتفك وصورتك وكلمة المرور في",
+  "Photo updated.": "تم تحديث الصورة.",
+  "The photo could not be saved.": "لم يتم حفظ الصورة.",
+  "Photo removed.": "تم حذف الصورة.",
+  "The photo could not be removed.": "لم يتم حذف الصورة.",
+  "Your profile photo": "صورة البروفايل",
+  "Change photo": "تغيير الصورة",
+  "Add photo": "إضافة صورة",
+  "JPG or PNG, up to 2 MB. It shows in the header and on your dashboard.": "JPG أو PNG، حتى ٢ ميجابايت. تظهر الصورة في الشريط العلوي وفي لوحة حسابك.",
+  "Go to your dashboard": "الذهاب إلى لوحة حسابك",
+  "Signing out ends this session on this device. Your rentals, points and photo stay on your account.": "تسجيل الخروج ينهي هذه الجلسة على هذا الجهاز. إيجاراتك ونقاطك وصورتك تبقى على حسابك.",
+  "My account": "حسابي",
+  "Account menu": "قائمة الحساب",
 };

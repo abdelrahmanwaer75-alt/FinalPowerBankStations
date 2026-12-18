@@ -5,14 +5,18 @@ import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   BellIcon,
   BoltIcon,
+  ChevronDownIcon,
   CloseIcon,
   LogOutIcon,
   MenuIcon,
+  ReceiptIcon,
   UserIcon,
 } from "../../shared/components/Icons.jsx";
+import Avatar from "../../shared/components/Avatar.jsx";
 
 const links = [
   ["Home", "/pages/customer/index.html", ["index.html"]],
+  ["My account", "/pages/customer/dashboard.html", ["dashboard.html"]],
   [
     "Map",
     "/pages/customer/map.html",
@@ -44,9 +48,11 @@ const links = [
 
 export default function CustomerHeader({ pathname }) {
   const [open, setOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const navigate = useNavigate();
   const toggleRef = useRef(null);
   const closeBtnRef = useRef(null);
+  const accountRef = useRef(null);
   const {
     signedIn,
     profile,
@@ -57,7 +63,30 @@ export default function CustomerHeader({ pathname }) {
 
   useEffect(() => {
     setOpen(false);
+    setAccountOpen(false);
   }, [pathname]);
+
+  // The account menu closes on a click outside it and on Escape, like any other menu.
+  useEffect(() => {
+    if (!accountOpen) return undefined;
+    const onPointerDown = (event) => {
+      if (
+        accountRef.current &&
+        !accountRef.current.contains(event.target)
+      ) {
+        setAccountOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setAccountOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [accountOpen]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -171,6 +200,15 @@ export default function CustomerHeader({ pathname }) {
           )}
 
           <Link
+            to="/pages/customer/dashboard.html"
+            className="customer-drawer-auth"
+            onClick={() => setOpen(false)}
+          >
+            <ReceiptIcon size={16} />
+            <span>{t("My account")}</span>
+          </Link>
+
+          <Link
             to="/pages/customer/profile.html"
             className="customer-drawer-auth"
             onClick={() => setOpen(false)}
@@ -262,18 +300,71 @@ export default function CustomerHeader({ pathname }) {
         )}
 
         {signedIn ? (
-          <div className="customer-auth-links customer-auth-links-signed-in">
-            <div className="customer-account-group">
-              <button
-                type="button"
-                className="customer-signout-btn"
-                onClick={handleLogout}
-                aria-label={t("Sign out")}
-                title={t("Sign out")}
+          <div
+            className={`customer-account-group${
+              accountOpen ? " is-open" : ""
+            }`}
+            ref={accountRef}
+          >
+            <button
+              type="button"
+              className="customer-account-chip"
+              aria-haspopup="menu"
+              aria-expanded={accountOpen}
+              aria-controls="customer-account-menu"
+              onClick={() => setAccountOpen((value) => !value)}
+            >
+              <Avatar
+                name={profile?.fullName}
+                version={profile?.avatarVersion}
+                size={28}
+              />
+              <span className="customer-account-name">
+                {profile?.fullName?.split(/\s+/)[0] || t("My account")}
+              </span>
+              <ChevronDownIcon size={15} />
+            </button>
+
+            {accountOpen && (
+              <div
+                id="customer-account-menu"
+                className="customer-account-menu"
+                role="menu"
+                aria-label={t("Account menu")}
               >
-                <LogOutIcon size={16} />
-              </button>
-            </div>
+                <div className="customer-account-menu-head">
+                  <strong>
+                    {profile?.fullName || t("Your account")}
+                  </strong>
+                  {profile?.email && <small>{profile.email}</small>}
+                </div>
+                <Link
+                  role="menuitem"
+                  to="/pages/customer/dashboard.html"
+                  onClick={() => setAccountOpen(false)}
+                >
+                  <ReceiptIcon size={16} />
+                  <span>{t("My account")}</span>
+                </Link>
+                <Link
+                  role="menuitem"
+                  to="/pages/customer/profile.html"
+                  onClick={() => setAccountOpen(false)}
+                >
+                  <UserIcon size={16} />
+                  <span>{t("Profile and settings")}</span>
+                </Link>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="is-danger"
+                  onClick={handleLogout}
+                >
+                  <LogOutIcon size={16} />
+                  <span>{t("Sign out")}</span>
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="customer-auth-links">

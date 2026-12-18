@@ -1,0 +1,33 @@
+/* The customer's profile photo, or their initials until they add one. */
+.pb-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: var(--pb-avatar-size, 40px);
+  height: var(--pb-avatar-size, 40px);
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-chip-blue);
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: calc(var(--pb-avatar-size, 40px) * 0.36);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+
+.pb-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pb-avatar.has-photo {
+  background: var(--color-surface-high);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.pb-avatar-initials {
+  transform: translateY(0.02em);
+}

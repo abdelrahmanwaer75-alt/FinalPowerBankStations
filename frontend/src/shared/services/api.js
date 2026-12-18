@@ -207,6 +207,16 @@ export const api = {
       revokeOthers: () => request("/customers/me/sessions", { method: "DELETE" }),
     },
     update: (body) => put("/customers/me", body),
+    avatar: {
+      /** The photo bytes; needs the signed-in token, so it is fetched, not linked. */
+      blob: (opts) => fetchBlob("/customers/me/avatar", opts),
+      upload: (file) => {
+        const form = new FormData();
+        form.append("file", file);
+        return request("/customers/me/avatar", { method: "POST", form });
+      },
+      remove: () => request("/customers/me/avatar", { method: "DELETE" }),
+    },
     changePassword: (currentPassword, newPassword) =>
       post(
         "/customers/me/password",

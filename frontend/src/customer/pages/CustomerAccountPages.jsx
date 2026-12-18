@@ -7,24 +7,24 @@ import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import {
+  ArrowRightIcon,
+  BatteryIcon,
+  CheckIcon,
+  ClockIcon,
   LockIcon,
-  MoonIcon,
-  SunIcon,
+  MapPinIcon,
+  ReceiptIcon,
+  UploadIcon,
+  UserIcon,
 } from "../../shared/components/Icons.jsx";
+import Avatar from "../../shared/components/Avatar.jsx";
+import { squareAvatar } from "../../shared/utils/image.js";
 import { currencyLabel, formatDateTime, formatDate } from "../../shared/utils/locale.js";
 
 const money = (value) =>
   `${currencyLabel()} ${Number(value || 0).toFixed(2)}`;
 const dateTime = (value) =>
   value ? formatDateTime(value) : "—";
-const initials = (name) =>
-  String(name || "--")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join("") || "--";
-
 function SignedOutCard({ title, description, nextPath }) {
   const { t } = useI18n();
   return (
@@ -87,10 +87,11 @@ export function DashboardPage() {
       api.rentals.active(),
       api.rentals.history(),
       stationSummary().catch(() => []),
+      api.customer.points().catch(() => null),
     ])
-      .then(([holds, rentals, history, stations]) => {
+      .then(([holds, rentals, history, stations, points]) => {
         if (active) {
-          setData({ holds, rentals, history, stations });
+          setData({ holds, rentals, history, stations, points });
           setError("");
         }
       })
@@ -174,35 +175,37 @@ export function DashboardPage() {
     <>
       <a className="skip-link" href="#main-content">{t("Skip to main content")}</a>
 
-      <main id="main-content" className="details-main">
-        <section className="card greet">
-          <div>
-            <h1>
-              {firstName
-                ? t("Welcome back, {name}", { name: firstName })
-                : t("Welcome back")}
-            </h1>
-            <p className="muted-lg" id="summary">
-              {!data
-                ? t("Loading your account…")
-                : active
-                  ? t("You have a PowerBank out right now.")
-                  : hold
-                    ? `You have a PowerBank on hold (${holdFormatted} left).`
-                    : t("Ready when you are.")}
-            </p>
+      <main id="main-content" className="details-main dashboard-main">
+        <section className="dash-hero">
+          <div className="dash-hero-id">
+            <Avatar
+              name={profile?.fullName}
+              version={profile?.avatarVersion}
+              size={64}
+            />
+            <div className="dash-hero-text">
+              <p className="dash-eyebrow">{t("Your account")}</p>
+              <h1>
+                {firstName
+                  ? t("Welcome back, {name}", { name: firstName })
+                  : t("Welcome back")}
+              </h1>
+              <p className="muted-lg" id="summary">
+                {!data
+                  ? t("Loading your account…")
+                  : active
+                    ? t("You have a PowerBank out right now.")
+                    : hold
+                      ? `You have a PowerBank on hold (${holdFormatted} left).`
+                      : t("Ready when you are.")}
+              </p>
+            </div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              gap: "10px",
-              flexWrap: "wrap",
-            }}
-          >
+          <div className="dash-hero-actions">
             <Link
-              className="btn-ghost"
-              to="/pages/customer/notifications.html"
-            >{t("Notifications")}</Link>
+              className="btn-secondary"
+              to="/pages/customer/profile.html"
+            >{t("Profile and settings")}</Link>
             <Link
               className="btn-primary"
               to="/pages/customer/map.html"
@@ -222,25 +225,37 @@ export function DashboardPage() {
 
         <div className="stats" id="stats">
           <div className="stat">
-            <span>{t("Active rentals")}</span>
+            <span className="stat-icon" aria-hidden="true">
+              <BatteryIcon size={18} />
+            </span>
+            <span className="stat-label">{t("Active rentals")}</span>
             <strong id="s-active">
               {data ? rentals.length : "—"}
             </strong>
           </div>
           <div className="stat">
-            <span>{t("Holds")}</span>
+            <span className="stat-icon" aria-hidden="true">
+              <ClockIcon size={18} />
+            </span>
+            <span className="stat-label">{t("Reservations")}</span>
             <strong id="s-holds">
               {data ? holds.length : "—"}
             </strong>
           </div>
           <div className="stat">
-            <span>{t("Completed rentals")}</span>
+            <span className="stat-icon" aria-hidden="true">
+              <CheckIcon size={18} />
+            </span>
+            <span className="stat-label">{t("Completed rentals")}</span>
             <strong id="s-done">
               {data ? completed.length : "—"}
             </strong>
           </div>
           <div className="stat">
-            <span>{t("Total spent")}</span>
+            <span className="stat-icon" aria-hidden="true">
+              <ReceiptIcon size={18} />
+            </span>
+            <span className="stat-label">{t("Total spent")}</span>
             <strong id="s-spent">
               {data ? money(spent) : "—"}
             </strong>
@@ -250,7 +265,7 @@ export function DashboardPage() {
         <div className="grid-main">
           <div className="col-left">
             {active && (
-              <section className="card" id="active-card">
+              <section className="card now-card" id="active-card">
                 <div className="hdr">
                   <span className="pill-blue">{t("Active rental")}</span>
                   <span
@@ -292,7 +307,7 @@ export function DashboardPage() {
             )}
 
             {!active && hold && (
-              <section className="card" id="hold-card">
+              <section className="card now-card" id="hold-card">
                 <div className="hdr">
                   <span className="pill-green">{t("Reserved")}</span>
                   <span
@@ -308,6 +323,13 @@ export function DashboardPage() {
                 <p className="muted-lg" id="hold-station">
                   {hold.stationName}
                 </p>
+                <p className="hold-countdown">
+                  <ClockIcon size={16} />
+                  <span>{holdFormatted}</span>
+                  <span className="muted-sm">
+                    {t("left to pick it up")}
+                  </span>
+                </p>
                 <Link
                   className="btn-primary"
                   to="/pages/customer/active-rental.html"
@@ -316,7 +338,10 @@ export function DashboardPage() {
             )}
 
             {!active && !hold && data && (
-              <section className="card" id="none-card">
+              <section className="card now-card is-idle" id="none-card">
+                <span className="now-icon" aria-hidden="true">
+                  <BatteryIcon size={22} />
+                </span>
                 <h2>{t("Nothing in progress")}</h2>
                 <p className="muted-lg">{t("You have no active rental or reservation. Find a station to rent a PowerBank.")}</p>
                 <div style={{ marginTop: "14px" }}>
@@ -381,16 +406,57 @@ export function DashboardPage() {
                 <Link
                   to="/pages/customer/map.html"
                   className="action"
-                >{t("Find a station")}</Link>
+                >
+                  <MapPinIcon size={16} />
+                  <span>{t("Find a station")}</span>
+                  <ArrowRightIcon size={15} />
+                </Link>
                 <Link
                   to="/pages/customer/active-rental.html"
                   className="action"
-                >{t("View active rental")}</Link>
+                >
+                  <BatteryIcon size={16} />
+                  <span>{t("View active rental")}</span>
+                  <ArrowRightIcon size={15} />
+                </Link>
                 <Link
                   to="/pages/customer/rentals.html"
                   className="action"
-                >{t("Rental history")}</Link>
+                >
+                  <ReceiptIcon size={16} />
+                  <span>{t("Rental history")}</span>
+                  <ArrowRightIcon size={15} />
+                </Link>
+                <Link
+                  to="/pages/customer/profile.html"
+                  className="action"
+                >
+                  <UserIcon size={16} />
+                  <span>{t("Profile and settings")}</span>
+                  <ArrowRightIcon size={15} />
+                </Link>
               </div>
+            </section>
+
+            <section className="card points-mini" id="points-mini">
+              <div className="hdr">
+                <h2>{t("Your points")}</h2>
+                <Link
+                  className="text-link"
+                  to="/pages/customer/profile.html"
+                >{t("View points")}</Link>
+              </div>
+              <p className="points-mini-value">
+                <strong>
+                  {data?.points ? data.points.balance : "—"}
+                </strong>
+                <span className="muted-sm">
+                  {t("points available")}
+                </span>
+              </p>
+              <p className="muted small">
+                {t("You earn points with every completed rental and every friend who joins with your code.")}
+              </p>
             </section>
 
             <section className="card">
@@ -409,6 +475,14 @@ export function DashboardPage() {
             </section>
           </aside>
         </div>
+
+        <p className="dash-footnote">
+          {t("This page is your account at a glance. Your name, phone, photo and password are in")}{" "}
+          <Link to="/pages/customer/profile.html">
+            {t("Profile and settings")}
+          </Link>
+          .
+        </p>
       </main>
     </>
   );
@@ -435,6 +509,9 @@ export function ProfilePage() {
   const [passwordBusy, setPasswordBusy] = useState(false);
   const [name, setName] = useState(profile?.fullName || "");
   const [phone, setPhone] = useState(profile?.phone || "");
+  const [avatarMessage, setAvatarMessage] = useState("");
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const avatarInputRef = useRef(null);
   const [passwords, setPasswords] = useState({
     current: "",
     next: "",
@@ -554,6 +631,43 @@ export function ProfilePage() {
     }
   }
 
+  /** Shrinks the chosen photo in the browser, then stores it on the account. */
+  async function pickAvatar(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setAvatarBusy(true);
+    setAvatarMessage("");
+    try {
+      const prepared = await squareAvatar(file);
+      const updated = await api.customer.avatar.upload(prepared);
+      setProfile(updated);
+      setAvatarMessage(t("Photo updated."));
+    } catch (cause) {
+      setAvatarMessage(
+        cause?.message || t("The photo could not be saved."),
+      );
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  async function removeAvatar() {
+    setAvatarBusy(true);
+    setAvatarMessage("");
+    try {
+      const updated = await api.customer.avatar.remove();
+      setProfile(updated);
+      setAvatarMessage(t("Photo removed."));
+    } catch (cause) {
+      setAvatarMessage(
+        cause?.message || t("The photo could not be removed."),
+      );
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
   async function handleLogout() {
     await logout();
     navigate("/pages/customer/index.html");
@@ -591,81 +705,99 @@ export function ProfilePage() {
           </div>
         )}
 
-        <section className="card points-card" id="points">
-          <div className="points-head">
-            <div>
-              <h2>{t("Your points")}</h2>
-              <p className="muted-lg">{t("Points come from completed rentals and from people you invite.")}</p>
-            </div>
-            <strong className="points-balance" id="points-balance">
-              {points ? points.balance : "—"}
-            </strong>
-          </div>
-          {points ? (
-            <>
-              <p className="muted small">
-                {t("Earn {n} points for each completed rental.", { n: points.rules?.pointsPerCompletedRental ?? 0 })}{" "}
-                {t("Invite a friend: you get {mine} and they get {theirs} after their first completed rental.", {
-                  mine: points.rules?.referralInviterPoints ?? 0,
-                  theirs: points.rules?.referralInviteePoints ?? 0,
-                })}
-              </p>
-              <div className="points-referral">
-                <span>{t("Your referral code")}</span>
-                <code id="referral-code">{points.referralCode || "—"}</code>
-                {points.referralCode ? (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(points.referralCode);
-                        setNotice(t("Referral code copied."));
-                      } catch {
-                        setNotice(t("Copy the code above and share it."));
-                      }
-                    }}
-                  >{t("Copy")}</button>
-                ) : null}
-                <span className="muted small">
-                  {t("People who joined with your code: {n}.", { n: points.invitedCount ?? 0 })}
-                </span>
-              </div>
-              {points.history?.length ? (
-                <ul className="points-history">
-                  {points.history.slice(0, 8).map((entry, index) => (
-                    <li key={`${entry.at}-${index}`}>
-                      <span>
-                        {entry.reason === "RENTAL_COMPLETED"
-                          ? t("Completed rental")
-                          : entry.reason === "REFERRAL_INVITER"
-                            ? t("You invited someone")
-                            : entry.reason === "REFERRAL_INVITEE"
-                              ? t("You joined with an invite")
-                              : entry.reason}
-                      </span>
-                      <strong>{entry.points > 0 ? `+${entry.points}` : entry.points}</strong>
-                      <span className="muted small">{dateTime(entry.at)}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted small">{t("No points yet. Finish a rental and they appear here.")}</p>
+        <section className="card profile-hero" id="head">
+          <div className="profile-photo">
+            <div className="profile-photo-frame" id="avatar">
+              <Avatar
+                name={profile?.fullName}
+                version={profile?.avatarVersion}
+                size={96}
+                label={t("Your profile photo")}
+              />
+              {avatarBusy && (
+                <span className="profile-photo-busy" aria-hidden="true" />
               )}
-            </>
-          ) : null}
-        </section>
-
-        <section className="card head" id="head">
-          <div className="avatar" id="avatar">
-            {initials(profile?.fullName)}
+            </div>
+            <input
+              ref={avatarInputRef}
+              id="avatar-input"
+              className="profile-photo-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={pickAvatar}
+            />
+            <div className="profile-photo-actions">
+              <button
+                type="button"
+                className="btn-secondary profile-photo-btn"
+                disabled={avatarBusy}
+                onClick={() => avatarInputRef.current?.click()}
+              >
+                <UploadIcon size={16} />
+                <span>
+                  {avatarBusy
+                    ? t("Saving…")
+                    : profile?.avatarVersion
+                      ? t("Change photo")
+                      : t("Add photo")}
+                </span>
+              </button>
+              {profile?.avatarVersion ? (
+                <button
+                  type="button"
+                  className="text-link profile-photo-remove"
+                  disabled={avatarBusy}
+                  onClick={removeAvatar}
+                >
+                  {t("Remove")}
+                </button>
+              ) : null}
+            </div>
+            <p
+              className={`profile-feedback profile-photo-feedback${
+                avatarMessage === t("Photo updated.") ||
+                avatarMessage === t("Photo removed.")
+                  ? " ok"
+                  : ""
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              {avatarMessage}
+            </p>
+            <p className="profile-photo-hint">
+              {t("JPG or PNG, up to 2 MB. It shows in the header and on your dashboard.")}
+            </p>
           </div>
-          <div>
+
+          <div className="profile-hero-text">
             <h1 id="name">
               {profile?.fullName || t("Loading profile…")}
             </h1>
             <p className="muted-lg" id="meta">
               {profile?.email || "—"}
+            </p>
+            {profile?.phone ? (
+              <p className="muted-lg profile-hero-phone">
+                {profile.phone}
+              </p>
+            ) : null}
+            <p className="profile-hero-meta">
+              <span>
+                {t("Member since")}{" "}
+                <strong id="since">
+                  {profile?.createdAt
+                    ? formatDate(profile.createdAt)
+                    : "—"}
+                </strong>
+              </span>
+              <span className="profile-hero-dot" aria-hidden="true">·</span>
+              <Link
+                className="text-link"
+                to="/pages/customer/dashboard.html"
+              >
+                {t("Go to your dashboard")}
+              </Link>
             </p>
           </div>
         </section>
@@ -863,13 +995,7 @@ export function ProfilePage() {
             <section className="card">
               <h2>{t("Account")}</h2>
               <p className="muted-lg">
-                {t("Member since")}{" "}
-                <span id="since">
-                  {profile?.createdAt
-                    ? formatDate(profile.createdAt)
-                    : "—"}
-                </span>
-                .
+                {t("Signing out ends this session on this device. Your rentals, points and photo stay on your account.")}
               </p>
               <div style={{ marginTop: "14px" }}>
                 <button
@@ -882,6 +1008,72 @@ export function ProfilePage() {
             </section>
           </aside>
         </div>
+
+        <section className="card points-card" id="points">
+          <div className="points-head">
+            <div>
+              <h2>{t("Your points")}</h2>
+              <p className="muted-lg">{t("Points come from completed rentals and from people you invite.")}</p>
+            </div>
+            <strong className="points-balance" id="points-balance">
+              {points ? points.balance : "—"}
+            </strong>
+          </div>
+          {points ? (
+            <>
+              <p className="muted small">
+                {t("Earn {n} points for each completed rental.", { n: points.rules?.pointsPerCompletedRental ?? 0 })}{" "}
+                {t("Invite a friend: you get {mine} and they get {theirs} after their first completed rental.", {
+                  mine: points.rules?.referralInviterPoints ?? 0,
+                  theirs: points.rules?.referralInviteePoints ?? 0,
+                })}
+              </p>
+              <div className="points-referral">
+                <span>{t("Your referral code")}</span>
+                <code id="referral-code">{points.referralCode || "—"}</code>
+                {points.referralCode ? (
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(points.referralCode);
+                        setNotice(t("Referral code copied."));
+                      } catch {
+                        setNotice(t("Copy the code above and share it."));
+                      }
+                    }}
+                  >{t("Copy")}</button>
+                ) : null}
+                <span className="muted small">
+                  {t("People who joined with your code: {n}.", { n: points.invitedCount ?? 0 })}
+                </span>
+              </div>
+              {points.history?.length ? (
+                <ul className="points-history">
+                  {points.history.slice(0, 8).map((entry, index) => (
+                    <li key={`${entry.at}-${index}`}>
+                      <span>
+                        {entry.reason === "RENTAL_COMPLETED"
+                          ? t("Completed rental")
+                          : entry.reason === "REFERRAL_INVITER"
+                            ? t("You invited someone")
+                            : entry.reason === "REFERRAL_INVITEE"
+                              ? t("You joined with an invite")
+                              : entry.reason}
+                      </span>
+                      <strong>{entry.points > 0 ? `+${entry.points}` : entry.points}</strong>
+                      <span className="muted small">{dateTime(entry.at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted small">{t("No points yet. Finish a rental and they appear here.")}</p>
+              )}
+            </>
+          ) : null}
+        </section>
+
       </main>
     </>
   );
