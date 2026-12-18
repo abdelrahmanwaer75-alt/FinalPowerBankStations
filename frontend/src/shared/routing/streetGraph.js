@@ -327,7 +327,9 @@ export async function areaFor(latitude, longitude, maxKm = 5) {
     area,
     distance:
       haversine(latitude, longitude, area.centre[0], area.centre[1]) - area.radiusKm * 1000,
-  })).sort((a, b) => a.distance - b.distance);
+  }))
+    .filter((entry) => entry.distance <= maxKm * 1000)
+    .sort((a, b) => a.distance - b.distance);
   for (const entry of ranked) {
     try {
       const graph = await loadArea(entry.area);
