@@ -241,10 +241,10 @@ export default function RoutePage() {
     routeLayersRef.current.forEach((layer, position) => {
       const chosenNow = position === index;
       layer.setStyle({
-        color: chosenNow ? "#1f6feb" : "#8a94a6",
-        weight: chosenNow ? 5 : 4,
-        opacity: chosenNow ? 0.9 : 0.75,
-        dashArray: chosenNow ? null : "9 8",
+        color: chosenNow ? "#1f6feb" : "#475467",
+        weight: chosenNow ? 6 : 5,
+        opacity: 0.95,
+        dashArray: chosenNow ? null : "10 8",
       });
       if (chosenNow) layer.bringToFront();
     });
@@ -295,15 +295,17 @@ export default function RoutePage() {
       routeLayersRef.current.forEach((layer) => map.removeLayer(layer));
       routeLayersRef.current = list.map((option, index) => {
         const layer = L.polyline(option.points, {
-          color: index === 0 ? "#1f6feb" : "#8a94a6",
-          weight: index === 0 ? 5 : 4,
-          opacity: index === 0 ? 0.9 : 0.75,
-          dashArray: index === 0 ? null : "9 8",
+          color: index === 0 ? "#1f6feb" : "#475467",
+          weight: index === 0 ? 6 : 5,
+          opacity: index === 0 ? 0.95 : 0.95,
+          dashArray: index === 0 ? null : "10 8",
         }).addTo(map);
         layer.on("click", () => selectOption(index));
         return layer;
       });
-      map.fitBounds(L.latLngBounds(plan.points).pad(0.12));
+      // Fit every option, not just the chosen one, so the alternatives are on screen too.
+      const allPoints = list.flatMap((option) => option.points);
+      map.fitBounds(L.latLngBounds(allPoints.length ? allPoints : plan.points).pad(0.12));
 
       optionsRef.current = list;
       setOptions(list);
