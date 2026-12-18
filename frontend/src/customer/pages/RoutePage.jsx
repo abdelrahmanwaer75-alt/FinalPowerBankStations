@@ -65,6 +65,7 @@ export default function RoutePage() {
   const routeRef = useRef(null);
   const originMarkerRef = useRef(null);
   const stationLayerRef = useRef(null);
+  const stationMarkersRef = useRef(new Map());
 
   const chosen = useMemo(
     () => stations.find((row) => Number(row.id) === Number(chosenId)) || null,
@@ -117,24 +118,18 @@ export default function RoutePage() {
     };
   }, [loading, t]);
 
-  // Every station is a marker with its details, and tapping one makes it the
-  // destination. The chosen one is drawn larger and in green.
+  // Every station is a marker with its details. The markers are built once;
+  // choosing one only restyles it, so its popup stays open.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !stations.length) return;
     if (stationLayerRef.current) map.removeLayer(stationLayerRef.current);
     const group = L.layerGroup();
+    const markers = new Map();
     stations.forEach((station) => {
-      const selected = Number(station.id) === Number(chosenId);
       const marker = L.circleMarker(
         [Number(station.latitude), Number(station.longitude)],
-        {
-          radius: selected ? 12 : 8,
-          color: selected ? "#16a34a" : "#1f6feb",
-          fillColor: selected ? "#16a34a" : "#60a5fa",
-          fillOpacity: 0.9,
-          weight: 2,
-        },
+        { radius: 8, color: "#1f6feb", fillColor: "#60a5fa", fillOpacity: 0.9, weight: 2 },
       );
       marker.bindPopup(
         `<div style="min-width:200px;line-height:1.5">` +
@@ -151,14 +146,30 @@ export default function RoutePage() {
         setError("");
       });
       marker.addTo(group);
+      markers.set(Number(station.id), marker);
     });
     group.addTo(map);
     stationLayerRef.current = group;
+    stationMarkersRef.current = markers;
     const bounds = L.latLngBounds(
       stations.map((row) => [Number(row.latitude), Number(row.longitude)]),
     );
     map.fitBounds(bounds.pad(0.2), { maxZoom: 13 });
-  }, [stations, chosenId, t]);
+  }, [stations, t]);
+
+  useEffect(() => {
+    const markers = stationMarkersRef.current;
+    if (!markers.size) return;
+    markers.forEach((marker, id) => {
+      const selected = Number(id) === Number(chosenId);
+      marker.setStyle({
+        radius: selected ? 12 : 8,
+        color: selected ? "#16a34a" : "#1f6feb",
+        fillColor: selected ? "#16a34a" : "#60a5fa",
+      });
+      if (selected) marker.openPopup();
+    });
+  }, [chosenId, stations]);
 
   // The starting point the customer picked.
   useEffect(() => {
