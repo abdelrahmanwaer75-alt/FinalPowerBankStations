@@ -66,7 +66,16 @@ export default function AdminNetworkMap({ stations }) {
       setPlan(null);
       setError("");
       if (originRef.current) map.removeLayer(originRef.current);
-      originRef.current = L.marker([event.latlng.lat, event.latlng.lng]).addTo(map);
+      // A circle marker needs no icon files, so nothing can 404 here.
+      originRef.current = L.circleMarker([event.latlng.lat, event.latlng.lng], {
+        radius: 9,
+        color: "#dc2626",
+        fillColor: "#f87171",
+        fillOpacity: 0.9,
+        weight: 2,
+      })
+        .addTo(map)
+        .bindPopup(t("Starting point"));
       if (routeRef.current) {
         map.removeLayer(routeRef.current);
         routeRef.current = null;

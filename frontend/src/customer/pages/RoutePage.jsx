@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -8,15 +8,11 @@ import { api } from "../../shared/services/api.js";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import {
-  aStarSearch,
   areaFor,
   pathLatLngs,
   planToStations,
   uniformCostSearch,
 } from "../../shared/routing/streetGraph.js";
-
-/** Metres per second the search assumes for each mode. */
-const SPEED = { WALKING: 1.4, DRIVING: 8.3 };
 
 function polylineMetres(points) {
   let total = 0;
@@ -34,25 +30,34 @@ function polylineMetres(points) {
   return total;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => {
+    const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return map[character];
+  });
+}
+
 /**
  * Route planning with the site's own A* and UCS on a real street graph.
- * The customer picks a point; the search picks the station and the streets.
+ * Every station is on the map with its details; the customer picks a station
+ * and a starting point, and the search draws the streets between them.
  */
 export default function RoutePage() {
   const { t } = useI18n();
   const [searchParams] = useSearchParams();
-  const stationId = Number(searchParams.get("station"));
+  const initialStation = Number(searchParams.get("station")) || null;
 
   const [stations, setStations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [originText, setOriginText] = useState("");
   const [origin, setOrigin] = useState(null);
+  const [chosenId, setChosenId] = useState(initialStation);
   const [mode, setMode] = useState("WALKING");
   const [route, setRoute] = useState(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [note, setNote] = useState(
-    t("Pick a starting point on the map, or use your location, and the search finds the closest station along the streets."),
+    t("Tap a station on the map, then tap your starting point. The search draws the streets between them."),
   );
 
   const mapElRef = useRef(null);
@@ -60,7 +65,11 @@ export default function RoutePage() {
   const routeRef = useRef(null);
   const originMarkerRef = useRef(null);
   const stationLayerRef = useRef(null);
-  const abortRef = useRef(null);
+
+  const chosen = useMemo(
+    () => stations.find((row) => Number(row.id) === Number(chosenId)) || null,
+    [stations, chosenId],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -82,17 +91,11 @@ export default function RoutePage() {
     };
   }, []);
 
-  const chosen = stationId
-    ? stations.find((row) => Number(row.id) === stationId) || null
-    : null;
-
+  // One map for the whole page: it is built once, after the stations arrive.
   useEffect(() => {
     const mapEl = mapElRef.current;
     if (!mapEl || mapRef.current) return undefined;
-    const centre = chosen
-      ? [Number(chosen.latitude), Number(chosen.longitude)]
-      : [31.2, 29.95];
-    const map = L.map(mapEl).setView(centre, chosen ? 14 : 12);
+    const map = L.map(mapEl).setView([31.2, 29.95], 11);
     mapRef.current = map;
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
@@ -112,35 +115,73 @@ export default function RoutePage() {
       originMarkerRef.current = null;
       stationLayerRef.current = null;
     };
-    // The map element only exists once the stations have loaded, so the effect
-    // has to run again when that flips.
-  }, [chosen, loading, t]);
+  }, [loading, t]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  function useLocation() {
-    if (!navigator.geolocation) {
-      setError(t("Your browser does not support location access."));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setOrigin({ lat: coords.latitude, lng: coords.longitude });
-        setOriginText(t("Current location"));
+  // Every station is a marker with its details, and tapping one makes it the
+  // destination. The chosen one is drawn larger and in green.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !stations.length) return;
+    if (stationLayerRef.current) map.removeLayer(stationLayerRef.current);
+    const group = L.layerGroup();
+    stations.forEach((station) => {
+      const selected = Number(station.id) === Number(chosenId);
+      const marker = L.circleMarker(
+        [Number(station.latitude), Number(station.longitude)],
+        {
+          radius: selected ? 12 : 8,
+          color: selected ? "#16a34a" : "#1f6feb",
+          fillColor: selected ? "#16a34a" : "#60a5fa",
+          fillOpacity: 0.9,
+          weight: 2,
+        },
+      );
+      marker.bindPopup(
+        `<div style="min-width:200px;line-height:1.5">` +
+          `<strong style="font-size:14px">${escapeHtml(station.name)}</strong><br/>` +
+          `<span style="opacity:.75">${t("Station number")}: ${escapeHtml(station.id)}</span><br/>` +
+          `<span style="opacity:.75">${escapeHtml([station.address, station.city].filter(Boolean).join(", ") || "—")}</span><hr style="margin:6px 0;opacity:.2"/>` +
+          `<b>${t("Available PowerBanks")}:</b> ${escapeHtml(station.availableCount ?? 0)} / ${escapeHtml(station.totalCapacity ?? 0)}<br/>` +
+          `<b>${t("Opening hours")}:</b> ${escapeHtml(station.openingHours || "24/7")}` +
+          (station.contactPhone ? `<br/><b>${t("Phone")}:</b> ${escapeHtml(station.contactPhone)}` : "") +
+          `</div>`,
+      );
+      marker.on("click", () => {
+        setChosenId(Number(station.id));
         setError("");
-      },
-      () =>
-        setError(
-          t("Location permission was not granted. You can pick a point on the map instead."),
-        ),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+      });
+      marker.addTo(group);
+    });
+    group.addTo(map);
+    stationLayerRef.current = group;
+    const bounds = L.latLngBounds(
+      stations.map((row) => [Number(row.latitude), Number(row.longitude)]),
     );
-  }
+    map.fitBounds(bounds.pad(0.2), { maxZoom: 13 });
+  }, [stations, chosenId, t]);
+
+  // The starting point the customer picked.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (originMarkerRef.current) map.removeLayer(originMarkerRef.current);
+    originMarkerRef.current = null;
+    if (!origin) return;
+    originMarkerRef.current = L.circleMarker([origin.lat, origin.lng], {
+      radius: 9,
+      color: "#dc2626",
+      fillColor: "#f87171",
+      fillOpacity: 0.9,
+      weight: 2,
+    })
+      .addTo(map)
+      .bindPopup(t("Starting point"));
+  }, [origin, t]);
 
   async function resolveOrigin() {
     if (origin) return origin;
     if (!originText.trim()) {
-      throw new Error(t("Pick a point on the map or use your location."));
+      throw new Error(t("Pick your starting point on the map first."));
     }
     const response = await fetch(
       `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=eg&q=${encodeURIComponent(originText.trim())}`,
@@ -188,19 +229,9 @@ export default function RoutePage() {
         throw new Error(t("No street route was found from this point."));
       }
       const best = plan.best;
-      const comparison = uniformCostSearch(
-        graph,
-        plan.origin.node,
-        best.snapped.node,
-        mode,
-      );
+      const comparison = uniformCostSearch(graph, plan.origin.node, best.snapped.node, mode);
       const points = pathLatLngs(graph, best.result.path);
       const metres = polylineMetres(points);
-
-      if (originMarkerRef.current) map.removeLayer(originMarkerRef.current);
-      originMarkerRef.current = L.marker([start.lat, start.lng])
-        .addTo(map)
-        .bindPopup(t("Starting point"));
 
       if (routeRef.current) map.removeLayer(routeRef.current);
       routeRef.current = L.polyline(points, {
@@ -208,32 +239,16 @@ export default function RoutePage() {
         weight: 5,
         opacity: 0.9,
       }).addTo(map);
+      map.fitBounds(L.latLngBounds(points).pad(0.12));
 
-      if (stationLayerRef.current) map.removeLayer(stationLayerRef.current);
-      stationLayerRef.current = L.layerGroup(
-        candidates.map((row) =>
-          L.circleMarker([Number(row.latitude), Number(row.longitude)], {
-            radius: Number(row.id) === Number(best.station.id) ? 11 : 7,
-            color: Number(row.id) === Number(best.station.id) ? "#16a34a" : "#64748b",
-            fillColor: Number(row.id) === Number(best.station.id) ? "#16a34a" : "#94a3b8",
-            fillOpacity: 0.85,
-          }).bindPopup(`${row.id} · ${row.name}`),
-        ),
-      ).addTo(map);
-
-      const bounds = L.latLngBounds(points);
-      map.fitBounds(bounds.pad(0.12));
-
+      setChosenId(Number(best.station.id));
       setRoute({
         station: best.station,
         distance: `${(metres / 1000).toFixed(2)} ${t("km")}`,
         duration: `${Math.max(1, Math.round(best.result.cost / 60))} ${t("min")}`,
         expanded: best.result.expanded,
         ucsExpanded: comparison.expanded,
-        algorithm: "A*",
-        sameCost: Math.abs((comparison.cost ?? -1) - best.result.cost) < 0.5,
         candidates: plan.runs.length,
-        snapped: Math.round(plan.origin.distance),
       });
       setNote(
         t(
@@ -263,11 +278,9 @@ export default function RoutePage() {
             <p className="label">{t("Route planning")}</p>
             <h1>{t("Directions to a station")}</h1>
             <p className="muted-lg">
-              {route
-                ? `${route.station.id} · ${route.station.name}`
-                : chosen
-                  ? `${chosen.id} · ${chosen.name}`
-                  : t("The search picks the closest station for you.")}
+              {chosen
+                ? `${chosen.id} · ${chosen.name}`
+                : t("Pick a station on the map, or let the search pick the closest one.")}
             </p>
           </div>
         </section>
@@ -286,6 +299,9 @@ export default function RoutePage() {
 
             <aside className="card route-controls">
               <h2>{t("Plan your route")}</h2>
+              <p className="muted small">
+                {t("Tap a station on the map, then tap your starting point.")}
+              </p>
               <label className="profile-field">
                 <span>{t("Starting location")}</span>
                 <input
@@ -299,13 +315,6 @@ export default function RoutePage() {
                   }}
                 />
               </label>
-
-              <button
-                id="use-location"
-                className="btn-secondary"
-                type="button"
-                onClick={useLocation}
-              >{t("Use my location")}</button>
 
               <label className="profile-field">
                 <span>{t("Travel mode")}</span>
@@ -346,16 +355,15 @@ export default function RoutePage() {
                   {t(
                     "A* checked {expanded} nodes; UCS checked {ucs} for the same cost.",
                     { expanded: route.expanded, ucs: route.ucsExpanded },
-                  )}
-                  {" "}
+                  )}{" "}
                   {t("Compared {count} stations.", { count: route.candidates })}
                 </p>
               ) : null}
 
-              {route ? (
+              {chosen ? (
                 <Link
                   className="btn-secondary"
-                  to={`/pages/customer/station-details.html?stationId=${route.station.id}`}
+                  to={`/pages/customer/station-details.html?stationId=${chosen.id}`}
                 >{t("Open this station")}</Link>
               ) : null}
 

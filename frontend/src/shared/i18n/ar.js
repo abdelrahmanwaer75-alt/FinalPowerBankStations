@@ -13,6 +13,12 @@ export const ar = {
   "Click a point on the map to start.": "اضغط على نقطة في الخريطة للبدء.",
   "Find the best station": "إيجاد أفضل محطة",
   "Best station: {station} · {minutes} min": "أفضل محطة: {station} · {minutes} دقيقة",
+  "Tap a station on the map, then tap your starting point. The search draws the streets between them.":
+    "اضغط على محطة في الخريطة، ثم اضغط على نقطة البداية. البحث يرسم الشوارع بينهما.",
+  "Tap a station on the map, then tap your starting point.": "اضغط على محطة في الخريطة، ثم اضغط على نقطة البداية.",
+  "Pick a station on the map, or let the search pick the closest one.": "اختر محطة من الخريطة، أو دع البحث يختار الأقرب.",
+  "Pick your starting point on the map first.": "اختر نقطة البداية على الخريطة أولًا.",
+  "Available PowerBanks": "باور بانك متاح",
   // Route planning
   "The search picks the closest station for you.": "البحث يختار أقرب محطة لك.",
   "Pick a starting point on the map, or use your location, and the search finds the closest station along the streets.":
