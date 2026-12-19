@@ -1349,6 +1349,17 @@ export function RentalsPage() {
                                   className="btn-secondary"
                                   to={`/receipt?rental=${encodeURIComponent(rental.id)}`}
                                 >{t("Receipt")}</Link>
+                                {rental.returnId ? (
+                                  <Link
+                                    className="btn-secondary"
+                                    to={`/return-inspection?return=${encodeURIComponent(rental.returnId)}`}
+                                  >
+                                    {rental.returnStatus === "APPROVED" ||
+                                    rental.returnStatus === "COMPLETED"
+                                      ? t("Return accepted")
+                                      : t("Return status")}
+                                  </Link>
+                                ) : null}
                               </div>
                             </div>
                           )}

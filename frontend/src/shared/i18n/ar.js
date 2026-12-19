@@ -1510,4 +1510,7 @@ export const ar = {
   "Chosen": "المختار",
   "Change": "تغيير",
   "No customer matches that.": "مفيش عميل بالاسم أو الرقم ده.",
+  "Return accepted": "الإرجاع اتقبل",
+  "Map of the nearest stations that can take the PowerBank back": "خريطة أقرب المحطات اللي تقدر تستلم الباور بانك",
+  "This page opens from a rental in your history. Pick the rental there and press the return status button.": "الصفحة دي بتتفتح من إيجار في السجل. اختار الإيجار من هناك واضغط زرار حالة الإرجاع.",
 };

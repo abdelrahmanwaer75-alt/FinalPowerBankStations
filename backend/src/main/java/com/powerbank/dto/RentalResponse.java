@@ -23,5 +23,8 @@ public record RentalResponse(
         boolean costIsFinal,
         BigDecimal rentalCost,
         BigDecimal reservationFee,
-        BigDecimal lateFee
+        BigDecimal lateFee,
+        /** The return record for this rental, when one exists, so the history can show its status. */
+        Long returnId,
+        String returnStatus
 ) {}

@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import {
   Link,
   useNavigate,
@@ -134,15 +137,18 @@ export function ReturnPage() {
     };
   }, []);
 
+  // Only stations that can take the PowerBank back, nearest first, and only five of
+  // them: a list of every station in the country is not a choice, it is a wall.
   const orderedStations = useMemo(() => {
-    if (!coords) return stations;
-    const measured = stations
+    const open = stations.filter(
+      (station) => Number(station.returnSlots) > 0,
+    );
+    if (!coords) return open.slice(0, 5);
+    const measured = open
       .map((station) => ({ ...station, distance: distanceKm(coords, station) }))
       .filter((station) => station.distance != null)
       .sort((a, b) => a.distance - b.distance);
-    if (!measured.length) return stations;
-    const nearby = measured.filter((station) => station.distance <= 50);
-    return nearby.length ? nearby : measured;
+    return (measured.length ? measured : open).slice(0, 5);
   }, [stations, coords]);
 
   useEffect(() => {
@@ -273,7 +279,8 @@ export function ReturnPage() {
                 aria-label={t("Select return station")}
               >
                 {orderedStations.length ? (
-                  orderedStations.map((station) => {
+                  <>
+                  {orderedStations.map((station) => {
                     const free = station.returnSlots > 0;
                     const selected =
                       String(station.id) ===
@@ -327,13 +334,20 @@ export function ReturnPage() {
                         </span>
                       </li>
                     );
-                  })
+                  })}
+                  </>
                 ) : (
                   <li className="disabled">
                     <small>{t("No stations are available.")}</small>
                   </li>
                 )}
               </ul>
+              <ReturnMiniMap
+                stations={orderedStations}
+                selectedId={stationId}
+                onPick={setStationId}
+                t={t}
+              />
             </div>
 
             <aside className="col-right">
@@ -705,5 +719,77 @@ export function ReturnPhotosPage() {
         )}
       </main>
     </>
+  );
+}
+
+
+/**
+ * The five stations on a small map, so the choice is a place and not only a name.
+ * Clicking a pin picks that station, the same as tapping its row in the list.
+ */
+function ReturnMiniMap({ stations, selectedId, onPick, t }) {
+  const boxRef = useRef(null);
+  const mapRef = useRef(null);
+  const layerRef = useRef(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || mapRef.current) return undefined;
+    const map = L.map(box, { zoomControl: true, scrollWheelZoom: false });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: `&copy; <a href="https://www.openstreetmap.org/copyright">${t("OpenStreetMap")}</a>`,
+    }).addTo(map);
+    mapRef.current = map;
+    layerRef.current = L.layerGroup().addTo(map);
+    const stop = observeLeafletSize(map, box);
+    return () => {
+      stop();
+      map.remove();
+      mapRef.current = null;
+      layerRef.current = null;
+    };
+    // The map is built once; the pins are redrawn below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = layerRef.current;
+    if (!map || !layer) return;
+    layer.clearLayers();
+    const points = [];
+    stations.forEach((station) => {
+      if (!Number.isFinite(station.lat) || !Number.isFinite(station.lng)) return;
+      const marker = L.circleMarker([station.lat, station.lng], {
+        radius: String(station.id) === String(selectedId) ? 10 : 7,
+        weight: 2,
+        color: "#ffffff",
+        fillColor: String(station.id) === String(selectedId) ? "#1b6cf0" : "#3f8bff",
+        fillOpacity: 1,
+      });
+      marker.bindTooltip(station.name || "", { direction: "top" });
+      marker.on("click", () => onPick(station.id));
+      marker.addTo(layer);
+      points.push([station.lat, station.lng]);
+    });
+    if (points.length === 1) {
+      map.setView(points[0], 13);
+    } else if (points.length > 1) {
+      map.fitBounds(points, { padding: [24, 24] });
+    }
+  }, [stations, selectedId, onPick]);
+
+  if (!stations.length) return null;
+
+  return (
+    <div className="return-mini-map">
+      <div
+        ref={boxRef}
+        className="return-mini-map-canvas"
+        role="img"
+        aria-label={t("Map of the nearest stations that can take the PowerBank back")}
+      />
+    </div>
   );
 }

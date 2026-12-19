@@ -438,6 +438,9 @@ export function ReturnInspectionPage() {
         {empty && (
           <section id="empty" className="card">
             <h2>{t("Return not found")}</h2>
+            <p className="muted">
+              {t("This page opens from a rental in your history. Pick the rental there and press the return status button.")}
+            </p>
             <Link
               className="btn-primary"
               to="/rentals"

@@ -9,6 +9,7 @@ import datastructure.linkedlist.RentalHistoryList;
 import datastructure.models.RentalRecord;
 import datastructure.sorting.Sorting;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,10 +31,12 @@ public class RentalService {
     private final RentalPricingSnapshotRepository snapshots;
     private final WalletService wallet;
     private final WalletSettings walletSettings;
+    private final JdbcTemplate jdbc;
 
     public RentalService(ReservationRepository reservations, RentalRepository rentals,
                          PricingPlanRepository plans, RentalPricingSnapshotRepository snapshots,
-                         WalletService wallet, WalletSettings walletSettings) {
+                         WalletService wallet, WalletSettings walletSettings, JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
         this.reservations = reservations;
         this.rentals = rentals;
         this.plans = plans;
@@ -182,6 +185,17 @@ public class RentalService {
                 ? r.getFinalCost()
                 : rentalCost.add(reservationFee);
 
+        Long returnId = null;
+        String returnStatus = null;
+        if (finished) {
+            var rows = jdbc.query("SELECT id, status FROM returns WHERE rental_id = ? ORDER BY id DESC LIMIT 1",
+                    (rs, i) -> new Object[] { rs.getLong("id"), rs.getString("status") }, r.getId());
+            if (!rows.isEmpty()) {
+                returnId = (Long) rows.get(0)[0];
+                returnStatus = (String) rows.get(0)[1];
+            }
+        }
+
         return new RentalResponse(
                 r.getId(), r.getReference(), r.getStatus().name(),
                 r.getPickupStation().getName(), r.getPickupStation().getNameAr(),
@@ -189,7 +203,7 @@ public class RentalService {
                 r.getPickupStation().getId(), r.getPowerBank().getSerialNumber(),
                 snap.getPlanName(), snap.getPricePerMinute(),
                 r.getStartTime(), r.getEndTime(), minutes, cost, finished,
-                rentalCost, reservationFee, lateFee);
+                rentalCost, reservationFee, lateFee, returnId, returnStatus);
     }
 
     /** Whole minutes, rounded up, with a minimum of one. */
