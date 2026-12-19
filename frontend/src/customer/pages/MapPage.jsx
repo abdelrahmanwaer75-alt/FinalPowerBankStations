@@ -13,6 +13,11 @@ import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import { stationText } from "../../shared/utils/station.js";
+import {
+  areaFor,
+  pathLatLngs,
+  planToStations,
+} from "../../shared/routing/streetGraph.js";
 
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import {
@@ -71,6 +76,12 @@ export default function MapPage() {
   // The list starts with the nearest few and grows on demand: a thousand cards
   // on a phone is a frozen page, and the nearest ones are what people came for.
   const [shownCount, setShownCount] = useState(LIST_PAGE);
+  // Tap the map to drop a point: the three nearest stations get a street route
+  // drawn, the nearest in blue and the other two in their own colours.
+  const [routeOrigin, setRouteOrigin] = useState(null);
+  const [routePlan, setRoutePlan] = useState(null);
+  const [routeBusy, setRouteBusy] = useState(false);
+  const [routeError, setRouteError] = useState("");
   // The customer picks how long the hold lasts; it used to be fixed at 15 minutes.
   const [reserveMinutes, setReserveMinutes] = useState(15);
   const [updatedAt, setUpdatedAt] = useState(() =>
@@ -79,6 +90,8 @@ export default function MapPage() {
 
   const mapRef = useRef(null);
   const markersRef = useRef(new Map());
+  const routeLayerRef = useRef([]);
+  const originMarkerRef = useRef(null);
   const userMarkerRef = useRef(null);
 
   const refresh = useCallback(async () => {
@@ -162,6 +175,12 @@ export default function MapPage() {
       scrollWheelZoom: true,
     }).setView([cairo.lat, cairo.lng], 12);
     mapRef.current = map;
+    // Routes sit above the station markers, so a line is never hidden under one.
+    map.createPane("routes");
+    map.getPane("routes").style.zIndex = 450;
+    map.on("click", (event) => {
+      setRouteOrigin({ lat: event.latlng.lat, lng: event.latlng.lng });
+    });
     L.tileLayer(
       "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
       {
@@ -256,6 +275,123 @@ export default function MapPage() {
       markersRef.current.set(station.id, marker);
     });
   }, [filtered, t]);
+
+  // Plan the three nearest stations from the dropped point, on real streets.
+  useEffect(() => {
+    if (!routeOrigin) {
+      setRoutePlan(null);
+      setRouteError("");
+      return undefined;
+    }
+    let alive = true;
+    setRouteBusy(true);
+    setRouteError("");
+    (async () => {
+      try {
+        const area = await areaFor(routeOrigin.lat, routeOrigin.lng);
+        if (!alive) return;
+        if (!area) {
+          setRoutePlan(null);
+          setRouteError(
+            t("Street routing covers Alamein, Cairo, Giza and Alexandria for now."),
+          );
+          return;
+        }
+        // Six candidates for three lines: a station can sit on a piece of the
+        // graph the search cannot reach, and then the next nearest takes its place.
+        const pool = [...stations]
+          .sort(
+            (a, b) =>
+              kmBetween(routeOrigin, a) - kmBetween(routeOrigin, b),
+          )
+          .slice(0, 6);
+        if (!pool.length) {
+          setRoutePlan(null);
+          setRouteError(t("No stations to route to yet."));
+          return;
+        }
+        // The planner reads latitude/longitude; the page keeps lat/lng.
+        const plan = planToStations(
+          area.graph,
+          routeOrigin.lat,
+          routeOrigin.lng,
+          pool.map((station) => ({
+            ...station,
+            latitude: station.lat,
+            longitude: station.lng,
+          })),
+          "WALK",
+        );
+        if (!alive) return;
+        if (!plan) {
+          setRoutePlan(null);
+          setRouteError(t("No street route was found from this point."));
+          return;
+        }
+        setRoutePlan({
+          runs: plan.runs.slice(0, 3).map((run) => ({
+            id: run.station.id,
+            name: run.station.name,
+            metres: Math.round(run.result.cost),
+            points: pathLatLngs(area.graph, run.result.path),
+          })),
+        });
+      } catch {
+        if (alive) {
+          setRoutePlan(null);
+          setRouteError(t("The route could not be drawn. Try another point."));
+        }
+      } finally {
+        if (alive) setRouteBusy(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [routeOrigin, stations]);
+
+  // Draw the three lines: nearest in blue, the other two each in their own colour.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    routeLayerRef.current.forEach((layer) => map.removeLayer(layer));
+    routeLayerRef.current = [];
+    if (originMarkerRef.current) {
+      map.removeLayer(originMarkerRef.current);
+      originMarkerRef.current = null;
+    }
+    if (routeOrigin) {
+      originMarkerRef.current = L.circleMarker(
+        [routeOrigin.lat, routeOrigin.lng],
+        {
+          radius: 9,
+          color: "#ffffff",
+          weight: 3,
+          fillColor: "#111827",
+          fillOpacity: 1,
+          pane: "markerPane",
+        },
+      )
+        .addTo(map)
+        .bindTooltip(t("Your point"), { direction: "top" });
+    }
+    if (!routePlan) return;
+    const colours = ["#1f6feb", "#f59e0b", "#7c3aed"];
+    routePlan.runs.forEach((run, index) => {
+      const layer = L.polyline(run.points, {
+        pane: "routes",
+        color: colours[index] || "#64748b",
+        weight: index === 0 ? 6 : 5,
+        opacity: index === 0 ? 0.95 : 0.8,
+        lineCap: "round",
+      }).addTo(map);
+      routeLayerRef.current.push(layer);
+    });
+    const all = routePlan.runs.flatMap((run) => run.points);
+    if (all.length) {
+      map.fitBounds(L.latLngBounds(all).pad(0.15), { animate: true });
+    }
+  }, [routePlan, routeOrigin, t]);
 
   useEffect(() => {
     setShownCount(LIST_PAGE);
@@ -714,6 +850,56 @@ export default function MapPage() {
             role="region"
             aria-label={t("OpenStreetMap of charging stations")}
           />
+
+          {routeOrigin ? (
+            <section className="map-routes" aria-live="polite">
+              <header>
+                <strong>{t("Three nearest stations")}</strong>
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => {
+                    setRouteOrigin(null);
+                    setRoutePlan(null);
+                  }}
+                >
+                  {t("Clear")}
+                </button>
+              </header>
+              {routeBusy ? (
+                <p className="muted small">{t("Drawing the routes...")}</p>
+              ) : null}
+              {routeError ? <p className="form-error">{routeError}</p> : null}
+              {routePlan?.runs?.length ? (
+                <ol>
+                  {routePlan.runs.map((run, index) => (
+                    <li
+                      key={run.id}
+                      className={index === 0 ? "is-nearest" : ""}
+                    >
+                      <span
+                        className="route-dot"
+                        style={{
+                          background: ["#1f6feb", "#f59e0b", "#7c3aed"][index],
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span className="route-name">{run.name}</span>
+                      <span className="route-figure">
+                        {(run.metres / 1000).toFixed(2)} {t("km")} {"\u00b7"}{" "}
+                        {Math.max(1, Math.round(run.metres / 1.4 / 60))}{" "}
+                        {t("min")}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+            </section>
+          ) : (
+            <p className="map-hint">
+              {t("Tap anywhere on the map to see the three nearest stations and their routes.")}
+            </p>
+          )}
 
           <div className="map-top">
             <div
