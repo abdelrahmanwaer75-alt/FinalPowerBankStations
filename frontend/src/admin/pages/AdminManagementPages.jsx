@@ -34,7 +34,7 @@ import {
   MoonIcon,
   SunIcon,
 } from "../../shared/components/Icons.jsx";
-import { currencyLocale, formatDateTime } from "../../shared/utils/locale.js";
+import { currencyLocale, currentLang, formatDateTime } from "../../shared/utils/locale.js";
 
 const adminHref = (slug) =>
   slug === "admin"
@@ -1039,16 +1039,22 @@ function ReportsPage() {
   const monthly = rowsOf(data?.[1]);
   const stations = rowsOf(data?.[2]);
 
-  const metrics = [
+  // Two groups, because "how many stations" and "how much money" are different questions.
+  const networkMetrics = [
     [t("Stations"), summary.station_count],
     [t("Active stations"), summary.active_stations],
     [t("PowerBanks available"), summary.available_powerbanks],
+    [t("Open maintenance"), summary.open_maintenance],
+  ];
+  const moneyMetrics = [
     [t("Active rentals"), summary.active_rentals],
     [t("Completed rentals"), summary.completed_rentals],
     [t("Pending returns"), summary.pending_returns],
-    [t("Open maintenance"), summary.open_maintenance],
-    [t("Total revenue"), money(summary.revenue_total)],
   ];
+  const printedOn = new Intl.DateTimeFormat(
+    currentLang() === "ar" ? "ar-EG" : "en-GB",
+    { dateStyle: "long", timeStyle: "short" },
+  ).format(new Date());
 
   return (
     <Shell kind="admin-reports">
@@ -1073,17 +1079,38 @@ function ReportsPage() {
           <Notice error>{error}</Notice>
         ) : (
           <>
-            <div className="report-metrics">
-              {metrics.map(([label, value]) => (
-                <article
-                  className="admin-card report-metric"
-                  key={label}
-                >
-                  <span>{label}</span>
-                  <strong>{value ?? "—"}</strong>
-                </article>
-              ))}
+            <div className="report-print-head">
+              <h1>{t("PowerBank Stations report")}</h1>
+              <p>{printedOn}</p>
             </div>
+
+            <section className="report-group">
+              <h2 className="report-group-title">{t("The network")}</h2>
+              <div className="report-metrics">
+                {networkMetrics.map(([label, value]) => (
+                  <article className="admin-card report-metric" key={label}>
+                    <span>{label}</span>
+                    <strong>{value ?? "—"}</strong>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="report-group">
+              <h2 className="report-group-title">{t("Rentals and money")}</h2>
+              <div className="report-metrics">
+                {moneyMetrics.map(([label, value]) => (
+                  <article className="admin-card report-metric" key={label}>
+                    <span>{label}</span>
+                    <strong>{value ?? "—"}</strong>
+                  </article>
+                ))}
+                <article className="admin-card report-metric report-metric--money">
+                  <span>{t("Total revenue")}</span>
+                  <strong>{money(summary.revenue_total)}</strong>
+                </article>
+              </div>
+            </section>
             <Card title={t("Monthly rentals and revenue")}>
               <Table
                 rows={monthly}
@@ -3686,6 +3713,13 @@ function QrLabelsPage() {
         String(station.city || "").toLowerCase().includes(needle),
     );
   }, [stations, query]);
+
+  // Printing a label must not blank the rest of the console when no label is open.
+  useEffect(() => {
+    if (!openStation) return undefined;
+    document.body.classList.add("printing-label");
+    return () => document.body.classList.remove("printing-label");
+  }, [openStation]);
 
   const labelUrl = openStation
     ? `${window.location.origin}/scan?s=${encodeURIComponent(openStation.id)}`

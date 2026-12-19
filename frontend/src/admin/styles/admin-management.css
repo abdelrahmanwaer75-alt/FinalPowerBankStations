@@ -901,12 +901,12 @@
 }
 
 @media print {
-  body * {
+  body.printing-label * {
     visibility: hidden;
   }
 
-  #qr-print-area,
-  #qr-print-area * {
+  body.printing-label #qr-print-area,
+  body.printing-label #qr-print-area * {
     visibility: visible;
   }
 
@@ -923,5 +923,105 @@
   .admin-sidebar,
   .admin-topbar {
     display: none !important;
+  }
+}
+
+/* The report reads as groups of numbers, and prints as a document. */
+.report-print-head {
+  display: none;
+}
+
+.report-group {
+  margin-bottom: 22px;
+}
+
+.report-group-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.report-metric--money {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+}
+
+@media print {
+  .report-print-head {
+    display: block;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #000;
+  }
+
+  .report-print-head h1 {
+    margin: 0;
+    font-size: 20px;
+    color: #000;
+  }
+
+  .report-print-head p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #333;
+  }
+
+  .report-group-title {
+    color: #000;
+  }
+
+  .report-metrics {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 8px;
+  }
+
+  .report-metric,
+  .report-metric--money {
+    border: 1px solid #999 !important;
+    background: #fff !important;
+    color: #000 !important;
+    break-inside: avoid;
+  }
+
+  .admin-card {
+    box-shadow: none !important;
+    border: 1px solid #999 !important;
+    background: #fff !important;
+    color: #000 !important;
+    break-inside: avoid;
+  }
+
+  .admin-content h1,
+  .admin-content h2,
+  .admin-content h3,
+  .admin-content p,
+  .admin-content span,
+  .admin-content strong,
+  .admin-content td,
+  .admin-content th {
+    color: #000 !important;
+  }
+
+  .admin-content table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  .admin-content th,
+  .admin-content td {
+    border-bottom: 1px solid #bbb !important;
+    padding: 6px 8px !important;
+  }
+
+  .admin-content tr {
+    break-inside: avoid;
+  }
+
+  .admin-shell,
+  .admin-content {
+    background: #fff !important;
   }
 }
