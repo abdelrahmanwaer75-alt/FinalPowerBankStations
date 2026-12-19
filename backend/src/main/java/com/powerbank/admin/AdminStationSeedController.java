@@ -21,10 +21,13 @@ public class AdminStationSeedController {
 
     private final AdminAccess access;
     private final StationSeedService seed;
+    private final StationThinningService thinning;
 
-    public AdminStationSeedController(AdminAccess access, StationSeedService seed) {
+    public AdminStationSeedController(AdminAccess access, StationSeedService seed,
+                                      StationThinningService thinning) {
         this.access = access;
         this.seed = seed;
+        this.thinning = thinning;
     }
 
     private void owner(Authentication auth) {
@@ -52,6 +55,30 @@ public class AdminStationSeedController {
                                    @RequestParam(defaultValue = StationSeedService.DEFAULT_KEY) String key) {
         owner(auth);
         return seed.seed(key);
+    }
+
+    /** What a cut to this many stations would remove, per city, without touching anything. */
+    @GetMapping("/thin/preview")
+    public Map<String, Object> thinPreview(Authentication auth,
+                                           @RequestParam(defaultValue = "500") int target) {
+        owner(auth);
+        return thinning.preview(target);
+    }
+
+    /**
+     * Cuts the demo network down to this many stations in one transaction. A
+     * station with any live record, or one a person entered, is never removed;
+     * if those alone exceed the target the call stops and says the real floor.
+     */
+    @PostMapping("/thin")
+    public Map<String, Object> thin(Authentication auth,
+                                    @RequestParam(defaultValue = "500") int target,
+                                    @RequestParam(defaultValue = "false") boolean confirm) {
+        owner(auth);
+        if (!confirm) {
+            return thinning.preview(target);
+        }
+        return thinning.apply(target);
     }
 
     /** Removes every station and power bank the seed created, and nothing else. */
