@@ -1025,3 +1025,19 @@
     background: #fff !important;
   }
 }
+
+/* On a phone every control is a thumb-sized target, including the small ones. */
+@media (max-width: 900px) {
+  .admin-btn,
+  .admin-row-actions button,
+  .admin-filter button,
+  .admin-pick {
+    min-height: 44px;
+  }
+
+  .admin-content table button,
+  .admin-content td button {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+}
