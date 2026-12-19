@@ -7,7 +7,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import { rentalStationName } from "../../shared/utils/station.js";
+import { rentalStationName, returnStationName } from "../../shared/utils/station.js";
 import {
   CheckIcon,
   LockIcon,

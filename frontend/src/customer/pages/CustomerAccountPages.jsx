@@ -6,7 +6,7 @@ import "../styles/profile.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import { stationText } from "../../shared/utils/station.js";
+import { rentalStationName, stationText } from "../../shared/utils/station.js";
 import {
   ArrowRightIcon,
   BatteryIcon,

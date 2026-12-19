@@ -4,17 +4,25 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { useLocation } from "react-router-dom";
 import { ar } from "./ar.js";
 
+// The site and the console keep their own language: switching one never moves the other.
 const STORAGE_KEY = "pb_lang";
+const ADMIN_STORAGE_KEY = "pb_lang_admin";
+
+const isAdminWorld = (pathname) =>
+  pathname.startsWith("/admin") ||
+  import.meta.env.VITE_APP_MODE === "admin";
 
 const LanguageContext = createContext(null);
 
-function readStoredLanguage() {
+function readStoredLanguage(key = STORAGE_KEY) {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(key);
     if (saved === "ar" || saved === "en") return saved;
   } catch (error) {
     /* storage can be blocked; English is the default */
@@ -76,16 +84,26 @@ export function tStatic(key) {
 }
 
 export function LanguageProvider({ children }) {
-  const [lang, setLangState] = useState(readStoredLanguage);
+  const { pathname } = useLocation();
+  const storageKey = isAdminWorld(pathname) ? ADMIN_STORAGE_KEY : STORAGE_KEY;
+  const [lang, setLangState] = useState(() => readStoredLanguage(storageKey));
+
+  // Crossing from the site into the console adopts the console's own language.
+  const keyRef = useRef(storageKey);
+  useEffect(() => {
+    if (keyRef.current === storageKey) return;
+    keyRef.current = storageKey;
+    setLangState(readStoredLanguage(storageKey));
+  }, [storageKey]);
 
   useEffect(() => {
     applyLanguage(lang);
     try {
-      localStorage.setItem(STORAGE_KEY, lang);
+      localStorage.setItem(storageKey, lang);
     } catch (error) {
       /* storage can be blocked; the language still applies to this visit */
     }
-  }, [lang]);
+  }, [lang, storageKey]);
 
   const setLang = useCallback((next) => {
     setLangState(next === "ar" ? "ar" : "en");

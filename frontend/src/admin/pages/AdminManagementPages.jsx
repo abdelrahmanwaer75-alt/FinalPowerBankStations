@@ -4259,18 +4259,6 @@ function WalletPage() {
             setReceiptView(null);
           }}
         />
-        <ConfirmDialog
-          open={Boolean(toDelete)}
-          title={t("Delete this customer account?")}
-          message={t(
-            "The account and everything that belongs to it are removed. An account that has rented, reserved or moved money cannot be deleted, and you will be told why.",
-          )}
-          confirmLabel={t("Delete the account")}
-          danger
-          busy={busy}
-          onConfirm={confirmDelete}
-          onCancel={() => !busy && setToDelete(null)}
-        />
       </main>
     </Shell>
   );
@@ -4471,6 +4459,18 @@ function CustomersPage() {
             </Card>
           </>
         )}
+        <ConfirmDialog
+          open={Boolean(toDelete)}
+          title={t("Delete this customer account?")}
+          message={t(
+            "The account and everything that belongs to it are removed. An account that has rented, reserved or moved money cannot be deleted, and you will be told why.",
+          )}
+          confirmLabel={t("Delete the account")}
+          danger
+          busy={busy}
+          onConfirm={confirmDelete}
+          onCancel={() => !busy && setToDelete(null)}
+        />
       </main>
     </Shell>
   );

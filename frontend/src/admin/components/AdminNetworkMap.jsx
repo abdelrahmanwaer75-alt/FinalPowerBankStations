@@ -24,9 +24,15 @@ export default function AdminNetworkMap({ stations }) {
 
   useEffect(() => {
     if (!containerRef.current) return undefined;
-    const first = stations[0];
+    // A station without coordinates must not take the whole map down with it.
+    const placed = stations.filter(
+      (station) =>
+        Number.isFinite(Number(station.latitude)) &&
+        Number.isFinite(Number(station.longitude)),
+    );
+    const first = placed[0];
     const center = first
-      ? [first.latitude, first.longitude]
+      ? [Number(first.latitude), Number(first.longitude)]
       : [30.0444, 31.2357];
     const map = L.map(containerRef.current).setView(center, 12);
     mapRef.current = map;
@@ -34,9 +40,9 @@ export default function AdminNetworkMap({ stations }) {
       attribution: "&copy; OpenStreetMap",
     }).addTo(map);
 
-    stations.forEach((station) => {
+    placed.forEach((station) => {
       const color = station.status === "ACTIVE" ? "#16a34a" : "#dc2626";
-      const marker = L.circleMarker([station.latitude, station.longitude], {
+      const marker = L.circleMarker([Number(station.latitude), Number(station.longitude)], {
         radius: 9,
         color,
         fillColor: color,
