@@ -39,7 +39,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 long userId = jwtService.userIdFrom(header.substring(7));
                 int tokenVersion = jwtService.authVersionFrom(header.substring(7));
                 var user = users.findById(userId).orElse(null);
-                if (user == null || user.getAccountStatus() != AccountStatus.ACTIVE
+                // A retired account is refused here too: deleting the account removes its sessions,
+                // and a token issued before that must not outlive the delete if a row survived.
+                if (user == null || user.isDeleted() || user.getAccountStatus() != AccountStatus.ACTIVE
                         || user.getAuthVersion() != tokenVersion) {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
