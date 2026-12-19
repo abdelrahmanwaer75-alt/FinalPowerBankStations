@@ -563,3 +563,72 @@
 .wallet-decided li.is-approved strong {
   color: var(--color-green);
 }
+
+/* The wallet block reads as one thing: what you hold, then one way to add to it. */
+.wallet-card .wallet-topup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  align-items: end;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.wallet-card .wallet-topup .wide,
+.wallet-receipt {
+  grid-column: 1 / -1;
+}
+
+.wallet-receipt {
+  display: grid;
+  gap: 8px;
+}
+
+.wallet-receipt-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.wallet-receipt-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wallet-receipt-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wallet-receipt-preview {
+  max-width: 220px;
+  max-height: 160px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  object-fit: cover;
+}
+
+.wallet-submit {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wallet-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

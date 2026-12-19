@@ -2,8 +2,11 @@ package com.powerbank.admin;
 
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.security.CurrentUser;
+import com.powerbank.service.WalletReceiptService;
 import com.powerbank.service.WalletService;
 import com.powerbank.service.WalletSettings;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,8 +31,11 @@ public class AdminWalletController {
     private final AdminAccess access;
     private final WalletService wallet;
     private final WalletSettings settings;
+    private final WalletReceiptService receipts;
 
-    public AdminWalletController(AdminAccess access, WalletService wallet, WalletSettings settings) {
+    public AdminWalletController(AdminAccess access, WalletService wallet, WalletSettings settings,
+                                 WalletReceiptService receipts) {
+        this.receipts = receipts;
         this.access = access;
         this.wallet = wallet;
         this.settings = settings;
@@ -54,6 +60,17 @@ public class AdminWalletController {
                 "settings", settings.current(),
                 "pending", wallet.topUpsByStatus("PENDING"),
                 "recent", wallet.recentTopUps(100));
+    }
+
+    /** The transfer photo on a request, for the person deciding it. */
+    @GetMapping("/topups/{id}/receipt")
+    ResponseEntity<byte[]> receipt(Authentication auth, @PathVariable long id) {
+        staff(auth);
+        WalletReceiptService.Stored stored = receipts.read(id);
+        return ResponseEntity.ok()
+                .header("Cache-Control", "no-store")
+                .contentType(MediaType.parseMediaType(stored.mime()))
+                .body(stored.bytes());
     }
 
     @GetMapping("/settings")

@@ -504,6 +504,19 @@ function WalletCard() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [receiptPreview, setReceiptPreview] = useState("");
+  const receiptInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!receiptFile) {
+      setReceiptPreview("");
+      return undefined;
+    }
+    const url = URL.createObjectURL(receiptFile);
+    setReceiptPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [receiptFile]);
 
   const load = () =>
     api.customer
@@ -530,13 +543,24 @@ function WalletCard() {
     setBusy(true);
     setMessage("");
     try {
-      await api.customer.requestTopUp({
+      const created = await api.customer.requestTopUp({
         amount: Number(amount),
         method,
         note: note.trim() || null,
       });
+      if (receiptFile && created?.id) {
+        try {
+          await api.customer.topUpReceipt.upload(created.id, receiptFile);
+        } catch (photoError) {
+          setMessage(
+            t("The request is saved, but the photo did not upload. Open the request and add it again."),
+          );
+        }
+      }
       setAmount("");
       setNote("");
+      setReceiptFile(null);
+      if (receiptInputRef.current) receiptInputRef.current.value = "";
       setMessage(t("Your top-up request is with us. It appears here once it is approved."));
       await load();
     } catch (cause) {
@@ -647,7 +671,65 @@ function WalletCard() {
                 disabled={!enabled || busy}
               />
             </label>
-            <button type="submit" disabled={!enabled || busy || !amount}>
+            <div className="wallet-receipt wide">
+              <span className="wallet-receipt-label">
+                {t("Photo of the transfer (optional)")}
+              </span>
+              <input
+                ref={receiptInputRef}
+                id="topup-receipt"
+                className="wallet-receipt-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) =>
+                  setReceiptFile(event.target.files?.[0] || null)
+                }
+                disabled={!enabled || busy}
+              />
+              <div className="wallet-receipt-row">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => receiptInputRef.current?.click()}
+                  disabled={!enabled || busy}
+                >
+                  {receiptFile
+                    ? t("Change the photo")
+                    : t("Attach the transfer photo")}
+                </button>
+                {receiptFile ? (
+                  <>
+                    <span className="muted small">
+                      {receiptFile.name}
+                    </span>
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => {
+                        setReceiptFile(null);
+                        if (receiptInputRef.current)
+                          receiptInputRef.current.value = "";
+                      }}
+                      disabled={busy}
+                    >
+                      {t("Remove")}
+                    </button>
+                  </>
+                ) : null}
+              </div>
+              {receiptPreview ? (
+                <img
+                  className="wallet-receipt-preview"
+                  src={receiptPreview}
+                  alt={t("The transfer photo you chose")}
+                />
+              ) : null}
+            </div>
+            <button
+              type="submit"
+              className="wallet-submit"
+              disabled={!enabled || busy || !amount}
+            >
               {busy ? t("Sending…") : t("Request a top-up")}
             </button>
           </form>

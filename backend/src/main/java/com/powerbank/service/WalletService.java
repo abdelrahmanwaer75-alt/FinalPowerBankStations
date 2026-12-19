@@ -219,7 +219,7 @@ public class WalletService {
     @Transactional(readOnly = true)
     public List<java.util.Map<String, Object>> recentTopUps(int limit) {
         return jdbc.query("SELECT t.id, t.user_id, t.amount, t.method, t.reference, t.note, t.status, "
-                        + "t.admin_note, t.created_at, t.decided_at, u.full_name, u.email, u.phone "
+                        + "t.admin_note, t.created_at, t.decided_at, t.receipt_at, u.full_name, u.email, u.phone "
                         + "FROM wallet_topups t LEFT JOIN users u ON u.id = t.user_id "
                         + "ORDER BY t.id DESC LIMIT ?",
                 (rs, i) -> {
@@ -238,9 +238,20 @@ public class WalletService {
                     row.put("customerName", rs.getString("full_name"));
                     row.put("customerEmail", rs.getString("email"));
                     row.put("customerPhone", rs.getString("phone"));
+                    row.put("hasReceipt", rs.getTimestamp("receipt_at") != null);
                     return row;
                 },
                 Math.max(1, Math.min(limit, 300)));
+    }
+
+    /** One request, but only if it belongs to this customer. */
+    @Transactional(readOnly = true)
+    public TopUp topUpOf(long userId, long id) {
+        TopUp found = topUp(id);
+        if (found.userId() != userId) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "TOPUP_NOT_FOUND", "Top-up request not found");
+        }
+        return found;
     }
 
     @Transactional(readOnly = true)

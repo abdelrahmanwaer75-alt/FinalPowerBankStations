@@ -4,6 +4,7 @@ import com.powerbank.dto.ActionResponse;
 import com.powerbank.exception.ApiException;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.service.TopUpProvider;
+import com.powerbank.service.WalletReceiptService;
 import com.powerbank.service.WalletService;
 import com.powerbank.service.WalletSettings;
 import jakarta.validation.Valid;
@@ -11,12 +12,17 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -30,11 +36,33 @@ public class WalletController {
     private final WalletService wallet;
     private final WalletSettings settings;
     private final TopUpProvider topUps;
+    private final WalletReceiptService receipts;
 
-    public WalletController(WalletService wallet, WalletSettings settings, TopUpProvider topUps) {
+    public WalletController(WalletService wallet, WalletSettings settings, TopUpProvider topUps,
+                            WalletReceiptService receipts) {
         this.wallet = wallet;
         this.settings = settings;
         this.topUps = topUps;
+        this.receipts = receipts;
+    }
+
+    /** The photo of the transfer that goes with a request. */
+    @PostMapping(value = "/topups/{id}/receipt", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    Map<String, Object> uploadReceipt(Authentication auth, @PathVariable long id,
+                                      @RequestParam("file") MultipartFile file) {
+        receipts.save(CurrentUser.id(auth), id, file);
+        return Map.of("status", "SAVED", "message", "The transfer photo is attached to your request.");
+    }
+
+    @GetMapping("/topups/{id}/receipt")
+    ResponseEntity<byte[]> receipt(Authentication auth, @PathVariable long id) {
+        long userId = CurrentUser.id(auth);
+        wallet.topUpOf(userId, id);
+        WalletReceiptService.Stored stored = receipts.read(id);
+        return ResponseEntity.ok()
+                .header("Cache-Control", "no-store")
+                .contentType(MediaType.parseMediaType(stored.mime()))
+                .body(stored.bytes());
     }
 
     /** One call for the wallet card: balance, the numbers in force, and the last movements. */

@@ -3778,6 +3778,21 @@ function WalletPage() {
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerMatches, setCustomerMatches] = useState([]);
   const [chosenCustomer, setChosenCustomer] = useState(null);
+  const [receiptView, setReceiptView] = useState(null);
+
+  async function openReceipt(item) {
+    try {
+      const blob = await api.admin.topUpReceipt(item.id);
+      setReceiptView({
+        url: URL.createObjectURL(blob),
+        name: t("Transfer photo for {name}", {
+          name: item.customerName || `#${item.userId}`,
+        }),
+      });
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    }
+  }
 
   useEffect(() => {
     const term = customerSearch.trim();
@@ -4040,6 +4055,22 @@ function WalletPage() {
                       label: t("Decided"),
                       render: (item) => (item.decidedAt ? date(item.decidedAt) : "—"),
                     },
+                    {
+                      key: "receipt",
+                      label: t("Transfer photo"),
+                      render: (item) =>
+                        item.hasReceipt ? (
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => openReceipt(item)}
+                          >
+                            {t("View")}
+                          </button>
+                        ) : (
+                          "—"
+                        ),
+                    },
                   ]}
                 />
               )}
@@ -4126,6 +4157,13 @@ function WalletPage() {
             </Card>
           </>
         )}
+        <PhotoLightbox
+          item={receiptView}
+          onClose={() => {
+            if (receiptView?.url) URL.revokeObjectURL(receiptView.url);
+            setReceiptView(null);
+          }}
+        />
       </main>
     </Shell>
   );

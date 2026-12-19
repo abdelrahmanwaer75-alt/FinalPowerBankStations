@@ -1513,4 +1513,11 @@ export const ar = {
   "Return accepted": "الإرجاع اتقبل",
   "Map of the nearest stations that can take the PowerBank back": "خريطة أقرب المحطات اللي تقدر تستلم الباور بانك",
   "This page opens from a rental in your history. Pick the rental there and press the return status button.": "الصفحة دي بتتفتح من إيجار في السجل. اختار الإيجار من هناك واضغط زرار حالة الإرجاع.",
+  "Photo of the transfer (optional)": "صورة التحويل (اختياري)",
+  "Attach the transfer photo": "ارفع صورة التحويل",
+  "Change the photo": "غيّر الصورة",
+  "The transfer photo you chose": "صورة التحويل اللي اخترتها",
+  "The request is saved, but the photo did not upload. Open the request and add it again.": "الطلب اتسجل، بس الصورة مترفعتش. افتح الطلب وارفعها تاني.",
+  "Transfer photo": "صورة التحويل",
+  "Transfer photo for {name}": "صورة تحويل {name}",
 };

@@ -228,6 +228,14 @@ export const api = {
       },
       remove: () => request("/customers/me/avatar", { method: "DELETE" }),
     },
+    topUpReceipt: {
+      upload: (id, file) => {
+        const form = new FormData();
+        form.append("file", file);
+        return request(`/wallet/topups/${id}/receipt`, { method: "POST", form });
+      },
+      blob: (id, opts) => fetchBlob(`/wallet/topups/${id}/receipt`, opts),
+    },
     changePassword: (currentPassword, newPassword) =>
       post(
         "/customers/me/password",
@@ -342,6 +350,8 @@ export const api = {
       get(
         `/admin/returns?status=${status || "PENDING_REVIEW"}`,
       ),
+    topUpReceipt: (id, opts) =>
+      fetchBlob(`/admin/wallet/topups/${id}/receipt`, opts),
     returnImageBlob: (returnId, imageId, opts) =>
       fetchBlob(
         `/admin/returns/${returnId}/images/${imageId}`,
