@@ -168,13 +168,16 @@ public class WaitingListService {
 
     /** Arrival order owned by the structure: the priority heap pops the oldest request first. */
     private static List<WaitingListEntry> inArrivalOrder(List<WaitingListEntry> rows) {
-        // PriorityHeap pops the greatest element, so the comparator is reversed and the
-        // heap then pops the request that has waited longest.
-        java.util.Comparator<WaitingListEntry> byArrival = java.util.Comparator
-                .comparing(WaitingListEntry::getCreatedAt,
-                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
-                .thenComparing(WaitingListEntry::getId)
-                .reversed();
+        // PriorityHeap pops the greatest element, so "greatest" is defined as the request that
+        // waited longest: the earliest createdAt ranks highest, and among equal times the lowest
+        // id ranks highest, which is the order the old query gave.
+        java.util.Comparator<java.time.Instant> byTime =
+                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder());
+        java.util.Comparator<WaitingListEntry> byArrival = (a, b) -> {
+            int time = byTime.compare(a.getCreatedAt(), b.getCreatedAt());
+            if (time != 0) return -time;
+            return -Long.compare(a.getId(), b.getId());
+        };
         datastructure.heap.PriorityHeap<WaitingListEntry> heap =
                 new datastructure.heap.PriorityHeap<>(byArrival);
         for (WaitingListEntry row : rows) heap.insert(row);
