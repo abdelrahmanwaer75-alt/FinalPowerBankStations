@@ -242,7 +242,7 @@ body.admin-page {
     z-index: 1600;
     width: min(86vw, 320px);
     height: auto;
-    overflow-y: auto;
+    overflow: hidden;
     padding: 16px 14px;
     flex-direction: column;
     gap: 14px;
@@ -263,15 +263,22 @@ body.admin-page {
     visibility: visible;
   }
 
+  /* On a phone the drawer carries the same footer the customer side has:
+     language, profile and sign out, each a full-width thumb-sized button. */
   .admin-sidebar-footer {
-    display: flex;
-    margin-block-start: auto;
+    display: none;
   }
 
+  /* The links scroll; the footer stays pinned so language, profile and sign out
+     are always reachable without hunting at the bottom of a long list. */
   .admin-sidebar nav {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .admin-menu-toggle {
@@ -286,13 +293,24 @@ body.admin-page {
     cursor: pointer;
   }
 
-  .admin-sidebar-footer {
-    display: none;
-  }
-
   .admin-sidebar .nav-group {
     grid-column: 1 / -1;
     margin: 10px 8px 2px;
+  }
+
+  .admin-sidebar-footer .admin-sidebar-action {
+    min-height: 46px;
+    padding: 0 12px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #172033;
+    color: #e2e8f0;
+    font-size: 14px;
+  }
+
+  .admin-sidebar-footer .admin-sidebar-action:hover {
+    background: #1e293b;
+    color: #f8fafc;
   }
 
   .admin-sidebar nav a {
@@ -351,6 +369,11 @@ body.admin-page {
   display: none;
 }
 
+/* The phone drawer's own footer: hidden until the nav becomes the drawer. */
+.admin-drawer-footer {
+  display: none;
+}
+
 @media (max-width: 960px) {
   .admin-sidebar nav {
     position: fixed;
@@ -378,6 +401,45 @@ body.admin-page {
     display: block;
     transform: none;
     visibility: visible;
+  }
+
+  /* Language, profile and sign out sit at the bottom of the drawer, always in
+     reach, as full-width buttons like the customer side. */
+  .admin-drawer-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    /* Sticky inside the scrolling drawer, so the three actions are visible
+       without scrolling past the whole navigation list. */
+    position: sticky;
+    bottom: 0;
+    margin-block-start: 18px;
+    padding-block: 14px 6px;
+    border-block-start: 1px solid #1e293b;
+    background: #0f172a;
+  }
+
+  .admin-drawer-action {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #172033;
+    color: #e2e8f0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .admin-drawer-action:hover {
+    background: #1e293b;
+    color: #f8fafc;
   }
 
   .admin-drawer-head {

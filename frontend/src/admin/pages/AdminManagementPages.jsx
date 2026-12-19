@@ -303,6 +303,38 @@ function Shell({ kind, children }) {
               </Link>
             ),
           )}
+          {/* On a phone the nav itself is the drawer, so the same three actions
+              live inside it, designed like the customer drawer footer. */}
+          <div className="admin-drawer-footer">
+            <button
+              type="button"
+              className="admin-drawer-action"
+              aria-label={
+                lang === "ar"
+                  ? t("Switch to English")
+                  : t("Switch to Arabic")
+              }
+              lang={lang === "ar" ? "en" : "ar"}
+              onClick={toggleLang}
+            >
+              <span aria-hidden="true">{lang === "ar" ? "EN" : "ع"}</span>
+              <span>{lang === "ar" ? "English" : "العربية"}</span>
+            </button>
+            <Link
+              className="admin-drawer-action"
+              to="/admin/profile"
+              onClick={() => setMobileNavOpen(false)}
+            >
+              <span>{t("My profile")}</span>
+            </Link>
+            <button
+              type="button"
+              className="admin-drawer-action"
+              onClick={handleLogout}
+            >
+              <span>{t("Sign out")}</span>
+            </button>
+          </div>
         </nav>
 
         <div className="admin-sidebar-footer">
@@ -1453,9 +1485,17 @@ function ThinNetworkCard() {
         if (alive) setAllowed(true);
         return data;
       })
-      .catch(() => {
-        // Only the Super Admin may see or run this.
-        if (alive) setAllowed(false);
+      .catch((cause) => {
+        if (!alive) return;
+        // 403 is the server saying this is not the Super Admin: hide it. Any
+        // other failure still shows the card with the reason, so a server
+        // problem never looks like a missing feature.
+        if (cause?.status === 403) {
+          setAllowed(false);
+        } else {
+          setAllowed(true);
+          setError(cause?.message || t("The preview could not be loaded."));
+        }
       });
     return () => {
       alive = false;
@@ -1511,7 +1551,7 @@ function ThinNetworkCard() {
       {error && <Notice error>{error}</Notice>}
 
       {!preview && !result && (
-        <button type="button" onClick={loadPreview} disabled={busy}>
+        <button type="button" className="admin-btn" onClick={loadPreview} disabled={busy}>
           {busy ? t("Checking…") : t("Preview the cut to {target} stations", { target: TARGET })}
         </button>
       )}
@@ -1552,13 +1592,13 @@ function ThinNetworkCard() {
           <div className="admin-row-actions" style={{ marginTop: "14px" }}>
             <button
               type="button"
-              className="admin-danger"
+              className="admin-btn danger"
               disabled={busy || preview.stationsToRemove === 0}
               onClick={() => setConfirming(true)}
             >
               {t("Delete {count} stations", { count: num(preview.stationsToRemove) })}
             </button>
-            <button type="button" className="secondary" onClick={() => setPreview(null)} disabled={busy}>
+            <button type="button" className="admin-btn secondary" onClick={() => setPreview(null)} disabled={busy}>
               {t("Cancel")}
             </button>
           </div>
@@ -1579,7 +1619,7 @@ function ThinNetworkCard() {
             )}
           </Notice>
           <div className="admin-row-actions">
-            <button type="button" className="secondary" onClick={loadPreview} disabled={busy}>
+            <button type="button" className="admin-btn secondary" onClick={loadPreview} disabled={busy}>
               {t("Check the numbers again")}
             </button>
           </div>
@@ -1725,6 +1765,7 @@ function InventoryPage() {
                 </article>
               ))}
             </div>
+            <ThinNetworkCard />
             <Card title={t("Station inventory")}>
               <div
                 className="admin-filter"
@@ -1806,7 +1847,6 @@ function InventoryPage() {
             </Card>
           </>
         )}
-        <ThinNetworkCard />
         <ConfirmDialog
           open={Boolean(addBanksTarget)}
           title={t("Add PowerBanks to {station}", {
