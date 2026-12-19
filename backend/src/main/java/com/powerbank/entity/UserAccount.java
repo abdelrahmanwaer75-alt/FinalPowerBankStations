@@ -38,6 +38,10 @@ public class UserAccount {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    /** Set when the account was deleted by the owner. The row stays so its history keeps an owner. */
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     @Column(name = "auth_version", nullable = false)
     private int authVersion;
 
@@ -76,6 +80,10 @@ public class UserAccount {
     public String getPasswordHash() { return passwordHash; }
     public AccountStatus getAccountStatus() { return accountStatus; }
     public void setAccountStatus(AccountStatus status) { this.accountStatus = status; }
+    public Instant getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(Instant value) { this.deletedAt = value; }
+    public boolean isDeleted() { return deletedAt != null; }
+
     public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
     public void setEmailVerifiedAt(Instant t) { this.emailVerifiedAt = t; }
     public Instant getLastLoginAt() { return lastLoginAt; }

@@ -1525,4 +1525,6 @@ export const ar = {
   "Delete the account": "احذف الحساب",
   "The account is deleted.": "الحساب اتحذف.",
   "This account has rentals, reservations or wallet movements, so it cannot be deleted without losing them.": "الحساب ده فيه إيجارات أو حجوزات أو حركة محفظة، فمش ينفع يتحذف من غير ما يتضيع.",
+  "The account is removed: it disappears from this list and cannot sign in. Its rentals, wallet, points and history stay in the database, so if the same person registers again with the same email they continue on their own data.": "الحساب هيتشال: هيختفي من القايمة دي ومش هيعرف يسجل دخول. لكن إيجاراته ومحفظته ونقطه وسجله هيفضلوا في الداتا بيز، فلو نفس الشخص عمل حساب تاني بنفس الإيميل هيكمل على بياناته.",
+  "The account is deleted. Its history is kept, and the same email brings it back.": "الحساب اتحذف. سجله محفوظ، ولو رجع بنفس الإيميل هيكمل عليه.",
 };

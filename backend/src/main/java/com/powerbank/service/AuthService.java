@@ -71,11 +71,16 @@ public class AuthService {
         String phone = req.phone() == null || req.phone().isBlank() ? null : req.phone().trim();
 
         // Only the customer world matters here: a staff account with this address does not block a customer.
-        if (users.existsByEmailIgnoreCaseAndSpace(email, "CUSTOMER")) {
+        // A deleted account does not block it either: signing up again is how that person comes back.
+        UserAccount sameEmail = customerWithEmail(email).orElse(null);
+        if (sameEmail != null && !sameEmail.isDeleted()) {
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN", "This email is already registered");
         }
         if (phone != null && users.existsByPhone(phone)) {
-            throw new ApiException(HttpStatus.CONFLICT, "PHONE_TAKEN", "This phone number is already registered");
+            UserAccount phoneOwner = users.findByPhone(phone).orElse(null);
+            if (phoneOwner == null || !phoneOwner.isDeleted() || sameEmail == null || phoneOwner.getId() != sameEmail.getId()) {
+                throw new ApiException(HttpStatus.CONFLICT, "PHONE_TAKEN", "This phone number is already registered");
+            }
         }
 
         Instant now = Instant.now();
@@ -118,6 +123,10 @@ public class AuthService {
                 ? "CUSTOMER" : req.space().trim().toUpperCase();
         UserAccount user = resolveForSpace(identifier, req.password(), space);
 
+        if (user.isDeleted()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_DELETED",
+                    "This account was deleted. Sign up again with the same email to bring it back.");
+        }
         if (user.getAccountStatus() == AccountStatus.PENDING_VERIFICATION) {
             throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_NOT_VERIFIED",
                     "This account is not verified yet. Enter the code we emailed you to finish.");
@@ -249,15 +258,30 @@ public class AuthService {
             pending.setAttempts(pending.getAttempts() + 1);
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CODE", "This code is invalid or has expired.");
         }
-        if (users.existsByEmailIgnoreCaseAndSpace(pending.getEmail(), "CUSTOMER")) {
+        UserAccount existing = customerWithEmail(pending.getEmail()).orElse(null);
+        if (existing != null && !existing.isDeleted()) {
             pendings.delete(pending);
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN", "This email is already registered");
         }
-        UserAccount user = new UserAccount(pending.getFullName(), pending.getEmail(), pending.getPhone(), pending.getPasswordHash());
-        user.setSpace("CUSTOMER");
-        user.setAccountStatus(AccountStatus.ACTIVE);
-        user.setEmailVerifiedAt(now);
-        users.save(user);
+        UserAccount user;
+        if (existing != null) {
+            // The same person, coming back: same row, same rentals, same wallet and points.
+            user = existing;
+            user.setFullName(pending.getFullName());
+            user.setPhone(pending.getPhone());
+            user.setPasswordHash(pending.getPasswordHash());
+            user.setDeletedAt(null);
+            user.setAccountStatus(AccountStatus.ACTIVE);
+            user.setEmailVerifiedAt(now);
+            user.revokeSessions();
+            users.save(user);
+        } else {
+            user = new UserAccount(pending.getFullName(), pending.getEmail(), pending.getPhone(), pending.getPasswordHash());
+            user.setSpace("CUSTOMER");
+            user.setAccountStatus(AccountStatus.ACTIVE);
+            user.setEmailVerifiedAt(now);
+            users.save(user);
+        }
         // Whoever invited this account is recorded now, and rewarded after its first rental.
         loyalty.applyReferral(user.getId(), pending.getReferralCode());
         pendings.delete(pending);
@@ -345,6 +369,12 @@ public class AuthService {
         return candidates.stream()
                 .filter(u -> space.equalsIgnoreCase(u.getSpace()))
                 .filter(u -> encoder.matches(password, u.getPasswordHash()))
+                .findFirst();
+    }
+
+    private java.util.Optional<UserAccount> customerWithEmail(String email) {
+        return users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(email).stream()
+                .filter(u -> "CUSTOMER".equalsIgnoreCase(u.getSpace()))
                 .findFirst();
     }
 

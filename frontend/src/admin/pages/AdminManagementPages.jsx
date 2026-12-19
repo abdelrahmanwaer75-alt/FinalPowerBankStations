@@ -4290,7 +4290,10 @@ function CustomersPage() {
     setNotice(null);
     try {
       await api.admin.deleteCustomer(toDelete.id);
-      setNotice({ type: "success", text: t("The account is deleted.") });
+      setNotice({
+        type: "success",
+        text: t("The account is deleted. Its history is kept, and the same email brings it back."),
+      });
       setToDelete(null);
       await refresh();
     } catch (cause) {
@@ -4463,7 +4466,7 @@ function CustomersPage() {
           open={Boolean(toDelete)}
           title={t("Delete this customer account?")}
           message={t(
-            "The account and everything that belongs to it are removed. An account that has rented, reserved or moved money cannot be deleted, and you will be told why.",
+            "The account is removed: it disappears from this list and cannot sign in. Its rentals, wallet, points and history stay in the database, so if the same person registers again with the same email they continue on their own data.",
           )}
           confirmLabel={t("Delete the account")}
           danger

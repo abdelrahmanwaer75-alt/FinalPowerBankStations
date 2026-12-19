@@ -53,7 +53,7 @@ public class AdminCustomersService {
         boolean filtered = !term.isEmpty();
         String like = "%" + term + "%";
 
-        String where = "WHERE u.space = 'CUSTOMER'"
+        String where = "WHERE u.space = 'CUSTOMER' AND u.deleted_at IS NULL"
                 + (filtered
                 ? " AND (LOWER(u.full_name) LIKE ? OR LOWER(u.email) LIKE ? OR COALESCE(u.phone,'') LIKE ?)"
                 : "");
@@ -83,10 +83,13 @@ public class AdminCustomersService {
     }
 
     /**
-     * Removes a customer account. History is the line: an account that ever rented,
-     * reserved or returned something is refused, because deleting it would either
-     * lose that record or leave it pointing at nobody. Those accounts stay, and the
-     * answer says why.
+     * Deletes a customer account without erasing its history.
+     *
+     * The account disappears: it cannot sign in, its sessions are revoked, and it leaves
+     * the customer list. Everything it owns stays where it is - rentals, reservations,
+     * wallet balance and movements, points, notices - because those records are the
+     * business's own history too. Registering again with the same email brings the same
+     * person back to that data instead of starting empty.
      */
     @Transactional
     public Map<String, Object> delete(long actorId, long userId) {
@@ -100,48 +103,51 @@ public class AdminCustomersService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "NOT_A_CUSTOMER",
                     "That is a staff account. Staff accounts are managed in Users & access.");
         }
-        Integer history = jdbc.queryForObject(
-                "SELECT (SELECT COUNT(*) FROM rentals WHERE user_id = ?) "
-                        + "+ (SELECT COUNT(*) FROM reservations WHERE user_id = ?) "
-                        + "+ (SELECT COUNT(*) FROM wallet_entries WHERE user_id = ?)",
-                Integer.class, userId, userId, userId);
-        if (history != null && history > 0) {
-            throw new ApiException(HttpStatus.CONFLICT, "CUSTOMER_HAS_HISTORY",
-                    "This account has rentals, reservations or wallet movements, so it cannot be deleted without losing them.");
+
+        jdbc.update("UPDATE users SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?", userId);
+        // Every device is signed out now, not when its token happens to expire.
+        attempt("DELETE FROM auth_sessions WHERE user_id = ?", userId);
+        attempt("DELETE FROM sessions WHERE user_id = ?", userId);
+        // An open top-up request would otherwise sit in the owner's queue forever.
+        attempt("UPDATE wallet_topups SET status = 'REJECTED', "
+                + "admin_note = 'Account deleted' WHERE user_id = ? AND status = 'PENDING'", userId);
+
+        Integer stillThere = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE id = ? AND deleted_at IS NOT NULL",
+                Integer.class, userId);
+        return Map.of("deleted", true, "id", userId,
+                "historyKept", true,
+                "accountRetired", stillThere != null && stillThere > 0);
+    }
+
+    /** A dependent table this deployment does not have must not block the delete. */
+    private void attempt(String sql, Object arg) {
+        try {
+            jdbc.update(sql, arg);
+        } catch (RuntimeException ignored) {
+            // No such table or column here.
         }
-        // Everything that hangs off the account and belongs to nobody else.
-        for (String table : new String[] { "notifications", "customer_avatars", "sessions",
-                "wallet_topups", "points_ledger", "loyalty_points", "profile_change_requests" }) {
-            try {
-                jdbc.update("DELETE FROM " + table + " WHERE user_id = ?", userId);
-            } catch (RuntimeException ignored) {
-                // A table this deployment does not have must not block the delete.
-            }
-        }
-        jdbc.update("DELETE FROM user_roles WHERE user_id = ?", userId);
-        jdbc.update("DELETE FROM users WHERE id = ?", userId);
-        return Map.of("deleted", true, "id", userId);
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> summary() {
         Map<String, Object> summary = new LinkedHashMap<>();
         Integer customers = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM users WHERE space = 'CUSTOMER'", Integer.class);
+                "SELECT COUNT(*) FROM users WHERE space = 'CUSTOMER' AND deleted_at IS NULL", Integer.class);
         Integer active = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM users WHERE space = 'CUSTOMER' AND account_status = 'ACTIVE'", Integer.class);
+                "SELECT COUNT(*) FROM users WHERE space = 'CUSTOMER' AND account_status = 'ACTIVE' AND deleted_at IS NULL", Integer.class);
         BigDecimal balances = jdbc.queryForObject(
                 "SELECT COALESCE(SUM(w.balance), 0) FROM users u JOIN wallet_accounts w ON w.user_id = u.id "
-                        + "WHERE u.space = 'CUSTOMER'", BigDecimal.class);
+                        + "WHERE u.space = 'CUSTOMER' AND u.deleted_at IS NULL", BigDecimal.class);
         BigDecimal gift = jdbc.queryForObject(
                 "SELECT COALESCE(SUM(w.gift_balance), 0) FROM users u JOIN wallet_accounts w ON w.user_id = u.id "
-                        + "WHERE u.space = 'CUSTOMER'", BigDecimal.class);
+                        + "WHERE u.space = 'CUSTOMER' AND u.deleted_at IS NULL", BigDecimal.class);
         BigDecimal spent = jdbc.queryForObject(
                 "SELECT COALESCE(-SUM(e.amount), 0) FROM users u JOIN wallet_entries e ON e.user_id = u.id "
-                        + "WHERE u.space = 'CUSTOMER' AND e.amount < 0", BigDecimal.class);
+                        + "WHERE u.space = 'CUSTOMER' AND u.deleted_at IS NULL AND e.amount < 0", BigDecimal.class);
         Long points = jdbc.queryForObject(
                 "SELECT COALESCE(SUM(p.points), 0) FROM users u JOIN point_entries p ON p.user_id = u.id "
-                        + "WHERE u.space = 'CUSTOMER'", Long.class);
+                        + "WHERE u.space = 'CUSTOMER' AND u.deleted_at IS NULL", Long.class);
         summary.put("customers", customers == null ? 0 : customers);
         summary.put("active", active == null ? 0 : active);
         summary.put("balance", balances == null ? BigDecimal.ZERO : balances);
