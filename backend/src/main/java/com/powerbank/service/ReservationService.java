@@ -5,6 +5,7 @@ import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.*;
 import datastructure.bst.PowerBankBST;
+import datastructure.hashtable.HashTable;
 import datastructure.queue.ReservationQueue;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -86,15 +87,15 @@ public class ReservationService {
                 .findByStationIdAndStatusOrderByIdAsc(stationId, PowerBankStatus.AVAILABLE);
         // A device can show AVAILABLE while an open reservation still points at it; skip those.
         if (!availableBanks.isEmpty()) {
-            java.util.Set<Long> heldBankIds = new java.util.HashSet<>();
+            HashTable<Long, Boolean> heldBankIds = new HashTable<>();
             reservations.findByStatusInAndPowerBankIdIn(OPEN_STATUSES,
                             availableBanks.stream().map(PowerBank::getId).toList())
                     .forEach(r -> {
-                        if (r.getPowerBank() != null) heldBankIds.add(r.getPowerBank().getId());
+                        if (r.getPowerBank() != null) heldBankIds.put(r.getPowerBank().getId(), Boolean.TRUE);
                     });
             if (!heldBankIds.isEmpty()) {
                 availableBanks = availableBanks.stream()
-                        .filter(b -> !heldBankIds.contains(b.getId()))
+                        .filter(b -> !heldBankIds.containsKey(b.getId()))
                         .toList();
             }
         }
@@ -131,7 +132,7 @@ public class ReservationService {
         expireDueFor(userId);
         List<Reservation> holds = reservations.findByUserIdAndStatusIn(userId,
                 java.util.List.of(ReservationStatus.PENDING));
-        java.util.Map<Long, Reservation> byId = new java.util.HashMap<>();
+        HashTable<Long, Reservation> byId = new HashTable<>();
         ReservationQueue queue = new ReservationQueue();
         for (Reservation hold : holds) {
             byId.put(hold.getId(), hold);

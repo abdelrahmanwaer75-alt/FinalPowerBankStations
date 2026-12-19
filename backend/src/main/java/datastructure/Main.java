@@ -24,6 +24,7 @@ public class Main {
             System.out.println("5. History (rental and status)");
             System.out.println("6. Sorting");
             System.out.println("7. Reports");
+            System.out.println("8. Structures view (hash table, heap, stack, sorting)");
             System.out.println("0. Exit");
             choice = input.readInt("Choose: ");
 
@@ -35,6 +36,9 @@ public class Main {
                 case 5: historyMenu(input, service); break;
                 case 6: sortingMenu(input, service); break;
                 case 7: service.displayReports(); break;
+                case 8: System.out.println(StructuresReport.build(service.getPowerBanks(),
+                        java.util.Arrays.asList(service.getStationsSortedByAvailability()),
+                        service.getStatusHistory(), service.getWaitingRequests())); break;
                 case 0: System.out.println("Goodbye!"); break;
                 default: System.out.println("Invalid choice.");
             }

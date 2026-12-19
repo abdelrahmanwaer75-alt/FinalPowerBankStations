@@ -177,9 +177,19 @@ public class AdminController {
     @GetMapping("/overview")
     java.util.Map<String, Object> overview(Authentication auth) {
         staff(auth);
+        java.util.List<com.powerbank.dto.StationResponse> all = stations.all();
+        // A max-heap on the reversed comparator surfaces the stations with the fewest free units
+        // first, which is what the dashboard wants to show: where the network is running dry.
+        datastructure.heap.PriorityHeap<com.powerbank.dto.StationResponse> attention =
+                new datastructure.heap.PriorityHeap<>(
+                        java.util.Comparator.comparingLong(
+                                com.powerbank.dto.StationResponse::availableCount).reversed());
+        for (com.powerbank.dto.StationResponse station : all) attention.insert(station);
+        Object[] needAttention = attention.top(3);
         return java.util.Map.of(
-                "stations", stations.all(),
-                "summary", reports.summary());
+                "stations", all,
+                "summary", reports.summary(),
+                "stationsNeedingAttention", java.util.Arrays.asList(needAttention));
     }
 
     @PostMapping("/stations")

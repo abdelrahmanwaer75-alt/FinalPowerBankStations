@@ -5,6 +5,9 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import datastructure.hashtable.HashTable;
+import datastructure.queue.LinkedQueue;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
@@ -58,16 +61,27 @@ public class ReturnReviewService {
         if (queue.isEmpty()) return List.of();
 
         List<Long> returnIds = queue.stream().map(RentalReturn::getId).toList();
-        Map<Long, List<ImageResponse>> imagesByReturn = new HashMap<>();
+        HashTable<Long, List<ImageResponse>> imagesByReturn = new HashTable<>();
         for (InspectionImage image : images.findByOwnerTypeAndOwnerIdInOrderByOwnerIdAscIdAsc(
                 ImageOwnerType.RETURN, returnIds)) {
-            imagesByReturn.computeIfAbsent(image.getOwnerId(), ignored -> new ArrayList<>())
-                    .add(new ImageResponse(image.getId(), image.getOriginalName(),
-                            image.getMimeType(), image.getFileSize()));
+            List<ImageResponse> bucket = imagesByReturn.get(image.getOwnerId());
+            if (bucket == null) {
+                bucket = new ArrayList<>();
+                imagesByReturn.put(image.getOwnerId(), bucket);
+            }
+            bucket.add(new ImageResponse(image.getId(), image.getOriginalName(),
+                    image.getMimeType(), image.getFileSize()));
         }
-        return queue.stream()
-                .map(ret -> row(ret, imagesByReturn.getOrDefault(ret.getId(), List.of())))
-                .toList();
+        // The staff queue is FIFO: the return that has waited longest is reviewed first.
+        LinkedQueue<RentalReturn> fifo = new LinkedQueue<>();
+        for (RentalReturn ret : queue) fifo.enqueue(ret);
+        List<AdminReturnRow> rows = new ArrayList<>();
+        while (!fifo.isEmpty()) {
+            RentalReturn ret = fifo.dequeue();
+            List<ImageResponse> imagesForReturn = imagesByReturn.get(ret.getId());
+            rows.add(row(ret, imagesForReturn == null ? List.of() : imagesForReturn));
+        }
+        return rows;
     }
 
     public void approve(long reviewerId, long returnId, String notes) {

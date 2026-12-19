@@ -4,10 +4,12 @@ import com.powerbank.dto.RentalResponse;
 import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.*;
+import datastructure.hashtable.HashTable;
 import datastructure.linkedlist.ActiveRentalList;
 import datastructure.linkedlist.RentalHistoryList;
 import datastructure.models.RentalRecord;
 import datastructure.sorting.Sorting;
+import datastructure.stack.ArrayStack;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -112,7 +114,7 @@ public class RentalService {
     @Transactional(readOnly = true)
     public List<RentalResponse> active(long userId) {
         List<Rental> rows = rentals.findByUserIdAndStatusOrderByStartTimeDesc(userId, RentalStatus.ACTIVE);
-        java.util.Map<Long, Rental> byId = new java.util.HashMap<>();
+        HashTable<Long, Rental> byId = new HashTable<>();
         ActiveRentalList active = new ActiveRentalList();
         for (Rental row : rows) {
             byId.put(row.getId(), row);
@@ -128,7 +130,7 @@ public class RentalService {
     @Transactional(readOnly = true)
     public List<RentalResponse> history(long userId) {
         List<Rental> rows = rentals.findByUserIdOrderByStartTimeDesc(userId);
-        java.util.Map<Long, Rental> byId = new java.util.HashMap<>();
+        HashTable<Long, Rental> byId = new HashTable<>();
         ActiveRentalList active = new ActiveRentalList();
         RentalHistoryList completed = new RentalHistoryList();
         for (Rental row : rows) {
@@ -142,8 +144,11 @@ public class RentalService {
         ordered.addAll(java.util.Arrays.asList(completed.toArray()));
         RentalRecord[] chronological = ordered.toArray(RentalRecord[]::new);
         Sorting.sortRentalsByDate(chronological);
+        // Newest first is a stack pop: push oldest to newest, then pop into the response.
+        ArrayStack<RentalRecord> newestFirst = new ArrayStack<>(Math.max(1, chronological.length));
+        for (RentalRecord record : chronological) newestFirst.push(record);
         ordered.clear();
-        for (int i = chronological.length - 1; i >= 0; i--) ordered.add(chronological[i]);
+        while (!newestFirst.isEmpty()) ordered.add(newestFirst.pop());
         return ordered.stream().map(record -> byId.get(record.getId()))
                 .filter(java.util.Objects::nonNull)
                 .map(r -> toResponse(r, snapshotFor(r)))

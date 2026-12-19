@@ -19,6 +19,8 @@ import com.powerbank.entity.StationStatus;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.PowerBankRepository;
 import com.powerbank.repository.StationRepository;
+
+import datastructure.hashtable.HashTable;
 import com.powerbank.service.WaitingListService;
 
 import static com.powerbank.service.ReturnService.DOCKED;
@@ -40,14 +42,19 @@ public class AdminStationService {
 
     @Transactional(readOnly = true)
     public List<StationResponse> all() {
-        Map<Long, StockCounts> stock = new HashMap<>();
+        HashTable<Long, StockCounts> stock = new HashTable<>();
         for (Object[] row : powerBanks.countStationStockGrouped(PowerBankStatus.AVAILABLE, DOCKED)) {
             stock.put(((Number) row[0]).longValue(),
                     new StockCounts(((Number) row[1]).longValue(), ((Number) row[2]).longValue()));
         }
         return stations.findAll().stream()
-                .map(s -> toResponse(s, stock.getOrDefault(s.getId(), StockCounts.EMPTY)))
+                .map(s -> toResponse(s, stockOf(stock, s.getId())))
                 .toList();
+    }
+
+    private static StockCounts stockOf(HashTable<Long, StockCounts> stock, Long stationId) {
+        StockCounts counts = stock.get(stationId);
+        return counts == null ? StockCounts.EMPTY : counts;
     }
 
     /** The areas the site plans routes for; a station outside them cannot be served. */

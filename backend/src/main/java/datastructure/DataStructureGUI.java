@@ -10,8 +10,13 @@ import datastructure.models.Reservation;
 import datastructure.models.Station;
 import datastructure.models.StatusHistory;
 import datastructure.models.WaitingRequest;
+import datastructure.hashtable.HashTable;
+import datastructure.heap.Heap;
+import datastructure.heap.PriorityHeap;
 import datastructure.queue.GlobalWaitingQueue;
+import datastructure.queue.LinkedQueue;
 import datastructure.queue.ReservationQueue;
+import datastructure.stack.ArrayStack;
 import datastructure.sorting.Sorting;
 import datastructure.services.PowerBankService;
 
@@ -40,6 +45,7 @@ public final class DataStructureGUI {
     private List<StationChoice> stationChoices = new ArrayList<>();
     private Map<Long,RentalPricing> activePricing = new HashMap<>();
     private Map<Long,Long> reservationDeadlines = new HashMap<>();
+    private final JTextArea structuresArea = new JTextArea();
     private boolean expirationRefreshRequested;
     private boolean extensionsReady;
     private JFrame frame;
@@ -147,6 +153,7 @@ public final class DataStructureGUI {
         tables.put("Summary", summaryTable);
         tableModels.put("Summary", summaryModel);
         tabs.addTab("Summary", new JScrollPane(summaryTable));
+        tabs.addTab("Structures (Hash, Heap, Stack, Sort)", createStructuresPanel());
         for (Map.Entry<String, TableSpec> entry : specs.entrySet()) {
             String title = entry.getKey();
             TableSpec spec = entry.getValue();
@@ -210,6 +217,28 @@ public final class DataStructureGUI {
             tabs.addTab(title, content);
         }
         return tabs;
+    }
+
+    /** A live view of the newer course structures: hash table, heap, stack, queue and the sorts. */
+    private JPanel createStructuresPanel() {
+        structuresArea.setEditable(false);
+        structuresArea.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 12));
+        structuresArea.setText("Load the database to fill this view.");
+        JPanel content = new JPanel(new BorderLayout(6, 6));
+        JButton rebuild = new JButton("Rebuild view");
+        rebuild.addActionListener(e -> refreshData());
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        actions.add(rebuild);
+        actions.add(new JLabel("Hash table, max-heap, stack, FIFO queue and six sorting algorithms, all hand written."));
+        content.add(actions, BorderLayout.NORTH);
+        content.add(new JScrollPane(structuresArea), BorderLayout.CENTER);
+        return content;
+    }
+
+    /** Recomputes the structures view from the snapshot that is already in memory. */
+    private void updateStructures(Snapshot s) {
+        structuresArea.setText(StructuresReport.build(s.inventory, s.stations, s.statusHistory, s.waiting));
+        structuresArea.setCaretPosition(0);
     }
 
     private void refreshData() {
@@ -666,6 +695,7 @@ public final class DataStructureGUI {
                 {"Completed rentals", s.rentalHistory.count()},
                 {"Status events", s.statusHistory.count()}
         }));
+        updateStructures(s);
         summary.setText("Stations: " + s.stations.size() + "   |   PowerBanks: " + s.inventory.count()
                 + "   |   Waiting: " + s.waiting.count() + "   |   Active rentals: " + s.activeRentals.count());
     }

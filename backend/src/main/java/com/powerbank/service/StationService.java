@@ -8,6 +8,8 @@ import com.powerbank.entity.StationStatus;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.PowerBankRepository;
 import com.powerbank.repository.StationRepository;
+
+import datastructure.hashtable.HashTable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,21 +35,21 @@ public class StationService {
 
     /** Active stations. Availability comes from one grouped query, not one query per station. */
     public List<StationResponse> listActive() {
-        Map<Long, StockCounts> stock = stockByStation();
+        HashTable<Long, StockCounts> stock = stockByStation();
         List<StationResponse> list = stations.findByStatusOrderByNameAsc(StationStatus.ACTIVE).stream()
-                .map(s -> toResponse(s, stock.getOrDefault(s.getId(), StockCounts.EMPTY)))
+                .map(s -> toResponse(s, stockOf(stock, s.getId())))
                 .toList();
         // Most available units first, using the course's sorting code (see com.powerbank.ds.StationRanking).
         return com.powerbank.ds.StationRanking.byAvailability(list);
     }
 
     public List<StationResponse> nearby(double lat, double lng, double radiusKm) {
-        Map<Long, StockCounts> stock = stockByStation();
+        HashTable<Long, StockCounts> stock = stockByStation();
         return stations.findByStatusOrderByNameAsc(StationStatus.ACTIVE).stream()
                 .filter(s -> distanceKm(lat, lng, s.getLatitude().doubleValue(), s.getLongitude().doubleValue()) <= radiusKm)
                 .sorted(Comparator.comparingDouble(s ->
                         distanceKm(lat, lng, s.getLatitude().doubleValue(), s.getLongitude().doubleValue())))
-                .map(s -> toResponse(s, stock.getOrDefault(s.getId(), StockCounts.EMPTY)))
+                .map(s -> toResponse(s, stockOf(stock, s.getId())))
                 .toList();
     }
 
@@ -67,14 +69,20 @@ public class StationService {
         return new AvailabilityResponse(id, s.getTotalCapacity(), available, rented, slotsLeft);
     }
 
+    private static StockCounts stockOf(HashTable<Long, StockCounts> stock, Long stationId) {
+        StockCounts counts = stock.get(stationId);
+        return counts == null ? StockCounts.EMPTY : counts;
+    }
+
     private Station activeOrNotFound(Long id) {
         return stations.findById(id)
                 .filter(st -> st.getStatus() == StationStatus.ACTIVE)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "STATION_NOT_FOUND", "Station not found"));
     }
 
-    private Map<Long, StockCounts> stockByStation() {
-        Map<Long, StockCounts> counts = new HashMap<>();
+    /** Station id to its stock counters, held in the hand-written chaining hash table. */
+    private HashTable<Long, StockCounts> stockByStation() {
+        HashTable<Long, StockCounts> counts = new HashTable<>();
         for (Object[] row : powerBanks.countStationStockGrouped(PowerBankStatus.AVAILABLE, DOCKED)) {
             long stationId = ((Number) row[0]).longValue();
             counts.put(stationId, new StockCounts(((Number) row[1]).longValue(), ((Number) row[2]).longValue()));

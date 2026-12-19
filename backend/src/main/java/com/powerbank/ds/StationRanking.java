@@ -1,12 +1,11 @@
 package com.powerbank.ds;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.powerbank.dto.StationResponse;
 
+import datastructure.hashtable.HashTable;
 import datastructure.models.Station;
 import datastructure.sorting.Sorting;
 
@@ -21,7 +20,7 @@ public final class StationRanking {
     /** Returns the same stations, most available first. Ties keep their original order. */
     public static List<StationResponse> byAvailability(List<StationResponse> stations) {
         Station[] array = new Station[stations.size()];
-        Map<Long, StationResponse> byId = new HashMap<>();
+        HashTable<Long, StationResponse> byId = new HashTable<>();
 
         for (int i = 0; i < stations.size(); i++) {
             StationResponse s = stations.get(i);

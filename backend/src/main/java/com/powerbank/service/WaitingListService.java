@@ -5,6 +5,8 @@ import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.*;
 import datastructure.bst.PowerBankBST;
+import datastructure.hashtable.HashTable;
+import datastructure.hashtable.LinearProbingHashTable;
 import datastructure.models.WaitingRequest;
 import datastructure.queue.GlobalWaitingQueue;
 import org.springframework.http.HttpStatus;
@@ -75,13 +77,15 @@ public class WaitingListService {
         if (mine.isEmpty()) return List.of();
 
         List<Long> stationIds = mine.stream().map(entry -> entry.getStation().getId()).distinct().toList();
-        Map<Long, Integer> positions = new HashMap<>();
+        LinearProbingHashTable<Long, Integer> positions = new LinearProbingHashTable<>();
         if (mine.stream().anyMatch(entry -> entry.getStatus() == WaitingListStatus.WAITING)) {
             List<WaitingListEntry> queues = entries.findByStationIdInAndStatusInOrderByCreatedAtAsc(stationIds, OPEN);
-            Map<Long, Integer> stationPositions = new HashMap<>();
+            LinearProbingHashTable<Long, Integer> stationPositions = new LinearProbingHashTable<>();
             for (WaitingListEntry queueEntry : queues) {
                 Long stationId = queueEntry.getStation().getId();
-                int position = stationPositions.merge(stationId, 1, Integer::sum);
+                Integer seen = stationPositions.get(stationId);
+                int position = (seen == null ? 1 : seen + 1);
+                stationPositions.put(stationId, position);
                 positions.put(queueEntry.getId(), position);
             }
         }
@@ -115,7 +119,7 @@ public class WaitingListService {
         // Build the single project-wide FIFO queue, then scan it for the oldest request
         // eligible for each available device at this station.
         GlobalWaitingQueue queue = new GlobalWaitingQueue();
-        java.util.Map<Long, WaitingListEntry> entriesById = new java.util.HashMap<>();
+        HashTable<Long, WaitingListEntry> entriesById = new HashTable<>();
         for (WaitingListEntry entry : entries.findByStatusOrderByCreatedAtAsc(WaitingListStatus.WAITING)) {
             long id = entry.getId();
             queue.enqueue(new WaitingRequest(id, entry.getUser().getId(), entry.getStation().getId(),
