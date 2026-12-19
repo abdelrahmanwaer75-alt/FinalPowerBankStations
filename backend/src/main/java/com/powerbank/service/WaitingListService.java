@@ -71,7 +71,7 @@ public class WaitingListService {
 
     @Transactional(readOnly = true)
     public List<WaitingListResponse> mine(long userId) {
-        List<WaitingListEntry> mine = entries.findByUserIdOrderByCreatedAtDesc(userId).stream()
+        List<WaitingListEntry> mine = newestFirst(entries.findByUserId(userId)).stream()
                 .filter(entry -> OPEN.contains(entry.getStatus()))
                 .toList();
         if (mine.isEmpty()) return List.of();
@@ -79,7 +79,7 @@ public class WaitingListService {
         List<Long> stationIds = mine.stream().map(entry -> entry.getStation().getId()).distinct().toList();
         LinearProbingHashTable<Long, Integer> positions = new LinearProbingHashTable<>();
         if (mine.stream().anyMatch(entry -> entry.getStatus() == WaitingListStatus.WAITING)) {
-            List<WaitingListEntry> queues = entries.findByStationIdInAndStatusInOrderByCreatedAtAsc(stationIds, OPEN);
+            List<WaitingListEntry> queues = inArrivalOrder(entries.findByStationIdInAndStatusIn(stationIds, OPEN));
             LinearProbingHashTable<Long, Integer> stationPositions = new LinearProbingHashTable<>();
             for (WaitingListEntry queueEntry : queues) {
                 Long stationId = queueEntry.getStation().getId();
@@ -108,10 +108,10 @@ public class WaitingListService {
     public void promoteForAvailableStock(long stationId, int newUnits) {
         if (newUnits <= 0) return;
         if (stations.findById(stationId).filter(s -> s.getStatus() == StationStatus.ACTIVE).isEmpty()) return;
-        List<WaitingListEntry> notified = entries
-                .findByStationIdAndStatusOrderByCreatedAtAsc(stationId, WaitingListStatus.NOTIFIED);
+        List<WaitingListEntry> notified = inArrivalOrder(entries
+                .findByStationIdAndStatus(stationId, WaitingListStatus.NOTIFIED));
         List<com.powerbank.entity.PowerBank> available = powerBanks
-                .findByStationIdAndStatusOrderByIdAsc(stationId, PowerBankStatus.AVAILABLE);
+                .findByStationIdAndStatus(stationId, PowerBankStatus.AVAILABLE);
         int unnotifiedSlots = Math.max(0, available.size() - notified.size());
         int promotionLimit = Math.min(unnotifiedSlots, newUnits);
         if (promotionLimit == 0) return;
@@ -120,7 +120,7 @@ public class WaitingListService {
         // eligible for each available device at this station.
         GlobalWaitingQueue queue = new GlobalWaitingQueue();
         HashTable<Long, WaitingListEntry> entriesById = new HashTable<>();
-        for (WaitingListEntry entry : entries.findByStatusOrderByCreatedAtAsc(WaitingListStatus.WAITING)) {
+        for (WaitingListEntry entry : inArrivalOrder(entries.findByStatus(WaitingListStatus.WAITING))) {
             long id = entry.getId();
             queue.enqueue(new WaitingRequest(id, entry.getUser().getId(), entry.getStation().getId(),
                     entry.getCreatedAt().toString(), WaitingListStatus.WAITING.name()));
@@ -151,8 +151,8 @@ public class WaitingListService {
     /** Keeps notifications aligned with stock if a customer outside the queue takes a released unit. */
     public void reconcileAvailableStock(long stationId) {
         long available = powerBanks.countByStationIdAndStatus(stationId, PowerBankStatus.AVAILABLE);
-        List<WaitingListEntry> notified = entries
-                .findByStationIdAndStatusOrderByCreatedAtAsc(stationId, WaitingListStatus.NOTIFIED);
+        List<WaitingListEntry> notified = inArrivalOrder(entries
+                .findByStationIdAndStatus(stationId, WaitingListStatus.NOTIFIED));
         int retained = (int) Math.min(available, notified.size());
         for (int i = retained; i < notified.size(); i++) {
             notified.get(i).setStatus(WaitingListStatus.WAITING);
@@ -166,11 +166,39 @@ public class WaitingListService {
                 .ifPresent(entry -> entry.setStatus(WaitingListStatus.FULFILLED));
     }
 
+    /** Arrival order owned by the structure: the priority heap pops the oldest request first. */
+    private static List<WaitingListEntry> inArrivalOrder(List<WaitingListEntry> rows) {
+        // PriorityHeap pops the greatest element, so the comparator is reversed and the
+        // heap then pops the request that has waited longest.
+        java.util.Comparator<WaitingListEntry> byArrival = java.util.Comparator
+                .comparing(WaitingListEntry::getCreatedAt,
+                        java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                .thenComparing(WaitingListEntry::getId)
+                .reversed();
+        datastructure.heap.PriorityHeap<WaitingListEntry> heap =
+                new datastructure.heap.PriorityHeap<>(byArrival);
+        for (WaitingListEntry row : rows) heap.insert(row);
+        List<WaitingListEntry> ordered = new java.util.ArrayList<>(rows.size());
+        while (!heap.isEmpty()) ordered.add(heap.poll());
+        return ordered;
+    }
+
+    /** Newest first is a stack pop: push oldest to newest, then pop. */
+    private static List<WaitingListEntry> newestFirst(List<WaitingListEntry> rows) {
+        List<WaitingListEntry> oldestFirst = inArrivalOrder(rows);
+        datastructure.stack.ArrayStack<WaitingListEntry> stack =
+                new datastructure.stack.ArrayStack<>(Math.max(1, oldestFirst.size()));
+        for (WaitingListEntry row : oldestFirst) stack.push(row);
+        List<WaitingListEntry> out = new java.util.ArrayList<>(oldestFirst.size());
+        while (!stack.isEmpty()) out.add(stack.pop());
+        return out;
+    }
+
     private WaitingListResponse toResponse(WaitingListEntry entry) {
         Integer position = null;
         if (entry.getStatus() == WaitingListStatus.WAITING) {
-            List<WaitingListEntry> queue = entries.findByStationIdAndStatusInOrderByCreatedAtAsc(
-                    entry.getStation().getId(), OPEN);
+            List<WaitingListEntry> queue = inArrivalOrder(entries.findByStationIdAndStatusIn(
+                    entry.getStation().getId(), OPEN));
             for (int i = 0; i < queue.size(); i++) {
                 if (queue.get(i).getId().equals(entry.getId())) { position = i + 1; break; }
             }

@@ -12,4 +12,7 @@ public interface RentalReturnRepository extends JpaRepository<RentalReturn, Long
     Optional<RentalReturn> findByIdAndRentalUserId(Long id, Long userId);
     @EntityGraph(attributePaths = {"rental", "rental.powerBank", "returnStation"})
     List<RentalReturn> findByStatusOrderByReturnedAtAsc(ReturnStatus status);
+
+    /** Unordered: the priority heap puts the review queue in arrival order. */
+    List<RentalReturn> findByStatus(ReturnStatus status);
 }

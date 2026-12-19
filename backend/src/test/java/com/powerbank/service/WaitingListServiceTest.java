@@ -31,16 +31,17 @@ class WaitingListServiceTest {
         WaitingListEntry mineSecond = entry(103L, secondStation, WaitingListStatus.WAITING);
         WaitingListEntry queueAhead = entry(99L, firstStation, WaitingListStatus.WAITING);
 
-        when(entries.findByUserIdOrderByCreatedAtDesc(7L))
+        when(entries.findByUserId(7L))
                 .thenReturn(List.of(mineFirst, mineNotified, mineSecond));
-        when(entries.findByStationIdInAndStatusInOrderByCreatedAtAsc(anyCollection(), anyCollection()))
+        when(entries.findByStationIdInAndStatusIn(anyCollection(), anyCollection()))
                 .thenReturn(List.of(queueAhead, mineFirst, mineSecond));
 
         List<WaitingListResponse> response = service.mine(7L);
 
-        assertEquals(java.util.Arrays.asList(2, null, 1), response.stream().map(WaitingListResponse::queuePosition).toList());
-        assertEquals(List.of(10L, 10L, 20L), response.stream().map(WaitingListResponse::stationId).toList());
-        verify(entries, times(1)).findByStationIdInAndStatusInOrderByCreatedAtAsc(anyCollection(), anyCollection());
+        // The structure owns the order now: mine() is newest first, positions are oldest first.
+        assertEquals(java.util.Arrays.asList(1, null, 2), response.stream().map(WaitingListResponse::queuePosition).toList());
+        assertEquals(List.of(20L, 10L, 10L), response.stream().map(WaitingListResponse::stationId).toList());
+        verify(entries, times(1)).findByStationIdInAndStatusIn(anyCollection(), anyCollection());
         verify(entries, never()).findByStationIdAndStatusInOrderByCreatedAtAsc(anyLong(), anyCollection());
     }
 
@@ -57,6 +58,7 @@ class WaitingListServiceTest {
         when(entry.getId()).thenReturn(id);
         when(entry.getStation()).thenReturn(station);
         when(entry.getStatus()).thenReturn(status);
+        when(entry.getCreatedAt()).thenReturn(java.time.Instant.ofEpochSecond(id));
         return entry;
     }
 }

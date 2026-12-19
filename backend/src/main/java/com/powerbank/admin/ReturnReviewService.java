@@ -55,9 +55,24 @@ public class ReturnReviewService {
         this.notifications = notifications;
     }
 
+    /** Arrival order owned by the structure: the priority heap pops the return that waited longest. */
+    private static List<RentalReturn> inArrivalOrder(List<RentalReturn> rows) {
+        // PriorityHeap pops the greatest element, so the comparator is reversed and the
+        // heap then pops the return that has waited longest.
+        java.util.Comparator<RentalReturn> byArrival = java.util.Comparator
+                .comparing(RentalReturn::getReturnedAt, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                .thenComparing(RentalReturn::getId)
+                .reversed();
+        datastructure.heap.PriorityHeap<RentalReturn> heap = new datastructure.heap.PriorityHeap<>(byArrival);
+        for (RentalReturn row : rows) heap.insert(row);
+        List<RentalReturn> ordered = new ArrayList<>(rows.size());
+        while (!heap.isEmpty()) ordered.add(heap.poll());
+        return ordered;
+    }
+
     @Transactional(readOnly = true)
     public List<AdminReturnRow> queue(ReturnStatus status) {
-        List<RentalReturn> queue = returns.findByStatusOrderByReturnedAtAsc(status);
+        List<RentalReturn> queue = inArrivalOrder(returns.findByStatus(status));
         if (queue.isEmpty()) return List.of();
 
         List<Long> returnIds = queue.stream().map(RentalReturn::getId).toList();

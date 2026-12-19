@@ -7,4 +7,7 @@ import java.util.List;
 public interface PowerBankStatusEventRepository extends JpaRepository<PowerBankStatusEvent, Long> {
     List<PowerBankStatusEvent> findAllByOrderByChangedAtDescIdDesc();
     List<PowerBankStatusEvent> findByPowerBankIdOrderByChangedAtAscIdAsc(Long powerBankId);
+
+    /** Unordered: StatusHistoryList keeps the date order. */
+    List<PowerBankStatusEvent> findByPowerBankId(Long powerBankId);
 }

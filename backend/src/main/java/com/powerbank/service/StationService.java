@@ -36,7 +36,7 @@ public class StationService {
     /** Active stations. Availability comes from one grouped query, not one query per station. */
     public List<StationResponse> listActive() {
         HashTable<Long, StockCounts> stock = stockByStation();
-        List<StationResponse> list = stations.findByStatusOrderByNameAsc(StationStatus.ACTIVE).stream()
+        List<StationResponse> list = stations.findByStatus(StationStatus.ACTIVE).stream()
                 .map(s -> toResponse(s, stockOf(stock, s.getId())))
                 .toList();
         // Most available units first, using the course's sorting code (see com.powerbank.ds.StationRanking).
@@ -45,7 +45,7 @@ public class StationService {
 
     public List<StationResponse> nearby(double lat, double lng, double radiusKm) {
         HashTable<Long, StockCounts> stock = stockByStation();
-        return stations.findByStatusOrderByNameAsc(StationStatus.ACTIVE).stream()
+        return stations.findByStatus(StationStatus.ACTIVE).stream()
                 .filter(s -> distanceKm(lat, lng, s.getLatitude().doubleValue(), s.getLongitude().doubleValue()) <= radiusKm)
                 .sorted(Comparator.comparingDouble(s ->
                         distanceKm(lat, lng, s.getLatitude().doubleValue(), s.getLongitude().doubleValue())))

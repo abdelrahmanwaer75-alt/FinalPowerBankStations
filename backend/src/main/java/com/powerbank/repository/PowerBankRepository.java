@@ -31,6 +31,9 @@ public interface PowerBankRepository extends JpaRepository<PowerBank, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<PowerBank> findByStationIdAndStatusOrderByIdAsc(Long stationId, PowerBankStatus status);
 
+    /** Unordered: the binary search tree picks the lowest id. */
+    List<PowerBank> findByStationIdAndStatus(Long stationId, PowerBankStatus status);
+
     @Query("select p.station.id, count(p) from PowerBank p where p.status = :status group by p.station.id")
     List<Object[]> countAvailableGroupedByStation(@Param("status") PowerBankStatus status);
 

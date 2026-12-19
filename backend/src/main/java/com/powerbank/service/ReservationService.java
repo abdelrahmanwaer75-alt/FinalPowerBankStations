@@ -84,7 +84,7 @@ public class ReservationService {
 
         // The row is locked here, so two customers cannot take the same device.
         List<PowerBank> availableBanks = powerBanks
-                .findByStationIdAndStatusOrderByIdAsc(stationId, PowerBankStatus.AVAILABLE);
+                .findByStationIdAndStatus(stationId, PowerBankStatus.AVAILABLE);
         // A device can show AVAILABLE while an open reservation still points at it; skip those.
         if (!availableBanks.isEmpty()) {
             HashTable<Long, Boolean> heldBankIds = new HashTable<>();

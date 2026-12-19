@@ -113,14 +113,21 @@ public class RentalService {
 
     @Transactional(readOnly = true)
     public List<RentalResponse> active(long userId) {
-        List<Rental> rows = rentals.findByUserIdAndStatusOrderByStartTimeDesc(userId, RentalStatus.ACTIVE);
+        List<Rental> rows = rentals.findByUserIdAndStatus(userId, RentalStatus.ACTIVE);
         HashTable<Long, Rental> byId = new HashTable<>();
         ActiveRentalList active = new ActiveRentalList();
         for (Rental row : rows) {
             byId.put(row.getId(), row);
             active.insert(toDataStructureRecord(row));
         }
-        return java.util.Arrays.stream(active.toArray())
+        RentalRecord[] activeRecords = java.util.Arrays.stream(active.toArray())
+                .toArray(RentalRecord[]::new);
+        Sorting.sortRentalsByDate(activeRecords);
+        ArrayStack<RentalRecord> newestActive = new ArrayStack<>(Math.max(1, activeRecords.length));
+        for (RentalRecord record : activeRecords) newestActive.push(record);
+        java.util.List<RentalRecord> activeNewestFirst = new java.util.ArrayList<>(activeRecords.length);
+        while (!newestActive.isEmpty()) activeNewestFirst.add(newestActive.pop());
+        return activeNewestFirst.stream()
                 .map(record -> byId.get(record.getId()))
                 .filter(java.util.Objects::nonNull)
                 .map(r -> toResponse(r, snapshotFor(r)))
@@ -129,7 +136,7 @@ public class RentalService {
 
     @Transactional(readOnly = true)
     public List<RentalResponse> history(long userId) {
-        List<Rental> rows = rentals.findByUserIdOrderByStartTimeDesc(userId);
+        List<Rental> rows = rentals.findByUserId(userId);
         HashTable<Long, Rental> byId = new HashTable<>();
         ActiveRentalList active = new ActiveRentalList();
         RentalHistoryList completed = new RentalHistoryList();

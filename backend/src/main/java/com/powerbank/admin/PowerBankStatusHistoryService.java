@@ -23,8 +23,8 @@ public class PowerBankStatusHistoryService {
 
     public List<PowerBankStatusEventResponse> list(Long powerBankId) {
         List<PowerBankStatusEvent> rows = powerBankId == null
-                ? events.findAllByOrderByChangedAtDescIdDesc()
-                : events.findByPowerBankIdOrderByChangedAtAscIdAsc(powerBankId);
+                ? events.findAll()
+                : events.findByPowerBankId(powerBankId);
         StatusHistoryList history = new StatusHistoryList();
         for (PowerBankStatusEvent row : rows) {
             history.insert(new StatusHistory(row.getId(), row.getPowerBankId(), row.getOldStatus(),
