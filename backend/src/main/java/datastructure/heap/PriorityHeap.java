@@ -2,20 +2,15 @@ package datastructure.heap;
 
 import java.util.Comparator;
 
-/**
- * A generic max-heap driven by a comparator, so the same array-based heap serves the project's own
- * priorities: the station with the most free units, the maintenance ticket that has waited longest
- * (pass a reversed comparator for a min-heap), and so on.
- *
- * insert and poll are O(log n), peek is O(1), and the heap never allocates a node per element.
- */
 public class PriorityHeap<E> {
     private final Comparator<? super E> comparator;
     private Object[] heap;
     private int size;
 
+    // Creates a new PriorityHeap.
     public PriorityHeap(Comparator<? super E> comparator) { this(comparator, 16); }
 
+    // Creates a new PriorityHeap.
     public PriorityHeap(Comparator<? super E> comparator, int initialCapacity) {
         if (comparator == null) throw new IllegalArgumentException("A comparator is required.");
         if (initialCapacity <= 0) throw new IllegalArgumentException("Capacity must be positive.");
@@ -23,7 +18,7 @@ public class PriorityHeap<E> {
         this.heap = new Object[initialCapacity];
     }
 
-    /** The smallest comparator value sits at the root: pass a reversed comparator for a min-heap. */
+    // Adds a value.
     public void insert(E value) {
         if (value == null) throw new IllegalArgumentException("Null values are not allowed.");
         ensureCapacity();
@@ -37,12 +32,14 @@ public class PriorityHeap<E> {
     }
 
     @SuppressWarnings("unchecked")
+    // Returns the top value without removing it.
     public E peek() {
         if (size == 0) throw new IllegalStateException("Heap is empty");
         return (E) heap[0];
     }
 
     @SuppressWarnings("unchecked")
+    // Removes and returns the front item.
     public E poll() {
         if (size == 0) throw new IllegalStateException("Heap is empty");
         E root = (E) heap[0];
@@ -53,8 +50,8 @@ public class PriorityHeap<E> {
         return root;
     }
 
-    /** The best k elements, best first, without disturbing the heap. */
     @SuppressWarnings("unchecked")
+    // Returns the top.
     public Object[] top(int k) {
         if (k < 0) throw new IllegalArgumentException("k must not be negative.");
         PriorityHeap<E> copy = new PriorityHeap<>(comparator, Math.max(1, size));
@@ -65,9 +62,12 @@ public class PriorityHeap<E> {
         return result;
     }
 
+    // Returns true when it holds nothing.
     public boolean isEmpty() { return size == 0; }
+    // Returns the number of items.
     public int size() { return size; }
 
+    // Updates the sink.
     private void sink(int index) {
         while (true) {
             int left = 2 * index + 1;
@@ -82,16 +82,19 @@ public class PriorityHeap<E> {
     }
 
     @SuppressWarnings("unchecked")
+    // Updates the greater.
     private boolean greater(int first, int second) {
         return comparator.compare((E) heap[first], (E) heap[second]) > 0;
     }
 
+    // Swaps two positions.
     private void swap(int first, int second) {
         Object value = heap[first];
         heap[first] = heap[second];
         heap[second] = value;
     }
 
+    // Makes sure the capacity exists.
     private void ensureCapacity() {
         if (size < heap.length) return;
         Object[] bigger = new Object[heap.length * 2];

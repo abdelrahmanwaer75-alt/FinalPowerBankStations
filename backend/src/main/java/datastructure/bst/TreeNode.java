@@ -7,6 +7,7 @@ public class TreeNode {
     TreeNode left;
     TreeNode right;
 
+    // Creates a new TreeNode.
     public TreeNode(PowerBank data) {
         this.data = data;
     }

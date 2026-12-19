@@ -1,25 +1,19 @@
 package datastructure.heap;
 
-/**
- * Array-based max-heap, the class Lab 8 asks for: a constructor, insert(int) that restores the
- * heap property by bubbling up, delete() that removes and returns the root and then heapifies,
- * and buildHeap() that turns an unsorted array into a heap in O(n).
- *
- * The array is the tree: for index i the parent is (i - 1) / 2 and the children are 2i + 1 and
- * 2i + 2. No node objects, no pointers, exactly as Lecture 07 represents a heap.
- */
 public class Heap {
     private int[] heap;
     private int size;
 
+    // Returns the heap.
     public Heap() { this(16); }
 
+    // Returns the heap.
     public Heap(int initialCapacity) {
         if (initialCapacity <= 0) throw new IllegalArgumentException("Capacity must be positive.");
         heap = new int[initialCapacity];
     }
 
-    /** Builds a max-heap from an existing array in O(n). */
+    // Builds the heap.
     public static Heap buildHeap(int[] values) {
         if (values == null) throw new IllegalArgumentException("Values are required.");
         Heap result = new Heap(Math.max(1, values.length));
@@ -28,6 +22,7 @@ public class Heap {
         return result;
     }
 
+    // Adds a value.
     public void insert(int value) {
         ensureCapacity();
         heap[size] = value;
@@ -39,7 +34,7 @@ public class Heap {
         }
     }
 
-    /** Removes and returns the largest value, then restores the heap in O(log n). */
+    // Deletes it.
     public int delete() {
         if (size == 0) throw new IllegalStateException("Heap is empty");
         int root = heap[0];
@@ -49,12 +44,13 @@ public class Heap {
         return root;
     }
 
+    // Returns the top value without removing it.
     public int peek() {
         if (size == 0) throw new IllegalStateException("Heap is empty");
         return heap[0];
     }
 
-    /** Sinks the value at index until both children are smaller. */
+    // Restores the heap property from the given index down.
     public void heapify(int index) {
         int largest = index;
         int left = 2 * index + 1;
@@ -67,7 +63,7 @@ public class Heap {
         }
     }
 
-    /** Heap sort: returns the values in ascending order and leaves this heap empty. */
+    // Sorts it.
     public int[] sort() {
         int[] ordered = new int[size];
         int count = size;
@@ -75,7 +71,7 @@ public class Heap {
         return ordered;
     }
 
-    /** Heap sort of a plain array, in place, without building a Heap object first. */
+    // Returns the heap sort.
     public static int[] heapSort(int[] values) {
         Heap heap = buildHeap(values);
         int[] ordered = new int[heap.size];
@@ -84,16 +80,19 @@ public class Heap {
         return ordered;
     }
 
+    // Returns true when it holds nothing.
     public boolean isEmpty() { return size == 0; }
+    // Returns the number of items.
     public int size() { return size; }
 
-    /** The array as stored, level order, for the GUI and for tracing. */
+    // Returns the contents as an array.
     public int[] toArray() {
         int[] copy = new int[size];
         System.arraycopy(heap, 0, copy, 0, size);
         return copy;
     }
 
+    // Makes sure the capacity exists.
     private void ensureCapacity() {
         if (size < heap.length) return;
         int[] bigger = new int[heap.length * 2];
@@ -101,6 +100,7 @@ public class Heap {
         heap = bigger;
     }
 
+    // Swaps two positions.
     private void swap(int first, int second) {
         int value = heap[first];
         heap[first] = heap[second];

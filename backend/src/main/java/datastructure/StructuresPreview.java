@@ -8,14 +8,11 @@ import java.awt.BorderLayout;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Small harness that renders the structures view with the console demo data, without a database.
- * Run it with {@code java datastructure.StructuresPreview} (or {@code --text} for the console).
- * It exists so the panel can be looked at and checked without standing up MySQL.
- */
 public final class StructuresPreview {
+    // Creates a new StructuresPreview.
     private StructuresPreview() {}
 
+    // Starts the application.
     public static void main(String[] args) {
         PowerBankService service = new PowerBankService();
         List<Station> stations = new ArrayList<>();

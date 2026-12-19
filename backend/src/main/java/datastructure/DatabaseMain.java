@@ -23,17 +23,14 @@ import datastructure.queue.ReservationQueue;
 import datastructure.sorting.Sorting;
 import datastructure.utils.InputHelper;
 
-/**
- * Database-backed Data Structures console. It loads a fresh in-memory snapshot
- * from the isolated Data Structures MySQL database whenever the user chooses Reload.
- * Configure DS_DB_HOST, DS_DB_PORT, DS_DB_NAME, DS_DB_USER and DS_DB_PASSWORD.
- */
 public final class DatabaseMain {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final String DEFAULT_DATABASE = "powerbank_data_structures";
 
+    // Creates a new DatabaseMain.
     private DatabaseMain() { }
 
+    // Starts the application.
     public static void main(String[] args) {
         String url = env("DS_DB_URL", "jdbc:mysql://" + env("DS_DB_HOST","localhost") + ":"
                 + env("DS_DB_PORT","3306") + "/" + env("DS_DB_NAME",DEFAULT_DATABASE)
@@ -107,6 +104,7 @@ public final class DatabaseMain {
         scanner.close();
     }
 
+    // Loads the snapshot.
     private static Snapshot loadSnapshot(String url, String user, String password) throws SQLException {
         Snapshot data = new Snapshot();
         try (Connection connection = DriverManager.getConnection(url, user, password)) {
@@ -120,6 +118,7 @@ public final class DatabaseMain {
         return data;
     }
 
+    // Loads the stations.
     private static void loadStations(Connection connection, Snapshot data) throws SQLException {
         String sql = "SELECT s.id, s.name, s.status, s.total_capacity, "
                 + "COUNT(p.id) AS bank_count, "
@@ -137,6 +136,7 @@ public final class DatabaseMain {
         }
     }
 
+    // Loads the power banks.
     private static void loadPowerBanks(Connection connection, Snapshot data) throws SQLException {
         String sql = "SELECT id, station_id, status FROM powerbanks ORDER BY id";
         try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet rows = statement.executeQuery()) {
@@ -148,6 +148,7 @@ public final class DatabaseMain {
         }
     }
 
+    // Loads the reservations.
     private static void loadReservations(Connection connection, Snapshot data) throws SQLException {
         String sql = "SELECT id, user_id, station_id, powerbank_id, created_at, status FROM reservations "
                 + "WHERE status IN ('PENDING','CONFIRMED') ORDER BY created_at, id";
@@ -161,6 +162,7 @@ public final class DatabaseMain {
         }
     }
 
+    // Loads the waiting queue.
     private static void loadWaitingQueue(Connection connection, Snapshot data) throws SQLException {
         String sql = "SELECT id, user_id, station_id, created_at, status FROM waiting_list "
                 + "WHERE status='WAITING' ORDER BY created_at, id";
@@ -172,6 +174,7 @@ public final class DatabaseMain {
         }
     }
 
+    // Loads the rentals.
     private static void loadRentals(Connection connection, Snapshot data) throws SQLException {
         String activeSql = "SELECT id,user_id,powerbank_id,pickup_station_id,start_time,end_time,"
                 + "COALESCE(final_cost,0) AS cost "
@@ -195,6 +198,7 @@ public final class DatabaseMain {
         }
     }
 
+    // Returns the rental.
     private static RentalRecord rental(ResultSet rows, long returnStationId) throws SQLException {
         long startStation = rows.getLong("pickup_station_id");
         String endTime = date(rows, "end_time");
@@ -202,6 +206,7 @@ public final class DatabaseMain {
                 startStation, returnStationId, date(rows, "start_time"), endTime, rows.getDouble("cost"));
     }
 
+    // Loads the status history.
     private static void loadStatusHistory(Connection connection, Snapshot data) throws SQLException {
         String sql = "SELECT id,powerbank_id,old_status,new_status,changed_at FROM powerbank_status_history ORDER BY changed_at,id";
         try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet rows = statement.executeQuery()) {
@@ -210,16 +215,19 @@ public final class DatabaseMain {
         }
     }
 
+    // Returns the date.
     private static String date(ResultSet rows, String column) throws SQLException {
         java.sql.Timestamp value = rows.getTimestamp(column);
         return value == null ? null : value.toLocalDateTime().format(DATE_FORMAT);
     }
 
+    // Returns the env.
     private static String env(String name, String fallback) {
         String value = System.getenv(name);
         return value == null || value.isBlank() ? fallback : value;
     }
 
+    // Returns the friendly database error.
     private static String friendlyDatabaseError(SQLException error) {
         String message=error.getMessage()==null?"":error.getMessage().toLowerCase(java.util.Locale.ROOT);
         if(message.contains("unknown database"))return "The separate database '"+DEFAULT_DATABASE+"' has not been created. Run src/main/java/datastructure/database/schema.sql in MySQL.";
@@ -229,16 +237,19 @@ public final class DatabaseMain {
         return "Check that MySQL is running, DS_DB settings are correct, and the Data Structures schema is installed.";
     }
 
+    // Prints a station.
     private static void print(Station[] stations) {
         if (stations.length == 0) System.out.println("No stations found.");
         for (Station station : stations) System.out.println(station);
     }
 
+    // Prints a reservation.
     private static void print(Reservation[] reservations) {
         if (reservations.length == 0) System.out.println("No active reservations.");
         for (Reservation reservation : reservations) System.out.println(reservation);
     }
 
+    // Prints a rental record.
     private static void print(RentalRecord[] rentals) {
         if (rentals.length == 0) System.out.println("No completed rentals.");
         for (RentalRecord rental : rentals) System.out.println(rental);
@@ -253,6 +264,7 @@ public final class DatabaseMain {
         private final StatusHistoryList statusHistory = new StatusHistoryList();
         private Station[] stations = new Station[0];
 
+        // Adds the station.
         private void addStation(Station station) {
             Station[] expanded = new Station[stations.length + 1];
             System.arraycopy(stations, 0, expanded, 0, stations.length);
@@ -260,6 +272,7 @@ public final class DatabaseMain {
             stations = expanded;
         }
 
+        // Prints the counts.
         private void printCounts() {
             System.out.println("Stations: " + stations.length);
             System.out.println("PowerBanks: " + powerBanks.count());

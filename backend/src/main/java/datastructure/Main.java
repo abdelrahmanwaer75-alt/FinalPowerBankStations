@@ -9,6 +9,7 @@ import datastructure.services.PowerBankService;
 import datastructure.utils.InputHelper;
 
 public class Main {
+    // Starts the application.
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         InputHelper input = new InputHelper(scanner);
@@ -46,6 +47,7 @@ public class Main {
         scanner.close();
     }
 
+    // Updates the power bank menu.
     private static void powerBankMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
@@ -94,6 +96,7 @@ public class Main {
         } while (choice != 0);
     }
 
+    // Updates the reservation menu.
     private static void reservationMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
@@ -145,6 +148,7 @@ public class Main {
         } while (choice != 0);
     }
 
+    // Updates the rental menu.
     private static void rentalMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
@@ -199,6 +203,7 @@ public class Main {
         } while (choice != 0);
     }
 
+    // Updates the station menu.
     private static void stationMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
@@ -244,6 +249,7 @@ public class Main {
         } while (choice != 0);
     }
 
+    // Updates the history menu.
     private static void historyMenu(InputHelper in, PowerBankService service) {
         int choice;
         do {
@@ -258,6 +264,7 @@ public class Main {
         } while (choice != 0);
     }
 
+    // Updates the sorting menu.
     private static void sortingMenu(InputHelper input, PowerBankService service) {
         int choice;
         System.out.println("\n--- SORTING (INSERTION SORT) ---");

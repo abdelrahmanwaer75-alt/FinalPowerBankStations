@@ -7,6 +7,7 @@ public class RentalHistoryList {
     private ListNode tail;
     private int size;
 
+    // Adds a rental record.
     public boolean insert(RentalRecord record) {
         if (record == null || record.getId() <= 0 || record.getPowerBankId() <= 0
                 || !record.isCompleted() || search(record.getId()) != null) return false;
@@ -17,6 +18,7 @@ public class RentalHistoryList {
         return true;
     }
 
+    // Finds the power bank with this id.
     public RentalRecord search(long id) {
         ListNode current = head;
         while (current != null) {
@@ -27,8 +29,10 @@ public class RentalHistoryList {
         return null;
     }
 
+    // Returns how many records are stored.
     public int count() { return size; }
 
+    // Returns the contents as an array.
     public RentalRecord[] toArray() {
         RentalRecord[] result = new RentalRecord[count()];
         ListNode current = head;
@@ -40,6 +44,7 @@ public class RentalHistoryList {
         return result;
     }
 
+    // Displays it.
     public void display() {
         if (head == null) { System.out.println("No rental records found."); return; }
         ListNode current = head;

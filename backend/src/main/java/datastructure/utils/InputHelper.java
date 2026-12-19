@@ -5,8 +5,10 @@ import java.util.Scanner;
 public class InputHelper {
     private final Scanner scanner;
 
+    // Creates a new InputHelper.
     public InputHelper(Scanner scanner) { this.scanner = scanner; }
 
+    // Reads the int.
     public int readInt(String message) {
         System.out.print(message);
         while (!scanner.hasNextInt()) {
@@ -18,6 +20,7 @@ public class InputHelper {
         return value;
     }
 
+    // Reads the long.
     public long readLong(String message) {
         System.out.print(message);
         while (!scanner.hasNextLong()) {
@@ -29,6 +32,7 @@ public class InputHelper {
         return value;
     }
 
+    // Reads the double.
     public double readDouble(String message) {
         System.out.print(message);
         while (!scanner.hasNextDouble()) {
@@ -40,6 +44,7 @@ public class InputHelper {
         return value;
     }
 
+    // Reads the line.
     public String readLine(String message) {
         System.out.print(message);
         return scanner.nextLine();

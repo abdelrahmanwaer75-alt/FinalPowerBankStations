@@ -2,20 +2,18 @@ package datastructure.stack;
 
 import java.util.NoSuchElementException;
 
-/**
- * Linked-list stack from Lab 4: the first node is the top, push links the new node in front of it,
- * pop moves the top pointer to the next node. There is no maximum size and both operations are O(1).
- */
 public class LinkedStack<E> {
     private static final class Node<E> {
         E data;
         Node<E> next;
+        // Updates the node.
         Node(E data) { this.data = data; }
     }
 
     private Node<E> top;
     private int size;
 
+    // Pushes by value.
     public void push(E value) {
         Node<E> node = new Node<>(value);
         node.next = top;
@@ -23,6 +21,7 @@ public class LinkedStack<E> {
         size++;
     }
 
+    // Removes and returns the top item.
     public E pop() {
         if (top == null) throw new NoSuchElementException("Stack is empty");
         E value = top.data;
@@ -31,15 +30,18 @@ public class LinkedStack<E> {
         return value;
     }
 
+    // Returns the top value without removing it.
     public E peek() {
         if (top == null) throw new NoSuchElementException("Stack is empty");
         return top.data;
     }
 
+    // Returns true when it holds nothing.
     public boolean isEmpty() { return top == null; }
+    // Returns the number of items.
     public int size() { return size; }
 
-    /** Top of the stack first, without removing anything. */
+    // Returns the contents as an array.
     public Object[] toArray() {
         Object[] copy = new Object[size];
         int i = 0;

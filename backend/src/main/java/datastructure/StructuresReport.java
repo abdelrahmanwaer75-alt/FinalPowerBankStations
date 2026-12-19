@@ -19,17 +19,11 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Consumer;
 
-/**
- * The live view of the structures that are not otherwise on screen: the BST statistics, the hash
- * table that indexes devices by id, the max-heap of stations, the stack of recent status events,
- * the FIFO queue of waiting customers, and a timing comparison of the six sorting algorithms.
- *
- * Shared by the desktop GUI, the console menu and the preview harness, so all three show the same
- * numbers.
- */
 public final class StructuresReport {
+    // Creates a new StructuresReport.
     private StructuresReport() {}
 
+    // Builds a power bank bst.
     public static String build(PowerBankBST inventory, List<Station> stations,
                                StatusHistoryList statusHistory, GlobalWaitingQueue waiting) {
         StringBuilder text = new StringBuilder();
@@ -117,6 +111,7 @@ public final class StructuresReport {
         return text.toString();
     }
 
+    // Sorts the timing.
     private static String sortTiming(String name, int[] source, Consumer<int[]> algorithm) {
         int[] copy = source.clone();
         long start = System.nanoTime();

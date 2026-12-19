@@ -4,18 +4,10 @@ import datastructure.models.PowerBank;
 import datastructure.queue.LinkedQueue;
 import datastructure.stack.LinkedStack;
 
-/**
- * Binary search tree of power banks keyed by id, built the way Lecture 05 and Labs 5 and 6 build
- * one: a Node with left and right, insert and search, in-order/pre-order/post-order DFS,
- * breadth-first traversal that uses a queue, plus minimum, maximum, height, leaf count and node
- * count. Delete handles the three cases: leaf, one child, two children with the in-order successor.
- *
- * A BST keeps order, which is why it is used here and a hash table is not: the in-order walk is the
- * inventory list, the minimum is the lowest id, and a range query is a pruned walk.
- */
 public class PowerBankBST {
     private TreeNode root;
 
+    // Adds a power bank.
     public boolean insert(PowerBank bank) {
         if (bank == null || bank.getId() <= 0) return false;
         if (root == null) {
@@ -35,7 +27,7 @@ public class PowerBankBST {
         }
     }
 
-    /** Rebuilds the tree from a PowerBank array already sorted by ID in O(n). */
+    // Builds a balanced tree from an array already sorted by id.
     public void buildFromSorted(PowerBank[] banks) {
         if (banks == null) { root = null; return; }
         if (banks.length > 0 && (banks[0] == null || banks[0].getId() <= 0)) {
@@ -50,6 +42,7 @@ public class PowerBankBST {
         root = buildBalanced(banks, 0, banks.length - 1);
     }
 
+    // Builds a balanced tree from the given range of a sorted array.
     private TreeNode buildBalanced(PowerBank[] banks, int first, int last) {
         if (first > last) return null;
         int middle = first + (last - first) / 2;
@@ -59,6 +52,7 @@ public class PowerBankBST {
         return node;
     }
 
+    // Finds the power bank with this id.
     public PowerBank search(long id) {
         TreeNode current = root;
         while (current != null) {
@@ -69,6 +63,7 @@ public class PowerBankBST {
         return null;
     }
 
+    // Replaces the stored power bank that has this id.
     public boolean update(long id, PowerBank updated) {
         if (updated == null || updated.getId() <= 0 || search(id) == null) return false;
         if (id != updated.getId() && search(updated.getId()) != null) return false;
@@ -83,12 +78,14 @@ public class PowerBankBST {
         return insert(updated);
     }
 
+    // Removes the power bank with this id.
     public boolean delete(long id) {
         if (search(id) == null) return false;
         root = deleteNode(root, id);
         return true;
     }
 
+    // Deletes the node.
     private TreeNode deleteNode(TreeNode node, long id) {
         if (node == null) return null;
         if (id < node.data.getId()) node.left = deleteNode(node.left, id);
@@ -103,11 +100,13 @@ public class PowerBankBST {
         return node;
     }
 
+    // Returns the node with the smallest id.
     private TreeNode findMin(TreeNode node) {
         while (node.left != null) node = node.left;
         return node;
     }
 
+    // Displays the values in order.
     public void displayInOrder() {
         if (root == null) {
             System.out.println("No PowerBanks found.");
@@ -116,23 +115,25 @@ public class PowerBankBST {
         displayInOrder(root);
     }
 
-    /** Returns a snapshot of the inventory ordered by PowerBank ID. */
+    // Returns the ids in ascending order.
     public PowerBank[] inOrderTraversal() {
         PowerBank[] result = new PowerBank[count()];
+        // Copies the values to array.
         copyToArray(result, new int[]{0});
         return result;
     }
 
-    /** Finds the lowest-ID available unit at the requested station. */
+    // Finds the available power banks at one station.
     public PowerBank findAvailable(long stationId) {
         return findAvailable(root, stationId);
     }
 
-    /** Finds the lowest-ID available unit at any station. */
+    // Finds the available power banks at one station.
     public PowerBank findAvailable() {
         return findAvailable(root, null);
     }
 
+    // Finds the available power banks at one station.
     private PowerBank findAvailable(TreeNode node, Long stationId) {
         if (node == null) return null;
         PowerBank left = findAvailable(node.left, stationId);
@@ -142,6 +143,7 @@ public class PowerBankBST {
         return findAvailable(node.right, stationId);
     }
 
+    // Displays the values in order.
     private void displayInOrder(TreeNode node) {
         if (node == null) return;
         displayInOrder(node.left);
@@ -149,11 +151,13 @@ public class PowerBankBST {
         displayInOrder(node.right);
     }
 
+    // Copies the values to array.
     public void copyToArray(PowerBank[] array, int[] index) {
         if (array == null || index == null || index.length == 0) return;
         copyToArray(root, array, index);
     }
 
+    // Copies the values to array.
     private void copyToArray(TreeNode node, PowerBank[] array, int[] index) {
         if (node == null) return;
         copyToArray(node.left, array, index);
@@ -161,18 +165,18 @@ public class PowerBankBST {
         copyToArray(node.right, array, index);
     }
 
+    // Returns how many records are stored.
     public int count() {
         return count(root);
     }
 
+    // Counts a tree node.
     private int count(TreeNode node) {
         if (node == null) return 0;
         return 1 + count(node.left) + count(node.right);
     }
 
-    // ---------------------------------------------------------------- recursive forms (Lab 6)
-
-    /** Recursive insert, the form Lab 6 asks for. Returns false for a duplicate or invalid id. */
+    // Adds the recursive.
     public boolean insertRecursive(PowerBank bank) {
         if (bank == null || bank.getId() <= 0) return false;
         if (search(bank.getId()) != null) return false;
@@ -180,6 +184,7 @@ public class PowerBankBST {
         return true;
     }
 
+    // Adds the recursive.
     private TreeNode insertRecursive(TreeNode node, PowerBank bank) {
         if (node == null) return new TreeNode(bank);
         if (bank.getId() < node.data.getId()) node.left = insertRecursive(node.left, bank);
@@ -187,18 +192,17 @@ public class PowerBankBST {
         return node;
     }
 
-    /** Recursive search, the form Lab 6 asks for. */
+    // Returns true if recursive.
     public boolean containsRecursive(long id) { return searchRecursive(root, id) != null; }
 
+    // Searches for the recursive.
     private PowerBank searchRecursive(TreeNode node, long id) {
         if (node == null) return null;
         if (id == node.data.getId()) return node.data;
         return id < node.data.getId() ? searchRecursive(node.left, id) : searchRecursive(node.right, id);
     }
 
-    // ---------------------------------------------------------------- statistics (Lab 5 / 6)
-
-    /** Smallest id in the tree, or null when the tree is empty. */
+    // Returns the minimum.
     public PowerBank minimum() {
         if (root == null) return null;
         TreeNode node = root;
@@ -206,7 +210,7 @@ public class PowerBankBST {
         return node.data;
     }
 
-    /** Largest id in the tree, or null when the tree is empty. */
+    // Returns the maximum.
     public PowerBank maximum() {
         if (root == null) return null;
         TreeNode node = root;
@@ -214,9 +218,10 @@ public class PowerBankBST {
         return node.data;
     }
 
-    /** Number of edges on the longest path from the root to a leaf; an empty tree has height -1. */
+    // Returns the height.
     public int height() { return height(root); }
 
+    // Returns the height.
     private int height(TreeNode node) {
         if (node == null) return -1;
         int left = height(node.left);
@@ -224,26 +229,26 @@ public class PowerBankBST {
         return 1 + Math.max(left, right);
     }
 
-    /** Nodes with no children at all. */
+    // Counts the leaves.
     public int countLeaves() { return countLeaves(root); }
 
+    // Counts the leaves.
     private int countLeaves(TreeNode node) {
         if (node == null) return 0;
         if (node.left == null && node.right == null) return 1;
         return countLeaves(node.left) + countLeaves(node.right);
     }
 
-    /** Sum of every id in the tree, the Lab 5 "sum of all values" operation. */
+    // Returns the sum of ids.
     public long sumOfIds() { return sumOfIds(root); }
 
+    // Returns the sum of ids.
     private long sumOfIds(TreeNode node) {
         if (node == null) return 0;
         return node.data.getId() + sumOfIds(node.left) + sumOfIds(node.right);
     }
 
-    // ---------------------------------------------------------------- traversals (Lab 5)
-
-    /** Breadth-first traversal: level by level, driven by a queue. */
+    // Returns the breadth first.
     public PowerBank[] breadthFirst() {
         PowerBank[] result = new PowerBank[count()];
         if (root == null) return result;
@@ -259,7 +264,7 @@ public class PowerBankBST {
         return result;
     }
 
-    /** Depth-first pre-order, iterative, using a stack: node, left subtree, right subtree. */
+    // Returns the pre order.
     public PowerBank[] preOrder() {
         PowerBank[] result = new PowerBank[count()];
         if (root == null) return result;
@@ -275,13 +280,15 @@ public class PowerBankBST {
         return result;
     }
 
-    /** Depth-first post-order: left subtree, right subtree, node. */
+    // Returns the post order.
     public PowerBank[] postOrder() {
         PowerBank[] result = new PowerBank[count()];
+        // Updates the post order.
         postOrder(root, result, new int[]{0});
         return result;
     }
 
+    // Updates the post order.
     private void postOrder(TreeNode node, PowerBank[] result, int[] index) {
         if (node == null) return;
         postOrder(node.left, result, index);
@@ -289,7 +296,7 @@ public class PowerBankBST {
         if (index[0] < result.length) result[index[0]++] = node.data;
     }
 
-    /** Every unit whose id falls between two bounds, in id order, without visiting the rest. */
+    // Returns the range query.
     public PowerBank[] rangeQuery(long lowId, long highId) {
         PowerBank[] buffer = new PowerBank[count()];
         int found = collectRange(root, lowId, highId, buffer, 0);
@@ -298,6 +305,7 @@ public class PowerBankBST {
         return result;
     }
 
+    // Returns the collect range.
     private int collectRange(TreeNode node, long low, long high, PowerBank[] buffer, int index) {
         if (node == null) return index;
         if (node.data.getId() > low) index = collectRange(node.left, low, high, buffer, index);

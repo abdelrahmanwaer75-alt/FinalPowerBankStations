@@ -16,6 +16,7 @@ public class StatusHistoryList {
     private ListNode tail;
     private int size;
 
+    // Adds a status history.
     public boolean insert(StatusHistory history) {
         if (history == null || history.getPowerBankId() <= 0) return false;
         ListNode node = new ListNode(history);
@@ -33,7 +34,7 @@ public class StatusHistoryList {
         return true;
     }
 
-    /** Returns the latest recorded status event for this PowerBank, or null. */
+    // Returns the events recorded for one power bank.
     public StatusHistory search(long powerBankId) {
         StatusHistory latest = null;
         ListNode current = head;
@@ -45,9 +46,10 @@ public class StatusHistoryList {
         return latest;
     }
 
+    // Returns the newest event for one power bank.
     public StatusHistory searchLatestByPowerBankId(long powerBankId) { return search(powerBankId); }
 
-    /** Returns every status change for this device, in insertion/time order. */
+    // Returns every event for one power bank, oldest first.
     public StatusHistory[] searchByPowerBankId(long powerBankId) {
         int matches = 0;
         for (ListNode node = head; node != null; node = node.next)
@@ -61,8 +63,10 @@ public class StatusHistoryList {
         return result;
     }
 
+    // Returns how many records are stored.
     public int count() { return size; }
 
+    // Returns the contents as an array.
     public StatusHistory[] toArray() {
         StatusHistory[] result = new StatusHistory[size];
         int index = 0;
@@ -71,6 +75,7 @@ public class StatusHistoryList {
         return result;
     }
 
+    // Displays it.
     public void display() {
         if (head == null) { System.out.println("No status history found."); return; }
         ListNode current = head;
@@ -80,6 +85,7 @@ public class StatusHistoryList {
         }
     }
 
+    // Returns the compare dates.
     private static int compareDates(String left, String right) {
         LocalDateTime leftDate = parseDate(left);
         LocalDateTime rightDate = parseDate(right);
@@ -91,6 +97,7 @@ public class StatusHistoryList {
         return left.compareTo(right);
     }
 
+    // Parses the date.
     private static LocalDateTime parseDate(String value) {
         if (value == null) return null;
         try { return LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME); }

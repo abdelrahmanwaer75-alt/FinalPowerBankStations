@@ -2,15 +2,11 @@ package datastructure.queue;
 
 import java.util.NoSuchElementException;
 
-/**
- * Generic linked queue from Lab 4: front points at the node to remove, rear at the node to add.
- * enqueue and dequeue are O(1) and the queue has no maximum size. BFS uses it, because breadth
- * first means "visit this level, then the next", which is exactly FIFO order.
- */
 public class LinkedQueue<E> {
     private static final class Node<E> {
         E data;
         Node<E> next;
+        // Updates the node.
         Node(E data) { this.data = data; }
     }
 
@@ -18,6 +14,7 @@ public class LinkedQueue<E> {
     private Node<E> rear;
     private int size;
 
+    // Adds to the queue by value.
     public void enqueue(E value) {
         Node<E> node = new Node<>(value);
         if (front == null && rear == null) {
@@ -30,6 +27,7 @@ public class LinkedQueue<E> {
         size++;
     }
 
+    // Removes and returns the front item.
     public E dequeue() {
         if (front == null) throw new NoSuchElementException("Queue is empty");
         E value = front.data;
@@ -39,14 +37,18 @@ public class LinkedQueue<E> {
         return value;
     }
 
+    // Returns the top value without removing it.
     public E peek() {
         if (front == null) throw new NoSuchElementException("Queue is empty");
         return front.data;
     }
 
+    // Returns true when it holds nothing.
     public boolean isEmpty() { return front == null; }
+    // Returns the number of items.
     public int size() { return size; }
 
+    // Returns the contents as an array.
     public Object[] toArray() {
         Object[] copy = new Object[size];
         int i = 0;

@@ -1,12 +1,5 @@
 package datastructure.hashtable;
 
-/**
- * Open addressing with linear probing, the second collision strategy in Lecture 06: every entry
- * lives in the table itself, and on a collision the next slot is tried, wrapping around.
- *
- * Tombstones mark removed slots so a search that passes a deleted slot keeps probing instead of
- * stopping early. The table rehashes when the load factor passes 0.75.
- */
 public class LinearProbingHashTable<K, V> {
     private static final Object TOMBSTONE = new Object();
 
@@ -16,8 +9,10 @@ public class LinearProbingHashTable<K, V> {
     private int size;
     private int tombstones;
 
+    // Creates a new LinearProbingHashTable.
     public LinearProbingHashTable() { this(16); }
 
+    // Creates a new LinearProbingHashTable.
     public LinearProbingHashTable(int initialCapacity) {
         if (initialCapacity <= 0) throw new IllegalArgumentException("Capacity must be positive.");
         keys = new Object[initialCapacity];
@@ -25,6 +20,7 @@ public class LinearProbingHashTable<K, V> {
         used = new boolean[initialCapacity];
     }
 
+    // Returns the hash.
     private int hash(K key, int capacity) {
         int h = key == null ? 0 : key.hashCode();
         h ^= (h >>> 16);
@@ -32,6 +28,7 @@ public class LinearProbingHashTable<K, V> {
     }
 
     @SuppressWarnings("unchecked")
+    // Stores the value under the key.
     public V put(K key, V value) {
         if ((size + tombstones + 1.0) / keys.length > 0.75) rehash();
         int index = hash(key, keys.length);
@@ -69,6 +66,7 @@ public class LinearProbingHashTable<K, V> {
     }
 
     @SuppressWarnings("unchecked")
+    // Returns the value.
     public V get(K key) {
         int index = hash(key, keys.length);
         for (int step = 0; step < keys.length; step++) {
@@ -79,9 +77,11 @@ public class LinearProbingHashTable<K, V> {
         return null;
     }
 
+    // Returns true when the key is present.
     public boolean containsKey(K key) { return get(key) != null; }
 
     @SuppressWarnings("unchecked")
+    // Removes the entry for the key.
     public V remove(K key) {
         int index = hash(key, keys.length);
         for (int step = 0; step < keys.length; step++) {
@@ -101,6 +101,7 @@ public class LinearProbingHashTable<K, V> {
     }
 
     @SuppressWarnings("unchecked")
+    // Grows the bucket array and reinserts every entry.
     private void rehash() {
         Object[] oldKeys = keys;
         Object[] oldValues = values;
@@ -117,8 +118,12 @@ public class LinearProbingHashTable<K, V> {
         if (size != previous) throw new IllegalStateException("Rehash lost entries.");
     }
 
+    // Returns the number of items.
     public int size() { return size; }
+    // Returns true when it holds nothing.
     public boolean isEmpty() { return size == 0; }
+    // Returns the capacity.
     public int capacity() { return keys.length; }
+    // Returns the load factor.
     public double loadFactor() { return keys.length == 0 ? 0 : (double) size / keys.length; }
 }

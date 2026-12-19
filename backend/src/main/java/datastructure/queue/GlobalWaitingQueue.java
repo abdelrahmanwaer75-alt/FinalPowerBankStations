@@ -3,12 +3,12 @@ package datastructure.queue;
 import datastructure.models.PowerBank;
 import datastructure.models.WaitingRequest;
 
-/** A single FIFO queue across all stations; allocation skips requests for other stations. */
 public class GlobalWaitingQueue {
     private QueueNode front;
     private QueueNode rear;
     private int size;
 
+    // Adds to the queue a waiting request.
     public boolean enqueue(WaitingRequest request) {
         if (request == null || request.getRequestId() <= 0 || request.getCustomerId() <= 0
                 || request.getPreferredStationId() <= 0 || !"WAITING".equals(request.getStatus())
@@ -21,6 +21,7 @@ public class GlobalWaitingQueue {
         return true;
     }
 
+    // Removes and returns the front item.
     public WaitingRequest dequeue() {
         if (front == null) return null;
         QueueNode node = front;
@@ -30,15 +31,19 @@ public class GlobalWaitingQueue {
         return (WaitingRequest) node.data;
     }
 
-    /** Station-aware dequeue: reserves the supplied available unit for the oldest eligible request. */
+    // Removes and returns the front item.
     public WaitingRequest dequeue(PowerBank availableBank) {
         return processNext(availableBank);
     }
 
+    // Returns the top value without removing it.
     public WaitingRequest peek() { return front == null ? null : (WaitingRequest) front.data; }
+    // Returns true when it holds nothing.
     public boolean isEmpty() { return front == null; }
+    // Returns how many records are stored.
     public int count() { return size; }
 
+    // Searches for by request id.
     public WaitingRequest search(long requestId) {
         for (QueueNode node = front; node != null; node = node.next) {
             WaitingRequest request = (WaitingRequest) node.data;
@@ -47,6 +52,7 @@ public class GlobalWaitingQueue {
         return null;
     }
 
+    // Searches for the values by customer id.
     public WaitingRequest searchByCustomerId(long customerId) {
         for (QueueNode node = front; node != null; node = node.next) {
             WaitingRequest request = (WaitingRequest) node.data;
@@ -55,6 +61,7 @@ public class GlobalWaitingQueue {
         return null;
     }
 
+    // Searches for the values by customer and station.
     public WaitingRequest searchByCustomerAndStation(long customerId, long stationId) {
         for (QueueNode node = front; node != null; node = node.next) {
             WaitingRequest request = (WaitingRequest) node.data;
@@ -64,6 +71,7 @@ public class GlobalWaitingQueue {
         return null;
     }
 
+    // Cancels the request.
     public boolean cancelRequest(long requestId) {
         QueueNode previous = null;
         QueueNode current = front;
@@ -80,7 +88,7 @@ public class GlobalWaitingQueue {
         return false;
     }
 
-    /** Removes a selected request while preserving its persisted status for the caller to update. */
+    // Removes the request.
     public boolean removeRequest(long requestId) {
         QueueNode previous = null;
         QueueNode current = front;
@@ -96,7 +104,7 @@ public class GlobalWaitingQueue {
         return false;
     }
 
-    /** Returns the oldest still-waiting customer whose preferred station matches this unit. */
+    // Finds the next eligible.
     public WaitingRequest findNextEligible(PowerBank bank) {
         if (bank == null || !"AVAILABLE".equals(bank.getStatus())) return null;
         for (QueueNode node = front; node != null; node = node.next) {
@@ -106,14 +114,14 @@ public class GlobalWaitingQueue {
         return null;
     }
 
-    /** Removes and assigns the oldest eligible customer. Other requests retain their FIFO order. */
+    // Returns the process next.
     public WaitingRequest processNext(PowerBank bank) {
         WaitingRequest request = takeNextEligible(bank);
         if (request != null) bank.setStatus("RESERVED");
         return request;
     }
 
-    /** Removes the oldest eligible request but leaves inventory transitions to the service layer. */
+    // Returns the take next eligible.
     public WaitingRequest takeNextEligible(PowerBank bank) {
         if (bank == null || !"AVAILABLE".equals(bank.getStatus())) return null;
         QueueNode previous = null;
@@ -131,6 +139,7 @@ public class GlobalWaitingQueue {
         return null;
     }
 
+    // Returns the contents as an array.
     public WaitingRequest[] toArray() {
         WaitingRequest[] result = new WaitingRequest[size];
         int index = 0;
@@ -138,6 +147,7 @@ public class GlobalWaitingQueue {
         return result;
     }
 
+    // Displays it.
     public void display() {
         if (isEmpty()) { System.out.println("No customers are waiting."); return; }
         int position = 1;
@@ -145,6 +155,7 @@ public class GlobalWaitingQueue {
             System.out.println(position++ + ". " + node.data);
     }
 
+    // Updates the unlink.
     private void unlink(QueueNode previous, QueueNode current) {
         if (previous == null) front = current.next;
         else previous.next = current.next;

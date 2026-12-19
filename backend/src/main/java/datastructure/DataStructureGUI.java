@@ -31,7 +31,6 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.function.Consumer;
 
-
 public final class DataStructureGUI {
     private static final String DEFAULT_DATABASE = "powerbank_data_structures";
     private final String jdbcUrl;
@@ -50,6 +49,7 @@ public final class DataStructureGUI {
     private boolean extensionsReady;
     private JFrame frame;
 
+    // Creates a new DataStructureGUI.
     private DataStructureGUI() {
         String host = env("DS_DB_HOST", "localhost");
         String port = env("DS_DB_PORT", "3306");
@@ -63,10 +63,12 @@ public final class DataStructureGUI {
         configureTables();
     }
 
+    // Starts the application.
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new DataStructureGUI().show());
     }
 
+    // Shows the window.
     private void show() {
         frame = new JFrame("PowerBank Stations — Data Structures Manager");
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -95,6 +97,7 @@ public final class DataStructureGUI {
         refreshData();
     }
 
+    // Configures the tables.
     private void configureTables() {
         specs.put("Stations", new TableSpec("stations",
                 "SELECT s.id,s.name,s.total_capacity,COUNT(p.id) available,s.status "
@@ -143,8 +146,29 @@ public final class DataStructureGUI {
                         Field.number("free_minutes","Free minutes",3),Field.decimal("daily_max_fee","Daily cap (EGP, blank = no cap)",4,true)}));
     }
 
+    private static final Map<String, String> TAB_LABELS = new LinkedHashMap<>();
+    static {
+        TAB_LABELS.put("Stations", "Stations");
+        TAB_LABELS.put("PowerBanks (BST)", "PowerBanks");
+        TAB_LABELS.put("Reservations (Queue)", "Reservations");
+        TAB_LABELS.put("Global Waiting Queue", "Waiting");
+        TAB_LABELS.put("Active Rentals (Linked List)", "Active");
+        TAB_LABELS.put("Rental History (Linked List)", "History");
+        TAB_LABELS.put("Returns (Inspection Queue)", "Returns");
+        TAB_LABELS.put("Status History", "Status");
+        TAB_LABELS.put("Rental Pricing", "Pricing");
+    }
+
+    // Returns the tab label.
+    private static String tabLabel(String title) {
+        return TAB_LABELS.getOrDefault(title, title);
+    }
+
+    // Creates the tabs.
     private JTabbedPane createTabs() {
         JTabbedPane tabs = new JTabbedPane();
+        tabs.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+        tabs.setFont(tabs.getFont().deriveFont(12f));
         DefaultTableModel summaryModel = new DefaultTableModel(new String[]{"Item", "Count"}, 0) {
             @Override public boolean isCellEditable(int row, int column) { return false; }
         };
@@ -153,7 +177,9 @@ public final class DataStructureGUI {
         tables.put("Summary", summaryTable);
         tableModels.put("Summary", summaryModel);
         tabs.addTab("Summary", new JScrollPane(summaryTable));
-        tabs.addTab("Structures (Hash, Heap, Stack, Sort)", createStructuresPanel());
+        tabs.setToolTipTextAt(0, "Summary of the snapshot");
+        tabs.addTab("Structures", createStructuresPanel());
+        tabs.setToolTipTextAt(1, "Hash table, max-heap, stack, queue and the sorting comparison");
         for (Map.Entry<String, TableSpec> entry : specs.entrySet()) {
             String title = entry.getKey();
             TableSpec spec = entry.getValue();
@@ -214,12 +240,13 @@ public final class DataStructureGUI {
             }
             content.add(actions, BorderLayout.NORTH);
             content.add(new JScrollPane(table), BorderLayout.CENTER);
-            tabs.addTab(title, content);
+            tabs.addTab(tabLabel(title), content);
+            tabs.setToolTipTextAt(tabs.getTabCount() - 1, title);
         }
         return tabs;
     }
 
-    /** A live view of the newer course structures: hash table, heap, stack, queue and the sorts. */
+    // Creates the structures panel.
     private JPanel createStructuresPanel() {
         structuresArea.setEditable(false);
         structuresArea.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 12));
@@ -235,12 +262,13 @@ public final class DataStructureGUI {
         return content;
     }
 
-    /** Recomputes the structures view from the snapshot that is already in memory. */
+    // Updates the structures.
     private void updateStructures(Snapshot s) {
         structuresArea.setText(StructuresReport.build(s.inventory, s.stations, s.statusHistory, s.waiting));
         structuresArea.setCaretPosition(0);
     }
 
+    // Refreshes the data.
     private void refreshData() {
         setBusy(true);
         new SwingWorker<Snapshot, String>() {
@@ -268,12 +296,14 @@ public final class DataStructureGUI {
         }.execute();
     }
 
+    // Opens the database connection.
     private Connection connect() throws SQLException {
         Connection db=DriverManager.getConnection(jdbcUrl,dbUser,dbPassword);
         try { ensureDataStructureExtensions(db); return db; }
         catch(SQLException exception) { db.close(); throw exception; }
     }
 
+    // Makes sure the data structure extensions exists.
     private synchronized void ensureDataStructureExtensions(Connection db)throws SQLException {
         if(extensionsReady) return;
         try(Statement statement=db.createStatement()) {
@@ -297,6 +327,7 @@ public final class DataStructureGUI {
         extensionsReady=true;
     }
 
+    // Makes sure the column exists.
     private static void ensureColumn(Connection db,String table,String column,String definition)throws SQLException {
         try(ResultSet columns=db.getMetaData().getColumns(db.getCatalog(),null,table,column)) {
             if(!columns.next()) try(Statement alter=db.createStatement()) {
@@ -305,6 +336,7 @@ public final class DataStructureGUI {
         }
     }
 
+    // Adds the record.
     private void addRecord(String title) {
         TableSpec spec = specs.get(title);
         Object[] values = showEditor(title, spec, null);
@@ -327,6 +359,7 @@ public final class DataStructureGUI {
         executeChange(title, sql, values);
     }
 
+    // Updates the edit record.
     private void editRecord(String title) {
         TableSpec spec = specs.get(title);
         JTable table = tables.get(title);
@@ -350,6 +383,7 @@ public final class DataStructureGUI {
         executeChange(title, "UPDATE " + spec.table + " SET " + assignments + " WHERE id=?", params);
     }
 
+    // Deletes the record.
     private void deleteRecord(String title) {
         TableSpec spec = specs.get(title);
         JTable table = tables.get(title);
@@ -380,9 +414,11 @@ public final class DataStructureGUI {
             });
             return;
         }
+        // Runs the change.
         executeChange(title, "DELETE FROM " + spec.table + " WHERE id=?", new Object[]{id});
     }
 
+    // Shows the editor.
     private Object[] showEditor(String title, TableSpec spec, Integer modelRow) {
         JPanel form = new JPanel(new java.awt.GridLayout(0, 2, 8, 8));
         Field[] fields = editorFields(title, spec, modelRow);
@@ -458,6 +494,7 @@ public final class DataStructureGUI {
         }
     }
 
+    // Returns the editor fields.
     private Field[] editorFields(String title, TableSpec spec, Integer modelRow) {
         if (modelRow != null) return spec.fields;
         if (title.equals("Stations")) {
@@ -473,6 +510,7 @@ public final class DataStructureGUI {
         return spec.fields;
     }
 
+    // Runs the change.
     private void executeChange(String title, String sql, Object[] params) {
         setBusy(true);
         new SwingWorker<Void, Void>() {
@@ -495,11 +533,13 @@ public final class DataStructureGUI {
         }.execute();
     }
 
+    // Marks the window busy while a query runs.
     private void setBusy(boolean busy) {
         connectionState.setText(busy ? "Working with the database..." : connectionState.getText());
         for (JTable table : tables.values()) table.setEnabled(!busy);
     }
 
+    // Reads the snapshot.
     private Snapshot readSnapshot(Connection db, Consumer<String> progress) throws SQLException {
         Snapshot s = new Snapshot();
         expireDueReservations(db);
@@ -514,6 +554,7 @@ public final class DataStructureGUI {
         return s;
     }
 
+    // Expires the due reservations.
     private static void expireDueReservations(Connection db)throws SQLException {
         boolean ownsTransaction=db.getAutoCommit();
         if(ownsTransaction)db.setAutoCommit(false);
@@ -538,6 +579,7 @@ public final class DataStructureGUI {
         }
     }
 
+    // Promotes the next waiting request for that station.
     private static boolean promoteWaitingForStation(Connection db,long stationId,long bankId)throws SQLException {
         GlobalWaitingQueue queue=new GlobalWaitingQueue();
         try(PreparedStatement q=db.prepareStatement("SELECT id,user_id,station_id,created_at,status FROM waiting_list WHERE status='WAITING' ORDER BY created_at,id FOR UPDATE")) {
@@ -559,6 +601,7 @@ public final class DataStructureGUI {
         return true;
     }
 
+    // Loads the stations.
     private void loadStations(Connection db, Snapshot s) throws SQLException {
         String sql = "SELECT st.id,st.name,st.status,st.total_capacity,COUNT(p.id) total, "
                 + "SUM(CASE WHEN p.status='AVAILABLE' THEN 1 ELSE 0 END) available "
@@ -577,6 +620,7 @@ public final class DataStructureGUI {
                 st.getAvailablePowerBanks(), st.isActive() ? "ACTIVE" : "INACTIVE"});
     }
 
+    // Loads the power banks.
     private void loadPowerBanks(Connection db, Snapshot s) throws SQLException {
         try (Statement q = db.createStatement(); ResultSet rows = q.executeQuery("SELECT id,station_id,status FROM powerbanks ORDER BY id")) {
             List<PowerBank> banks = new ArrayList<>();
@@ -587,6 +631,7 @@ public final class DataStructureGUI {
         for (PowerBank bank : banks) s.powerBankRows.add(new Object[]{bank.getId(), bank.getStationId(), bank.getStatus()});
     }
 
+    // Loads the reservations.
     private void loadReservations(Connection db, Snapshot s) throws SQLException {
         String sql = "SELECT id,user_id,station_id,powerbank_id,created_at,expires_at,status FROM reservations "
                 + "WHERE status IN ('PENDING','CONFIRMED') ORDER BY created_at,id";
@@ -606,6 +651,7 @@ public final class DataStructureGUI {
                 s.reservationExpiry.getOrDefault(r.getId(),""),formatRemaining(s.reservationDeadlines.get(r.getId())),r.getStatus()});
     }
 
+    // Loads the waiting.
     private void loadWaiting(Connection db, Snapshot s) throws SQLException {
         String sql = "SELECT id,user_id,station_id,created_at,status FROM waiting_list "
                 + "WHERE status IN ('WAITING','NOTIFIED') ORDER BY created_at,id";
@@ -623,6 +669,7 @@ public final class DataStructureGUI {
         for (Object[] row : s.notifiedRows) s.waitingRows.add(new Object[]{row[0],"Notified",row[1],row[2],row[3],row[4]});
     }
 
+    // Loads the rentals.
     private void loadRentals(Connection db, Snapshot s) throws SQLException {
         String sql="SELECT id,user_id,powerbank_id,pickup_station_id,status,start_time,end_time,final_cost,pricing_base_fee,price_per_minute,free_minutes,daily_max_fee FROM rentals ORDER BY start_time";
         try(Statement q=db.createStatement(); ResultSet rows=q.executeQuery(sql)) {
@@ -646,8 +693,9 @@ public final class DataStructureGUI {
         for(RentalRecord r:s.rentalHistory.toArray()) s.historyRows.add(new Object[]{r.getId(),r.getCustomerId(),r.getPowerBankId(),r.getStartStationId(),r.getStartTime(),r.getEndTime(),r.getCost(),s.historyStatus.getOrDefault(r.getId(),"COMPLETED")});
     }
 
+    // Loads the status events.
     private void loadStatusEvents(Connection db, Snapshot s) throws SQLException {
-        // The generated event ID follows append order and is indexed by the primary key.
+
         String sql="SELECT id,powerbank_id,old_status,new_status,changed_at FROM powerbank_status_history ORDER BY id";
         try(Statement q=db.createStatement(); ResultSet rows=q.executeQuery(sql)) {
             while(rows.next()) {
@@ -660,6 +708,7 @@ public final class DataStructureGUI {
                 h.getOldStatus()==null?"":h.getOldStatus(),h.getNewStatus(),h.getChangeDate()});
     }
 
+    // Loads the returns.
     private void loadReturns(Connection db,Snapshot s)throws SQLException {
         try(Statement q=db.createStatement();ResultSet r=q.executeQuery("SELECT id,rental_id,powerbank_id,return_station_id,returned_at,duration_minutes,final_cost,status FROM ds_returns ORDER BY returned_at DESC,id DESC")) {
             while(r.next())s.returnRows.add(new Object[]{r.getLong("id"),r.getLong("rental_id"),r.getLong("powerbank_id"),
@@ -667,12 +716,14 @@ public final class DataStructureGUI {
         }
     }
 
+    // Loads the pricing.
     private void loadPricing(Connection db,Snapshot s)throws SQLException {
         try(Statement q=db.createStatement();ResultSet r=q.executeQuery("SELECT id,base_fee,price_per_minute,free_minutes,daily_max_fee FROM ds_settings WHERE id=1")) {
             if(r.next())s.pricingRows.add(new Object[]{r.getInt("id"),r.getBigDecimal("base_fee"),r.getBigDecimal("price_per_minute"),r.getInt("free_minutes"),r.getBigDecimal("daily_max_fee")});
         }
     }
 
+    // Shows the snapshot.
     private void showSnapshot(Snapshot s) {
         expirationRefreshRequested=false;
         activePricing=new HashMap<>(s.activePricing);
@@ -686,6 +737,7 @@ public final class DataStructureGUI {
         setRows("Active Rentals (Linked List)", s.activeRows); setRows("Rental History (Linked List)", s.historyRows);
         setRows("Status History", s.statusRows);setRows("Returns (Inspection Queue)",s.returnRows);
         setRows("Rental Pricing",s.pricingRows);
+        // Sets the rows.
         setRows("Summary", Arrays.asList(new Object[][]{
                 {"Stations", s.stations.size()},
                 {"PowerBanks", s.inventory.count()},
@@ -700,6 +752,7 @@ public final class DataStructureGUI {
                 + "   |   Waiting: " + s.waiting.count() + "   |   Active rentals: " + s.activeRentals.count());
     }
 
+    // Fills the table with the rows returned by the query.
     private void setRows(String name, List<Object[]> rows) {
         DefaultTableModel model = tableModels.get(name);
         Object[] columns = new Object[model.getColumnCount()];
@@ -707,6 +760,7 @@ public final class DataStructureGUI {
         model.setDataVector(rows.toArray(Object[][]::new), columns);
     }
 
+    // Refreshes the active rental ticker.
     private void refreshActiveRentalTicker() {
         DefaultTableModel model=tableModels.get("Active Rentals (Linked List)");if(model==null)return;
         for(int row=0;row<model.getRowCount();row++) {
@@ -721,6 +775,7 @@ public final class DataStructureGUI {
         }
     }
 
+    // Formats the remaining.
     private static String formatRemaining(Long deadline) {
         if(deadline==null)return "—";
         long seconds=Math.max(0,(deadline-System.currentTimeMillis())/1000L);
@@ -728,16 +783,23 @@ public final class DataStructureGUI {
         return String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60);
     }
 
+    // Returns the rental pricing.
     private record RentalPricing(long startedAt,BigDecimal base,BigDecimal rate,int freeMinutes,BigDecimal dailyCap) {
+        // Returns the elapsed minutes.
         long elapsedMinutes(){long seconds=Math.max(0,(System.currentTimeMillis()-startedAt)/1000L);return Math.max(1,(seconds+59)/60);}
+        // Returns the cost.
         BigDecimal cost(long minutes){BigDecimal total=(base==null?BigDecimal.ZERO:base).add((rate==null?BigDecimal.ZERO:rate).multiply(BigDecimal.valueOf(Math.max(0L,minutes-freeMinutes))));if(dailyCap!=null&&total.compareTo(dailyCap)>0)total=dailyCap;return total.setScale(2,java.math.RoundingMode.HALF_UP);}
     }
 
+    // Returns the cell value.
     private static String cellValue(Object value) { return value == null ? "" : String.valueOf(value); }
+    // Returns the env.
     private static String env(String key, String fallback) {
         String value=System.getenv(key); return value==null||value.isBlank()?fallback:value;
     }
+    // Shows the error.
     private void showError(String message) { JOptionPane.showMessageDialog(frame,message,"Data Structures Manager",JOptionPane.ERROR_MESSAGE); }
+    // Returns the database error.
     private static String databaseError(Throwable error) {
         String msg=error.getMessage()==null?"":error.getMessage();
         if(msg.toLowerCase(Locale.ROOT).contains("unknown database")) return "The Data Structures database '"+DEFAULT_DATABASE+"' does not exist yet. Create it using backend/src/main/java/datastructure/database/schema.sql.";
@@ -748,16 +810,19 @@ public final class DataStructureGUI {
         return "Could not connect to the Data Structures database. Check that MySQL is running and the saved database settings are correct.";
     }
 
+    // Returns true if customer record.
     private static boolean isCustomerRecord(String title) {
         return title.equals("Reservations (Queue)") || title.equals("Global Waiting Queue");
     }
 
+    // Returns the selected id.
     private Object selectedId(String title) {
         JTable table=tables.get(title); int selected=table.getSelectedRow();
         if(selected<0) { showError("Select a record first."); return null; }
         return tableModels.get(title).getValueAt(table.convertRowIndexToModel(selected),0);
     }
 
+    // Starts the selected reservation.
     private void startSelectedReservation() {
         Object id=selectedId("Reservations (Queue)"); if(id==null)return;
         int confirm=JOptionPane.showConfirmDialog(frame,"Start the selected reservation now? Billing starts immediately.","Start rental",JOptionPane.YES_NO_OPTION);
@@ -790,6 +855,7 @@ public final class DataStructureGUI {
         });
     }
 
+    // Adds the rental from reservation.
     private static void insertRentalFromReservation(Connection db,long reservationId,long user,long station,long bank)throws SQLException {
         String price="SELECT base_fee,price_per_minute,free_minutes,daily_max_fee FROM ds_settings WHERE id=1";
         try(PreparedStatement p=db.prepareStatement(price);ResultSet r=p.executeQuery()) {
@@ -802,10 +868,12 @@ public final class DataStructureGUI {
         }
     }
 
+    // Cancels the selected reservation.
     private void cancelSelectedReservation() {
         Object id=selectedId("Reservations (Queue)");if(id==null)return;cancelReservation(id);
     }
 
+    // Cancels the reservation.
     private void cancelReservation(Object id) {
         runLifecycleAction("Reservation cancelled",db->{
             long[] released={-1,-1};
@@ -827,6 +895,7 @@ public final class DataStructureGUI {
     }
 
     @FunctionalInterface private interface LifecycleAction { String run(Connection db)throws Exception; }
+    // Runs the lifecycle action.
     private void runLifecycleAction(String successTitle,LifecycleAction action) {
         setBusy(true);
         new SwingWorker<String,Void>() {
@@ -845,6 +914,7 @@ public final class DataStructureGUI {
         }.execute();
     }
 
+    // Updates the retire power bank.
     private void retirePowerBank(Object id) {
         runLifecycleAction("PowerBank",db->{
             try(PreparedStatement q=db.prepareStatement("SELECT status FROM powerbanks WHERE id=? FOR UPDATE")) {
@@ -862,6 +932,7 @@ public final class DataStructureGUI {
         });
     }
 
+    // Runs the add station.
     private void executeAddStation(Object[] values) {
         runLifecycleAction("Station",db->{
             String name=String.valueOf(values[0]).trim();
@@ -892,6 +963,7 @@ public final class DataStructureGUI {
         });
     }
 
+    // Runs the add power bank.
     private void executeAddPowerBank(Object[] values) {
         runLifecycleAction("PowerBank",db->{
             long stationId=((Number)values[0]).longValue();
@@ -928,6 +1000,7 @@ public final class DataStructureGUI {
         });
     }
 
+    // Runs the edit station.
     private void executeEditStation(Object stationId,Object[] values) {
         runLifecycleAction("Station",db->{
             long id=((Number)stationId).longValue();long capacity=((Number)values[1]).longValue();String status=String.valueOf(values[2]);
@@ -949,6 +1022,7 @@ public final class DataStructureGUI {
         });
     }
 
+    // Runs the edit power bank.
     private void executeEditPowerBank(Object bankId,Object[] values) {
         runLifecycleAction("PowerBank",db->{
             long id=((Number)bankId).longValue();Long oldStation=null;String oldStatus;
@@ -977,10 +1051,12 @@ public final class DataStructureGUI {
         });
     }
 
+    // Makes sure the station has docking slot exists.
     private static void ensureStationHasDockingSlot(Connection db,long stationId,Long excludedBank)throws SQLException,FriendlyOperationException {
         ensureStationHasDockingSlots(db,stationId,1,excludedBank);
     }
 
+    // Makes sure the station has docking slots exists.
     private static void ensureStationHasDockingSlots(Connection db,long stationId,long requiredSlots,Long excludedBank)throws SQLException,FriendlyOperationException {
         if(requiredSlots<1)throw new FriendlyOperationException("Add at least one PowerBank.");
         try(PreparedStatement q=db.prepareStatement("SELECT s.total_capacity,(SELECT COUNT(*) FROM powerbanks p WHERE p.station_id=s.id AND p.status IN ('AVAILABLE','RESERVED','RETURNED_PENDING_REVIEW','UNDER_MAINTENANCE','UNAVAILABLE') AND (? IS NULL OR p.id<>?)) AS docked FROM stations s WHERE s.id=? FOR UPDATE")) {
@@ -993,6 +1069,7 @@ public final class DataStructureGUI {
         }
     }
 
+    // Updates the return selected rental.
     private void returnSelectedRental() {
         Object rentalId=selectedId("Active Rentals (Linked List)");if(rentalId==null)return;
         setBusy(true);
@@ -1024,6 +1101,7 @@ public final class DataStructureGUI {
         }.execute();
     }
 
+    // Updates the complete return.
     private void completeReturn(Object rentalId,long stationId) {
         runLifecycleAction("Return",db->{
             long userId,bankId;Timestamp started;BigDecimal base,rate,cap;int free;String status;
@@ -1070,6 +1148,7 @@ public final class DataStructureGUI {
         });
     }
 
+    // Reviews the selected return.
     private void reviewSelectedReturn(String decision) {
         Object returnId=selectedId("Returns (Inspection Queue)");if(returnId==null)return;
         int row=tables.get("Returns (Inspection Queue)").convertRowIndexToModel(tables.get("Returns (Inspection Queue)").getSelectedRow());
@@ -1102,6 +1181,7 @@ public final class DataStructureGUI {
         });
     }
 
+    // Runs the add customer record.
     private void executeAddCustomerRecord(String title, Object[] values) {
         setBusy(true);
         new SwingWorker<String, Void>() {
@@ -1163,6 +1243,7 @@ public final class DataStructureGUI {
         }.execute();
     }
 
+    // Finds the available power bank.
     private static long findAvailablePowerBank(Connection db, long stationId) throws SQLException {
         try (PreparedStatement query = db.prepareStatement("SELECT id,station_id,status FROM powerbanks WHERE station_id=? AND status='AVAILABLE' ORDER BY id FOR UPDATE")) {
             query.setLong(1, stationId);
@@ -1177,6 +1258,7 @@ public final class DataStructureGUI {
         }
     }
 
+    // Makes sure the active station exists.
     private static void ensureActiveStation(Connection db,long stationId)throws SQLException,FriendlyOperationException {
         try(PreparedStatement query=db.prepareStatement("SELECT status FROM stations WHERE id=?")) {
             query.setLong(1,stationId);
@@ -1187,6 +1269,7 @@ public final class DataStructureGUI {
         }
     }
 
+    // Sets the power bank status.
     private static void setPowerBankStatus(Connection db,long bankId,String status)throws SQLException {
         String current;
         try(PreparedStatement query=db.prepareStatement("SELECT status FROM powerbanks WHERE id=? FOR UPDATE")) {
@@ -1205,12 +1288,14 @@ public final class DataStructureGUI {
         }
     }
 
+    // Returns the power bank status.
     private static String powerBankStatus(Connection db,long bankId)throws SQLException {
         try(PreparedStatement q=db.prepareStatement("SELECT status FROM powerbanks WHERE id=?")) {
             q.setLong(1,bankId);try(ResultSet r=q.executeQuery()){return r.next()?r.getString(1):null;}
         }
     }
 
+    // Returns the friendly error.
     private static String friendlyError(String title,Throwable error) {
         if(error instanceof FriendlyOperationException) return error.getMessage();
         SQLException sql=findSqlException(error);
@@ -1238,28 +1323,40 @@ public final class DataStructureGUI {
         }
     }
 
+    // Finds the sql exception.
     private static SQLException findSqlException(Throwable error) {
         for(Throwable current=error;current!=null;current=current.getCause()) if(current instanceof SQLException sql) return sql;
         return null;
     }
 
+    // Returns the station choice.
     private record StationChoice(long id,String name) {
         @Override public String toString() { return id + " — " + name; }
     }
     private static final class FriendlyOperationException extends Exception {
         private static final long serialVersionUID = 1L;
+        // Updates the friendly operation exception.
         FriendlyOperationException(String message) { super(message); }
     }
 
+    // Returns the table spec.
     private record TableSpec(String table, String query, String[] headers, int keyIndex, Field[] fields) {}
+    // Returns the field.
     private record Field(String column, String label, int displayIndex, boolean numeric, boolean decimal,
                          boolean nullable, String[] options, String defaultValue, boolean stationReference) {
+        // Returns the text.
         static Field text(String c,String l,int i){return new Field(c,l,i,false,false,false,null,"",false);}
+        // Returns the text.
         static Field text(String c,String l,int i,boolean n){return new Field(c,l,i,false,false,n,null,"",false);}
+        // Returns the number.
         static Field number(String c,String l,int i){return new Field(c,l,i,true,false,false,null,"",false);}
+        // Returns the number.
         static Field number(String c,String l,int i,boolean n){return new Field(c,l,i,true,false,n,null,"",false);}
+        // Returns the decimal.
         static Field decimal(String c,String l,int i,boolean n){return new Field(c,l,i,false,true,n,null,"",false);}
+        // Returns the choice.
         static Field choice(String c,String l,int i,String... o){return new Field(c,l,i,false,false,false,o,o[0],false);}
+        // Returns the station.
         static Field station(String c,String l,int i){return new Field(c,l,i,true,false,false,null,"",true);}
     }
 

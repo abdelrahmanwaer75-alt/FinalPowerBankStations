@@ -9,13 +9,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
-/**
- * The course's sorting algorithms, all hand written: insertion, selection, bubble, merge, quick and
- * heap sort. Each is used where its properties fit: insertion for short, nearly sorted, bounded
- * lists; merge for the rental history, which grows without limit and must stay stable; quick for
- * the device inventory, where ids are unique so stability does not matter; selection and bubble are
- * kept for the GUI's sorting comparison, which is what the labs ask students to be able to trace.
- */
 public final class Sorting {
     private static final DateTimeFormatter[] DATE_FORMATS = {
             DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss"),
@@ -23,18 +16,20 @@ public final class Sorting {
             DateTimeFormatter.ISO_LOCAL_DATE_TIME
     };
 
+    // Creates a new Sorting.
     private Sorting() { }
 
-    /** Quick sort: ids are unique, so stability is not needed and the average case is fastest. */
+    // Sorts the power banks by id.
     public static void sortPowerBanksById(PowerBank[] array) {
         if (array == null || array.length < 2) return;
         quickSortPowerBanks(array, 0, array.length - 1);
     }
 
+    // Updates the quick sort power banks.
     private static void quickSortPowerBanks(PowerBank[] array, int low, int high) {
         while (low < high) {
             int pivot = partitionPowerBanks(array, low, high);
-            // Recurse into the smaller side first so the stack depth stays O(log n).
+
             if (pivot - low < high - pivot) {
                 quickSortPowerBanks(array, low, pivot - 1);
                 low = pivot + 1;
@@ -45,6 +40,7 @@ public final class Sorting {
         }
     }
 
+    // Returns the partition power banks.
     private static int partitionPowerBanks(PowerBank[] array, int low, int high) {
         int middle = low + (high - low) / 2;
         swapPowerBanks(array, middle, high);
@@ -60,12 +56,14 @@ public final class Sorting {
         return boundary;
     }
 
+    // Swaps two positions in the array.
     private static void swapPowerBanks(PowerBank[] array, int first, int second) {
         PowerBank value = array[first];
         array[first] = array[second];
         array[second] = value;
     }
 
+    // Sorts the stations by availability.
     public static void sortStationsByAvailability(Station[] array) {
         if (array == null) return;
         for (int i = 1; i < array.length; i++) {
@@ -79,7 +77,7 @@ public final class Sorting {
         }
     }
 
-    /** Oldest valid reservation date first; invalid or missing dates remain at the end. */
+    // Sorts the reservations by date.
     public static void sortReservationsByDate(Reservation[] array) {
         if (array == null) return;
         for (int i = 1; i < array.length; i++) {
@@ -93,16 +91,13 @@ public final class Sorting {
         }
     }
 
-    /**
-     * Merge sort: the rental history is the one list that grows without limit, so it gets
-     * O(n log n) in every case, and merge sort is stable, which keeps two rentals that started at
-     * the same moment in the order they arrived.
-     */
+    // Sorts the rentals by date.
     public static void sortRentalsByDate(RentalRecord[] array) {
         if (array == null || array.length < 2) return;
         mergeSortRentals(array, new RentalRecord[array.length], 0, array.length - 1);
     }
 
+    // Merges the sort rentals.
     private static void mergeSortRentals(RentalRecord[] array, RentalRecord[] buffer, int low, int high) {
         if (low >= high) return;
         int middle = low + (high - low) / 2;
@@ -111,6 +106,7 @@ public final class Sorting {
         mergeRentals(array, buffer, low, middle, high);
     }
 
+    // Merges the rentals.
     private static void mergeRentals(RentalRecord[] array, RentalRecord[] buffer, int low, int middle, int high) {
         for (int i = low; i <= high; i++) buffer[i] = array[i];
         int left = low;
@@ -123,32 +119,38 @@ public final class Sorting {
         }
     }
 
+    // Sorts the rentals by start date.
     public static void sortRentalsByStartDate(RentalRecord[] array) { sortRentalsByDate(array); }
 
+    // Returns the compare power banks.
     private static int comparePowerBanks(PowerBank left, PowerBank right) {
         if (left == null) return right == null ? 0 : 1;
         if (right == null) return -1;
         return Long.compare(left.getId(), right.getId());
     }
 
+    // Returns the compare stations.
     private static int compareStations(Station left, Station right) {
         if (left == null) return right == null ? 0 : 1;
         if (right == null) return -1;
         return Integer.compare(right.getAvailablePowerBanks(), left.getAvailablePowerBanks());
     }
 
+    // Returns the compare reservations.
     private static int compareReservations(Reservation left, Reservation right) {
         if (left == null) return right == null ? 0 : 1;
         if (right == null) return -1;
         return compareDates(left.getReservationDate(), right.getReservationDate());
     }
 
+    // Returns the compare rentals.
     private static int compareRentals(RentalRecord left, RentalRecord right) {
         if (left == null) return right == null ? 0 : 1;
         if (right == null) return -1;
         return compareDates(left.getStartTime(), right.getStartTime());
     }
 
+    // Returns the compare dates.
     private static int compareDates(String left, String right) {
         LocalDateTime leftDate = parseDate(left);
         LocalDateTime rightDate = parseDate(right);
@@ -158,6 +160,7 @@ public final class Sorting {
         return 0;
     }
 
+    // Parses the date.
     private static LocalDateTime parseDate(String value) {
         if (value == null || value.isBlank()) return null;
         try { return LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME); }
@@ -170,9 +173,7 @@ public final class Sorting {
         catch (DateTimeParseException ignored) { return null; }
     }
 
-    // ---------------------------------------------------------------- lab algorithms on int[]
-
-    /** Selection sort: repeatedly take the smallest remaining value. O(n^2) in every case. */
+    // Updates the selection sort.
     public static void selectionSort(int[] values) {
         if (values == null) return;
         for (int i = 0; i < values.length - 1; i++) {
@@ -183,7 +184,7 @@ public final class Sorting {
         }
     }
 
-    /** Bubble sort: swap neighbours until a pass makes no swap. O(n) on already sorted input. */
+    // Updates the bubble sort.
     public static void bubbleSort(int[] values) {
         if (values == null) return;
         for (int pass = 0; pass < values.length - 1; pass++) {
@@ -198,12 +199,13 @@ public final class Sorting {
         }
     }
 
-    /** Merge sort on a plain array: split, sort each half, merge. Stable, O(n log n) always. */
+    // Merges the sort.
     public static void mergeSort(int[] values) {
         if (values == null || values.length < 2) return;
         mergeSortInts(values, new int[values.length], 0, values.length - 1);
     }
 
+    // Merges the sort ints.
     private static void mergeSortInts(int[] values, int[] buffer, int low, int high) {
         if (low >= high) return;
         int middle = low + (high - low) / 2;
@@ -220,12 +222,13 @@ public final class Sorting {
         }
     }
 
-    /** Quick sort on a plain array, middle element as pivot, smaller side first. */
+    // Updates the quick sort.
     public static void quickSort(int[] values) {
         if (values == null || values.length < 2) return;
         quickSortInts(values, 0, values.length - 1);
     }
 
+    // Updates the quick sort ints.
     private static void quickSortInts(int[] values, int low, int high) {
         while (low < high) {
             int pivotIndex = low + (high - low) / 2;
@@ -249,14 +252,14 @@ public final class Sorting {
         }
     }
 
-    /** Heap sort, delegating to the array-based Heap of Lecture 07 and Lab 8. */
+    // Updates the heap sort.
     public static void heapSort(int[] values) {
         if (values == null || values.length < 2) return;
         int[] ordered = datastructure.heap.Heap.heapSort(values);
         System.arraycopy(ordered, 0, values, 0, ordered.length);
     }
 
-    /** Insertion sort on a plain array, the version the lecture traces on the board. */
+    // Updates the insertion sort.
     public static void insertionSort(int[] values) {
         if (values == null) return;
         for (int i = 1; i < values.length; i++) {
@@ -270,6 +273,7 @@ public final class Sorting {
         }
     }
 
+    // Swaps two positions in an int array.
     private static void swapInts(int[] values, int first, int second) {
         int value = values[first];
         values[first] = values[second];

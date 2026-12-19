@@ -7,8 +7,10 @@ public class ReservationQueue {
     private QueueNode rear;
     private int size;
 
+    // Returns true when it holds nothing.
     public boolean isEmpty() { return front == null; }
 
+    // Adds to the queue a reservation.
     public boolean enqueue(Reservation reservation) {
         if (reservation == null || reservation.getId() <= 0 || containsId(reservation.getId())) return false;
         QueueNode node = new QueueNode(reservation);
@@ -21,6 +23,7 @@ public class ReservationQueue {
         return true;
     }
 
+    // Removes and returns the front item.
     public Reservation dequeue() {
         if (isEmpty()) return null;
         Reservation result = (Reservation) front.data;
@@ -30,10 +33,12 @@ public class ReservationQueue {
         return result;
     }
 
+    // Returns the top value without removing it.
     public Reservation peek() {
         return isEmpty() ? null : (Reservation) front.data;
     }
 
+    // Finds the values by power bank.
     public Reservation findByPowerBank(long customerId, long powerBankId) {
         QueueNode current = front;
         while (current != null) {
@@ -46,6 +51,7 @@ public class ReservationQueue {
         return null;
     }
 
+    // Removes the values by id.
     public boolean removeById(long reservationId) {
         if (front == null) return false;
         if (((Reservation) front.data).getId() == reservationId) {
@@ -68,8 +74,10 @@ public class ReservationQueue {
         return false;
     }
 
+    // Returns how many records are stored.
     public int count() { return size; }
 
+    // Returns the contents as an array.
     public Reservation[] toArray() {
         Reservation[] result = new Reservation[count()];
         QueueNode current = front;
@@ -81,6 +89,7 @@ public class ReservationQueue {
         return result;
     }
 
+    // Displays it.
     public void display() {
         if (isEmpty()) {
             System.out.println("No reservations in queue.");
@@ -93,6 +102,7 @@ public class ReservationQueue {
         }
     }
 
+    // Returns true if id.
     private boolean containsId(long reservationId) {
         for (QueueNode current = front; current != null; current = current.next)
             if (((Reservation) current.data).getId() == reservationId) return true;
