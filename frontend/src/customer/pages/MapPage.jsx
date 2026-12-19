@@ -25,6 +25,7 @@ import {
 import { currencyLocale, currentLang, formatOpeningHours } from "../../shared/utils/locale.js";
 
 const cairo = { lat: 30.0444, lng: 31.2357 };
+const LIST_PAGE = 40;
 
 const kmBetween = (a, b) => {
   const rad = (n) => (n * Math.PI) / 180;
@@ -67,6 +68,9 @@ export default function MapPage() {
   const [error, setError] = useState("");
   const [geoNotice, setGeoNotice] = useState("");
   const [busyId, setBusyId] = useState(null);
+  // The list starts with the nearest few and grows on demand: a thousand cards
+  // on a phone is a frozen page, and the nearest ones are what people came for.
+  const [shownCount, setShownCount] = useState(LIST_PAGE);
   // The customer picks how long the hold lasts; it used to be fixed at 15 minutes.
   const [reserveMinutes, setReserveMinutes] = useState(15);
   const [updatedAt, setUpdatedAt] = useState(() =>
@@ -122,21 +126,32 @@ export default function MapPage() {
       setWaitlist([]);
       return undefined;
     }
-    api.waitlist
-      .mine()
-      .then((rows) =>
-        setWaitlist(Array.isArray(rows) ? rows : []),
-      )
-      .catch(() => {});
-    const timer = window.setInterval(() => {
+    const load = () =>
       api.waitlist
         .mine()
         .then((rows) =>
           setWaitlist(Array.isArray(rows) ? rows : []),
         )
         .catch(() => {});
-    }, 20000);
-    return () => window.clearInterval(timer);
+    let timer = null;
+    const start = () => {
+      if (timer) return;
+      load();
+      timer = window.setInterval(load, 20000);
+    };
+    const stop = () => {
+      if (!timer) return;
+      window.clearInterval(timer);
+      timer = null;
+    };
+    // A hidden tab stops asking: the queue only matters while it is on screen.
+    const onVisibility = () => (document.hidden ? stop() : start());
+    start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [signedIn]);
 
   useEffect(() => {
@@ -185,7 +200,7 @@ export default function MapPage() {
       .sort((a, b) => a.distance - b.distance);
   }, [stations, query, radius, unitsOnly, mode, userPos]);
 
-  useEffect(() => {
+  const drawMarkers = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
     markersRef.current.forEach((marker) =>
@@ -193,7 +208,12 @@ export default function MapPage() {
     );
     markersRef.current.clear();
 
-    filtered.forEach((station) => {
+    const bounds = map.getBounds().pad(0.15);
+    const inView = filtered.filter((station) =>
+      bounds.contains([station.lat, station.lng]),
+    );
+    const withLabels = true;
+    inView.slice(0, 400).forEach((station) => {
       const marker = L.circleMarker(
         [station.lat, station.lng],
         {
@@ -210,27 +230,44 @@ export default function MapPage() {
         },
       ).addTo(map);
 
-      marker.bindTooltip(String(station.available), {
-        permanent: true,
-        direction: "center",
-        className: "station-marker-label",
-      });
+      if (withLabels) {
+        marker.bindTooltip(String(station.available), {
+          permanent: true,
+          direction: "center",
+          className: "station-marker-label",
+        });
+      }
 
-      const popup = document.createElement("div");
-      const title = document.createElement("strong");
-      const address = document.createElement("p");
-      const details = document.createElement("a");
-      title.textContent = station.name;
-      address.textContent = `${station.address} · ${distanceLabel(station.distance, t)}`;
-      address.style.margin = "4px 0 8px";
-      details.href = `/station?id=${encodeURIComponent(station.id)}`;
-      details.textContent = t("Station details");
-      popup.append(title, address, details);
-      marker.bindPopup(popup);
+      // Built when the popup opens, not for every station up front.
+      marker.bindPopup(() => {
+        const popup = document.createElement("div");
+        const title = document.createElement("strong");
+        const address = document.createElement("p");
+        const details = document.createElement("a");
+        title.textContent = station.name;
+        address.textContent = `${station.address} · ${distanceLabel(station.distance, t)}`;
+        address.style.margin = "4px 0 8px";
+        details.href = `/station?id=${encodeURIComponent(station.id)}`;
+        details.textContent = t("Station details");
+        popup.append(title, address, details);
+        return popup;
+      });
       marker.on("click", () => setSelectedId(station.id));
       markersRef.current.set(station.id, marker);
     });
   }, [filtered, t]);
+
+  useEffect(() => {
+    setShownCount(LIST_PAGE);
+  }, [query, radius, unitsOnly, mode, userPos]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return undefined;
+    drawMarkers();
+    map.on("moveend zoomend", drawMarkers);
+    return () => map.off("moveend zoomend", drawMarkers);
+  }, [drawMarkers]);
 
   useEffect(() => {
     if (userPos && mapRef.current) {
@@ -290,9 +327,16 @@ export default function MapPage() {
 
   function selectStation(station, pan) {
     setSelectedId(station.id);
-    if (pan)
-      mapRef.current?.panTo([station.lat, station.lng]);
-    markersRef.current.get(station.id)?.openPopup();
+    const map = mapRef.current;
+    const open = () => markersRef.current.get(station.id)?.openPopup();
+    if (pan && map) {
+      // The marker is only drawn once the map has moved over it, so open the
+      // popup after the pan lands rather than looking for it now.
+      map.once("moveend", open);
+      map.panTo([station.lat, station.lng]);
+      return;
+    }
+    open();
   }
 
   async function action(type, station, entry, minutes = reserveMinutes) {
@@ -491,7 +535,7 @@ export default function MapPage() {
 
           <ul className="station-list" id="station-list">
             {filtered.length ? (
-              filtered.map((s) => {
+              filtered.slice(0, shownCount).map((s) => {
                 const entry = waitlist.find(
                   (row) =>
                     Number(row.stationId) === Number(s.id),
@@ -638,6 +682,19 @@ export default function MapPage() {
             ) : (
               <li className="empty-list">{t("No stations match these filters.")}</li>
             )}
+            {filtered.length > shownCount ? (
+              <li className="station-more">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={() => setShownCount((n) => n + LIST_PAGE)}
+                >
+                  {t("Show more stations ({count} left)", {
+                    count: filtered.length - shownCount,
+                  })}
+                </button>
+              </li>
+            ) : null}
           </ul>
 
           <div className="side-footer">

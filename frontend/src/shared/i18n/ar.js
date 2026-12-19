@@ -411,6 +411,7 @@ export const ar = {
   "No stations are available.": "لا توجد محطات متاحة.",
   "No stations have a free return slot right now.": "لا توجد محطات بها مكان إرجاع فارغ الآن.",
   "No stations match these filters.": "لا توجد محطات تطابق هذه التصفية.",
+  "Show more stations ({count} left)": "اعرض محطات أكتر ({count} باقيين)",
   "No units available": "لا توجد أجهزة متاحة",
   "Nothing in progress": "لا يوجد شيء قيد التنفيذ",
   "Official receipt": "إيصال رسمي",
