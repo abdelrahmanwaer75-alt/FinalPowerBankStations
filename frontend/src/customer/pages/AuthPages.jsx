@@ -439,7 +439,7 @@ export function AuthPage({ register = false }) {
               </div>
               <div className="field">
                 <label htmlFor="req-phone">
-                  t("Phone (optional)")
+                  {t("Phone (optional)")}
                 </label>
                 <div className="input-wrap">
                   <input

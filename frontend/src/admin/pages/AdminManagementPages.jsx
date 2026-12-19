@@ -2501,7 +2501,7 @@ function UsersPage() {
                     />
                   </label>
                   <label>
-                    t("Phone (optional)")
+                    {t("Phone (optional)")}
                     <input
                       name="phone"
                       type="tel"
