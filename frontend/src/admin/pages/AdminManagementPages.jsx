@@ -3,9 +3,11 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+import QRCode from "qrcode";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/admin-shell.css";
 import "../styles/admin-management.css";
@@ -3646,19 +3648,22 @@ function ContactAndRoleEditor() {
 
 function QrLabelsPage() {
   const { t } = useI18n();
-  const [rows, setRows] = useState([]);
+  const [stations, setStations] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
-  const [limit, setLimit] = useState(60);
+  const [openStation, setOpenStation] = useState(null);
+  const [qr, setQr] = useState("");
 
+  // Stations, not units: a station has one label on it, and a list of sixty thousand
+  // PowerBanks is why this page used to crawl.
   useEffect(() => {
     let cancelled = false;
     api.admin
-      .powerBanks()
+      .stations()
       .then((data) => {
         if (cancelled) return;
-        setRows(Array.isArray(data) ? data : data?.content || []);
+        setStations(Array.isArray(data) ? data : data?.content || []);
       })
       .catch((cause) => {
         if (!cancelled) setError(cause.message);
@@ -3671,22 +3676,34 @@ function QrLabelsPage() {
     };
   }, []);
 
-  // The label list used to print every unit on one page: filter it and grow it in steps.
-  const filtered = rows.filter((row) => {
-    if (!query.trim()) return true;
+  const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return (
-      String(row.serialNumber || "").toLowerCase().includes(needle) ||
-      String(row.stationName || "").toLowerCase().includes(needle)
+    if (!needle) return stations;
+    return stations.filter(
+      (station) =>
+        String(station.name || "").toLowerCase().includes(needle) ||
+        String(station.nameAr || "").toLowerCase().includes(needle) ||
+        String(station.city || "").toLowerCase().includes(needle),
     );
-  });
-  const visible = filtered.slice(0, limit);
-  const groups = visible.reduce((acc, row) => {
-    const key = row.stationName || t("No station");
-    acc[key] = acc[key] || [];
-    acc[key].push(row);
-    return acc;
-  }, {});
+  }, [stations, query]);
+
+  const labelUrl = openStation
+    ? `${window.location.origin}/scan?s=${encodeURIComponent(openStation.id)}`
+    : "";
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!labelUrl) {
+      setQr("");
+      return undefined;
+    }
+    QRCode.toDataURL(labelUrl, { margin: 1, width: 480 })
+      .then((url) => !cancelled && setQr(url))
+      .catch(() => !cancelled && setQr(""));
+    return () => {
+      cancelled = true;
+    };
+  }, [labelUrl]);
 
   return (
     <Shell kind="admin-qr">
@@ -3694,7 +3711,7 @@ function QrLabelsPage() {
         eyebrow={t("Labels")}
         title={t("QR labels")}
         description={t(
-          "Open a unit to see and print the QR label that starts a rental or a return for it.",
+          "One label for each station. Open it here, then print it without leaving the page.",
         )}
       />
       {error && (
@@ -3702,70 +3719,114 @@ function QrLabelsPage() {
           {error}
         </div>
       )}
-      <div className="admin-toolbar" style={{ marginBottom: "16px" }}>
-        <input
-          type="search"
-          className="admin-input"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setLimit(60);
-          }}
-          placeholder={t("Search by serial or station")}
-          aria-label={t("Search by serial or station")}
-        />
-        <span className="muted" style={{ marginInlineStart: "12px" }}>
-          {t("{shown} of {total} units", {
-            shown: visible.length,
-            total: filtered.length,
-          })}
-        </span>
-      </div>
-      {loading ? (
-        <p className="muted">{t("Loading PowerBanks…")}</p>
-      ) : Object.keys(groups).length === 0 ? (
-        <p className="muted">{t("No PowerBanks found.")}</p>
-      ) : (
-        Object.entries(groups).map(([station, units]) => (
-          <Card key={station} title={station}>
-            <ul className="admin-plain-list">
-              {units.map((unit) => (
-                <li key={unit.id}>
-                  <span translate="no">{unit.serialNumber}</span>
-                  <span className="muted"> · {t(unit.status)}</span>
-                  <a
-                    className="admin-inline-link"
-                    href={`/scan?u=${encodeURIComponent(unit.serialNumber)}&s=${unit.stationId}&label=1`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+
+      <Card title={t("Stations")}>
+        <div className="admin-filter" style={{ marginBottom: "14px" }}>
+          <label>
+            {t("Search stations")}
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("Station name or city")}
+            />
+          </label>
+        </div>
+
+        {loading ? (
+          <Notice>{t("Loading stations…")}</Notice>
+        ) : filtered.length === 0 ? (
+          <p className="muted">{t("No station matches that.")}</p>
+        ) : (
+          <Table
+            rows={filtered.slice(0, 200)}
+            columns={[
+              {
+                key: "name",
+                label: t("Station"),
+                render: (row) => (
+                  <strong translate="no">{row.name}</strong>
+                ),
+              },
+              {
+                key: "city",
+                label: t("City"),
+                render: (row) => row.city || "—",
+              },
+              {
+                key: "available",
+                label: t("Available"),
+                render: (row) =>
+                  `${row.availableCount ?? 0} / ${row.totalCapacity ?? 0}`,
+              },
+              {
+                key: "label",
+                label: t("Label"),
+                render: (row) => (
+                  <button
+                    type="button"
+                    onClick={() => setOpenStation(row)}
                   >
-                    {t("QR label")}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        ))
-      )}
-      {!loading && filtered.length > visible.length && (
-        <button
-          type="button"
-          className="admin-btn admin-btn--secondary"
-          onClick={() => setLimit((current) => current + 60)}
+                    {t("Open label")}
+                  </button>
+                ),
+              },
+            ]}
+          />
+        )}
+        {filtered.length > 200 ? (
+          <p className="muted small">
+            {t("Showing the first 200. Search to narrow the list.")}
+          </p>
+        ) : null}
+      </Card>
+
+      {openStation ? (
+        <div
+          className="qr-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("QR label for {station}", { station: openStation.name })}
+          onClick={() => setOpenStation(null)}
         >
-          {t("Show more units")}
-        </button>
-      )}
+          <div className="qr-modal" onClick={(event) => event.stopPropagation()}>
+            <div className="qr-label" id="qr-print-area">
+              <p className="qr-label-brand">PowerBank Stations</p>
+              <h3 translate="no">{openStation.name}</h3>
+              {openStation.nameAr ? (
+                <p className="qr-label-ar" translate="no">
+                  {openStation.nameAr}
+                </p>
+              ) : null}
+              {qr ? (
+                <img src={qr} alt={t("QR code for this station")} />
+              ) : (
+                <p className="muted">{t("Drawing the code…")}</p>
+              )}
+              <p className="qr-label-hint">
+                {t("Scan to rent a PowerBank here")}
+              </p>
+            </div>
+            <div className="qr-modal-actions">
+              <button type="button" onClick={() => window.print()}>
+                {t("Print this label")}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setOpenStation(null)}
+              >
+                {t("Close")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </Shell>
   );
 }
 
 
-/**
- * The wallet's numbers, its switch, the top-up requests waiting for a decision,
- * and putting balance on an account by hand. Nothing here charges anybody: the
- * switch decides that, and it ships off.
- */
 function WalletPage() {
   const { t } = useI18n();
   const { data, loading, error, forbidden, refresh } =
