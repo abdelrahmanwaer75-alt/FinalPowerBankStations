@@ -21,6 +21,16 @@ public class PowerBankStatusHistoryService {
         this.events = events;
     }
 
+    /** Newest first through the stack: push ascending, pop descending. */
+    private static StatusHistory[] newestFirst(StatusHistory[] ascending) {
+        datastructure.stack.ArrayStack<StatusHistory> stack =
+                new datastructure.stack.ArrayStack<>(Math.max(1, ascending.length));
+        for (StatusHistory item : ascending) stack.push(item);
+        StatusHistory[] out = new StatusHistory[ascending.length];
+        for (int i = 0; i < out.length; i++) out[i] = stack.pop();
+        return out;
+    }
+
     public List<PowerBankStatusEventResponse> list(Long powerBankId) {
         List<PowerBankStatusEvent> rows = powerBankId == null
                 ? events.findAll()
@@ -31,6 +41,9 @@ public class PowerBankStatusHistoryService {
                     row.getNewStatus(), row.getChangedAt().toString()));
         }
         StatusHistory[] selected = powerBankId == null ? history.toArray() : history.searchByPowerBankId(powerBankId);
+        // The all-devices view stays newest first, as it was before the list owned the order.
+        // The list keeps ascending order and the service reverses at the boundary.
+        if (powerBankId == null) selected = newestFirst(selected);
         return java.util.Arrays.stream(selected).map(item -> new PowerBankStatusEventResponse(
                 item.getEventId(), item.getPowerBankId(), item.getOldStatus(), item.getNewStatus(),
                 java.time.Instant.parse(item.getChangeDate()))).toList();

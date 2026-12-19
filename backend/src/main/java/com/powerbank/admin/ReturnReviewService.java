@@ -57,12 +57,16 @@ public class ReturnReviewService {
 
     /** Arrival order owned by the structure: the priority heap pops the return that waited longest. */
     private static List<RentalReturn> inArrivalOrder(List<RentalReturn> rows) {
-        // PriorityHeap pops the greatest element, so the comparator is reversed and the
-        // heap then pops the return that has waited longest.
-        java.util.Comparator<RentalReturn> byArrival = java.util.Comparator
-                .comparing(RentalReturn::getReturnedAt, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
-                .thenComparing(RentalReturn::getId)
-                .reversed();
+        // PriorityHeap pops the greatest element, so "greatest" is defined as the return that
+        // waited longest: the earliest returnedAt ranks highest, and among equal times the
+        // lowest id ranks highest, which is the order the old query gave.
+        java.util.Comparator<java.time.Instant> byTime =
+                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder());
+        java.util.Comparator<RentalReturn> byArrival = (a, b) -> {
+            int time = byTime.compare(a.getReturnedAt(), b.getReturnedAt());
+            if (time != 0) return -time;
+            return -Long.compare(a.getId(), b.getId());
+        };
         datastructure.heap.PriorityHeap<RentalReturn> heap = new datastructure.heap.PriorityHeap<>(byArrival);
         for (RentalReturn row : rows) heap.insert(row);
         List<RentalReturn> ordered = new ArrayList<>(rows.size());
