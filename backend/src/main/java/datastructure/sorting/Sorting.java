@@ -19,7 +19,7 @@ public final class Sorting {
     // Creates a new Sorting.
     private Sorting() { }
 
-    // Sorts the power banks by id.
+    // Quick sort: ids are unique, so stability is not needed and the average case is fastest.
     public static void sortPowerBanksById(PowerBank[] array) {
         if (array == null || array.length < 2) return;
         quickSortPowerBanks(array, 0, array.length - 1);
@@ -77,7 +77,7 @@ public final class Sorting {
         }
     }
 
-    // Sorts the reservations by date.
+    // Oldest valid reservation date first; invalid or missing dates remain at the end.
     public static void sortReservationsByDate(Reservation[] array) {
         if (array == null) return;
         for (int i = 1; i < array.length; i++) {
@@ -173,7 +173,7 @@ public final class Sorting {
         catch (DateTimeParseException ignored) { return null; }
     }
 
-    // Updates the selection sort.
+    // Selection sort: repeatedly take the smallest remaining value.
     public static void selectionSort(int[] values) {
         if (values == null) return;
         for (int i = 0; i < values.length - 1; i++) {
@@ -184,7 +184,7 @@ public final class Sorting {
         }
     }
 
-    // Updates the bubble sort.
+    // Bubble sort: swap neighbours until a pass makes no swap.
     public static void bubbleSort(int[] values) {
         if (values == null) return;
         for (int pass = 0; pass < values.length - 1; pass++) {
@@ -199,7 +199,7 @@ public final class Sorting {
         }
     }
 
-    // Merges the sort.
+    // Merge sort on a plain array: split, sort each half, merge.
     public static void mergeSort(int[] values) {
         if (values == null || values.length < 2) return;
         mergeSortInts(values, new int[values.length], 0, values.length - 1);
@@ -222,7 +222,7 @@ public final class Sorting {
         }
     }
 
-    // Updates the quick sort.
+    // Quick sort on a plain array, middle element as pivot, smaller side first.
     public static void quickSort(int[] values) {
         if (values == null || values.length < 2) return;
         quickSortInts(values, 0, values.length - 1);
@@ -252,14 +252,14 @@ public final class Sorting {
         }
     }
 
-    // Updates the heap sort.
+    // Heap sort, delegating to the array-based Heap of Lecture 07 and Lab 8.
     public static void heapSort(int[] values) {
         if (values == null || values.length < 2) return;
         int[] ordered = datastructure.heap.Heap.heapSort(values);
         System.arraycopy(ordered, 0, values, 0, ordered.length);
     }
 
-    // Updates the insertion sort.
+    // Insertion sort on a plain array, the version the lecture traces on the board.
     public static void insertionSort(int[] values) {
         if (values == null) return;
         for (int i = 1; i < values.length; i++) {

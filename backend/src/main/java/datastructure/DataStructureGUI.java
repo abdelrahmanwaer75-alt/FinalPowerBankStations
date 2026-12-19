@@ -246,7 +246,7 @@ public final class DataStructureGUI {
         return tabs;
     }
 
-    // Creates the structures panel.
+    // A live view of the newer course structures: hash table, heap, stack, queue and the sorts.
     private JPanel createStructuresPanel() {
         structuresArea.setEditable(false);
         structuresArea.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 12));
@@ -262,7 +262,7 @@ public final class DataStructureGUI {
         return content;
     }
 
-    // Updates the structures.
+    // Recomputes the structures view from the snapshot that is already in memory.
     private void updateStructures(Snapshot s) {
         structuresArea.setText(StructuresReport.build(s.inventory, s.stations, s.statusHistory, s.waiting));
         structuresArea.setCaretPosition(0);
@@ -579,7 +579,7 @@ public final class DataStructureGUI {
         }
     }
 
-    // Promotes the next waiting request for that station.
+    // Promotes the waiting for station.
     private static boolean promoteWaitingForStation(Connection db,long stationId,long bankId)throws SQLException {
         GlobalWaitingQueue queue=new GlobalWaitingQueue();
         try(PreparedStatement q=db.prepareStatement("SELECT id,user_id,station_id,created_at,status FROM waiting_list WHERE status='WAITING' ORDER BY created_at,id FOR UPDATE")) {

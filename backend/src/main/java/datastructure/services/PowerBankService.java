@@ -73,7 +73,7 @@ public final class PowerBankService {
         return true;
     }
 
-    // Adds the station with initial power banks.
+    // Adds a station and creates its initial available inventory using generated device IDs.
     public boolean addStationWithInitialPowerBanks(Station station, int initialAvailableCount) {
         if (station == null || initialAvailableCount < 0 || initialAvailableCount > 10_000 || station.getTotalPowerBanks() != 0
                 || station.getAvailablePowerBanks() != 0 || (initialAvailableCount > 0 && !station.isActive())) return false;
@@ -140,7 +140,7 @@ public final class PowerBankService {
         return true;
     }
 
-    // Adds the power banks.
+    // Adds a requested quantity at an active station; returns how many units were added.
     public int addPowerBanks(long stationId, int quantity, String initialStatus) {
         Station station = findStation(stationId);
         String status = initialStatus == null ? "" : normalizeStatus(initialStatus);
@@ -209,7 +209,7 @@ public final class PowerBankService {
         return true;
     }
 
-    // Reserves the power bank.
+    // Returns true for an immediate reservation; otherwise a request is queued if valid.
     public boolean reservePowerBank(long customerId, long stationId) {
         Station station = findStation(stationId);
         if (customerId <= 0 || station == null || !station.isActive()) return false;
@@ -229,7 +229,7 @@ public final class PowerBankService {
         return createReservation(customerId, station, bank);
     }
 
-    // Creates the waiting request.
+    // Creates a single active wait request for the customer and station, returning its ID or 0.
     public long createWaitingRequest(long customerId, long stationId) {
         Station station = findStation(stationId);
         if (customerId <= 0 || station == null || !station.isActive()
@@ -360,18 +360,18 @@ public final class PowerBankService {
         return matching;
     }
 
-    // Assigns the next waiting request to a free power bank.
+    // Shared allocation policy used by the database GUI and the in-memory service.
     public static WaitingRequest assignNextWaitingRequest(GlobalWaitingQueue queue, PowerBank availableBank) {
         if (queue == null || availableBank == null) return null;
         return queue.takeNextEligible(availableBank);
     }
 
-    // Selects the available power bank.
+    // Shared selection policy: the BST returns the lowest-ID available unit at a station.
     public static PowerBank selectAvailablePowerBank(PowerBankBST inventory, long stationId) {
         return inventory == null ? null : inventory.findAvailable(stationId);
     }
 
-    // Returns true if transition power bank status.
+    // Shared state-machine rules for service and database GUI updates.
     public static boolean canTransitionPowerBankStatus(String oldStatus, String newStatus) {
         if (oldStatus == null || newStatus == null) return false;
         String oldValue = normalizeStatus(oldStatus);

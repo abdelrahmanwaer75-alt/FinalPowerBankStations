@@ -41,7 +41,7 @@ public class LinkedStack<E> {
     // Returns the number of items.
     public int size() { return size; }
 
-    // Returns the contents as an array.
+    // Top of the stack first, without removing anything.
     public Object[] toArray() {
         Object[] copy = new Object[size];
         int i = 0;

@@ -88,7 +88,7 @@ public class GlobalWaitingQueue {
         return false;
     }
 
-    // Removes the request.
+    // Removes a selected request while preserving its persisted status for the caller to update.
     public boolean removeRequest(long requestId) {
         QueueNode previous = null;
         QueueNode current = front;
@@ -104,7 +104,7 @@ public class GlobalWaitingQueue {
         return false;
     }
 
-    // Finds the next eligible.
+    // Returns the oldest still-waiting customer whose preferred station matches this unit.
     public WaitingRequest findNextEligible(PowerBank bank) {
         if (bank == null || !"AVAILABLE".equals(bank.getStatus())) return null;
         for (QueueNode node = front; node != null; node = node.next) {
@@ -114,14 +114,14 @@ public class GlobalWaitingQueue {
         return null;
     }
 
-    // Returns the process next.
+    // Removes and assigns the oldest eligible customer.
     public WaitingRequest processNext(PowerBank bank) {
         WaitingRequest request = takeNextEligible(bank);
         if (request != null) bank.setStatus("RESERVED");
         return request;
     }
 
-    // Returns the take next eligible.
+    // Removes the oldest eligible request but leaves inventory transitions to the service layer.
     public WaitingRequest takeNextEligible(PowerBank bank) {
         if (bank == null || !"AVAILABLE".equals(bank.getStatus())) return null;
         QueueNode previous = null;

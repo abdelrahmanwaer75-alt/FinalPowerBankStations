@@ -12,7 +12,7 @@ public class ArrayStack<E> {
         this.stack = new Object[maxSize];
     }
 
-    // Pushes by value.
+    // Pushes a value.
     public void push(E value) {
         if (isFull()) throw new IllegalStateException("Stack is full");
         top++;
@@ -46,7 +46,7 @@ public class ArrayStack<E> {
     public int capacity() { return stack.length; }
 
     @SuppressWarnings("unchecked")
-    // Returns the contents as an array.
+    // Top of the stack first, without removing anything.
     public Object[] toArray() {
         Object[] copy = new Object[size()];
         for (int i = 0; i < copy.length; i++) copy[i] = stack[top - i];

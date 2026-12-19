@@ -34,7 +34,7 @@ public class StatusHistoryList {
         return true;
     }
 
-    // Returns the events recorded for one power bank.
+    // Returns the latest recorded status event for this PowerBank, or null.
     public StatusHistory search(long powerBankId) {
         StatusHistory latest = null;
         ListNode current = head;
@@ -49,7 +49,7 @@ public class StatusHistoryList {
     // Returns the newest event for one power bank.
     public StatusHistory searchLatestByPowerBankId(long powerBankId) { return search(powerBankId); }
 
-    // Returns every event for one power bank, oldest first.
+    // Returns every status change for this device, in insertion/time order.
     public StatusHistory[] searchByPowerBankId(long powerBankId) {
         int matches = 0;
         for (ListNode node = head; node != null; node = node.next)

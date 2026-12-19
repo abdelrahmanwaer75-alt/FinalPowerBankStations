@@ -18,7 +18,7 @@ public class PriorityHeap<E> {
         this.heap = new Object[initialCapacity];
     }
 
-    // Adds a value.
+    // The smallest comparator value sits at the root: pass a reversed comparator for a min-heap.
     public void insert(E value) {
         if (value == null) throw new IllegalArgumentException("Null values are not allowed.");
         ensureCapacity();
@@ -51,7 +51,7 @@ public class PriorityHeap<E> {
     }
 
     @SuppressWarnings("unchecked")
-    // Returns the top.
+    // The best k elements, best first, without disturbing the heap.
     public Object[] top(int k) {
         if (k < 0) throw new IllegalArgumentException("k must not be negative.");
         PriorityHeap<E> copy = new PriorityHeap<>(comparator, Math.max(1, size));

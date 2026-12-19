@@ -24,7 +24,7 @@ public class HashTable<K, V> {
         this.loadFactorLimit = loadFactorLimit;
     }
 
-    // Returns the bucket index for the key.
+    // H(key) = key's own hash folded into the bucket range.
     public int indexFor(K key) {
         int h = key == null ? 0 : key.hashCode();
         h ^= (h >>> 16);
@@ -83,7 +83,7 @@ public class HashTable<K, V> {
     }
 
     @SuppressWarnings("unchecked")
-    // Grows the bucket array and reinserts every entry.
+    // Doubles the bucket array and reinserts every entry, as the lecture describes.
     private void rehash() {
         HashNode<K, V>[] old = buckets;
         buckets = (HashNode<K, V>[]) new HashNode[old.length * 2];
@@ -116,7 +116,7 @@ public class HashTable<K, V> {
     // Returns how many times the table has grown.
     public int rehashes() { return rehashes; }
 
-    // Returns the longest chain.
+    // Length of the longest chain, the number worth watching when the hash function is poor.
     public int longestChain() {
         int longest = 0;
         for (HashNode<K, V> head : buckets) {
