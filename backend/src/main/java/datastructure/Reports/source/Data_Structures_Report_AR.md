@@ -404,7 +404,13 @@ powershell -ExecutionPolicy Bypass -File .\run-tests.ps1
 
 ودرجتا قاعدة البيانات تحتاجان MySQL 8: شغّل `database/schema.sql` ثم `database/sample_data.sql`، واضبط بيانات الاتصال في أعلى `DatabaseMain`، ثم شغّله.
 
-## ١١. المراجع
+## ١١. التسليم
+
+- مستودع GitHub: https://github.com/abdelrahmanwaer75-alt/FinalPowerBankStations
+- الموقع العامل: https://www.powerpanks.store
+- نموذج الواجهة:
+
+## ١٢. المراجع
 
 1. جامعة العلمين الدولية، كلية علوم الحاسب والهندسة. ورقة مشروع CSE111 هياكل البيانات: وصف المشاريع، الإرشادات، المطلوب تسليمه، ودرجات التقييم، الصفحات ١ إلى ٦.
 2. Oracle. مواصفات Java SE 21. https://docs.oracle.com/en/java/javase/21/

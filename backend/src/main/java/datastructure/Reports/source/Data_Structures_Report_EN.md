@@ -495,7 +495,13 @@ powershell -ExecutionPolicy Bypass -File .\run-tests.ps1
 The database bonus needs MySQL 8; load `database/schema.sql` then `database/sample_data.sql`, set the
 connection details at the top of `DatabaseMain`, and run it.
 
-## 11. References
+## 11. Submission
+
+- GitHub repository: https://github.com/abdelrahmanwaer75-alt/FinalPowerBankStations
+- Working website: https://www.powerpanks.store
+- UI prototype:
+
+## 12. References
 
 1. Alamein International University, Faculty of Computer Science & Engineering. *CSE111 Data
    Structures - Project Descriptions, Guidelines, Required Deliverables and Project Rubric.*
