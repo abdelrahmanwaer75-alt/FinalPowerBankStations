@@ -13,6 +13,7 @@ import "../styles/admin-shell.css";
 import "../styles/admin-management.css";
 import { api } from "../../shared/services/api.js";
 import { stationLanguages, stationText } from "../../shared/utils/station.js";
+import { topUpMethodLabel } from "../../shared/utils/topUpMethod.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import {
   actionLabel,
@@ -2472,9 +2473,9 @@ function UsersPage() {
             {!canApprove && (
               <Card title={t("Request a staff account")}>
                 <p className="admin-muted">
-                  Submit an ADMIN or STATION_MANAGER account
-                  for Super Admin review. No account is
-                  created before approval.
+                  {t(
+                    "Submit an ADMIN or STATION_MANAGER account for Super Admin review. No account is created before approval."
+                  )}
                 </p>
                 <form
                   className="admin-form-grid"
@@ -2500,7 +2501,7 @@ function UsersPage() {
                     />
                   </label>
                   <label>
-                    Phone (optional)
+                    t("Phone (optional)")
                     <input
                       name="phone"
                       type="tel"
@@ -4073,12 +4074,7 @@ function WalletPage() {
                     {
                       key: "method",
                       label: t("How they paid"),
-                      render: (item) =>
-                        String(item.method || "")
-                          .toLowerCase()
-                          .split("_")
-                          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                          .join(" ") || "—",
+                      render: (item) => topUpMethodLabel(item.method, t),
                     },
                     { key: "note", label: t("Note"), render: (item) => item.note || "—" },
                     {
@@ -4124,12 +4120,7 @@ function WalletPage() {
                     {
                       key: "method",
                       label: t("How they paid"),
-                      render: (item) =>
-                        String(item.method || "")
-                          .toLowerCase()
-                          .split("_")
-                          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                          .join(" ") || "—",
+                      render: (item) => topUpMethodLabel(item.method, t),
                     },
                     {
                       key: "status",

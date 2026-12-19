@@ -7,6 +7,7 @@ import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
 import { rentalStationName, stationText } from "../../shared/utils/station.js";
+import { topUpMethodLabel } from "../../shared/utils/topUpMethod.js";
 import {
   ArrowRightIcon,
   BatteryIcon,
@@ -669,7 +670,7 @@ function WalletCard() {
                 >
                   {wallet.topUp.methods.map((item) => (
                     <option key={item} value={item}>
-                      {wallet.topUp.describe?.[item] || item}
+                      {topUpMethodLabel(item, t)}
                     </option>
                   ))}
                 </select>
@@ -799,8 +800,11 @@ function WalletCard() {
             <ul className="wallet-entries">
               {wallet.entries.slice(0, 6).map((entry) => (
                 <li key={entry.id}>
-                  <span className="muted-sm">
-                    {entry.note || entry.kind}
+                  <span className="wallet-entry-label">
+                    <span className="muted-sm">{t(entry.kind)}</span>
+                    {entry.note ? (
+                      <span className="wallet-entry-note">{entry.note}</span>
+                    ) : null}
                   </span>
                   <strong
                     className={
