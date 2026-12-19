@@ -781,3 +781,11 @@
     bottom: 10px;
   }
 }
+
+/* Leaflet only exempts its own overlay-pane SVG from the global max-width
+   reset; a custom pane needs the same exemption or the route lines collapse
+   to zero width and never paint. */
+.leaflet-routes-pane svg {
+  max-width: none !important;
+  max-height: none !important;
+}

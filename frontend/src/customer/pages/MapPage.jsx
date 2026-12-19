@@ -377,7 +377,10 @@ export default function MapPage() {
     }
     if (!routePlan) return;
     const colours = ["#1f6feb", "#f59e0b", "#7c3aed"];
-    routePlan.runs.forEach((run, index) => {
+    // Draw farthest first so the nearest route (blue) stays on top where the
+    // lines overlap near the stations.
+    [...routePlan.runs].reverse().forEach((run, position) => {
+      const index = routePlan.runs.length - 1 - position;
       const layer = L.polyline(run.points, {
         pane: "routes",
         color: colours[index] || "#64748b",

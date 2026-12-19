@@ -417,6 +417,7 @@ export const ar = {
   "Tap anywhere on the map to see the three nearest stations and their routes.": "دوس في أي مكان على الخريطة وهتشوف أقرب ٣ محطات والطريق لكل واحدة.",
   "Drawing the routes...": "بترسم الطرق...",
   "Your point": "نقطتك",
+  "Clear": "مسح",
   "Street routing covers Alamein, Cairo, Giza and Alexandria for now.": "الطرق على الشوارع متاحة دلوقتي في العلمين والقاهرة والجيزة والإسكندرية.",
   "No stations to route to yet.": "مفيش محطات نرسم لها طريق.",
   "No street route was found from this point.": "مفيش طريق على الشوارع من النقطة دي.",
