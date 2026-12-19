@@ -4259,6 +4259,18 @@ function WalletPage() {
             setReceiptView(null);
           }}
         />
+        <ConfirmDialog
+          open={Boolean(toDelete)}
+          title={t("Delete this customer account?")}
+          message={t(
+            "The account and everything that belongs to it are removed. An account that has rented, reserved or moved money cannot be deleted, and you will be told why.",
+          )}
+          confirmLabel={t("Delete the account")}
+          danger
+          busy={busy}
+          onConfirm={confirmDelete}
+          onCancel={() => !busy && setToDelete(null)}
+        />
       </main>
     </Shell>
   );
@@ -4275,11 +4287,31 @@ function CustomersPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [term, setTerm] = useState("");
+  const [toDelete, setToDelete] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null);
 
-  const { data, loading, error, forbidden } = useAdminData(
+  const { data, loading, error, forbidden, refresh } = useAdminData(
     async () => api.admin.customersOverview({ search: term, page, size: 25 }),
     [term, page],
   );
+
+  async function confirmDelete() {
+    if (!toDelete) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await api.admin.deleteCustomer(toDelete.id);
+      setNotice({ type: "success", text: t("The account is deleted.") });
+      setToDelete(null);
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+      setToDelete(null);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const rows = data?.page?.content || [];
   const summary = data?.summary || {};
@@ -4315,6 +4347,8 @@ function CustomersPage() {
                 </article>
               ))}
             </div>
+
+            {notice && <Notice type={notice.type}>{notice.text}</Notice>}
 
             <Card title={t("Registered customers")}>
               <form
@@ -4393,6 +4427,19 @@ function CustomersPage() {
                           : row.lastRentalAt
                             ? `${t("Last rental")} ${dayOnly(row.lastRentalAt)}`
                             : "—",
+                    },
+                    {
+                      key: "actions",
+                      label: t("Actions"),
+                      render: (row) => (
+                        <button
+                          type="button"
+                          className="danger"
+                          onClick={() => setToDelete(row)}
+                        >
+                          {t("Delete")}
+                        </button>
+                      ),
                     },
                   ]}
                 />

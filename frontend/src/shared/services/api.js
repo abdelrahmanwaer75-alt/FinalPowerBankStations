@@ -321,6 +321,7 @@ export const api = {
     /** The wallet: the numbers in force, the switch, the requests, and putting balance on an account. */
     /** The customer book: everyone registered, what they spent, what they hold, their points. */
     customersOverview: (params) => get(`/admin/customers/overview?${query(params)}`),
+    deleteCustomer: (id) => request(`/admin/customers/${id}`, { method: "DELETE" }),
     /** A staff member's own name and email, and the changes waiting for the owner. */
     myProfileChanges: () => get("/admin/profile/changes"),
     startEmailChange: (email) => post("/admin/profile/email/start", { email }),

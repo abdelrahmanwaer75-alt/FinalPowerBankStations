@@ -185,6 +185,12 @@ public class RentalService {
                 ? r.getFinalCost()
                 : rentalCost.add(reservationFee);
 
+        // An active rental has no return time yet, so the countdown runs to the hours bought.
+        Instant plannedEnd = r.getEndTime() != null
+                ? r.getEndTime()
+                : (r.getPlannedMinutes() != null && r.getStartTime() != null
+                        ? r.getStartTime().plus(Duration.ofMinutes(r.getPlannedMinutes()))
+                        : null);
         Long returnId = null;
         String returnStatus = null;
         if (finished) {
@@ -203,7 +209,7 @@ public class RentalService {
                 r.getPickupStation().getId(), r.getPowerBank().getSerialNumber(),
                 snap.getPlanName(), snap.getPricePerMinute(),
                 r.getStartTime(), r.getEndTime(), minutes, cost, finished,
-                rentalCost, reservationFee, lateFee, returnId, returnStatus);
+                rentalCost, reservationFee, lateFee, returnId, returnStatus, plannedEnd);
     }
 
     /** Whole minutes, rounded up, with a minimum of one. */

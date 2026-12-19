@@ -1520,4 +1520,9 @@ export const ar = {
   "The request is saved, but the photo did not upload. Open the request and add it again.": "الطلب اتسجل، بس الصورة مترفعتش. افتح الطلب وارفعها تاني.",
   "Transfer photo": "صورة التحويل",
   "Transfer photo for {name}": "صورة تحويل {name}",
+  "Delete this customer account?": "تحذف حساب العميل ده؟",
+  "The account and everything that belongs to it are removed. An account that has rented, reserved or moved money cannot be deleted, and you will be told why.": "الحساب وكل اللي بيتعلق بيه هيتشال. الحساب اللي فيه إيجارات أو حجوزات أو حركة فلوس مش هينفع يتحذف، وهيتقالك السبب.",
+  "Delete the account": "احذف الحساب",
+  "The account is deleted.": "الحساب اتحذف.",
+  "This account has rentals, reservations or wallet movements, so it cannot be deleted without losing them.": "الحساب ده فيه إيجارات أو حجوزات أو حركة محفظة، فمش ينفع يتحذف من غير ما يتضيع.",
 };

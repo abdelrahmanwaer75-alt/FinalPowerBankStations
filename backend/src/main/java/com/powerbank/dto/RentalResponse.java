@@ -26,5 +26,7 @@ public record RentalResponse(
         BigDecimal lateFee,
         /** The return record for this rental, when one exists, so the history can show its status. */
         Long returnId,
-        String returnStatus
+        String returnStatus,
+        /** When the bought hours run out: the countdown reads this, not the return time. */
+        Instant plannedEndTime
 ) {}

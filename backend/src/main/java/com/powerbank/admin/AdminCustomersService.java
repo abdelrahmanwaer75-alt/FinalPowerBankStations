@@ -1,6 +1,8 @@
 package com.powerbank.admin;
 
 import com.powerbank.dto.PageResponse;
+import com.powerbank.exception.ApiException;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,7 +82,47 @@ public class AdminCustomersService {
                 "page", new PageResponse<>(rows, safePage, safeSize, totalElements, totalPages));
     }
 
-    /** The whole customer base in one line, for the top of the page. */
+    /**
+     * Removes a customer account. History is the line: an account that ever rented,
+     * reserved or returned something is refused, because deleting it would either
+     * lose that record or leave it pointing at nobody. Those accounts stay, and the
+     * answer says why.
+     */
+    @Transactional
+    public Map<String, Object> delete(long actorId, long userId) {
+        access.requireSuperAdmin(actorId);
+        List<String> spaces = jdbc.queryForList(
+                "SELECT space FROM users WHERE id = ?", String.class, userId);
+        if (spaces.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "CUSTOMER_NOT_FOUND", "That account no longer exists.");
+        }
+        if (!"CUSTOMER".equalsIgnoreCase(spaces.get(0))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "NOT_A_CUSTOMER",
+                    "That is a staff account. Staff accounts are managed in Users & access.");
+        }
+        Integer history = jdbc.queryForObject(
+                "SELECT (SELECT COUNT(*) FROM rentals WHERE user_id = ?) "
+                        + "+ (SELECT COUNT(*) FROM reservations WHERE user_id = ?) "
+                        + "+ (SELECT COUNT(*) FROM wallet_entries WHERE user_id = ?)",
+                Integer.class, userId, userId, userId);
+        if (history != null && history > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "CUSTOMER_HAS_HISTORY",
+                    "This account has rentals, reservations or wallet movements, so it cannot be deleted without losing them.");
+        }
+        // Everything that hangs off the account and belongs to nobody else.
+        for (String table : new String[] { "notifications", "customer_avatars", "sessions",
+                "wallet_topups", "points_ledger", "loyalty_points", "profile_change_requests" }) {
+            try {
+                jdbc.update("DELETE FROM " + table + " WHERE user_id = ?", userId);
+            } catch (RuntimeException ignored) {
+                // A table this deployment does not have must not block the delete.
+            }
+        }
+        jdbc.update("DELETE FROM user_roles WHERE user_id = ?", userId);
+        jdbc.update("DELETE FROM users WHERE id = ?", userId);
+        return Map.of("deleted", true, "id", userId);
+    }
+
     @Transactional(readOnly = true)
     public Map<String, Object> summary() {
         Map<String, Object> summary = new LinkedHashMap<>();

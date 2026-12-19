@@ -258,11 +258,12 @@ export default function ActiveRentalPage() {
     : 0;
   const minutesSec = seconds % 60;
   // The ring drains as the bought hours are used: full at the start, empty when the time is up.
-  const totalSeconds = active?.endTime && active?.startTime
-    ? Math.max(1, Math.round((new Date(active.endTime).getTime() - new Date(active.startTime).getTime()) / 1000))
+  const rentalEnd = active?.plannedEndTime || active?.endTime || null;
+  const totalSeconds = rentalEnd && active?.startTime
+    ? Math.max(1, Math.round((new Date(rentalEnd).getTime() - new Date(active.startTime).getTime()) / 1000))
     : 0;
-  const secondsLeftRental = active?.endTime
-    ? Math.max(0, Math.round((new Date(active.endTime).getTime() - now) / 1000))
+  const secondsLeftRental = rentalEnd
+    ? Math.max(0, Math.round((new Date(rentalEnd).getTime() - now) / 1000))
     : 0;
   const remainingFormatted = `${String(Math.floor(secondsLeftRental / 3600)).padStart(2, "0")}:${String(Math.floor((secondsLeftRental % 3600) / 60)).padStart(2, "0")}:${String(secondsLeftRental % 60).padStart(2, "0")}`;
   const circleOffset = totalSeconds
@@ -278,8 +279,8 @@ export default function ActiveRentalPage() {
 
   const warnBefore = Number(records.wallet?.settings?.warnMinutesBefore || 15);
   const minutesLeft = (() => {
-    if (!active?.endTime) return null;
-    const end = new Date(active.endTime).getTime();
+    if (!rentalEnd) return null;
+    const end = new Date(rentalEnd).getTime();
     if (Number.isNaN(end)) return null;
     return Math.max(0, Math.ceil((end - now) / 60000));
   })();
@@ -491,8 +492,8 @@ export default function ActiveRentalPage() {
                       {remainingFormatted}
                     </strong>
                     <small id="cycle-note">
-                      {active?.endTime
-                        ? t("Ends at {time}", { time: dateTime(active.endTime) })
+                      {rentalEnd
+                        ? t("Ends at {time}", { time: dateTime(rentalEnd) })
                         : t("In current billing minute")}
                     </small>
                   </div>
@@ -505,7 +506,7 @@ export default function ActiveRentalPage() {
                       {dateTime(active.startTime)}
                     </strong>
                   </div>
-                  {active.endTime && (
+                  {rentalEnd && (
                     <div>
                       <span className="label">{t("Time left")}</span>
                       <strong id="time-left" className={minutesLeft !== null && minutesLeft <= warnBefore ? "is-warning" : ""}>

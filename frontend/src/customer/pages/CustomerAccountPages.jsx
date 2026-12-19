@@ -83,10 +83,12 @@ export function DashboardPage() {
       return () => {
         active = false;
       };
+    // One unhappy call must not blank the whole page: a new account has no wallet
+    // row and no history yet, and that used to take the dashboard down with it.
     Promise.all([
-      api.reservations.active(),
-      api.rentals.active(),
-      api.rentals.history(),
+      api.reservations.active().catch(() => []),
+      api.rentals.active().catch(() => []),
+      api.rentals.history().catch(() => []),
       stationSummary(lang).catch(() => []),
       api.customer.points().catch(() => null),
     ])
@@ -160,7 +162,12 @@ export function DashboardPage() {
     .filter((station) => station.returnSlots > 0)
     .sort((a, b) => b.returnSlots - a.returnSlots)[0];
 
-  const elapsedFormatted = `${String(Math.floor(elapsed / 3600)).padStart(2, "0")}:${String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+  // The card counts down the hours bought, not up from the pickup.
+  const rentalEnd = active?.plannedEndTime || active?.endTime || null;
+  const left = rentalEnd
+    ? Math.max(0, Math.floor((new Date(rentalEnd).getTime() - now) / 1000))
+    : elapsed;
+  const leftFormatted = `${String(Math.floor(left / 3600)).padStart(2, "0")}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
   const holdSeconds = hold?.expiresAt
     ? Math.max(
         0,
@@ -286,10 +293,17 @@ export function DashboardPage() {
                 </p>
                 <div className="times">
                   <div>
-                    <span className="label">{t("Elapsed")}</span>
-                    <strong id="active-elapsed">
-                      {elapsedFormatted}
-                    </strong>
+                    <span className="label">
+                      {rentalEnd ? t("Time left") : t("Elapsed")}
+                    </span>
+                    <strong id="active-elapsed">{leftFormatted}</strong>
+                    {rentalEnd ? (
+                      <small className="muted">
+                        {t("Ends at {time}", {
+                          time: dateTime(rentalEnd),
+                        })}
+                      </small>
+                    ) : null}
                   </div>
                   <div>
                     <span className="label">{t("Cost so far")}</span>

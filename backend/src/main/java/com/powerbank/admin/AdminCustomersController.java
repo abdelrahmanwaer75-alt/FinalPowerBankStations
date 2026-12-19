@@ -2,7 +2,9 @@ package com.powerbank.admin;
 
 import com.powerbank.security.CurrentUser;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +23,12 @@ public class AdminCustomersController {
 
     public AdminCustomersController(AdminCustomersService customers) {
         this.customers = customers;
+    }
+
+    /** Removes a customer account that has no history. The owner's own decision, nobody else's. */
+    @DeleteMapping("/{id}")
+    Map<String, Object> delete(Authentication auth, @PathVariable long id) {
+        return customers.delete(CurrentUser.id(auth), id);
     }
 
     @GetMapping("/overview")
