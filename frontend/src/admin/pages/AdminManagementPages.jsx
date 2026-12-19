@@ -1862,7 +1862,7 @@ function PricingPage() {
                       key: "pricePerMinute",
                       label: t("Rate"),
                       render: (row) =>
-                        `${money(row.pricePerMinute)} ${t("per minute")}`,
+                        `${money(Number(row.pricePerMinute) * 60)} ${t("per hour")}`,
                     },
                     {
                       key: "dailyMaxFee",
@@ -3775,6 +3775,28 @@ function WalletPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [adjust, setAdjust] = useState({ userId: "", amount: "", note: "" });
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [customerMatches, setCustomerMatches] = useState([]);
+  const [chosenCustomer, setChosenCustomer] = useState(null);
+
+  useEffect(() => {
+    const term = customerSearch.trim();
+    if (term.length < 2) {
+      setCustomerMatches([]);
+      return undefined;
+    }
+    let live = true;
+    const timer = window.setTimeout(() => {
+      api.admin
+        .customersOverview({ search: term, page: 0, size: 8 })
+        .then((value) => live && setCustomerMatches(value?.page?.content || []))
+        .catch(() => live && setCustomerMatches([]));
+    }, 300);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [customerSearch]);
 
   useEffect(() => {
     if (data?.settings && !form) setForm(data.settings);
@@ -3859,12 +3881,14 @@ function WalletPage() {
     setNotice(null);
     try {
       const result = await api.admin.adjustWallet(
-        Number(adjust.userId),
+        Number(chosenCustomer?.id || adjust.userId),
         Number(adjust.amount),
         adjust.note.trim() || null,
       );
       setNotice({ type: "success", text: result?.message || t("Balance adjusted.") });
       setAdjust({ userId: "", amount: "", note: "" });
+      setChosenCustomer(null);
+      setCustomerSearch("");
       await refresh();
     } catch (cause) {
       setNotice({ type: "error", text: cause.message });
@@ -3904,19 +3928,6 @@ function WalletPage() {
         ) : (
           <>
             {notice && <Notice type={notice.type}>{notice.text}</Notice>}
-
-            <Card title={t("Is the wallet on?")}>
-              <p className="muted">
-                {data?.settings?.enabled
-                  ? t("On: a rental takes its money from the customer's balance.")
-                  : t("Off: nobody is charged, and reserving and renting work exactly as they always have.")}
-              </p>
-              <div className="admin-row-actions">
-                <button type="button" onClick={toggleEnabled} disabled={busy}>
-                  {data?.settings?.enabled ? t("Switch it off") : t("Switch it on")}
-                </button>
-              </div>
-            </Card>
 
             <Card title={t("Prices and limits")}>
               <form className="admin-form-grid" onSubmit={saveSettings}>
@@ -3984,18 +3995,106 @@ function WalletPage() {
               )}
             </Card>
 
+            <Card title={t("Top-up log")}>
+              {(data?.recent || []).length === 0 ? (
+                <p className="muted">{t("No top-up has been asked for yet.")}</p>
+              ) : (
+                <Table
+                  rows={data.recent}
+                  columns={[
+                    {
+                      key: "customer",
+                      label: t("Customer"),
+                      render: (item) =>
+                        item.customerName
+                          ? `${item.customerName} · ${item.customerEmail || item.customerPhone || ""}`
+                          : `#${item.userId}`,
+                    },
+                    { key: "amount", label: t("Amount"), render: (item) => money(item.amount) },
+                    {
+                      key: "method",
+                      label: t("How they paid"),
+                      render: (item) =>
+                        String(item.method || "")
+                          .toLowerCase()
+                          .split("_")
+                          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                          .join(" ") || "—",
+                    },
+                    {
+                      key: "status",
+                      label: t("Status"),
+                      render: (item) => (
+                        <span className={`admin-status admin-status--${String(item.status).toLowerCase()}`}>
+                          {t(item.status)}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: "createdAt",
+                      label: t("Asked"),
+                      render: (item) => date(item.createdAt),
+                    },
+                    {
+                      key: "decidedAt",
+                      label: t("Decided"),
+                      render: (item) => (item.decidedAt ? date(item.decidedAt) : "—"),
+                    },
+                  ]}
+                />
+              )}
+            </Card>
+
             <Card title={t("Put balance on an account")}>
               <form className="admin-form-grid" onSubmit={submitAdjust}>
-                <label>
-                  {t("Customer number")}
+                <label className="wide">
+                  {t("Find the customer")}
                   <input
-                    type="number"
-                    min="1"
-                    value={adjust.userId}
-                    onChange={(event) => setAdjust((c) => ({ ...c, userId: event.target.value }))}
-                    required
+                    type="search"
+                    value={customerSearch}
+                    onChange={(event) => setCustomerSearch(event.target.value)}
+                    placeholder={t("Name, email or phone")}
                   />
                 </label>
+                {chosenCustomer ? (
+                  <p className="admin-muted wide" style={{ margin: 0 }}>
+                    {t("Chosen")}:{" "}
+                    <strong>
+                      {chosenCustomer.fullName || `#${chosenCustomer.id}`}
+                    </strong>
+                    {chosenCustomer.email ? ` · ${chosenCustomer.email}` : ""}
+                    {chosenCustomer.phone ? ` · ${chosenCustomer.phone}` : ""}{" "}
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => setChosenCustomer(null)}
+                    >
+                      {t("Change")}
+                    </button>
+                  </p>
+                ) : customerMatches.length ? (
+                  <ul className="admin-pick-list wide">
+                    {customerMatches.map((row) => (
+                      <li key={row.id}>
+                        <button
+                          type="button"
+                          className="admin-pick"
+                          onClick={() => setChosenCustomer(row)}
+                        >
+                          <strong>{row.fullName || `#${row.id}`}</strong>
+                          <span>
+                            {row.email || "—"}
+                            {row.phone ? ` · ${row.phone}` : ""}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : customerSearch.trim().length >= 2 ? (
+                  <p className="admin-muted wide" style={{ margin: 0 }}>
+                    {t("No customer matches that.")}
+                  </p>
+                ) : null}
                 <label>
                   {t("Amount (a minus takes money out)")}
                   <input
@@ -4016,7 +4115,10 @@ function WalletPage() {
                   />
                 </label>
                 <div className="admin-row-actions wide" style={{ justifyContent: "flex-end" }}>
-                  <button type="submit" disabled={busy}>
+                  <button
+                    type="submit"
+                    disabled={busy || !(chosenCustomer?.id || adjust.userId)}
+                  >
                     {busy ? t("Saving…") : t("Adjust the balance")}
                   </button>
                 </div>

@@ -524,3 +524,42 @@
     margin-top: 4px;
   }
 }
+
+/* Decided top-ups stay on the page: green when the money landed, red when it was refused. */
+.wallet-decided {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.wallet-decided li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-low);
+}
+
+.wallet-decided li.is-approved {
+  border-color: color-mix(in srgb, var(--color-green) 45%, var(--color-border));
+}
+
+.wallet-decided li.is-rejected {
+  border-color: color-mix(in srgb, var(--color-danger) 55%, var(--color-border));
+  background: color-mix(in srgb, var(--color-danger) 7%, var(--color-surface));
+  color: var(--color-danger);
+}
+
+.wallet-decided li.is-rejected strong {
+  color: var(--color-danger);
+}
+
+.wallet-decided li.is-approved strong {
+  color: var(--color-green);
+}

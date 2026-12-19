@@ -218,9 +218,12 @@ export default function ActiveRentalPage() {
             </span>
             <h1>{t("Sign in to see your active rental")}</h1>
             <p>{t("Your rental details and return options are available after you sign in.")}</p>
+            <p className="muted small">
+              {t("A staff account does not rent: staff sign in at the admin console. To rent, create a customer account, and you may use the same email.")}
+            </p>
             <Link
               className="login-required-button"
-              to="/login?next=%2Fpages%2Fcustomer%2Factive-rental.html"
+              to="/login?next=%2Factive-rental"
             >{t("Sign in")}</Link>
           </section>
         </main>

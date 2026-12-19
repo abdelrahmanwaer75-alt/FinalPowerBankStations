@@ -50,7 +50,7 @@ const formatRate = (value) =>
         style: "currency",
         currency: "EGP",
         maximumFractionDigits: 2,
-      }).format(value)}${currentLang() === "ar" ? " / دقيقة" : " / min"}`;
+      }).format(value * 60)}${currentLang() === "ar" ? " / ساعة" : " / hour"}`;
 
 export default function MapPage() {
   const { t, lang } = useI18n();

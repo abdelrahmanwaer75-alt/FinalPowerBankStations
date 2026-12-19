@@ -52,7 +52,8 @@ public class AdminWalletController {
         staff(auth);
         return Map.of(
                 "settings", settings.current(),
-                "pending", wallet.topUpsByStatus("PENDING"));
+                "pending", wallet.topUpsByStatus("PENDING"),
+                "recent", wallet.recentTopUps(100));
     }
 
     @GetMapping("/settings")

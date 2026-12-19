@@ -770,3 +770,64 @@
   color: var(--muted, #5b6472);
   line-height: 1.6;
 }
+
+/* The top-up log and the customer picker on the wallet page. */
+.admin-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-low);
+  color: var(--color-muted);
+}
+
+.admin-status--approved {
+  border-color: color-mix(in srgb, var(--color-green) 45%, var(--color-border));
+  color: var(--color-green);
+}
+
+.admin-status--rejected {
+  border-color: color-mix(in srgb, var(--color-danger) 55%, var(--color-border));
+  color: var(--color-danger);
+}
+
+.admin-status--pending {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+  color: var(--color-primary);
+}
+
+.admin-pick-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.admin-pick {
+  width: 100%;
+  text-align: start;
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  cursor: pointer;
+  font: inherit;
+}
+
+.admin-pick:hover,
+.admin-pick:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.admin-pick span {
+  font-size: 12.5px;
+  color: var(--color-muted);
+}

@@ -306,7 +306,11 @@ export function AuthPage({ register = false }) {
         return;
       }
       setMessage(
-        cause.code === "BAD_CREDENTIALS"
+        cause.code === "STAFF_ACCOUNT"
+          ? t("This is a staff account. Staff sign in at the admin console; to rent, create a customer account with the same email.")
+          : cause.code === "CUSTOMER_ACCOUNT"
+            ? t("This is a customer account. Sign in on the site, not the admin console.")
+            : cause.code === "BAD_CREDENTIALS"
           ? t("Incorrect email or phone number, or password.")
           : cause.code === "EMAIL_TAKEN"
             ? t("This email is already registered. Try logging in.")
@@ -1373,7 +1377,7 @@ export function RentalsPage() {
           }
           message={
             confirmAction === "start"
-              ? t("Start your PowerBank rental now? Per-minute billing will begin immediately.")
+              ? t("Start your PowerBank rental now? The clock starts the moment you take the PowerBank.")
               : t("Cancel this reservation and release the PowerBank back to the station?")
           }
           confirmLabel={

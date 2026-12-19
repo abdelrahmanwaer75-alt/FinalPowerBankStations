@@ -128,7 +128,7 @@ export function DashboardPage() {
       <SignedOutCard
         title={t("Sign in to see your dashboard")}
         description={t(
-          "Your account summary, reservations, and recent rentals appear here after you sign in.",
+          "Your account summary, reservations, and recent rentals appear here after you sign in. A staff account does not have this page: staff sign in at the admin console.",
         )}
         nextPath="/dashboard"
       />
@@ -562,6 +562,10 @@ function WalletCard() {
   const pending = (wallet?.topUps || []).filter(
     (item) => item.status === "PENDING",
   );
+  // A decided request stays on the page: an approved one in green, a rejected one in red.
+  const decided = (wallet?.topUps || [])
+    .filter((item) => item.status && item.status !== "PENDING")
+    .slice(0, 6);
 
   return (
     <section className="card wallet-card" id="wallet">
@@ -667,6 +671,31 @@ function WalletCard() {
                   </button>
                 </li>
               ))}
+            </ul>
+          )}
+
+          {decided.length > 0 && (
+            <ul className="wallet-decided">
+              {decided.map((item) => {
+                const rejected = item.status === "REJECTED";
+                return (
+                  <li
+                    key={item.id}
+                    className={rejected ? "is-rejected" : "is-approved"}
+                  >
+                    <span>
+                      {money(item.amount)} ·{" "}
+                      {rejected
+                        ? t("rejected")
+                        : t("approved and added to your balance")}
+                      {rejected && item.adminNote
+                        ? ` · ${item.adminNote}`
+                        : ""}
+                    </span>
+                    <strong>{rejected ? t("Rejected") : t("Approved")}</strong>
+                  </li>
+                );
+              })}
             </ul>
           )}
 

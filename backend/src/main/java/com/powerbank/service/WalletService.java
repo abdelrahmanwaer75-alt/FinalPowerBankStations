@@ -215,6 +215,34 @@ public class WalletService {
                 (rs, i) -> mapTopUp(rs), status);
     }
 
+    /** The whole top-up log for the console: every request, newest first, with the customer on it. */
+    @Transactional(readOnly = true)
+    public List<java.util.Map<String, Object>> recentTopUps(int limit) {
+        return jdbc.query("SELECT t.id, t.user_id, t.amount, t.method, t.reference, t.note, t.status, "
+                        + "t.admin_note, t.created_at, t.decided_at, u.full_name, u.email, u.phone "
+                        + "FROM wallet_topups t LEFT JOIN users u ON u.id = t.user_id "
+                        + "ORDER BY t.id DESC LIMIT ?",
+                (rs, i) -> {
+                    java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+                    row.put("id", rs.getLong("id"));
+                    row.put("userId", rs.getLong("user_id"));
+                    row.put("amount", rs.getBigDecimal("amount"));
+                    row.put("method", rs.getString("method"));
+                    row.put("reference", rs.getString("reference"));
+                    row.put("note", rs.getString("note"));
+                    row.put("status", rs.getString("status"));
+                    row.put("adminNote", rs.getString("admin_note"));
+                    row.put("createdAt", String.valueOf(rs.getTimestamp("created_at")));
+                    row.put("decidedAt", rs.getTimestamp("decided_at") == null
+                            ? null : String.valueOf(rs.getTimestamp("decided_at")));
+                    row.put("customerName", rs.getString("full_name"));
+                    row.put("customerEmail", rs.getString("email"));
+                    row.put("customerPhone", rs.getString("phone"));
+                    return row;
+                },
+                Math.max(1, Math.min(limit, 300)));
+    }
+
     @Transactional(readOnly = true)
     public TopUp topUp(long id) {
         List<TopUp> rows = jdbc.query("SELECT * FROM wallet_topups WHERE id = ?", (rs, i) -> mapTopUp(rs), id);
@@ -240,6 +268,17 @@ public class WalletService {
         if (changed > 0 && approve) {
             credit(request.userId(), request.amount(), TOPUP, null, null, id,
                     "Top-up approved", adminId);
+        }
+        if (changed > 0) {
+            // The customer hears the answer either way, not only when the money lands.
+            String note = trim(adminNote, 300);
+            notifications.notifyInApp(request.userId(),
+                    approve ? "Top-up approved" : "Top-up rejected",
+                    approve
+                            ? money(request.amount()).toPlainString() + " EGP was added to your balance."
+                            : money(request.amount()).toPlainString()
+                                    + " EGP was not added to your balance."
+                                    + (note == null ? "" : " Reason: " + note));
         }
         return topUp(id);
     }

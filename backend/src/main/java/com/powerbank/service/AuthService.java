@@ -116,14 +116,7 @@ public class AuthService {
         String identifier = req.email().trim();
         String space = req.space() == null || req.space().isBlank()
                 ? "CUSTOMER" : req.space().trim().toUpperCase();
-        UserAccount user = (identifier.contains("@")
-                ? bestMatch(users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(identifier), req.password(), space)
-                : (space.equals("CUSTOMER")
-                        ? users.findByPhone(identifier)
-                                .filter(u -> encoder.matches(req.password(), u.getPasswordHash()))
-                        : java.util.Optional.<UserAccount>empty()))
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS",
-                        "Incorrect email or phone number, or password"));
+        UserAccount user = resolveForSpace(identifier, req.password(), space);
 
         if (user.getAccountStatus() == AccountStatus.PENDING_VERIFICATION) {
             throw new ApiException(HttpStatus.FORBIDDEN, "ACCOUNT_NOT_VERIFIED",
@@ -308,6 +301,37 @@ public class AuthService {
 
     private UserAccount userFor(String identifier) {
         return findUser(identifier).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ACCOUNT_NOT_FOUND", "No account matches this email or phone number."));
+    }
+
+    /**
+     * Finds the account in the world this sign-in belongs to.
+     *
+     * When the password is right for the same address in the other world, say which
+     * door this account belongs to instead of calling the password wrong: a staff
+     * member opening the customer site looks like a broken account otherwise.
+     */
+    private UserAccount resolveForSpace(String identifier, String password, String space) {
+        java.util.List<UserAccount> candidates = identifier.contains("@")
+                ? users.findAllByEmailIgnoreCaseOrderBySpaceAscIdAsc(identifier)
+                : users.findByPhone(identifier).map(java.util.List::of).orElseGet(java.util.List::of);
+        java.util.Optional<UserAccount> here = candidates.stream()
+                .filter(u -> space.equalsIgnoreCase(u.getSpace()))
+                .filter(u -> encoder.matches(password, u.getPasswordHash()))
+                .findFirst();
+        if (here.isPresent()) return here.get();
+        boolean inOtherWorld = candidates.stream()
+                .filter(u -> !space.equalsIgnoreCase(u.getSpace()))
+                .anyMatch(u -> encoder.matches(password, u.getPasswordHash()));
+        if (inOtherWorld) {
+            if ("CUSTOMER".equals(space)) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "STAFF_ACCOUNT",
+                        "This is a staff account. Staff sign in at the admin console. To rent, create a customer account with the same email.");
+            }
+            throw new ApiException(HttpStatus.FORBIDDEN, "CUSTOMER_ACCOUNT",
+                    "This is a customer account. Sign in on the site, not the admin console.");
+        }
+        throw new ApiException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS",
+                "Incorrect email or phone number, or password");
     }
 
     /**
