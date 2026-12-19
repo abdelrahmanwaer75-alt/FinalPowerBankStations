@@ -252,14 +252,14 @@ public final class Sorting {
         }
     }
 
-    // Heap sort, delegating to the array-based Heap of Lecture 07 and Lab 8.
+    // Heap sort, delegating to the array-based Heap.
     public static void heapSort(int[] values) {
         if (values == null || values.length < 2) return;
         int[] ordered = datastructure.heap.Heap.heapSort(values);
         System.arraycopy(ordered, 0, values, 0, ordered.length);
     }
 
-    // Insertion sort on a plain array, the version the lecture traces on the board.
+    // Insertion sort on a plain array.
     public static void insertionSort(int[] values) {
         if (values == null) return;
         for (int i = 1; i < values.length; i++) {

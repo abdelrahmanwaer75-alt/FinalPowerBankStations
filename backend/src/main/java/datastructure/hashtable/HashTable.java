@@ -83,7 +83,7 @@ public class HashTable<K, V> {
     }
 
     @SuppressWarnings("unchecked")
-    // Doubles the bucket array and reinserts every entry, as the lecture describes.
+    // Doubles the bucket array and reinserts every entry.
     private void rehash() {
         HashNode<K, V>[] old = buckets;
         buckets = (HashNode<K, V>[]) new HashNode[old.length * 2];

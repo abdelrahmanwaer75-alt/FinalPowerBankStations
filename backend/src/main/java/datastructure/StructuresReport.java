@@ -29,7 +29,7 @@ public final class StructuresReport {
         StringBuilder text = new StringBuilder();
 
         PowerBank[] byId = inventory.inOrderTraversal();
-        text.append("BINARY SEARCH TREE  (Lecture 05, Labs 5-6)").append('\n');
+        text.append("BINARY SEARCH TREE").append('\n');
         text.append("  nodes: ").append(inventory.count())
                 .append("   height: ").append(inventory.height())
                 .append("   leaves: ").append(inventory.countLeaves()).append('\n');
@@ -50,7 +50,7 @@ public final class StructuresReport {
 
         HashTable<Long, String> index = new HashTable<>();
         for (PowerBank bank : byId) index.put(bank.getId(), bank.getStatus());
-        text.append("\nHASH TABLE, separate chaining  (Lecture 06)").append('\n');
+        text.append("\nHASH TABLE, separate chaining").append('\n');
         text.append("  entries: ").append(index.size())
                 .append("   buckets: ").append(index.bucketCount())
                 .append("   load factor: ").append(String.format("%.2f", index.loadFactor()))
@@ -62,7 +62,7 @@ public final class StructuresReport {
         PriorityHeap<Station> mostAvailable = new PriorityHeap<>(
                 Comparator.comparingInt(Station::getAvailablePowerBanks));
         for (Station station : stations) mostAvailable.insert(station);
-        text.append("\nMAX-HEAP, array based  (Lecture 07, Lab 8)").append('\n');
+        text.append("\nMAX-HEAP, array based").append('\n');
         Object[] best = mostAvailable.top(Math.min(3, stations.size()));
         for (Object item : best) {
             Station station = (Station) item;
@@ -79,7 +79,7 @@ public final class StructuresReport {
 
         ArrayStack<StatusHistory> recent = new ArrayStack<>(Math.max(1, statusHistory.count()));
         for (StatusHistory event : statusHistory.toArray()) recent.push(event);
-        text.append("\nSTACK, LIFO  (Lab 4)").append('\n');
+        text.append("\nSTACK, LIFO").append('\n');
         int shown = 0;
         while (!recent.isEmpty() && shown < 5) {
             text.append("  ").append(recent.pop()).append('\n');
@@ -88,7 +88,7 @@ public final class StructuresReport {
 
         LinkedQueue<WaitingRequest> fifo = new LinkedQueue<>();
         for (WaitingRequest request : waiting.toArray()) fifo.enqueue(request);
-        text.append("\nQUEUE, FIFO  (Lab 4)").append('\n');
+        text.append("\nQUEUE, FIFO").append('\n');
         int served = 0;
         while (!fifo.isEmpty() && served < 5) {
             text.append("  ").append(fifo.dequeue()).append('\n');

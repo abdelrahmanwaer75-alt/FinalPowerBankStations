@@ -510,5 +510,3 @@ connection details at the top of `DatabaseMain`, and run it.
 6. Oracle. *MySQL Connector/J Developer Guide.* https://dev.mysql.com/doc/connector-j/en/
 7. Cormen, Leiserson, Rivest, Stein. *Introduction to Algorithms*, 4th ed. - BST, queue, list and
    insertion sort complexity bounds.
-8. Course lecture notes, CSE111 weeks 2–11 (arrays and linked lists, stacks and queues, trees, BST,
-   hashing, heaps, sorting).

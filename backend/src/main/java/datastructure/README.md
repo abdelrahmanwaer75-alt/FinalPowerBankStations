@@ -165,12 +165,12 @@ small.
 ---
 
 
-### 5. Stack (Lab 4)
+### 5. Stack
 
-`ArrayStack` and `LinkedStack` are the two forms the lab builds: an array with a `top` index that
+`ArrayStack` and `LinkedStack` are the two forms this project builds: an array with a `top` index that
 starts at -1, and a linked list whose first node is the top. push, pop, peek and isEmpty are O(1).
 
-### 6. Hash Table (Lecture 06)
+### 6. Hash Table
 
 `HashTable` resolves collisions by separate chaining: each bucket is a linked list, the load factor
 is entries / buckets, and past 0.75 the table doubles its bucket array and reinserts every entry.
@@ -178,7 +178,7 @@ is entries / buckets, and past 0.75 the table doubles its bucket array and reins
 marks removed slots with tombstones so a search does not stop early. Both are O(1) average for put,
 get and remove, and neither keeps order.
 
-### 7. Heap (Lecture 07, Lab 08)
+### 7. Heap
 
 `Heap` is the array-based max-heap: the array is the tree, `parent(i) = (i-1)/2`, insert bubbles up,
 delete takes the root and sinks the last element, `buildHeap` is O(n), and `heapSort` sorts in place.

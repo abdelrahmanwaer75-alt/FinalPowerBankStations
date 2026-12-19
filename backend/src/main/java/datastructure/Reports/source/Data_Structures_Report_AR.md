@@ -413,4 +413,3 @@ powershell -ExecutionPolicy Bypass -File .\run-tests.ps1
 5. Oracle. واجهة Swing في Java SE 21.
 6. Oracle. دليل MySQL Connector/J. https://dev.mysql.com/doc/connector-j/en/
 7. Cormen وLeiserson وRivest وStein. مقدمة في الخوارزميات، الطبعة الرابعة، لحدود التعقيد في الشجرة والطابور والقائمة وترتيب الإدخال.
-8. محاضرات المادة CSE111 من الأسبوع الثاني إلى الحادي عشر: المصفوفات والقوائم، المكدّس والطابور، الأشجار، شجرة البحث، التجزئة، الأكوام، والترتيب.

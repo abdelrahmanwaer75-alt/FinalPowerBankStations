@@ -176,7 +176,7 @@ public class PowerBankBST {
         return 1 + count(node.left) + count(node.right);
     }
 
-    // Recursive insert, the form Lab 6 asks for.
+    // Recursive insert.
     public boolean insertRecursive(PowerBank bank) {
         if (bank == null || bank.getId() <= 0) return false;
         if (search(bank.getId()) != null) return false;
@@ -192,7 +192,7 @@ public class PowerBankBST {
         return node;
     }
 
-    // Recursive search, the form Lab 6 asks for.
+    // Recursive search.
     public boolean containsRecursive(long id) { return searchRecursive(root, id) != null; }
 
     // Searches for the recursive.
@@ -239,7 +239,7 @@ public class PowerBankBST {
         return countLeaves(node.left) + countLeaves(node.right);
     }
 
-    // Sum of every id in the tree, the Lab 5 "sum of all values" operation.
+    // Sum of every id in the tree.
     public long sumOfIds() { return sumOfIds(root); }
 
     // Returns the sum of ids.
