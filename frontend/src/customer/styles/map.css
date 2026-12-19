@@ -693,7 +693,7 @@
 .map-hint {
   position: absolute;
   inset-inline: 12px;
-  bottom: 12px;
+  bottom: 30px;
   z-index: 620;
   margin: 0;
   padding: 8px 12px;
@@ -778,7 +778,7 @@
 
   .map-hint {
     inset-inline: 10px;
-    bottom: 10px;
+    bottom: 26px;
   }
 }
 
