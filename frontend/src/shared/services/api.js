@@ -347,6 +347,10 @@ export const api = {
     runSeed: () => post("/admin/stations/seed"),
     removeSeed: () =>
       request("/admin/stations/seed", { method: "DELETE" }),
+    thinPreview: (target = 500) =>
+      get(`/admin/stations/seed/thin/preview?target=${target}`),
+    thinApply: (target = 500) =>
+      post(`/admin/stations/seed/thin?target=${target}&confirm=true`),
     returns: (status) =>
       get(
         `/admin/returns?status=${status || "PENDING_REVIEW"}`,

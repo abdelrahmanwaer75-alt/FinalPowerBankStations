@@ -1430,6 +1430,185 @@ function DashboardPage() {
   );
 }
 
+
+/** Super Admin only: cut the demo network down, with the numbers shown before anything is deleted. */
+function ThinNetworkCard() {
+  const { t } = useI18n();
+  const TARGET = 500;
+  // Counts read the same way the rest of the console writes them.
+  const num = (value) =>
+    Number(value || 0).toLocaleString(currentLang() === "ar" ? "ar-EG" : "en-US");
+  const [allowed, setAllowed] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    api.admin
+      .thinPreview(TARGET)
+      .then((data) => {
+        if (alive) setAllowed(true);
+        return data;
+      })
+      .catch(() => {
+        // Only the Super Admin may see or run this.
+        if (alive) setAllowed(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function loadPreview() {
+    setBusy(true);
+    setError("");
+    setResult(null);
+    try {
+      setPreview(await api.admin.thinPreview(TARGET));
+    } catch (cause) {
+      setError(cause?.message || t("The preview could not be loaded."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function apply() {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await api.admin.thinApply(TARGET);
+      setResult(data);
+      setPreview(null);
+    } catch (cause) {
+      setError(cause?.message || t("The cut could not be completed."));
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+    }
+  }
+
+  if (!allowed) return null;
+
+  const cities = preview
+    ? Object.keys(preview.beforeByCity || {}).sort(
+        (a, b) =>
+          (preview.beforeByCity[b] || 0) - (preview.beforeByCity[a] || 0),
+      )
+    : [];
+
+  return (
+    <Card title={t("Demo network size")}>
+      <p className="admin-muted">
+        {t(
+          "The demo stations are a fixed plan across the country. This cuts them down to {target} stations, keeping every station with live records and every station entered by hand.",
+          { target: TARGET }
+        )}
+      </p>
+
+      {error && <Notice error>{error}</Notice>}
+
+      {!preview && !result && (
+        <button type="button" onClick={loadPreview} disabled={busy}>
+          {busy ? t("Checking…") : t("Preview the cut to {target} stations", { target: TARGET })}
+        </button>
+      )}
+
+      {preview && (
+        <>
+          <div className="report-metrics" style={{ marginBottom: "14px" }}>
+            {[
+              [t("Stations now"), num(preview.stationsBefore)],
+              [t("Kept by activity or hand entry"), num(preview.protectedStations)],
+              [t("Stations to remove"), num(preview.stationsToRemove)],
+              [t("PowerBanks to remove"), num(preview.powerBanksToRemove)],
+              [t("Stations after"), num(preview.stationsAfter)],
+            ].map(([label, value]) => (
+              <article className="admin-card report-metric" key={label}>
+                <span>{label}</span>
+                <strong>{value}</strong>
+              </article>
+            ))}
+          </div>
+          <p className="admin-muted">
+            {t("Per governorate: what is there now and what stays.")}
+          </p>
+          <div className="admin-table-scroll">
+            <Table
+              rows={cities.map((city) => ({
+                city,
+                before: preview.beforeByCity[city] || 0,
+                after: (preview.afterByCity || {})[city] || 0,
+              }))}
+              columns={[
+                { key: "city", label: t("Governorate") },
+                { key: "before", label: t("Now") },
+                { key: "after", label: t("After") },
+              ]}
+            />
+          </div>
+          <div className="admin-row-actions" style={{ marginTop: "14px" }}>
+            <button
+              type="button"
+              className="admin-danger"
+              disabled={busy || preview.stationsToRemove === 0}
+              onClick={() => setConfirming(true)}
+            >
+              {t("Delete {count} stations", { count: num(preview.stationsToRemove) })}
+            </button>
+            <button type="button" className="secondary" onClick={() => setPreview(null)} disabled={busy}>
+              {t("Cancel")}
+            </button>
+          </div>
+        </>
+      )}
+
+      {result && (
+        <>
+          <Notice>
+            {t(
+              "Done. {stations} stations removed with {units} PowerBanks. The network now has {left} stations and {banks} PowerBanks.",
+              {
+                stations: num(result.stationsRemoved),
+                units: num(result.powerBanksRemoved),
+                left: num(result.stationsAfter),
+                banks: num(result.powerBanksAfter),
+              }
+            )}
+          </Notice>
+          <div className="admin-row-actions">
+            <button type="button" className="secondary" onClick={loadPreview} disabled={busy}>
+              {t("Check the numbers again")}
+            </button>
+          </div>
+        </>
+      )}
+
+      <ConfirmDialog
+        open={confirming}
+        danger
+        busy={busy}
+        title={t("Delete {count} stations?", {
+          count: num(preview ? preview.stationsToRemove : 0),
+        })}
+        message={t(
+          "This deletes {count} demo stations and their {units} PowerBanks for good. It cannot be undone, and the stations are gone from the map, the customer pages and every admin screen. Stations with live records and stations entered by hand are not touched.",
+          {
+            count: num(preview ? preview.stationsToRemove : 0),
+            units: num(preview ? preview.powerBanksToRemove : 0),
+          }
+        )}
+        confirmLabel={t("Delete them")}
+        cancelLabel={t("Keep them")}
+        onConfirm={apply}
+        onCancel={() => setConfirming(false)}
+      />
+    </Card>
+  );
+}
+
 function InventoryPage() {
   const { t } = useI18n();
   const { data, loading, error, forbidden, refresh } =
@@ -1627,6 +1806,7 @@ function InventoryPage() {
             </Card>
           </>
         )}
+        <ThinNetworkCard />
         <ConfirmDialog
           open={Boolean(addBanksTarget)}
           title={t("Add PowerBanks to {station}", {
