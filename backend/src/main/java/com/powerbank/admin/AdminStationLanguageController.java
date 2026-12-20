@@ -15,7 +15,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/admin/stations/languages")
-public class AdminStationLanguageController {
+public class AdminStationLanguageController implements IAdminStationLanguageController {
 
     private final AdminAccess access;
     private final StationLanguageService languages;

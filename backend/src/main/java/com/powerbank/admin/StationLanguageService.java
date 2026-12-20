@@ -15,7 +15,7 @@ import java.util.Map;
  * changes nothing and never overwrites an edit.
  */
 @Service
-public class StationLanguageService {
+public class StationLanguageService implements IStationLanguageService {
 
     /** name today, then both languages: name, address, city. */
     private record Text(String match, String nameAr, String nameEn,

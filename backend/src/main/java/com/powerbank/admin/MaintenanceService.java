@@ -16,7 +16,7 @@ import java.util.UUID;
 
 @Service
 @Transactional
-public class MaintenanceService {
+public class MaintenanceService implements IMaintenanceService {
     private final JdbcTemplate jdbc;
     private final AdminAccess access;
     private final StationRepository stations;

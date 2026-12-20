@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 @Service
-public class AdminInventoryService {
+public class AdminInventoryService implements IAdminInventoryService {
     private final PowerBankRepository banks;
     public AdminInventoryService(PowerBankRepository banks){this.banks=banks;}
     @Transactional(readOnly=true)

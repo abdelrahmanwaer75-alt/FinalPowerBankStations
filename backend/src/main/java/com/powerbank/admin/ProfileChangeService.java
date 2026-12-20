@@ -27,7 +27,7 @@ import java.util.Map;
  * admin accepts or rejects, because a staff identity is the owner's to control.
  */
 @Service
-public class ProfileChangeService {
+public class ProfileChangeService implements IProfileChangeService {
 
     public static final String KIND_NAME = "NAME";
     public static final String KIND_EMAIL = "EMAIL";

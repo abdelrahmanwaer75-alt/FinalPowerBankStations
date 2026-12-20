@@ -14,7 +14,7 @@ import datastructure.models.StatusHistory;
 
 @Service
 @Transactional(readOnly = true)
-public class PowerBankStatusHistoryService {
+public class PowerBankStatusHistoryService implements IPowerBankStatusHistoryService {
     private final PowerBankStatusEventRepository events;
 
     public PowerBankStatusHistoryService(PowerBankStatusEventRepository events) {

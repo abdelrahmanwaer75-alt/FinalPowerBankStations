@@ -27,7 +27,7 @@ import static com.powerbank.service.ReturnService.DOCKED;
 
 @Service
 @Transactional
-public class AdminStationService {
+public class AdminStationService implements IAdminStationService {
 
     private final StationRepository stations;
     private final PowerBankRepository powerBanks;

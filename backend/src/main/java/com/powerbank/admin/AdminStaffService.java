@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class AdminStaffService {
+public class AdminStaffService implements IAdminStaffService {
     private final JdbcTemplate jdbc;
     private final AdminAccess access;
     private final PasswordEncoder passwordEncoder;

@@ -25,7 +25,7 @@ import com.powerbank.repository.UserAccountRepository;
 import com.powerbank.service.PasswordResetService;
 
 @Service
-public class AdminAccountService {
+public class AdminAccountService implements IAdminAccountService {
 
     private final AdminAccountRequestRepository requests;
     private final UserAccountRepository users;

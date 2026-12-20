@@ -34,7 +34,7 @@ import com.powerbank.service.NotificationService;
 /** Staff decisions on returns. Only an approved return makes its PowerBank available again. */
 @Service
 @Transactional
-public class ReturnReviewService {
+public class ReturnReviewService implements IReturnReviewService {
 
     static final Set<ReturnStatus> REVIEWABLE = EnumSet.of(
             ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);

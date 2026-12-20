@@ -17,7 +17,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/admin/stations/seed")
-public class AdminStationSeedController {
+public class AdminStationSeedController implements IAdminStationSeedController {
 
     private final AdminAccess access;
     private final StationSeedService seed;

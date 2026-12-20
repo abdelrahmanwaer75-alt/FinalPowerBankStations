@@ -9,7 +9,7 @@ import com.powerbank.repository.AuditLogRepository;
 
 /** Writes in its own transaction, so a log entry is kept even if the action itself is rolled back. */
 @Service
-public class AuditService {
+public class AuditService implements IAuditService {
 
     private final AuditLogRepository logs;
 

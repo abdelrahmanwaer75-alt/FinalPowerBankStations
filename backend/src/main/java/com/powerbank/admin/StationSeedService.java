@@ -26,7 +26,7 @@ import java.util.Map;
  * by hand is ever touched.
  */
 @Service
-public class StationSeedService {
+public class StationSeedService implements IStationSeedService {
 
     public static final String DEFAULT_KEY = "egypt-500";
 
