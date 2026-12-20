@@ -1328,6 +1328,15 @@ function DashboardPage() {
   );
   // A station at or below the configured threshold needs someone to top it up.
   const threshold = Number(data?.threshold ?? 5);
+  // The table shows the stations closest to running out, not all of them:
+  // 500 rows made the dashboard page tens of thousands of pixels tall.
+  const HEALTH_ROWS = 15;
+  const healthRows = [...stations]
+    .sort(
+      (a, b) =>
+        Number(a.availableCount || 0) - Number(b.availableCount || 0),
+    )
+    .slice(0, HEALTH_ROWS);
   const lowStock = stations
     .filter((station) => station.status === "ACTIVE" && Number(station.availableCount || 0) <= threshold)
     .sort((a, b) => Number(a.availableCount || 0) - Number(b.availableCount || 0));
@@ -1424,8 +1433,9 @@ function DashboardPage() {
                 <Notice>{t("Loading stations…")}</Notice>
               ) : (
                 !error && (
+                  <>
                   <Table
-                    rows={stations}
+                    rows={healthRows}
                     columns={[
                       {
                         key: "name",
@@ -1451,6 +1461,21 @@ function DashboardPage() {
                       { key: "status", label: t("Status") },
                     ]}
                   />
+                  <div className="admin-pagination">
+                    <p className="admin-muted">
+                      {t(
+                        "Showing the {shown} of {total} stations with the fewest units available.",
+                        {
+                          shown: Math.min(HEALTH_ROWS, stations.length),
+                          total: stations.length,
+                        },
+                      )}
+                    </p>
+                    <Link className="admin-btn admin-btn--secondary" to="/admin">
+                      {t("Open stations")}
+                    </Link>
+                  </div>
+                  </>
                 )
               )}
             </Card>
