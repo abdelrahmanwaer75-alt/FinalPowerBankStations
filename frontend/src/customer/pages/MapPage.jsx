@@ -56,7 +56,7 @@ const formatRate = (value) =>
         style: "currency",
         currency: "EGP",
         maximumFractionDigits: 2,
-      }).format(value * 60)}${currentLang() === "ar" ? " / ساعة" : " / hour"}`;
+      }).format(value)}${currentLang() === "ar" ? " / ساعة" : " / hour"}`;
 
 export default function MapPage() {
   const { t, lang } = useI18n();
@@ -116,7 +116,7 @@ export default function MapPage() {
           total: station.totalCapacity,
           available: Number(station.availableCount ?? 0),
           returnSlots: Number(station.returnSlotsLeft ?? 0),
-          price: pricing ? Number(pricing.pricePerMinute) : null,
+          price: pricing ? Number(pricing.hourlyPrice) : null,
         })),
       );
       setUpdatedAt(new Date().toLocaleTimeString());

@@ -12,16 +12,20 @@ import com.powerbank.dto.PricingUpsertRequest;
 import com.powerbank.entity.PricingPlan;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.PricingPlanRepository;
+import com.powerbank.service.WalletSettings;
 
 /** Pricing plans. Old plans are kept, so past rentals still show the price they were charged. */
 @Service
 @Transactional
 public class PricingAdminService {
 
+    private final WalletSettings settings;
+
     private final PricingPlanRepository plans;
 
-    public PricingAdminService(PricingPlanRepository plans) {
+    public PricingAdminService(PricingPlanRepository plans, WalletSettings settings) {
         this.plans = plans;
+        this.settings = settings;
     }
 
     @Transactional(readOnly = true)
@@ -81,7 +85,9 @@ public class PricingAdminService {
     }
 
     private PricingResponse toResponse(PricingPlan p) {
+        WalletSettings.Settings money = settings.current();
         return new PricingResponse(p.getId(), p.getName(), p.getBaseFee(), p.getPricePerMinute(), p.getDailyMaxFee(),
-                p.getFreeMinutes(), p.getLateFee(), p.getReservationFee(), p.isActive());
+                p.getFreeMinutes(), p.getLateFee(), p.getReservationFee(), p.isActive(),
+                money.hourlyPrice(), money.reserveFee(), money.lateFeePerHour());
     }
 }

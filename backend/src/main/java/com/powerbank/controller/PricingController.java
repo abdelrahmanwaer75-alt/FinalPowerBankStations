@@ -9,6 +9,7 @@ import com.powerbank.dto.PricingResponse;
 import com.powerbank.entity.PricingPlan;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.PricingPlanRepository;
+import com.powerbank.service.WalletSettings;
 
 /** Public: the rental price shown to customers before they reserve. */
 @RestController
@@ -16,9 +17,11 @@ import com.powerbank.repository.PricingPlanRepository;
 public class PricingController {
 
     private final PricingPlanRepository plans;
+    private final WalletSettings settings;
 
-    public PricingController(PricingPlanRepository plans) {
+    public PricingController(PricingPlanRepository plans, WalletSettings settings) {
         this.plans = plans;
+        this.settings = settings;
     }
 
     @GetMapping("/active")
@@ -26,7 +29,9 @@ public class PricingController {
         PricingPlan p = plans.findFirstByActiveTrueOrderByIdDesc()
                 .orElseThrow(() -> new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "NO_PRICING_PLAN",
                         "No pricing plan is active"));
+        WalletSettings.Settings money = settings.current();
         return new PricingResponse(p.getId(), p.getName(), p.getBaseFee(), p.getPricePerMinute(), p.getDailyMaxFee(),
-                p.getFreeMinutes(), p.getLateFee(), p.getReservationFee(), p.isActive());
+                p.getFreeMinutes(), p.getLateFee(), p.getReservationFee(), p.isActive(),
+                money.hourlyPrice(), money.reserveFee(), money.lateFeePerHour());
     }
 }

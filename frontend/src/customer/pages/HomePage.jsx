@@ -43,7 +43,7 @@ export default function HomePage() {
             ),
           0,
         );
-        const rate = Number(pricing?.pricePerMinute);
+        const rate = Number(pricing?.hourlyPrice);
         const displayRate = Number.isFinite(rate)
           ? rate
               .toFixed(6)
@@ -225,12 +225,12 @@ export default function HomePage() {
               <div>
                 <strong id="home-price">
                   {summary.rate
-                    ? t("EGP {rate} / min", {
+                    ? t("EGP {rate} / hour", {
                         rate: summary.rate,
                       })
                     : t("Check map")}
                 </strong>
-                <small>{t("Per-minute rate")}</small>
+                <small>{t("Hourly rate")}</small>
               </div>
               <div>
                 <strong>{t("15 min")}</strong>

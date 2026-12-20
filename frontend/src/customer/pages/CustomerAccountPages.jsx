@@ -66,7 +66,7 @@ async function stationSummary(lang) {
     address: stationText(station, lang).address,
     available: Number(station.availableCount || 0),
     returnSlots: Number(station.returnSlotsLeft || 0),
-    price: pricing?.pricePerMinute ?? null,
+    price: pricing?.hourlyPrice ?? null,
   }));
 }
 

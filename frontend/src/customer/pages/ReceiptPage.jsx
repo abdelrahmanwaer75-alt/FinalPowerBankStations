@@ -155,7 +155,7 @@ export default function ReceiptPage() {
                 <dt>{t("Rate")}</dt>
                 <dd>
                   {t("EGP {rate} / min", {
-                    rate: rate(rental.pricePerMinute),
+                    rate: rate(rental.hourlyPrice ?? rental.pricePerMinute * 60),
                   })}
                 </dd>
               </div>

@@ -457,7 +457,7 @@ export default function ActiveRentalPage() {
                 <div className="hdr">
                   <div>
                     <span className="label">{t("Current interval")}</span>
-                    <h2>{t("Per-minute billing")}</h2>
+                    <h2>{t("Hourly billing")}</h2>
                   </div>
                   <span className="chip-live">{t("Live")}</span>
                 </div>
@@ -602,8 +602,8 @@ export default function ActiveRentalPage() {
                     />
                   </div>
                   <small id="rate-note">
-                    {t("Rate {price} per minute ({plan})", {
-                      price: cash(active.pricePerMinute),
+                    {t("Rate {price} per hour ({plan})", {
+                      price: cash(active.hourlyPrice ?? active.pricePerMinute * 60),
                       plan: active.planName || t("current plan"),
                     })}
                     {cap

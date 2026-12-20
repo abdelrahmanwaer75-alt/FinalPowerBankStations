@@ -2,6 +2,11 @@ package com.powerbank.dto;
 
 import java.math.BigDecimal;
 
+/**
+ * The price a customer is shown. hourlyPrice, reserveFee and lateFeePerHour come from the
+ * wallet settings, which is what the wallet charges; the per-minute fields belong to the
+ * old plan and are kept only so an older page does not break.
+ */
 public record PricingResponse(
         Integer id,
         String name,
@@ -11,5 +16,8 @@ public record PricingResponse(
         int freeMinutes,
         BigDecimal lateFee,
         BigDecimal reservationFee,
-        boolean active
+        boolean active,
+        BigDecimal hourlyPrice,
+        BigDecimal reserveFee,
+        BigDecimal lateFeePerHour
 ) {}

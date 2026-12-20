@@ -521,15 +521,15 @@ export default function StationDetailsPage() {
           <h2>{t("Rental rates and terms")}</h2>
           <div className="rates">
             <div className="rate">
-              <span>{t("Per-minute rate")}</span>
+              <span>{t("Hourly rate")}</span>
               <strong id="rate-hour">
                 {pricing
-                  ? cash(pricing.pricePerMinute)
+                  ? cash(pricing.hourlyPrice)
                   : "—"}
               </strong>
               <small id="rate-unit">
                 {pricing
-                  ? t("per minute") +
+                  ? t("per hour") +
                     (pricing.freeMinutes > 1
                       ? t(", after {count} free minutes", {
                           count: pricing.freeMinutes,

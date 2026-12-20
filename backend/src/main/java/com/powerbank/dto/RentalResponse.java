@@ -16,6 +16,8 @@ public record RentalResponse(
         String powerBankSerial,
         String planName,
         BigDecimal pricePerMinute,
+        /** What the wallet charges: the hourly price from the settings, the price a customer sees. */
+        BigDecimal hourlyPrice,
         Instant startTime,
         Instant endTime,
         long elapsedMinutes,

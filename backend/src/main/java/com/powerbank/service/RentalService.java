@@ -194,8 +194,12 @@ public class RentalService {
                 ? r.getDurationMinutes()
                 : minutesBetween(r.getStartTime(), Instant.now());
 
-        BigDecimal rentalCost = PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
-                snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
+        // A wallet rental is bought in hours, so the figure shown while it runs is what was
+        // paid up front plus the fee. Only a rental from before the wallet is billed per minute.
+        BigDecimal rentalCost = r.getPrepaidAmount() != null
+                ? PricingCalculator.money(r.getPrepaidAmount())
+                : PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
+                        snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
         BigDecimal reservationFee = PricingCalculator.money(r.getReservationFee());
         BigDecimal lateFee = PricingCalculator.money(r.getLateFee());
         BigDecimal cost = finished
@@ -224,7 +228,7 @@ public class RentalService {
                 r.getPickupStation().getName(), r.getPickupStation().getNameAr(),
                 r.getPickupStation().getNameEn(),
                 r.getPickupStation().getId(), r.getPowerBank().getSerialNumber(),
-                snap.getPlanName(), snap.getPricePerMinute(),
+                snap.getPlanName(), snap.getPricePerMinute(), walletSettings.current().hourlyPrice(),
                 r.getStartTime(), r.getEndTime(), minutes, cost, finished,
                 rentalCost, reservationFee, lateFee, returnId, returnStatus, plannedEnd);
     }

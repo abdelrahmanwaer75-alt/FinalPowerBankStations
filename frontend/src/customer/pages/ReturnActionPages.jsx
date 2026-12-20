@@ -94,7 +94,7 @@ async function getStations() {
     returnSlots: Number(station.returnSlotsLeft ?? station.returnSlots ?? 0),
     lat: Number(station.latitude ?? station.lat),
     lng: Number(station.longitude ?? station.lng),
-    price: pricing?.pricePerMinute ?? null,
+    price: pricing?.hourlyPrice ?? null,
   }));
 }
 
@@ -372,7 +372,7 @@ export function ReturnPage() {
                 <div className="line">
                   <span>{t("Rate")}</span>
                   <strong id="rate">
-                    {rate(rental.pricePerMinute)} / min
+                    {rate(rental.hourlyPrice ?? rental.pricePerMinute * 60)} / hour
                   </strong>
                 </div>
                 <div className="total">

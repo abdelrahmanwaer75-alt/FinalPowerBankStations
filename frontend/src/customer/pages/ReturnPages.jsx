@@ -182,9 +182,9 @@ export function ReturnConfirmationPage() {
                   <div className="tile">
                     <span className="label">{t("Rate")}</span>
                     <strong id="rate">
-                      {rate(rental.pricePerMinute)}
+                      {rate(rental.hourlyPrice ?? rental.pricePerMinute * 60)}
                     </strong>
-                    <small>{t("per minute")}</small>
+                    <small>{t("per hour")}</small>
                   </div>
                   <div className="tile hot">
                     <span className="label">{t("Total charge")}</span>
