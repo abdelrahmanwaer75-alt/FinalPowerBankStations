@@ -128,7 +128,9 @@ export default function MapPage() {
         t("Live station data could not be loaded. Check your connection and try again."),
       );
     }
-  }, []);
+    // The names are chosen in the current language, so switching language has to
+    // reload the list; otherwise the map and the nearest-three panel keep Arabic.
+  }, [lang, t]);
 
   useEffect(() => {
     refresh();
