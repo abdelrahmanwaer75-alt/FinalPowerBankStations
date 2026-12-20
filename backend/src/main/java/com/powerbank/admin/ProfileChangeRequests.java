@@ -75,7 +75,7 @@ public class ProfileChangeRequests implements IProfileChangeRequests {
         jdbc.update("INSERT INTO profile_change_requests (user_id, kind, new_value, code_hash, code_expires_at, status) "
                         + "VALUES (?, ?, ?, ?, ?, ?)",
                 userId, ProfileChangeKinds.KIND_EMAIL, email, ProfileChangeKinds.hash(code), Instant.now().plus(10, ChronoUnit.MINUTES), ProfileChangeKinds.AWAITING_CODE);
-        codes.deliverTo(email, user.getFullName(), "your new email address", code);
+        codes.deliverTo(email, user.getFullName(), "new email address", code);
         return Map.of("status", ProfileChangeKinds.AWAITING_CODE, "sentTo", email,
                 "message", "We sent a 6-digit code to " + email + ". Enter it to continue.");
     }

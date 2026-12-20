@@ -1547,6 +1547,7 @@ export const ar = {
   "Could not save the number.": "مش قادر أحفظ الرقم.",
   "Could not save the role.": "مش قادر أحفظ الدور.",
   "A new number waits for the Super Admin before it takes effect.": "الرقم الجديد بيستنى موافقة المسؤول الأعلى قبل ما يتفعّل.",
+  "Your own changes take effect at once.": "تعديلاتك بتحصل على طول من غير موافقة.",
   "This is a staff account. Staff sign in at the admin console; to rent, create a customer account with the same email.": "ده حساب موظف. الموظفين بيدخلوا من لوحة الأدمن، ولو عايز تأجر اعمل حساب عميل، وممكن بنفس الإيميل.",
   "This is a customer account. Sign in on the site, not the admin console.": "ده حساب عميل. سجّل الدخول من الموقع مش من لوحة الأدمن.",
   "Start your PowerBank rental now? The clock starts the moment you take the PowerBank.": "تبدأ الإيجار دلوقتي؟ العداد بيبدأ من لحظة استلام الباور بانك.",

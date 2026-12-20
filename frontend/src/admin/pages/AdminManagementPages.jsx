@@ -3240,7 +3240,25 @@ function AdminProfilePage() {
 function ContactAndRoleEditor() {
   const { t } = useI18n();
   const { profile, setProfile } = useApp();
-  const isOwner = profile?.role === "SUPER_ADMIN";
+  // The profile the page loads is the customer profile and carries no staff role, so the
+  // role comes from the staff list, by the same id the console already knows.
+  const [isOwner, setIsOwner] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    api.admin
+      .staff()
+      .then((rows) => {
+        if (!alive) return;
+        const me = (Array.isArray(rows) ? rows : []).find(
+          (row) => Number(row.id) === Number(profile?.id),
+        );
+        setIsOwner(me?.role === "SUPER_ADMIN");
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [profile?.id]);
   const [phone, setPhone] = useState(profile?.phone || "");
   const [role, setRole] = useState(profile?.role || "ADMIN");
   const [busy, setBusy] = useState("");
@@ -3341,11 +3359,11 @@ function ContactAndRoleEditor() {
       >
         {failed || notice}
       </p>
-      {!isOwner ? (
-        <p className="admin-muted" style={{ margin: "4px 0 0" }}>
-          {t("A new number waits for the Super Admin before it takes effect.")}
-        </p>
-      ) : null}
+      <p className="admin-muted" style={{ margin: "4px 0 0" }}>
+        {isOwner
+          ? t("Your own changes take effect at once.")
+          : t("A new number waits for the Super Admin before it takes effect.")}
+      </p>
     </form>
   );
 }
