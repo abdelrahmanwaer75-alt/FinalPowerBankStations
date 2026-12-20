@@ -1,0 +1,25 @@
+# Test-only datasource: an in-memory database in MySQL mode, so the Spring context
+# can be started without a MySQL server. Nothing here reaches production; the
+# dialect is close enough to prove wiring, not to prove the MySQL DDL.
+spring:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-test.sql
+  datasource:
+    url: jdbc:h2:mem:powerbank;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      # The test database is empty, so let Hibernate build the tables the entities
+      # describe. Production keeps ddl-auto: none.
+      ddl-auto: create-drop
+app:
+  jwt:
+    secret: test-secret-that-is-at-least-thirty-two-characters-long
+  mail:
+    enabled: false
+    dev-console-fallback: true
