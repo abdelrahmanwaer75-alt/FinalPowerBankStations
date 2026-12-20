@@ -3245,6 +3245,12 @@ function ContactAndRoleEditor() {
   const [isOwner, setIsOwner] = useState(false);
   const [phone, setPhone] = useState(profile?.phone || "");
   const [role, setRole] = useState(profile?.role || "");
+  // The box is drawn before the profile arrives, so it started empty on an account
+  // that has a number on file and made the card say he had none. It takes the stored
+  // number as soon as the profile loads.
+  useEffect(() => {
+    if (profile?.phone) setPhone(profile.phone);
+  }, [profile?.phone]);
   // The role shown in the list is the role the account really holds: starting the
   // select on ADMIN while the reader is the Super Admin is one click away from
   // demoting the only owner of the console.
