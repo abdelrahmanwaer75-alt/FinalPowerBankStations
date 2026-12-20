@@ -17,7 +17,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/admin/customers")
-public class AdminCustomersController {
+public class AdminCustomersController implements IAdminCustomersController {
 
     private final AdminCustomersService customers;
 
@@ -27,12 +27,12 @@ public class AdminCustomersController {
 
     /** Removes a customer account that has no history. The owner's own decision, nobody else's. */
     @DeleteMapping("/{id}")
-    Map<String, Object> delete(Authentication auth, @PathVariable long id) {
+    public Map<String, Object> delete(Authentication auth, @PathVariable long id) {
         return customers.delete(CurrentUser.id(auth), id);
     }
 
     @GetMapping("/overview")
-    Map<String, Object> overview(Authentication auth,
+    public Map<String, Object> overview(Authentication auth,
                                  @RequestParam(required = false) String search,
                                  @RequestParam(defaultValue = "0") int page,
                                  @RequestParam(defaultValue = "25") int size) {

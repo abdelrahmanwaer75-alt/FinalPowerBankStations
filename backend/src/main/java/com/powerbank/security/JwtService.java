@@ -14,7 +14,7 @@ import java.time.Instant;
 import java.util.Date;
 
 @Service
-public class JwtService {
+public class JwtService implements IJwtService {
 
     private final SecretKey key;
     private final long ttlMinutes;

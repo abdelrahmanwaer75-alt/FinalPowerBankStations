@@ -18,7 +18,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/admin/profile")
-public class AdminProfileChangeController {
+public class AdminProfileChangeController implements IAdminProfileChangeController {
 
     private final AdminAccess access;
     private final ProfileChangeService changes;
@@ -36,50 +36,50 @@ public class AdminProfileChangeController {
 
     /** My own requests, newest first. */
     @GetMapping("/changes")
-    List<Map<String, Object>> mine(Authentication auth) {
+    public List<Map<String, Object>> mine(Authentication auth) {
         return changes.mine(staff(auth));
     }
 
     @PostMapping("/email/start")
-    Map<String, Object> startEmail(Authentication auth, @RequestBody Map<String, String> body) {
+    public Map<String, Object> startEmail(Authentication auth, @RequestBody Map<String, String> body) {
         return changes.startEmailChange(staff(auth), body.get("email"));
     }
 
     @PostMapping("/email/verify")
-    Map<String, Object> verifyEmail(Authentication auth, @RequestBody Map<String, String> body) {
+    public Map<String, Object> verifyEmail(Authentication auth, @RequestBody Map<String, String> body) {
         return changes.verifyEmailChange(staff(auth), body.get("code"));
     }
 
     @PostMapping("/mobile")
-    Map<String, Object> mobile(Authentication auth, @RequestBody Map<String, String> body) {
+    public Map<String, Object> mobile(Authentication auth, @RequestBody Map<String, String> body) {
         return changes.changeMobile(staff(auth), body.get("phone"));
     }
 
     /** Only the owner's own account: the service refuses anyone else. */
     @PostMapping("/role")
-    Map<String, Object> role(Authentication auth, @RequestBody Map<String, String> body) {
+    public Map<String, Object> role(Authentication auth, @RequestBody Map<String, String> body) {
         return changes.changeRole(CurrentUser.id(auth), body.get("role"));
     }
 
     @PostMapping("/name")
-    Map<String, Object> name(Authentication auth, @RequestBody Map<String, String> body) {
+    public Map<String, Object> name(Authentication auth, @RequestBody Map<String, String> body) {
         return changes.changeName(staff(auth), body.get("fullName"));
     }
 
     /** The owner's queue. */
     @GetMapping("/changes/pending")
-    List<Map<String, Object>> pending(Authentication auth) {
+    public List<Map<String, Object>> pending(Authentication auth) {
         return changes.pending(CurrentUser.id(auth));
     }
 
     @PostMapping("/changes/{id}/approve")
-    Map<String, Object> approve(Authentication auth, @PathVariable long id,
+    public Map<String, Object> approve(Authentication auth, @PathVariable long id,
                                 @RequestBody(required = false) Map<String, String> body) {
         return changes.decide(CurrentUser.id(auth), id, true, body == null ? null : body.get("note"));
     }
 
     @PostMapping("/changes/{id}/reject")
-    Map<String, Object> reject(Authentication auth, @PathVariable long id,
+    public Map<String, Object> reject(Authentication auth, @PathVariable long id,
                                @RequestBody(required = false) Map<String, String> body) {
         return changes.decide(CurrentUser.id(auth), id, false, body == null ? null : body.get("note"));
     }
