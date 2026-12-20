@@ -47,7 +47,7 @@ class WalletServiceTest {
                 + "id BIGINT AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL, kind VARCHAR(30) NOT NULL, "
                 + "amount DECIMAL(10,2) NOT NULL, balance_after DECIMAL(10,2) NOT NULL, "
                 + "rental_id BIGINT NULL, reservation_id BIGINT NULL, topup_id BIGINT NULL, "
-                + "note VARCHAR(200) NULL, created_by BIGINT NULL, "
+                + "note VARCHAR(200) NULL, created_by BIGINT NULL, reversal_of_entry_id BIGINT NULL, "
                 + "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         jdbc.execute("CREATE TABLE wallet_settings ("
                 + "id BIGINT PRIMARY KEY, hourly_price DECIMAL(10,2), reserve_fee DECIMAL(10,2), "
@@ -206,5 +206,83 @@ class WalletServiceTest {
         wallet.credit(user, new BigDecimal("10.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
         wallet.refundPrepaid(user, 502L, new BigDecimal("5.00"), "Unused hours refunded");
         assertEquals(0, new BigDecimal("10.00").compareTo(wallet.balance(user)));
+    }
+
+    @Test
+    void anAdminCreditAndAnAdminDebitBothWriteTheirReason() {
+        long user = 31L;
+        wallet.adjust(1L, user, new BigDecimal("25.00"), "Goodwill for the outage");
+        assertEquals(0, new BigDecimal("25.00").compareTo(wallet.balance(user)));
+        wallet.adjust(1L, user, new BigDecimal("-10.00"), "Correction of the goodwill");
+        assertEquals(0, new BigDecimal("15.00").compareTo(wallet.balance(user)));
+    }
+
+    @Test
+    void aReversalWritesTheOppositeAndKeepsTheOriginal() {
+        long user = 32L;
+        wallet.credit(user, new BigDecimal("40.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        Long entryId = jdbc.queryForObject(
+                "SELECT id FROM wallet_entries WHERE user_id = ? ORDER BY id DESC LIMIT 1", Long.class, user);
+        wallet.reverseEntry(1L, entryId, "Added to the wrong account");
+        assertEquals(0, BigDecimal.ZERO.compareTo(wallet.balance(user)));
+        assertEquals(2, rows("wallet_entries"));
+    }
+
+    @Test
+    void anEntryCannotBeReversedTwice() {
+        long user = 33L;
+        wallet.credit(user, new BigDecimal("40.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        Long entryId = jdbc.queryForObject(
+                "SELECT id FROM wallet_entries WHERE user_id = ? ORDER BY id DESC LIMIT 1", Long.class, user);
+        wallet.reverseEntry(1L, entryId, "Mistake");
+        var refused = assertThrows(ApiException.class, () -> wallet.reverseEntry(1L, entryId, "Mistake again"));
+        assertEquals("ALREADY_REVERSED", refused.getCode());
+    }
+
+    @Test
+    void aReversalItselfCannotBeReversed() {
+        long user = 34L;
+        wallet.credit(user, new BigDecimal("40.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        Long entryId = jdbc.queryForObject(
+                "SELECT id FROM wallet_entries WHERE user_id = ? ORDER BY id DESC LIMIT 1", Long.class, user);
+        wallet.reverseEntry(1L, entryId, "Mistake");
+        Long reversalId = jdbc.queryForObject(
+                "SELECT id FROM wallet_entries WHERE user_id = ? AND kind = ? ORDER BY id DESC LIMIT 1",
+                Long.class, user, WalletService.REVERSAL);
+        var refused = assertThrows(ApiException.class, () -> wallet.reverseEntry(1L, reversalId, "Again"));
+        assertEquals("CANNOT_REVERSE_REVERSAL", refused.getCode());
+    }
+
+    @Test
+    void aReversalNeedsAReason() {
+        long user = 35L;
+        wallet.credit(user, new BigDecimal("10.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        Long entryId = jdbc.queryForObject(
+                "SELECT id FROM wallet_entries WHERE user_id = ? ORDER BY id DESC LIMIT 1", Long.class, user);
+        var refused = assertThrows(ApiException.class, () -> wallet.reverseEntry(1L, entryId, "  "));
+        assertEquals("REASON_REQUIRED", refused.getCode());
+    }
+
+    @Test
+    void aManualSubtractionCanLeaveMoneyOwed() {
+        long user = 36L;
+        wallet.credit(user, new BigDecimal("10.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        BigDecimal after = wallet.adjust(1L, user, new BigDecimal("-25.00"), "Damage at the station");
+        assertEquals(0, new BigDecimal("-15.00").compareTo(after));
+        assertEquals(0, new BigDecimal("-15.00").compareTo(wallet.balance(user)));
+        String note = jdbc.queryForObject(
+                "SELECT note FROM wallet_entries WHERE user_id = ? ORDER BY id DESC LIMIT 1", String.class, user);
+        assertEquals("Damage at the station", note);
+    }
+
+    @Test
+    void aReversalCanLeaveMoneyOwed() {
+        long user = 37L;
+        wallet.credit(user, new BigDecimal("30.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        Long entryId = jdbc.queryForObject(
+                "SELECT id FROM wallet_entries WHERE user_id = ? ORDER BY id DESC LIMIT 1", Long.class, user);
+        wallet.adjust(1L, user, new BigDecimal("-30.00"), "Cash taken at the station");
+        BigDecimal after = wallet.reverseEntry(1L, entryId, "Top-up was a duplicate");
+        assertEquals(0, new BigDecimal("-30.00").compareTo(after));
     }
 }

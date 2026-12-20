@@ -123,6 +123,15 @@ public class AdminWalletController {
         return wallet.decideTopUp(actor, id, false, body == null ? null : body.note());
     }
 
+    /** Undoes one ledger line by writing its opposite, with the reason on the new line. */
+    @PostMapping("/entries/{entryId}/reverse")
+    Map<String, Object> reverseEntry(Authentication auth, @PathVariable long entryId,
+                                     @RequestBody(required = false) DecisionRequest body) {
+        long actor = staff(auth);
+        BigDecimal after = wallet.reverseEntry(actor, entryId, body == null ? null : body.note());
+        return Map.of("reversed", true, "entryId", entryId, "balance", after);
+    }
+
     /** Balance by hand, for cash taken at a station or a correction. */
     @PostMapping("/accounts/{userId}/adjust")
     ActionResponse adjust(Authentication auth, @PathVariable long userId,

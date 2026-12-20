@@ -3572,6 +3572,8 @@ function WalletPage() {
   const [customerMatches, setCustomerMatches] = useState([]);
   const [chosenCustomer, setChosenCustomer] = useState(null);
   const [receiptView, setReceiptView] = useState(null);
+  const [ledger, setLedger] = useState(null);
+  const [reversing, setReversing] = useState({ id: null, note: "" });
 
   async function openReceipt(item) {
     try {
@@ -3609,6 +3611,73 @@ function WalletPage() {
   useEffect(() => {
     if (data?.settings && !form) setForm(data.settings);
   }, [data, form]);
+
+  useEffect(() => {
+    const id = chosenCustomer?.id;
+    if (!id) {
+      setLedger(null);
+      return undefined;
+    }
+    let live = true;
+    setLedger({ loading: true, entries: [], balance: null });
+    api.admin
+      .walletAccount(id)
+      .then((value) => {
+        if (!live) return;
+        setLedger({ loading: false, entries: value?.entries || [], balance: value?.balance });
+      })
+      .catch((cause) => live && setLedger({ loading: false, entries: [], error: cause.message }));
+    return () => {
+      live = false;
+    };
+  }, [chosenCustomer]);
+
+  async function loadLedger(id) {
+    try {
+      const value = await api.admin.walletAccount(id);
+      setLedger({ loading: false, entries: value?.entries || [], balance: value?.balance });
+    } catch (cause) {
+      setLedger({ loading: false, entries: [], error: cause.message });
+    }
+  }
+
+  async function reverseEntry(entry) {
+    if (!reversing.note.trim()) {
+      setNotice({ type: "error", text: t("Write why the line is being undone.") });
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await api.admin.reverseWalletEntry(entry.id, reversing.note.trim());
+      setNotice({
+        type: "success",
+        text: t("The line is undone. The balance is now {balance}.", {
+          balance: money(result?.balance),
+        }),
+      });
+      setReversing({ id: null, note: "" });
+      if (chosenCustomer?.id) await loadLedger(chosenCustomer.id);
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function entryKind(kind) {
+    const labels = {
+      TOPUP: t("Top-up"),
+      RESERVE: t("Reservation fee"),
+      RENT: t("Rental charge"),
+      REFUND: t("Refund"),
+      LATE_FEE: t("Late fee"),
+      ADJUSTMENT: t("Adjustment by hand"),
+      REVERSAL: t("Reversal"),
+    };
+    return labels[kind] || kind;
+  }
 
   const settings = form || data?.settings || {};
   const pending = data?.pending || [];
@@ -3940,6 +4009,78 @@ function WalletPage() {
                 </div>
               </form>
             </Card>
+
+            {chosenCustomer ? (
+              <Card
+                title={t("Ledger of {name}", {
+                  name: chosenCustomer.fullName || `#${chosenCustomer.id}`,
+                })}
+              >
+                {ledger?.loading ? (
+                  <Notice>{t("Loading the ledger…")}</Notice>
+                ) : ledger?.error ? (
+                  <Notice error>{ledger.error}</Notice>
+                ) : (ledger?.entries || []).length === 0 ? (
+                  <p className="muted">{t("This account has no wallet line yet.")}</p>
+                ) : (
+                  <Table
+                    rows={ledger.entries}
+                    columns={[
+                      { key: "at", label: t("When"), render: (item) => date(item.at) },
+                      { key: "kind", label: t("What"), render: (item) => entryKind(item.kind) },
+                      { key: "amount", label: t("Amount"), render: (item) => money(item.amount) },
+                      {
+                        key: "balanceAfter",
+                        label: t("Balance after"),
+                        render: (item) => money(item.balanceAfter),
+                      },
+                      {
+                        key: "note",
+                        label: t("Note"),
+                        render: (item) => item.note || "—",
+                      },
+                      {
+                        key: "actions",
+                        label: t("Actions"),
+                        render: (item) =>
+                          item.kind === "REVERSAL" ? (
+                            <span className="muted">{t("A reversal cannot be undone.")}</span>
+                          ) : reversing.id === item.id ? (
+                            <div className="admin-row-actions">
+                              <input
+                                type="text"
+                                value={reversing.note}
+                                onChange={(event) =>
+                                  setReversing({ id: item.id, note: event.target.value })
+                                }
+                                placeholder={t("Why this line is being undone")}
+                              />
+                              <button type="button" onClick={() => reverseEntry(item)} disabled={busy}>
+                                {t("Undo it")}
+                              </button>
+                              <button
+                                type="button"
+                                className="secondary"
+                                onClick={() => setReversing({ id: null, note: "" })}
+                              >
+                                {t("Cancel")}
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="secondary"
+                              onClick={() => setReversing({ id: item.id, note: "" })}
+                            >
+                              {t("Undo this line")}
+                            </button>
+                          ),
+                      },
+                    ]}
+                  />
+                )}
+              </Card>
+            ) : null}
           </>
         )}
         <PhotoLightbox

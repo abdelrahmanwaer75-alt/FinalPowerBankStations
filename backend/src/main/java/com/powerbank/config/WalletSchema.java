@@ -79,6 +79,7 @@ public class WalletSchema {
             addColumn("rentals", "outstanding_amount", "DECIMAL(10,2) NULL");
             addColumn("rentals", "balance_warned_at", "TIMESTAMP NULL");
             addColumn("wallet_settings", "early_return_fee_percent", "DECIMAL(5,2) NOT NULL DEFAULT 15.00");
+            addColumn("wallet_entries", "reversal_of_entry_id", "BIGINT NULL");
         } catch (Exception e) {
             log.warn("Could not add the wallet columns to rentals: {}", e.getMessage());
         }

@@ -379,6 +379,9 @@ export const api = {
     rejectTopUp: (id, note) => post(`/admin/wallet/topups/${id}/reject`, { note }),
     adjustWallet: (userId, amount, note) =>
       post(`/admin/wallet/accounts/${userId}/adjust`, { amount, note }),
+    walletAccount: (userId) => get(`/admin/wallet/accounts/${userId}`),
+    reverseWalletEntry: (entryId, note) =>
+      post(`/admin/wallet/entries/${entryId}/reverse`, { note }),
     seedPreview: () => get("/admin/stations/seed/preview"),
     seedStatus: () => get("/admin/stations/seed"),
     runSeed: () => post("/admin/stations/seed"),

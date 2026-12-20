@@ -32,6 +32,7 @@ public class WalletService {
     public static final String LATE_FEE = "LATE_FEE";
     public static final String REFUND = "REFUND";
     public static final String ADMIN_ADJUST = "ADMIN_ADJUST";
+    public static final String REVERSAL = "REVERSAL";
     /** Gift balance: money earned from points, spent before the paid balance. */
     public static final String GIFT_EARNED = "GIFT_EARNED";
     public static final String GIFT_SPENT = "GIFT_SPENT";
@@ -180,11 +181,13 @@ public class WalletService {
 
     @Transactional(readOnly = true)
     public List<Entry> entries(long userId, int limit) {
-        return jdbc.query("SELECT id, kind, amount, balance_after, note, rental_id, reservation_id, created_at "
+        return jdbc.query("SELECT id, kind, amount, balance_after, note, rental_id, reservation_id, "
+                        + "created_by, reversal_of_entry_id, created_at "
                         + "FROM wallet_entries WHERE user_id = ? ORDER BY id DESC LIMIT ?",
                 (rs, i) -> new Entry(rs.getLong("id"), rs.getString("kind"), money(rs.getBigDecimal("amount")),
                         money(rs.getBigDecimal("balance_after")), rs.getString("note"),
                         nullableLong(rs, "rental_id"), nullableLong(rs, "reservation_id"),
+                        nullableLong(rs, "created_by"), nullableLong(rs, "reversal_of_entry_id"),
                         instant(rs, "created_at")),
                 userId, Math.max(1, Math.min(limit, 100)));
     }
@@ -320,7 +323,56 @@ public class WalletService {
         if (value.signum() > 0) {
             return credit(userId, value, ADMIN_ADJUST, null, null, null, trim(note, 200), adminId);
         }
-        return debit(userId, value.negate(), ADMIN_ADJUST, null, null, null, trim(note, 200), adminId);
+        // Taking money out by hand may leave the balance negative: what cannot be
+        // covered becomes money the customer owes, and the line says who took it.
+        ensureAccount(userId);
+        BigDecimal after = money(lockBalance(userId).subtract(value.negate()));
+        jdbc.update("UPDATE wallet_accounts SET balance = ? WHERE user_id = ?", after, userId);
+        jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                        + "topup_id, note, created_by) VALUES (?, ?, ?, ?, NULL, NULL, NULL, ?, ?)",
+                userId, ADMIN_ADJUST, value, after, trim(note, 200), adminId);
+        return after;
+    }
+
+    /**
+     * Undoes one ledger line by writing its opposite, linked to the line it undoes. The
+     * original stays where it is: the history shows the mistake and the correction.
+     */
+    public BigDecimal reverseEntry(long adminId, long entryId, String reason) {
+        String why = trim(reason, 180);
+        if (why == null || why.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "REASON_REQUIRED",
+                    "Say why this entry is being reversed.");
+        }
+        var rows = jdbc.query("SELECT user_id, kind, amount FROM wallet_entries WHERE id = ?",
+                (rs, i) -> new Object[] { rs.getLong("user_id"), rs.getString("kind"), rs.getBigDecimal("amount") },
+                entryId);
+        if (rows.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "ENTRY_NOT_FOUND", "That ledger entry does not exist.");
+        }
+        long userId = (Long) rows.get(0)[0];
+        String kind = (String) rows.get(0)[1];
+        BigDecimal amount = money((BigDecimal) rows.get(0)[2]);
+        if (REVERSAL.equals(kind)) {
+            throw new ApiException(HttpStatus.CONFLICT, "CANNOT_REVERSE_REVERSAL",
+                    "That entry is itself a reversal. Reverse the original instead.");
+        }
+        Integer already = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM wallet_entries WHERE reversal_of_entry_id = ?", Integer.class, entryId);
+        if (already != null && already > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_REVERSED",
+                    "That entry has already been reversed.");
+        }
+        BigDecimal opposite = amount.negate();
+        ensureAccount(userId);
+        // A correction can leave the balance negative: the customer then owes it.
+        BigDecimal after = money(lockBalance(userId).add(opposite));
+        jdbc.update("UPDATE wallet_accounts SET balance = ? WHERE user_id = ?", after, userId);
+        jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                        + "topup_id, note, created_by, reversal_of_entry_id) "
+                        + "VALUES (?, ?, ?, ?, NULL, NULL, NULL, ?, ?, ?)",
+                userId, REVERSAL, opposite, after, "Reversal of entry " + entryId + ": " + why, adminId, entryId);
+        return after;
     }
 
     /** What the customer still owes from an earlier late fee, if anything. */
@@ -457,7 +509,8 @@ public class WalletService {
     }
 
     public record Entry(long id, String kind, BigDecimal amount, BigDecimal balanceAfter, String note,
-                        Long rentalId, Long reservationId, Instant at) {}
+                        Long rentalId, Long reservationId, Long createdBy, Long reversalOfEntryId,
+                        Instant at) {}
 
     public record TopUp(long id, long userId, BigDecimal amount, String method, String reference, String note,
                         String status, String adminNote, Instant createdAt, Instant decidedAt) {}
