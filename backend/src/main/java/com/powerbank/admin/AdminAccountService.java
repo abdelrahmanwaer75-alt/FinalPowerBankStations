@@ -22,7 +22,7 @@ import com.powerbank.entity.UserAccount;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.AdminAccountRequestRepository;
 import com.powerbank.repository.UserAccountRepository;
-import com.powerbank.service.AuthService;
+import com.powerbank.service.PasswordResetService;
 
 @Service
 public class AdminAccountService {
@@ -32,17 +32,17 @@ public class AdminAccountService {
     private final AdminAccess access;
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
-    private final AuthService auth;
+    private final PasswordResetService passwordReset;
 
     public AdminAccountService(AdminAccountRequestRepository requests, UserAccountRepository users,
                                AdminAccess access, JdbcTemplate jdbc, PasswordEncoder passwordEncoder,
-                               AuthService auth) {
+                               PasswordResetService passwordReset) {
         this.requests = requests;
         this.users = users;
         this.access = access;
         this.jdbc = jdbc;
         this.passwordEncoder = passwordEncoder;
-        this.auth = auth;
+        this.passwordReset = passwordReset;
     }
 
     @PostConstruct
@@ -155,7 +155,7 @@ public class AdminAccountService {
 
         request.approve(reviewer, account, notes == null || notes.isBlank() ? null : notes.trim());
         if (request.getPasswordHash() == null) {
-            auth.issuePasswordSetupCode(account.getId());
+            passwordReset.issuePasswordSetupCode(account.getId());
         }
         return toRow(request);
     }

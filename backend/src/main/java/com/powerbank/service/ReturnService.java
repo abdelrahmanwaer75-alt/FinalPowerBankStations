@@ -19,7 +19,7 @@ import static com.powerbank.service.ReservationService.ref;
 
 @Service
 @Transactional
-public class ReturnService {
+public class ReturnService implements IReturnService {
 
     /** Devices physically docked at a station. These count against its capacity. */
     public static final Set<PowerBankStatus> DOCKED = Set.of(

@@ -20,7 +20,7 @@ import java.util.UUID;
 
 @Service
 @Transactional
-public class ReservationService {
+public class ReservationService implements IReservationService {
 
     public static final int HOLD_MINUTES = 15;
     static final int MIN_MINUTES = 5;

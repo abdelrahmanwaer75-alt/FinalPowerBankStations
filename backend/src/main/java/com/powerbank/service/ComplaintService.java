@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Service
 @Transactional
-public class ComplaintService {
+public class ComplaintService implements IComplaintService {
 
     private static final Logger log = LoggerFactory.getLogger(ComplaintService.class);
     static final long MAX_BYTES = 5L * 1024 * 1024;

@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AuthCodeDeliveryService {
+public class AuthCodeDeliveryService implements IAuthCodeDeliveryService {
 
     private final EmailDeliveryService email;
     private final boolean devConsoleFallback;

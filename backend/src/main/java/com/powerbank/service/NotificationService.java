@@ -13,7 +13,7 @@ import java.util.List;
 
 @Service
 @Transactional
-public class NotificationService {
+public class NotificationService implements INotificationService {
     private final UserNotificationRepository notifications;
     private final UserAccountRepository users;
     private final EmailDeliveryService email;

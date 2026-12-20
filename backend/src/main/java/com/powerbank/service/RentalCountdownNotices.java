@@ -17,7 +17,7 @@ import java.util.List;
  * owner set (twenty by default) — before it runs into the late fee.
  */
 @Component
-public class RentalCountdownNotices {
+public class RentalCountdownNotices implements IRentalCountdownNotices {
 
     private static final Logger log = LoggerFactory.getLogger(RentalCountdownNotices.class);
 

@@ -15,7 +15,7 @@ import java.util.List;
  * the row carries a revision so the browser can tell one photo from the next.
  */
 @Service
-public class AvatarService {
+public class AvatarService implements IAvatarService {
 
     static final long MAX_BYTES = 2L * 1024 * 1024;
 

@@ -25,7 +25,7 @@ import java.util.Map;
  */
 @Service
 @Transactional
-public class LoyaltyService {
+public class LoyaltyService implements ILoyaltyService {
 
     public static final String REASON_RENTAL = "RENTAL_COMPLETED";
     public static final String REASON_REFERRAL_INVITER = "REFERRAL_INVITER";

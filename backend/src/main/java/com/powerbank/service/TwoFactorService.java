@@ -14,7 +14,7 @@ import java.time.Instant;
 /** Enrolling and switching off the authenticator code on an account. */
 @Service
 @Transactional
-public class TwoFactorService {
+public class TwoFactorService implements ITwoFactorService {
 
     private final UserAccountRepository users;
     private final TotpService totp;

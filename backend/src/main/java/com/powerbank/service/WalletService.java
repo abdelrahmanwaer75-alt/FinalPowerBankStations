@@ -23,7 +23,7 @@ import java.util.List;
  */
 @Service
 @Transactional
-public class WalletService {
+public class WalletService implements IWalletService {
 
     public static final String TOPUP = "TOPUP";
     public static final String RESERVATION_FEE = "RESERVATION_FEE";

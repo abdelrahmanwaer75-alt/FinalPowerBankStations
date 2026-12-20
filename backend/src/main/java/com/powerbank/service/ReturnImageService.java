@@ -31,7 +31,7 @@ import static com.powerbank.service.ReservationService.conflict;
  */
 @Service
 @Transactional
-public class ReturnImageService {
+public class ReturnImageService implements IReturnImageService {
 
     static final int MAX_FILES = 6;
     static final long MAX_BYTES = 5L * 1024 * 1024;

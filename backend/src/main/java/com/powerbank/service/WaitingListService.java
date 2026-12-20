@@ -24,7 +24,7 @@ import static com.powerbank.service.ReservationService.conflict;
 
 @Service
 @Transactional
-public class WaitingListService {
+public class WaitingListService implements IWaitingListService {
 
     private static final Set<WaitingListStatus> OPEN = EnumSet.of(
             WaitingListStatus.WAITING, WaitingListStatus.NOTIFIED);

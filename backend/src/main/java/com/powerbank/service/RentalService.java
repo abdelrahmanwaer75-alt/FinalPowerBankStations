@@ -25,7 +25,7 @@ import static com.powerbank.service.ReservationService.ref;
 
 @Service
 @Transactional
-public class RentalService {
+public class RentalService implements IRentalService {
 
     private final ReservationRepository reservations;
     private final RentalRepository rentals;
