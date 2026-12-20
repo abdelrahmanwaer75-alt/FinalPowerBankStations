@@ -459,6 +459,49 @@ function Table({ columns, rows }) {
   );
 }
 
+const TABLE_PAGE_SIZE = 25;
+
+// Long network-wide tables page instead of running to thousands of pixels.
+function PagedTable({ columns, rows, page, setPage }) {
+  const { t } = useI18n();
+  const pages = Math.max(1, Math.ceil(rows.length / TABLE_PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const visible = rows.slice(
+    current * TABLE_PAGE_SIZE,
+    current * TABLE_PAGE_SIZE + TABLE_PAGE_SIZE,
+  );
+  return (
+    <>
+      <Table columns={columns} rows={visible} />
+      {rows.length > TABLE_PAGE_SIZE && (
+        <div className="admin-pagination">
+          <p className="admin-muted">
+            {t("{count} stations · Page {page} of {pages}", {
+              count: rows.length,
+              page: current + 1,
+              pages,
+            })}
+          </p>
+          <div className="admin-row-actions">
+            <button
+              type="button"
+              className="secondary"
+              disabled={current <= 0}
+              onClick={() => setPage(current - 1)}
+            >{t("Previous")}</button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={current + 1 >= pages}
+              onClick={() => setPage(current + 1)}
+            >{t("Next")}</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 function useAdminData(loader, deps = []) {
   const { signedIn } = useApp();
   const requestVersion = useRef(0);
@@ -1500,6 +1543,7 @@ function InventoryPage() {
       return { stations };
     }, []);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
   const [addBanksTarget, setAddBanksTarget] =
     useState(null);
   const [addBanksError, setAddBanksError] = useState("");
@@ -1615,9 +1659,10 @@ function InventoryPage() {
               >
                 <label>{t("Search stations")}<input
                     value={search}
-                    onChange={(event) =>
-                      setSearch(event.target.value)
-                    }
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      setPage(0);
+                    }}
                     placeholder={t("Name, city, or address…")}
                   />
                 </label>
@@ -1626,8 +1671,10 @@ function InventoryPage() {
                 <Notice>{t("Loading inventory…")}</Notice>
               ) : (
                 !error && (
-                  <Table
+                  <PagedTable
                     rows={rows}
+                    page={page}
+                    setPage={setPage}
                     columns={[
                       {
                         key: "name",
@@ -2442,6 +2489,7 @@ function StationManagementPage() {
     }, []);
 
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
   const [dialog, setDialog] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [addBanksStation, setAddBanksStation] =
@@ -2646,9 +2694,10 @@ function StationManagementPage() {
                 <label>{t("Search stations")}<input
                     type="search"
                     value={search}
-                    onChange={(event) =>
-                      setSearch(event.target.value)
-                    }
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      setPage(0);
+                    }}
                     placeholder={t("Search stations…")}
                   />
                 </label>
@@ -2657,8 +2706,10 @@ function StationManagementPage() {
                 <Notice>{t("Loading station records…")}</Notice>
               ) : (
                 !error && (
-                  <Table
+                  <PagedTable
                     rows={filtered}
+                    page={page}
+                    setPage={setPage}
                     columns={[
                       {
                         key: "name",
