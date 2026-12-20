@@ -1,29 +1,27 @@
 package com.powerbank.service;
 
-import com.powerbank.exception.ApiException;
-import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /**
- * The customer's balance and every movement on it.
+ * The wallet's vocabulary and its front door.
  *
- * Money only moves through {@link #debit} and {@link #credit}, both of which
- * lock the account row, write a ledger entry and leave the balance and the entry
- * agreeing with each other. A rental or a top-up never touches the balance
- * directly, so the history can always explain the total.
+ * The behaviour lives in three classes with one job each: {@link WalletLedger} for
+ * the balance and its entries, {@link TopUpDesk} for the requests an administrator
+ * decides, {@link WalletSettlement} for what a rental owes and gets back. This class
+ * keeps the movement kinds, the two records the rest of the code passes around, the
+ * shared arithmetic, and forwards each call to the class that owns it.
  */
 @Service
-@Transactional
-public class WalletService {
+public class WalletService implements IWalletService {
 
     public static final String TOPUP = "TOPUP";
     public static final String RESERVATION_FEE = "RESERVATION_FEE";
@@ -36,321 +34,106 @@ public class WalletService {
     public static final String GIFT_EARNED = "GIFT_EARNED";
     public static final String GIFT_SPENT = "GIFT_SPENT";
 
-    private final JdbcTemplate jdbc;
-    private final WalletSettings settings;
-    private final NotificationService notifications;
+    private final IWalletLedger ledger;
+    private final ITopUpDesk topUps;
+    private final IWalletSettlement settlement;
 
-    public WalletService(JdbcTemplate jdbc, WalletSettings settings, NotificationService notifications) {
-        this.jdbc = jdbc;
-        this.settings = settings;
-        this.notifications = notifications;
+    public WalletService(IWalletLedger ledger, ITopUpDesk topUps, IWalletSettlement settlement) {
+        this.ledger = ledger;
+        this.topUps = topUps;
+        this.settlement = settlement;
     }
 
-    /** Creates the account on first use, so a customer who never topped up still has one. */
-    void ensureAccount(long userId) {
-        jdbc.update("INSERT IGNORE INTO wallet_accounts (user_id, balance) VALUES (?, 0.00)", userId);
-    }
-
-    @Transactional(readOnly = true)
+    @Override
     public BigDecimal balance(long userId) {
-        List<BigDecimal> rows = jdbc.queryForList(
-                "SELECT balance FROM wallet_accounts WHERE user_id = ?", BigDecimal.class, userId);
-        return rows.isEmpty() ? money(BigDecimal.ZERO) : money(rows.get(0));
+        return ledger.balance(userId);
     }
 
-    /** The part of the balance that came from points. */
-    @Transactional(readOnly = true)
+    @Override
     public BigDecimal giftBalance(long userId) {
-        List<BigDecimal> rows = jdbc.queryForList(
-                "SELECT gift_balance FROM wallet_accounts WHERE user_id = ?", BigDecimal.class, userId);
-        return rows.isEmpty() ? money(BigDecimal.ZERO) : money(rows.get(0));
+        return ledger.giftBalance(userId);
     }
 
-    /** Everything the customer can spend: the paid balance plus the gift balance. */
-    @Transactional(readOnly = true)
+    @Override
     public BigDecimal totalBalance(long userId) {
-        return money(balance(userId).add(giftBalance(userId)));
+        return ledger.totalBalance(userId);
     }
 
-    /** Points become gift balance at the rate the owner sets. */
+    @Override
     public BigDecimal creditGiftForPoints(long userId, int points, String reason) {
-        if (points <= 0) return BigDecimal.ZERO;
-        BigDecimal perPoint = settings.current().giftPerPoint();
-        BigDecimal amount = money(perPoint.multiply(BigDecimal.valueOf(points)));
-        if (amount.signum() <= 0) return BigDecimal.ZERO;
-        ensureAccount(userId);
-        lockBoth(userId);
-        jdbc.update("UPDATE wallet_accounts SET gift_balance = gift_balance + ? WHERE user_id = ?", amount, userId);
-        BigDecimal gift = giftBalance(userId);
-        jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
-                        + "topup_id, note, created_by) VALUES (?, ?, ?, ?, NULL, NULL, NULL, ?, NULL)",
-                userId, GIFT_EARNED, amount, balance(userId),
-                points + " points from " + reason.toLowerCase().replace('_', ' ') + " became gift balance");
-        return gift;
+        return ledger.creditGiftForPoints(userId, points, reason);
     }
 
-    /** Takes money out. Gift balance goes first, then the paid balance. Refuses when neither covers it. */
+    @Override
     public BigDecimal debit(long userId, BigDecimal amount, String kind, Long rentalId, Long reservationId,
                             Long topUpId, String note, Long createdBy) {
-        BigDecimal value = money(amount);
-        if (value.signum() <= 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
-                    "Enter an amount in EGP greater than zero.");
-        }
-        ensureAccount(userId);
-        BigDecimal[] held = lockBoth(userId);
-        BigDecimal paid = held[0];
-        BigDecimal gift = held[1];
-        if (paid.add(gift).compareTo(value) < 0) {
-            throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
-                    "Your wallet balance is EGP " + paid.add(gift).toPlainString() + " and this costs EGP "
-                            + value.toPlainString() + ". Top up EGP "
-                            + value.subtract(paid.add(gift)).toPlainString() + " and try again.");
-        }
-        BigDecimal fromGift = gift.min(value);
-        BigDecimal fromPaid = value.subtract(fromGift);
-        if (fromGift.signum() > 0) {
-            jdbc.update("UPDATE wallet_accounts SET gift_balance = gift_balance - ? WHERE user_id = ?",
-                    fromGift, userId);
-            jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
-                            + "topup_id, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    userId, GIFT_SPENT, fromGift.negate(), paid, rentalId, reservationId, topUpId,
-                    note == null || note.isBlank() ? "Paid from gift balance" : note + " (from gift balance)",
-                    createdBy);
-        }
-        if (fromPaid.signum() > 0) {
-            return write(userId, fromPaid.negate(), kind, rentalId, reservationId, topUpId, note, createdBy);
-        }
-        return paid;
+        return ledger.debit(userId, amount, kind, rentalId, reservationId, topUpId, note, createdBy);
     }
 
-    /** The paid balance and the gift balance, locked together so a payment cannot race another. */
-    private BigDecimal[] lockBoth(long userId) {
-        return jdbc.query("SELECT balance, gift_balance FROM wallet_accounts WHERE user_id = ? FOR UPDATE",
-                rs -> rs.next()
-                        ? new BigDecimal[]{money(rs.getBigDecimal("balance")), money(rs.getBigDecimal("gift_balance"))}
-                        : new BigDecimal[]{money(BigDecimal.ZERO), money(BigDecimal.ZERO)},
-                userId);
-    }
-
+    @Override
     public BigDecimal credit(long userId, BigDecimal amount, String kind, Long rentalId, Long reservationId,
                              Long topUpId, String note, Long createdBy) {
-        BigDecimal value = money(amount);
-        if (value.signum() <= 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
-                    "Enter an amount in EGP greater than zero.");
-        }
-        ensureAccount(userId);
-        BigDecimal current = lockBalance(userId);
-        return write(userId, value, kind, rentalId, reservationId, topUpId, note, createdBy);
+        return ledger.credit(userId, amount, kind, rentalId, reservationId, topUpId, note, createdBy);
     }
 
-    /** The balance after the movement; the caller usually shows it straight back. */
-    private BigDecimal write(long userId, BigDecimal delta, String kind, Long rentalId, Long reservationId,
-                             Long topUpId, String note, Long createdBy) {
-        BigDecimal after = lockBalance(userId).add(delta);
-        if (after.signum() < 0) {
-            throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
-                    "Your balance is not enough for this.");
-        }
-        BigDecimal before = lockBalance(userId);
-        jdbc.update("UPDATE wallet_accounts SET balance = ? WHERE user_id = ?", after, userId);
-        // One notice as the balance falls below the price of an hour, not one per deduction.
-        BigDecimal hourPrice = settings.current().hourlyPrice();
-        if (delta.signum() < 0 && before.compareTo(hourPrice) >= 0 && after.compareTo(hourPrice) < 0) {
-            try {
-                notifications.notifyInApp(userId, "Your balance is running low",
-                        "You have " + after.toPlainString() + " left, less than an hour costs. Top up before your next rental.");
-            } catch (RuntimeException ignored) {
-                // A missing notice must never fail the payment.
-            }
-        }
-        jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
-                        + "topup_id, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                userId, kind, money(delta), after, rentalId, reservationId, topUpId, note, createdBy);
-        return after;
-    }
-
-    private BigDecimal lockBalance(long userId) {
-        List<BigDecimal> rows = jdbc.queryForList(
-                "SELECT balance FROM wallet_accounts WHERE user_id = ? FOR UPDATE", BigDecimal.class, userId);
-        return rows.isEmpty() ? money(BigDecimal.ZERO) : money(rows.get(0));
-    }
-
-    @Transactional(readOnly = true)
+    @Override
     public List<Entry> entries(long userId, int limit) {
-        return jdbc.query("SELECT id, kind, amount, balance_after, note, rental_id, reservation_id, created_at "
-                        + "FROM wallet_entries WHERE user_id = ? ORDER BY id DESC LIMIT ?",
-                (rs, i) -> new Entry(rs.getLong("id"), rs.getString("kind"), money(rs.getBigDecimal("amount")),
-                        money(rs.getBigDecimal("balance_after")), rs.getString("note"),
-                        nullableLong(rs, "rental_id"), nullableLong(rs, "reservation_id"),
-                        instant(rs, "created_at")),
-                userId, Math.max(1, Math.min(limit, 100)));
+        return ledger.entries(userId, limit);
     }
 
-    /** What a top-up costs the customer right now: the amount, checked against the limits. */
+    @Override
     public TopUp requestTopUp(long userId, BigDecimal amount, String method, String reference, String note) {
-        WalletSettings.Settings s = settings.current();
-        BigDecimal value = money(amount);
-        if (value.compareTo(s.minTopUp()) < 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "TOPUP_TOO_SMALL",
-                    "The smallest top-up is EGP " + s.minTopUp().toPlainString() + ". Enter that or more.");
-        }
-        if (value.compareTo(s.maxTopUp()) > 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "TOPUP_TOO_LARGE",
-                    "The largest top-up is EGP " + s.maxTopUp().toPlainString() + ". Enter that or less.");
-        }
-        String cleaned = method == null || method.isBlank() ? "OTHER" : method.trim().toUpperCase();
-        jdbc.update("INSERT INTO wallet_topups (user_id, amount, method, reference, note) VALUES (?, ?, ?, ?, ?)",
-                userId, value, cleaned, trim(reference, 120), trim(note, 300));
-        Long id = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
-        return topUp(id);
+        return topUps.requestTopUp(userId, amount, method, reference, note);
     }
 
-    @Transactional(readOnly = true)
+    @Override
     public List<TopUp> topUpsOf(long userId) {
-        return jdbc.query("SELECT * FROM wallet_topups WHERE user_id = ? ORDER BY id DESC LIMIT 50",
-                (rs, i) -> mapTopUp(rs), userId);
+        return topUps.topUpsOf(userId);
     }
 
-    @Transactional(readOnly = true)
+    @Override
     public List<TopUp> topUpsByStatus(String status) {
-        return jdbc.query("SELECT * FROM wallet_topups WHERE status = ? ORDER BY id ASC LIMIT 200",
-                (rs, i) -> mapTopUp(rs), status);
+        return topUps.topUpsByStatus(status);
     }
 
-    /** The whole top-up log for the console: every request, newest first, with the customer on it. */
-    @Transactional(readOnly = true)
-    public List<java.util.Map<String, Object>> recentTopUps(int limit) {
-        return jdbc.query("SELECT t.id, t.user_id, t.amount, t.method, t.reference, t.note, t.status, "
-                        + "t.admin_note, t.created_at, t.decided_at, t.receipt_at, u.full_name, u.email, u.phone "
-                        + "FROM wallet_topups t LEFT JOIN users u ON u.id = t.user_id "
-                        + "ORDER BY t.id DESC LIMIT ?",
-                (rs, i) -> {
-                    java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
-                    row.put("id", rs.getLong("id"));
-                    row.put("userId", rs.getLong("user_id"));
-                    row.put("amount", rs.getBigDecimal("amount"));
-                    row.put("method", rs.getString("method"));
-                    row.put("reference", rs.getString("reference"));
-                    row.put("note", rs.getString("note"));
-                    row.put("status", rs.getString("status"));
-                    row.put("adminNote", rs.getString("admin_note"));
-                    row.put("createdAt", String.valueOf(rs.getTimestamp("created_at")));
-                    row.put("decidedAt", rs.getTimestamp("decided_at") == null
-                            ? null : String.valueOf(rs.getTimestamp("decided_at")));
-                    row.put("customerName", rs.getString("full_name"));
-                    row.put("customerEmail", rs.getString("email"));
-                    row.put("customerPhone", rs.getString("phone"));
-                    row.put("hasReceipt", rs.getTimestamp("receipt_at") != null);
-                    return row;
-                },
-                Math.max(1, Math.min(limit, 300)));
+    @Override
+    public List<Map<String, Object>> recentTopUps(int limit) {
+        return topUps.recentTopUps(limit);
     }
 
-    /** One request, but only if it belongs to this customer. */
-    @Transactional(readOnly = true)
+    @Override
     public TopUp topUpOf(long userId, long id) {
-        TopUp found = topUp(id);
-        if (found.userId() != userId) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "TOPUP_NOT_FOUND", "Top-up request not found");
-        }
-        return found;
+        return topUps.topUpOf(userId, id);
     }
 
-    @Transactional(readOnly = true)
+    @Override
     public TopUp topUp(long id) {
-        List<TopUp> rows = jdbc.query("SELECT * FROM wallet_topups WHERE id = ?", (rs, i) -> mapTopUp(rs), id);
-        if (rows.isEmpty()) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "TOPUP_NOT_FOUND", "Top-up request not found");
-        }
-        return rows.get(0);
+        return topUps.topUp(id);
     }
 
-    /**
-     * Approving is the only thing that moves money here; rejecting just closes the
-     * request. Both are idempotent, so a double click cannot credit twice.
-     */
+    @Override
     public TopUp decideTopUp(long adminId, long id, boolean approve, String adminNote) {
-        TopUp request = topUp(id);
-        if (!"PENDING".equals(request.status())) {
-            return request;
-        }
-        String status = approve ? "APPROVED" : "REJECTED";
-        int changed = jdbc.update("UPDATE wallet_topups SET status = ?, admin_note = ?, decided_by = ?, "
-                        + "decided_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'PENDING'",
-                status, trim(adminNote, 300), adminId, id);
-        if (changed > 0 && approve) {
-            credit(request.userId(), request.amount(), TOPUP, null, null, id,
-                    "Top-up approved", adminId);
-        }
-        if (changed > 0) {
-            // The customer hears the answer either way, not only when the money lands.
-            String note = trim(adminNote, 300);
-            notifications.notifyInApp(request.userId(),
-                    approve ? "Top-up approved" : "Top-up rejected",
-                    approve
-                            ? money(request.amount()).toPlainString() + " EGP was added to your balance."
-                            : money(request.amount()).toPlainString()
-                                    + " EGP was not added to your balance."
-                                    + (note == null ? "" : " Reason: " + note));
-        }
-        return topUp(id);
+        return topUps.decideTopUp(adminId, id, approve, adminNote);
     }
 
-    /** An administrator adding or removing balance by hand, with a reason. */
+    @Override
     public BigDecimal adjust(long adminId, long userId, BigDecimal amount, String note) {
-        BigDecimal value = money(amount);
-        if (value.signum() == 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
-                    "Enter the amount you want to top up, in EGP.");
-        }
-        if (value.signum() > 0) {
-            return credit(userId, value, ADMIN_ADJUST, null, null, null, trim(note, 200), adminId);
-        }
-        return debit(userId, value.negate(), ADMIN_ADJUST, null, null, null, trim(note, 200), adminId);
+        return topUps.adjust(adminId, userId, amount, note);
     }
 
-    /** What the customer still owes from an earlier late fee, if anything. */
-    @Transactional(readOnly = true)
+    @Override
     public BigDecimal outstanding(long userId) {
-        BigDecimal sum = jdbc.queryForObject(
-                "SELECT COALESCE(SUM(outstanding_amount), 0) FROM rentals WHERE user_id = ? AND outstanding_amount > 0",
-                BigDecimal.class, userId);
-        return money(sum);
+        return settlement.outstanding(userId);
     }
 
-    /** Takes what the balance can cover and returns it; the caller keeps the rest as owed. */
+    @Override
     public BigDecimal chargeUpTo(long userId, BigDecimal amount, String kind, Long rentalId, String note) {
-        BigDecimal value = money(amount);
-        if (value.signum() <= 0) return money(BigDecimal.ZERO);
-        BigDecimal available = balance(userId);
-        BigDecimal take = value.min(available);
-        if (take.signum() > 0) {
-            debit(userId, take, kind, rentalId, null, null, note, null);
-        }
-        return take;
+        return settlement.chargeUpTo(userId, amount, kind, rentalId, note);
     }
 
-    /**
-     * A hold that expired or was cancelled before pickup gives the reserve fee back,
-     * once: the ledger is the record of whether it was taken and whether it was returned.
-     */
+    @Override
     public void refundReservationFee(long userId, long reservationId) {
-        Integer taken = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ?",
-                Integer.class, userId, RESERVATION_FEE, reservationId);
-        if (taken == null || taken == 0) return;
-        Integer returned = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ?",
-                Integer.class, userId, REFUND, reservationId);
-        if (returned != null && returned > 0) return;
-        BigDecimal amount = jdbc.queryForObject(
-                "SELECT -amount FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ? "
-                        + "ORDER BY id DESC LIMIT 1",
-                BigDecimal.class, userId, RESERVATION_FEE, reservationId);
-        if (amount == null || amount.signum() <= 0) return;
-        credit(userId, amount, REFUND, null, reservationId, null, "Reservation fee returned", null);
+        settlement.refundReservationFee(userId, reservationId);
     }
 
     public static BigDecimal money(BigDecimal value) {
@@ -364,26 +147,20 @@ public class WalletService {
         return (int) ((minutes + 59) / 60);
     }
 
-    private static String trim(String value, int max) {
+    public static String trim(String value, int max) {
         if (value == null) return null;
         String text = value.trim();
         return text.length() > max ? text.substring(0, max) : text;
     }
 
-    private static Long nullableLong(ResultSet rs, String column) throws SQLException {
+    public static Long nullableLong(ResultSet rs, String column) throws SQLException {
         long value = rs.getLong(column);
         return rs.wasNull() ? null : value;
     }
 
-    private static Instant instant(ResultSet rs, String column) throws SQLException {
-        var stamp = rs.getTimestamp(column);
+    public static Instant instant(ResultSet rs, String column) throws SQLException {
+        Timestamp stamp = rs.getTimestamp(column);
         return stamp == null ? null : stamp.toInstant();
-    }
-
-    private TopUp mapTopUp(ResultSet rs) throws SQLException {
-        return new TopUp(rs.getLong("id"), rs.getLong("user_id"), money(rs.getBigDecimal("amount")),
-                rs.getString("method"), rs.getString("reference"), rs.getString("note"), rs.getString("status"),
-                rs.getString("admin_note"), instant(rs, "created_at"), instant(rs, "decided_at"));
     }
 
     public record Entry(long id, String kind, BigDecimal amount, BigDecimal balanceAfter, String note,

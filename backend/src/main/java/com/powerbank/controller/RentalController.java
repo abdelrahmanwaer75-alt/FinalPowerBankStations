@@ -1,4 +1,5 @@
 package com.powerbank.controller;
+import com.powerbank.service.IRentalService;
 
 import java.util.List;
 
@@ -23,9 +24,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/rentals")
 public class RentalController {
 
-    private final RentalService rentals;
+    private final IRentalService rentals;
 
-    public RentalController(RentalService rentals) {
+    public RentalController(IRentalService rentals) {
         this.rentals = rentals;
     }
 

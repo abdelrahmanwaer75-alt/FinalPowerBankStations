@@ -1,6 +1,6 @@
 package datastructure.heap;
 
-public class Heap {
+public class Heap implements IIntHeap {
     private int[] heap;
     private int size;
 

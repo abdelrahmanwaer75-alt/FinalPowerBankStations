@@ -29,7 +29,7 @@ import java.util.Set;
  * whole cut lands or nothing does.
  */
 @Service
-public class StationThinningService {
+public class StationThinningService implements IStationThinningService {
 
     private final JdbcTemplate jdbc;
 

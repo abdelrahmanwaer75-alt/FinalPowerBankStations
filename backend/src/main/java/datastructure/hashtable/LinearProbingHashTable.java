@@ -1,6 +1,6 @@
 package datastructure.hashtable;
 
-public class LinearProbingHashTable<K, V> {
+public class LinearProbingHashTable<K, V> implements IHashTable<K, V> {
     private static final Object TOMBSTONE = new Object();
 
     private Object[] keys;

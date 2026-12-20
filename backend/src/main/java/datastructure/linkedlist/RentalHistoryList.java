@@ -2,7 +2,7 @@ package datastructure.linkedlist;
 
 import datastructure.models.RentalRecord;
 
-public class RentalHistoryList {
+public class RentalHistoryList implements IRentalHistoryList {
     private ListNode head;
     private ListNode tail;
     private int size;

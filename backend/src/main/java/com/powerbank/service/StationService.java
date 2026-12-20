@@ -23,7 +23,7 @@ import static com.powerbank.service.ReturnService.DOCKED;
 
 @Service
 @Transactional(readOnly = true)
-public class StationService {
+public class StationService implements IStationService {
 
     private final StationRepository stations;
     private final PowerBankRepository powerBanks;

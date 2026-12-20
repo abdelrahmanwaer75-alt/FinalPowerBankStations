@@ -1,4 +1,8 @@
 package com.powerbank.controller;
+import com.powerbank.service.TopUpProvider;
+import com.powerbank.service.IWalletReceiptService;
+import com.powerbank.service.IWalletService;
+import com.powerbank.service.IWalletSettings;
 
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.exception.ApiException;
@@ -33,13 +37,13 @@ import java.util.Map;
 @RequestMapping("/api/wallet")
 public class WalletController {
 
-    private final WalletService wallet;
-    private final WalletSettings settings;
+    private final IWalletService wallet;
+    private final IWalletSettings settings;
     private final TopUpProvider topUps;
-    private final WalletReceiptService receipts;
+    private final IWalletReceiptService receipts;
 
-    public WalletController(WalletService wallet, WalletSettings settings, TopUpProvider topUps,
-                            WalletReceiptService receipts) {
+    public WalletController(IWalletService wallet, IWalletSettings settings, TopUpProvider topUps,
+                            IWalletReceiptService receipts) {
         this.wallet = wallet;
         this.settings = settings;
         this.topUps = topUps;

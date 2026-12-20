@@ -1,4 +1,11 @@
 package com.powerbank.controller;
+import com.powerbank.admin.IAdminAccess;
+import com.powerbank.admin.IAdminInventoryService;
+import com.powerbank.admin.IAdminStaffService;
+import com.powerbank.admin.IAuditQueryService;
+import com.powerbank.admin.IAuditService;
+import com.powerbank.admin.IReportsService;
+import com.powerbank.admin.ISettingsService;
 
 import com.powerbank.admin.*;
 import com.powerbank.dto.AuditLogResponse;
@@ -11,15 +18,15 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/admin")
 public class AdminOperationsController {
-    private final AdminAccess access;
-    private final AuditQueryService auditQuery;
-    private final ReportsService reports;
-    private final SettingsService settings;
-    private final AuditService audit;
-    private final AdminInventoryService inventory;
-    private final AdminStaffService staff;
-    public AdminOperationsController(AdminAccess access, AuditQueryService auditQuery,
-            ReportsService reports, SettingsService settings, AuditService audit, AdminInventoryService inventory, AdminStaffService staff) {
+    private final IAdminAccess access;
+    private final IAuditQueryService auditQuery;
+    private final IReportsService reports;
+    private final ISettingsService settings;
+    private final IAuditService audit;
+    private final IAdminInventoryService inventory;
+    private final IAdminStaffService staff;
+    public AdminOperationsController(IAdminAccess access, IAuditQueryService auditQuery,
+            IReportsService reports, ISettingsService settings, IAuditService audit, IAdminInventoryService inventory, IAdminStaffService staff) {
         this.access=access; this.auditQuery=auditQuery; this.reports=reports; this.settings=settings; this.audit=audit; this.inventory=inventory; this.staff=staff;
     }
     @GetMapping("/audit")

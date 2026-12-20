@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Service
-public class SettingsService {
+public class SettingsService implements ISettingsService {
     private static final Map<String, String> DEFAULTS = Map.of(
             "support_email", "", "support_phone", "", "default_city", "Cairo",
             "map_center_latitude", "30.0444", "map_center_longitude", "31.2357",
