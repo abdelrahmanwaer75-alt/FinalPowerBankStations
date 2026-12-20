@@ -30,5 +30,7 @@ public record RentalResponse(
         Long returnId,
         String returnStatus,
         /** When the bought hours run out: the countdown reads this, not the return time. */
-        Instant plannedEndTime
+        Instant plannedEndTime,
+        /** The hours that were paid for, so the return page can show what comes back unused. */
+        Integer plannedMinutes
 ) {}

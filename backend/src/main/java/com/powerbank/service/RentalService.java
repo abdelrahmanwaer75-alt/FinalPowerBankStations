@@ -230,7 +230,8 @@ public class RentalService {
                 r.getPickupStation().getId(), r.getPowerBank().getSerialNumber(),
                 snap.getPlanName(), snap.getPricePerMinute(), walletSettings.current().hourlyPrice(),
                 r.getStartTime(), r.getEndTime(), minutes, cost, finished,
-                rentalCost, reservationFee, lateFee, returnId, returnStatus, plannedEnd);
+                rentalCost, reservationFee, lateFee, returnId, returnStatus, plannedEnd,
+                r.getPlannedMinutes());
     }
 
     /** Whole minutes, rounded up, with a minimum of one. */

@@ -106,6 +106,7 @@ export function ReturnPage() {
   const { signedIn } = useApp();
 
   const [rental, setRental] = useState(null);
+  const [terms, setTerms] = useState(null);
   const [stations, setStations] = useState([]);
   const [stationId, setStationId] = useState(null);
   const [seconds, setSeconds] = useState(0);
@@ -170,6 +171,8 @@ export function ReturnPage() {
           return;
         }
         const availableStations = await getStations(lang);
+        const terms = await api.pricing.active().catch(() => null);
+        if (active) setTerms(terms);
         if (active) {
           setRental(current);
           setStations(availableStations);
@@ -239,6 +242,23 @@ export function ReturnPage() {
   }
 
   const elapsed = `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+
+  // What comes back if they return now: the hours they paid for and did not use, less
+  // the share the owner keeps. Nothing is promised when the hours are already used up.
+  const earlyReturn = (() => {
+    const plannedMinutes = Number(rental?.plannedMinutes || 0);
+    const hourly = Number(terms?.hourlyPrice || 0);
+    const percent = Number(terms?.earlyReturnFeePercent || 0);
+    if (!plannedMinutes || hourly <= 0) return null;
+    const usedHours = Math.max(0, Math.ceil(Number(rental?.elapsedMinutes || 0) / 60));
+    const plannedHours = Math.round(plannedMinutes / 60);
+    const unusedHours = plannedHours - usedHours;
+    if (unusedHours <= 0) return null;
+    const unused = unusedHours * hourly;
+    const refund = Math.round(unused * (1 - percent / 100) * 100) / 100;
+    if (refund <= 0) return null;
+    return { unusedHours, refund, percent };
+  })();
 
   return (
     <>
@@ -383,6 +403,18 @@ export function ReturnPage() {
                   </strong>
                 </div>
                 <p className="note">{t("The final total is calculated when you confirm. Your rental stays in your history.")}</p>
+                {earlyReturn ? (
+                  <p className="note" id="early-refund">
+                    {t(
+                      "Returning now gives back {refund}: {unused} hour(s) unused, less the {percent}% kept for an early return.",
+                      {
+                        refund: cash(earlyReturn.refund),
+                        unused: earlyReturn.unusedHours,
+                        percent: earlyReturn.percent,
+                      },
+                    )}
+                  </p>
+                ) : null}
               </section>
 
               <button
