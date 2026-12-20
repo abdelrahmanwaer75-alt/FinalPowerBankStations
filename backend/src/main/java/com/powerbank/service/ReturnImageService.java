@@ -31,19 +31,19 @@ import static com.powerbank.service.ReservationService.conflict;
  */
 @Service
 @Transactional
-public class ReturnImageService implements IReturnImageService {
+public class ReturnImageService {
 
     static final int MAX_FILES = 6;
     static final long MAX_BYTES = 5L * 1024 * 1024;
     static final Set<ReturnStatus> OPEN_FOR_UPLOAD = Set.of(ReturnStatus.AWAITING_PHOTOS,
             ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
 
-    private final IReturnService returns;
+    private final ReturnService returns;
     private final InspectionImageRepository images;
     private final InspectionImageDataRepository blobs;
     private final Path root;
 
-    public ReturnImageService(IReturnService returns, InspectionImageRepository images,
+    public ReturnImageService(ReturnService returns, InspectionImageRepository images,
                               InspectionImageDataRepository blobs,
                               @Value("${app.uploads.dir}") String uploadDir) {
         this.returns = returns;

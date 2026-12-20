@@ -19,7 +19,7 @@ import static com.powerbank.service.ReservationService.ref;
 
 @Service
 @Transactional
-public class ReturnService implements IReturnService {
+public class ReturnService {
 
     /** Devices physically docked at a station. These count against its capacity. */
     public static final Set<PowerBankStatus> DOCKED = Set.of(
@@ -31,13 +31,13 @@ public class ReturnService implements IReturnService {
     private final RentalPricingSnapshotRepository snapshots;
     private final RentalReturnRepository returns;
     private final InspectionImageRepository images;
-    private final ILoyaltyService loyalty;
-    private final IWalletSettlement wallet;
-    private final IWalletSettings walletSettings;
+    private final LoyaltyService loyalty;
+    private final WalletService wallet;
+    private final WalletSettings walletSettings;
 
     public ReturnService(RentalRepository rentals, StationRepository stations, PowerBankRepository powerBanks,
                          RentalPricingSnapshotRepository snapshots, RentalReturnRepository returns,
-                         InspectionImageRepository images, ILoyaltyService loyalty, IWalletSettlement wallet, IWalletSettings walletSettings) {
+                         InspectionImageRepository images, LoyaltyService loyalty, WalletService wallet, WalletSettings walletSettings) {
         this.rentals = rentals;
         this.stations = stations;
         this.powerBanks = powerBanks;
@@ -138,7 +138,7 @@ public class ReturnService implements IReturnService {
         return owned(userId, id).getStatus().name();
     }
 
-    public RentalReturn owned(long userId, long id) {
+    RentalReturn owned(long userId, long id) {
         return returns.findByIdAndRentalUserId(id, userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RETURN_NOT_FOUND", "Return not found"));
     }

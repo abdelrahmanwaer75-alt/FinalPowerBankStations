@@ -16,7 +16,7 @@ import com.powerbank.repository.PricingPlanRepository;
 /** Pricing plans. Old plans are kept, so past rentals still show the price they were charged. */
 @Service
 @Transactional
-public class PricingAdminService implements IPricingAdminService {
+public class PricingAdminService {
 
     private final PricingPlanRepository plans;
 

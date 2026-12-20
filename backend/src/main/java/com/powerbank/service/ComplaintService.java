@@ -35,19 +35,24 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Service
 @Transactional
-public class ComplaintService implements IComplaintService {
+public class ComplaintService {
 
     private static final Logger log = LoggerFactory.getLogger(ComplaintService.class);
+    static final long MAX_BYTES = 5L * 1024 * 1024;
+    static final int MAX_PHOTOS = 6;
     static final int MAX_PER_HOUR = 5;
     private static final long HOUR_MS = 60L * 60L * 1000L;
 
     private final JdbcTemplate jdbc;
-    private final IComplaintPhotos photoStore;
+    private final InspectionImageRepository images;
+    private final Path root;
     private final Map<String, Deque<Long>> recentByAddress = new ConcurrentHashMap<>();
 
-    public ComplaintService(JdbcTemplate jdbc, IComplaintPhotos photos) {
+    public ComplaintService(JdbcTemplate jdbc, InspectionImageRepository images,
+                            @Value("${app.uploads.dir}") String uploadDir) {
         this.jdbc = jdbc;
-        this.photoStore = photos;
+        this.images = images;
+        this.root = Path.of(uploadDir).toAbsolutePath().normalize();
     }
 
     /**
@@ -81,19 +86,19 @@ public class ComplaintService implements IComplaintService {
         if (photos == null || photos.isEmpty() || photos.stream().allMatch(f -> f == null || f.isEmpty())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "PHOTO_REQUIRED", "A photo of the device is required.");
         }
-        if (photos.size() > ComplaintPhotos.MAX_PHOTOS) {
+        if (photos.size() > MAX_PHOTOS) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "TOO_MANY_FILES",
-                    "A complaint can have at most " + ComplaintPhotos.MAX_PHOTOS + " photos.");
+                    "A complaint can have at most " + MAX_PHOTOS + " photos.");
         }
         // Read every photo before writing anything, so a bad file leaves no partial upload.
         List<byte[]> photoBytes = new ArrayList<>();
         for (MultipartFile file : photos) {
-            if (file != null && !file.isEmpty()) photoBytes.add(photoStore.validate(file));
+            if (file != null && !file.isEmpty()) photoBytes.add(read(file));
         }
         List<byte[]> overlayBytes = new ArrayList<>();
         if (overlays != null) {
             for (MultipartFile file : overlays) {
-                if (file != null && !file.isEmpty()) overlayBytes.add(photoStore.validate(file));
+                if (file != null && !file.isEmpty()) overlayBytes.add(read(file));
             }
         }
 
@@ -132,10 +137,10 @@ public class ComplaintService implements IComplaintService {
         }
 
         for (int i = 0; i < photoBytes.size(); i++) {
-            photoStore.save(requestId, photoBytes.get(i), "photo-" + (i + 1), userId);
+            savePhoto(requestId, photoBytes.get(i), "photo-" + (i + 1), userId);
         }
         for (int i = 0; i < overlayBytes.size(); i++) {
-            photoStore.save(requestId, overlayBytes.get(i), "crack-overlay-" + (i + 1), userId);
+            savePhoto(requestId, overlayBytes.get(i), "crack-overlay-" + (i + 1), userId);
         }
 
         jdbc.update("INSERT INTO maintenance_notes(maintenance_request_id,author_id,note) VALUES(?,?,?)",
@@ -152,13 +157,27 @@ public class ComplaintService implements IComplaintService {
     @Transactional(readOnly = true)
     public List<ImageResponse> listImages(long requestId) {
         requireRequest(requestId);
-        return photoStore.list(requestId);
+        List<ImageResponse> rows = new ArrayList<>();
+        for (InspectionImage img : images.findByOwnerTypeAndOwnerIdOrderByIdAsc(ImageOwnerType.COMPLAINT, requestId)) {
+            rows.add(new ImageResponse(img.getId(), img.getOriginalName(), img.getMimeType(), img.getFileSize()));
+        }
+        return rows;
     }
 
     @Transactional(readOnly = true)
     public StoredImage readImage(long requestId, long imageId) {
         requireRequest(requestId);
-        return photoStore.read(requestId, imageId);
+        InspectionImage image = images.findByIdAndOwnerTypeAndOwnerId(imageId, ImageOwnerType.COMPLAINT, requestId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "IMAGE_NOT_FOUND", "Photo not found"));
+        Path file = root.resolve(image.getFilePath()).normalize();
+        if (!file.startsWith(root)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "IMAGE_NOT_FOUND", "Photo not found");
+        }
+        try {
+            return new StoredImage(image.getMimeType(), image.getOriginalName(), Files.readAllBytes(file));
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "IMAGE_FILE_MISSING", "The stored photo is not available");
+        }
     }
 
     public record StoredImage(String mimeType, String originalName, byte[] content) {}
@@ -197,6 +216,45 @@ public class ComplaintService implements IComplaintService {
         return clean.length() > max ? clean.substring(0, max) : clean;
     }
 
+    private void savePhoto(long requestId, byte[] bytes, String baseName, Long userId) {
+        boolean png = isPng(bytes);
+        String ext = png ? "png" : "jpg";
+        Path dir = root.resolve("complaints").resolve(String.valueOf(requestId));
+        Path target = dir.resolve(UUID.randomUUID() + "." + ext).normalize();
+        if (!target.startsWith(root)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PATH", "Invalid file path");
+        }
+        try {
+            Files.createDirectories(dir);
+            Files.write(target, bytes);
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "UPLOAD_FAILED", "The photo could not be saved");
+        }
+        String relative = "complaints/" + requestId + "/" + target.getFileName();
+        images.save(new InspectionImage(ImageOwnerType.COMPLAINT, requestId, relative,
+                baseName + "." + ext, png ? "image/png" : "image/jpeg", bytes.length, userId));
+    }
+
+    private byte[] read(MultipartFile file) {
+        if (file.getSize() > MAX_BYTES) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "FILE_TOO_LARGE", "Each photo must be 5 MB or smaller.");
+        }
+        String type = file.getContentType();
+        if (type != null && !"image/jpeg".equals(type) && !"image/png".equals(type)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "UNSUPPORTED_TYPE", "Only JPG and PNG photos are accepted.");
+        }
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "UNREADABLE_FILE", "The photo could not be read.");
+        }
+        if (!isJpeg(bytes) && !isPng(bytes)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "UNSUPPORTED_TYPE", "The file is not a valid JPG or PNG.");
+        }
+        return bytes;
+    }
+
     private void checkRate(String address) {
         String key = address == null || address.isBlank() ? "unknown" : address;
         long now = System.currentTimeMillis();
@@ -211,4 +269,11 @@ public class ComplaintService implements IComplaintService {
         }
     }
 
+    private static boolean isJpeg(byte[] b) {
+        return b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF;
+    }
+
+    private static boolean isPng(byte[] b) {
+        return b.length > 4 && b[0] == (byte) 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G';
+    }
 }

@@ -3,7 +3,7 @@ package datastructure.queue;
 import datastructure.models.PowerBank;
 import datastructure.models.WaitingRequest;
 
-public class GlobalWaitingQueue implements IGlobalWaitingQueue {
+public class GlobalWaitingQueue {
     private QueueNode front;
     private QueueNode rear;
     private int size;

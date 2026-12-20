@@ -1,5 +1,4 @@
 package com.powerbank.controller;
-import com.powerbank.service.IReservationService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,9 +22,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/reservations")
 public class ReservationController {
 
-    private final IReservationService reservations;
+    private final ReservationService reservations;
 
-    public ReservationController(IReservationService reservations) {
+    public ReservationController(ReservationService reservations) {
         this.reservations = reservations;
     }
 

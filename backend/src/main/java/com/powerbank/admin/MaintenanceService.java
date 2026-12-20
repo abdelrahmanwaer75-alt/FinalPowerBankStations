@@ -1,5 +1,4 @@
 package com.powerbank.admin;
-import com.powerbank.service.IWaitingListService;
 
 import com.powerbank.dto.*;
 import com.powerbank.entity.PowerBankStatus;
@@ -17,14 +16,14 @@ import java.util.UUID;
 
 @Service
 @Transactional
-public class MaintenanceService implements IMaintenanceService {
+public class MaintenanceService {
     private final JdbcTemplate jdbc;
-    private final IAdminAccess access;
+    private final AdminAccess access;
     private final StationRepository stations;
     private final PowerBankRepository banks;
-    private final IWaitingListService waitingList;
-    public MaintenanceService(JdbcTemplate jdbc, IAdminAccess access, StationRepository stations,
-                              PowerBankRepository banks, IWaitingListService waitingList) {
+    private final WaitingListService waitingList;
+    public MaintenanceService(JdbcTemplate jdbc, AdminAccess access, StationRepository stations,
+                              PowerBankRepository banks, WaitingListService waitingList) {
         this.jdbc=jdbc; this.access=access; this.stations=stations; this.banks=banks; this.waitingList=waitingList;
     }
     @Transactional(readOnly=true)

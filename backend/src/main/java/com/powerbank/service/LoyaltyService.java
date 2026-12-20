@@ -1,5 +1,4 @@
 package com.powerbank.service;
-import com.powerbank.admin.ISettingsService;
 
 import com.powerbank.admin.SettingsService;
 import com.powerbank.entity.Rental;
@@ -26,7 +25,7 @@ import java.util.Map;
  */
 @Service
 @Transactional
-public class LoyaltyService implements ILoyaltyService {
+public class LoyaltyService {
 
     public static final String REASON_RENTAL = "RENTAL_COMPLETED";
     public static final String REASON_REFERRAL_INVITER = "REFERRAL_INVITER";
@@ -35,10 +34,10 @@ public class LoyaltyService implements ILoyaltyService {
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private final SecureRandom random = new SecureRandom();
     private final JdbcTemplate jdbc;
-    private final ISettingsService settings;
-    private final IWalletLedger wallet;
+    private final SettingsService settings;
+    private final WalletService wallet;
 
-    public LoyaltyService(JdbcTemplate jdbc, ISettingsService settings, IWalletLedger wallet) {
+    public LoyaltyService(JdbcTemplate jdbc, SettingsService settings, WalletService wallet) {
         this.jdbc = jdbc;
         this.settings = settings;
         this.wallet = wallet;

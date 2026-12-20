@@ -17,7 +17,7 @@ import java.util.List;
  */
 @Service
 @Transactional
-public class WalletSettings implements IWalletSettings {
+public class WalletSettings {
 
     private final JdbcTemplate jdbc;
 

@@ -1,5 +1,4 @@
 package com.powerbank.controller;
-import com.powerbank.service.IComplaintService;
 
 import com.powerbank.dto.ComplaintResponse;
 import com.powerbank.service.ComplaintService;
@@ -16,9 +15,9 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/complaints")
 public class ComplaintController {
 
-    private final IComplaintService complaints;
+    private final ComplaintService complaints;
 
-    public ComplaintController(IComplaintService complaints) {
+    public ComplaintController(ComplaintService complaints) {
         this.complaints = complaints;
     }
 

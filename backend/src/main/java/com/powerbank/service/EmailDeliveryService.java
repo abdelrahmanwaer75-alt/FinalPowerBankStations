@@ -13,7 +13,7 @@ import java.util.Map;
 
 /** Sends transactional mail through Mailjet's REST API. Secrets come only from environment config. */
 @Service
-public class EmailDeliveryService implements IEmailDeliveryService {
+public class EmailDeliveryService {
     private final RestClient client = RestClient.create();
     private final String apiKey;
     private final String secretKey;

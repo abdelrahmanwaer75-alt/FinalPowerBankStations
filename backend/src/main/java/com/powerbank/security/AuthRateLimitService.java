@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Per-process throttles for credential and one-time-code endpoints; persistence can be added for clustered deployments. */
 @Service
-public class AuthRateLimitService implements IAuthRateLimitService {
+public class AuthRateLimitService {
     private final ConcurrentHashMap<String, Window> windows = new ConcurrentHashMap<>();
 
     public void check(String action, String identifier, String clientAddress, int limit, Duration duration) {

@@ -14,7 +14,7 @@ import java.util.Locale;
  * Standard authenticator apps read the same otpauth:// URI this service builds.
  */
 @Service
-public class TotpService implements ITotpService {
+public class TotpService {
 
     private static final String BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     private static final int STEP_SECONDS = 30;

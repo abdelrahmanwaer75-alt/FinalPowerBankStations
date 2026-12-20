@@ -1,5 +1,4 @@
 package com.powerbank.service;
-import com.powerbank.security.ITotpService;
 
 import com.powerbank.dto.TwoFactorSetupResponse;
 import com.powerbank.entity.UserAccount;
@@ -15,13 +14,13 @@ import java.time.Instant;
 /** Enrolling and switching off the authenticator code on an account. */
 @Service
 @Transactional
-public class TwoFactorService implements ITwoFactorService {
+public class TwoFactorService {
 
     private final UserAccountRepository users;
-    private final ITotpService totp;
-    private final IRecoveryCodeService recoveryCodes;
+    private final TotpService totp;
+    private final RecoveryCodeService recoveryCodes;
 
-    public TwoFactorService(UserAccountRepository users, ITotpService totp, IRecoveryCodeService recoveryCodes) {
+    public TwoFactorService(UserAccountRepository users, TotpService totp, RecoveryCodeService recoveryCodes) {
         this.users = users;
         this.totp = totp;
         this.recoveryCodes = recoveryCodes;

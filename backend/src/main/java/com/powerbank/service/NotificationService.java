@@ -13,11 +13,11 @@ import java.util.List;
 
 @Service
 @Transactional
-public class NotificationService implements INotificationService {
+public class NotificationService {
     private final UserNotificationRepository notifications;
     private final UserAccountRepository users;
-    private final IEmailDeliveryService email;
-    public NotificationService(UserNotificationRepository notifications, UserAccountRepository users, IEmailDeliveryService email) {
+    private final EmailDeliveryService email;
+    public NotificationService(UserNotificationRepository notifications, UserAccountRepository users, EmailDeliveryService email) {
         this.notifications = notifications; this.users = users; this.email = email;
     }
     @Transactional(readOnly = true)

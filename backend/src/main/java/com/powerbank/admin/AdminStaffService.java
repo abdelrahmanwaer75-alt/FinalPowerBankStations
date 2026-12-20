@@ -11,14 +11,14 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class AdminStaffService implements IAdminStaffService {
+public class AdminStaffService {
     private final JdbcTemplate jdbc;
-    private final IAdminAccess access;
+    private final AdminAccess access;
     private final PasswordEncoder passwordEncoder;
-    private final IAuditService audit;
+    private final AuditService audit;
 
-    public AdminStaffService(JdbcTemplate jdbc, IAdminAccess access,
-                             PasswordEncoder passwordEncoder, IAuditService audit) {
+    public AdminStaffService(JdbcTemplate jdbc, AdminAccess access,
+                             PasswordEncoder passwordEncoder, AuditService audit) {
         this.jdbc = jdbc;
         this.access = access;
         this.passwordEncoder = passwordEncoder;

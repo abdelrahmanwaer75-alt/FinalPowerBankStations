@@ -2,7 +2,7 @@ package datastructure.linkedlist;
 
 import datastructure.models.RentalRecord;
 
-public class ActiveRentalList implements IActiveRentalList {
+public class ActiveRentalList {
     private ListNode head;
     private ListNode tail;
     private int size;

@@ -1,6 +1,4 @@
 package com.powerbank.admin;
-import com.powerbank.service.INotificationService;
-import com.powerbank.service.IWaitingListService;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -36,7 +34,7 @@ import com.powerbank.service.NotificationService;
 /** Staff decisions on returns. Only an approved return makes its PowerBank available again. */
 @Service
 @Transactional
-public class ReturnReviewService implements IReturnReviewService {
+public class ReturnReviewService {
 
     static final Set<ReturnStatus> REVIEWABLE = EnumSet.of(
             ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
@@ -44,12 +42,12 @@ public class ReturnReviewService implements IReturnReviewService {
     private final RentalReturnRepository returns;
     private final ManualReviewRepository reviews;
     private final InspectionImageRepository images;
-    private final IWaitingListService waitingList;
-    private final INotificationService notifications;
+    private final WaitingListService waitingList;
+    private final NotificationService notifications;
 
     public ReturnReviewService(RentalReturnRepository returns, ManualReviewRepository reviews,
-                               InspectionImageRepository images, IWaitingListService waitingList,
-                               INotificationService notifications) {
+                               InspectionImageRepository images, WaitingListService waitingList,
+                               NotificationService notifications) {
         this.returns = returns;
         this.reviews = reviews;
         this.images = images;

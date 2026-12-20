@@ -14,7 +14,7 @@ import java.util.UUID;
 /** The signed-in devices of one account: open one at sign-in, list them, revoke them one by one. */
 @Service
 @Transactional
-public class SessionService implements ISessionService {
+public class SessionService {
 
     private final AuthSessionRepository sessions;
 

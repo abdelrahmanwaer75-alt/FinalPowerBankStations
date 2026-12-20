@@ -11,7 +11,7 @@ import java.util.List;
 
 /** The transfer photo a customer attaches to a top-up request. */
 @Service
-public class WalletReceiptService implements IWalletReceiptService {
+public class WalletReceiptService {
 
     static final long MAX_BYTES = 5L * 1024 * 1024;
 

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class ReportsService implements IReportsService {
+public class ReportsService {
     private final JdbcTemplate jdbc;
     public ReportsService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
     @Transactional(readOnly = true)

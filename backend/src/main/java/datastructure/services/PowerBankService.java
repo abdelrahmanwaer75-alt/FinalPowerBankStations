@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
-public final class PowerBankService implements IPowerBankService {
+public final class PowerBankService {
     private final PowerBankBST powerBanks = new PowerBankBST();
     private final ReservationQueue reservations = new ReservationQueue();
     private final GlobalWaitingQueue waitingRequests = new GlobalWaitingQueue();

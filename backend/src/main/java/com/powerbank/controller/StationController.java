@@ -1,5 +1,4 @@
 package com.powerbank.controller;
-import com.powerbank.service.IStationService;
 
 import java.util.List;
 
@@ -17,9 +16,9 @@ import com.powerbank.service.StationService;
 @RequestMapping("/api/stations")
 public class StationController {
 
-    private final IStationService stations;
+    private final StationService stations;
 
-    public StationController(IStationService stations) {
+    public StationController(StationService stations) {
         this.stations = stations;
     }
 

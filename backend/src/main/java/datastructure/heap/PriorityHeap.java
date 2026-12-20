@@ -2,7 +2,7 @@ package datastructure.heap;
 
 import java.util.Comparator;
 
-public class PriorityHeap<E> implements IHeap<E> {
+public class PriorityHeap<E> {
     private final Comparator<? super E> comparator;
     private Object[] heap;
     private int size;

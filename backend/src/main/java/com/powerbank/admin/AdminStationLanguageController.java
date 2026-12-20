@@ -15,12 +15,12 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/admin/stations/languages")
-public class AdminStationLanguageController implements IAdminStationLanguageController {
+public class AdminStationLanguageController {
 
-    private final IAdminAccess access;
-    private final IStationLanguageService languages;
+    private final AdminAccess access;
+    private final StationLanguageService languages;
 
-    public AdminStationLanguageController(IAdminAccess access, IStationLanguageService languages) {
+    public AdminStationLanguageController(AdminAccess access, StationLanguageService languages) {
         this.access = access;
         this.languages = languages;
     }

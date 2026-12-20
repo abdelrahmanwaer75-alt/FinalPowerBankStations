@@ -24,7 +24,7 @@ import java.util.Map;
  * calculation of a number that already exists somewhere else.
  */
 @Service
-public class AdminCustomersService implements IAdminCustomersService {
+public class AdminCustomersService {
 
     private static final String AGGREGATES = """
             COALESCE(w.balance, 0) AS balance,
@@ -37,9 +37,9 @@ public class AdminCustomersService implements IAdminCustomersService {
             """;
 
     private final JdbcTemplate jdbc;
-    private final IAdminAccess access;
+    private final AdminAccess access;
 
-    public AdminCustomersService(JdbcTemplate jdbc, IAdminAccess access) {
+    public AdminCustomersService(JdbcTemplate jdbc, AdminAccess access) {
         this.jdbc = jdbc;
         this.access = access;
     }

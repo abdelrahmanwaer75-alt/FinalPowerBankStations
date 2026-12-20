@@ -2,7 +2,7 @@ package datastructure.stack;
 
 import java.util.NoSuchElementException;
 
-public class ArrayStack<E> implements IStack<E> {
+public class ArrayStack<E> {
     private final Object[] stack;
     private int top = -1;
 

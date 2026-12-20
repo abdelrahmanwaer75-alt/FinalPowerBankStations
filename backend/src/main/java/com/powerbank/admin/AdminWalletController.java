@@ -1,7 +1,4 @@
 package com.powerbank.admin;
-import com.powerbank.service.IWalletReceiptService;
-import com.powerbank.service.IWalletService;
-import com.powerbank.service.IWalletSettings;
 
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.security.CurrentUser;
@@ -29,15 +26,15 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/admin/wallet")
-public class AdminWalletController implements IAdminWalletController {
+public class AdminWalletController {
 
-    private final IAdminAccess access;
-    private final IWalletService wallet;
-    private final IWalletSettings settings;
-    private final IWalletReceiptService receipts;
+    private final AdminAccess access;
+    private final WalletService wallet;
+    private final WalletSettings settings;
+    private final WalletReceiptService receipts;
 
-    public AdminWalletController(IAdminAccess access, IWalletService wallet, IWalletSettings settings,
-                                 IWalletReceiptService receipts) {
+    public AdminWalletController(AdminAccess access, WalletService wallet, WalletSettings settings,
+                                 WalletReceiptService receipts) {
         this.receipts = receipts;
         this.access = access;
         this.wallet = wallet;
@@ -57,7 +54,7 @@ public class AdminWalletController implements IAdminWalletController {
     }
 
     @GetMapping
-    public Map<String, Object> overview(Authentication auth) {
+    Map<String, Object> overview(Authentication auth) {
         staff(auth);
         return Map.of(
                 "settings", settings.current(),
@@ -67,7 +64,7 @@ public class AdminWalletController implements IAdminWalletController {
 
     /** The transfer photo on a request, for the person deciding it. */
     @GetMapping("/topups/{id}/receipt")
-    public ResponseEntity<byte[]> receipt(Authentication auth, @PathVariable long id) {
+    ResponseEntity<byte[]> receipt(Authentication auth, @PathVariable long id) {
         staff(auth);
         WalletReceiptService.Stored stored = receipts.read(id);
         return ResponseEntity.ok()
@@ -77,13 +74,13 @@ public class AdminWalletController implements IAdminWalletController {
     }
 
     @GetMapping("/settings")
-    public WalletSettings.Settings currentSettings(Authentication auth) {
+    WalletSettings.Settings currentSettings(Authentication auth) {
         staff(auth);
         return settings.current();
     }
 
     @PutMapping("/settings")
-    public WalletSettings.Settings saveSettings(Authentication auth, @RequestBody SettingsRequest body) {
+    WalletSettings.Settings saveSettings(Authentication auth, @RequestBody SettingsRequest body) {
         superAdmin(auth);
         return settings.update(body.hourlyPrice(), body.reserveFee(), body.lateFeePerHour(),
                 body.warnMinutesBefore(), body.minHours(), body.maxHours(), body.minTopUp(),
@@ -92,13 +89,13 @@ public class AdminWalletController implements IAdminWalletController {
 
     /** The master switch. It ships off, and nothing is charged until it is on. */
     @GetMapping("/enabled")
-    public Map<String, Object> enabled(Authentication auth) {
+    Map<String, Object> enabled(Authentication auth) {
         staff(auth);
         return Map.of("enabled", settings.enabled());
     }
 
     @PutMapping("/enabled")
-    public Map<String, Object> setEnabled(Authentication auth, @RequestBody Map<String, Object> body) {
+    Map<String, Object> setEnabled(Authentication auth, @RequestBody Map<String, Object> body) {
         superAdmin(auth);
         boolean on = Boolean.TRUE.equals(body.get("enabled"));
         settings.setEnabled(on);
@@ -106,20 +103,20 @@ public class AdminWalletController implements IAdminWalletController {
     }
 
     @GetMapping("/topups")
-    public List<WalletService.TopUp> topUps(Authentication auth) {
+    List<WalletService.TopUp> topUps(Authentication auth) {
         staff(auth);
         return wallet.topUpsByStatus("PENDING");
     }
 
     @PostMapping("/topups/{id}/approve")
-    public WalletService.TopUp approve(Authentication auth, @PathVariable long id,
+    WalletService.TopUp approve(Authentication auth, @PathVariable long id,
                                 @RequestBody(required = false) DecisionRequest body) {
         long actor = staff(auth);
         return wallet.decideTopUp(actor, id, true, body == null ? null : body.note());
     }
 
     @PostMapping("/topups/{id}/reject")
-    public WalletService.TopUp reject(Authentication auth, @PathVariable long id,
+    WalletService.TopUp reject(Authentication auth, @PathVariable long id,
                                @RequestBody(required = false) DecisionRequest body) {
         long actor = staff(auth);
         return wallet.decideTopUp(actor, id, false, body == null ? null : body.note());
@@ -127,7 +124,7 @@ public class AdminWalletController implements IAdminWalletController {
 
     /** Balance by hand, for cash taken at a station or a correction. */
     @PostMapping("/accounts/{userId}/adjust")
-    public ActionResponse adjust(Authentication auth, @PathVariable long userId,
+    ActionResponse adjust(Authentication auth, @PathVariable long userId,
                           @RequestBody AdjustRequest body) {
         long actor = staff(auth);
         BigDecimal after = wallet.adjust(actor, userId, body.amount(), body.note());
@@ -135,7 +132,7 @@ public class AdminWalletController implements IAdminWalletController {
     }
 
     @GetMapping("/accounts/{userId}")
-    public Map<String, Object> account(Authentication auth, @PathVariable long userId) {
+    Map<String, Object> account(Authentication auth, @PathVariable long userId) {
         staff(auth);
         return Map.of(
                 "balance", wallet.balance(userId),

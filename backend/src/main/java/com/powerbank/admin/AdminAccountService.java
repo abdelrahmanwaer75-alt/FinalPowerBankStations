@@ -1,5 +1,4 @@
 package com.powerbank.admin;
-import com.powerbank.service.IPasswordResetService;
 
 import java.time.Instant;
 import java.util.List;
@@ -23,27 +22,27 @@ import com.powerbank.entity.UserAccount;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.AdminAccountRequestRepository;
 import com.powerbank.repository.UserAccountRepository;
-import com.powerbank.service.PasswordResetService;
+import com.powerbank.service.AuthService;
 
 @Service
-public class AdminAccountService implements IAdminAccountService {
+public class AdminAccountService {
 
     private final AdminAccountRequestRepository requests;
     private final UserAccountRepository users;
-    private final IAdminAccess access;
+    private final AdminAccess access;
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
-    private final IPasswordResetService passwordReset;
+    private final AuthService auth;
 
     public AdminAccountService(AdminAccountRequestRepository requests, UserAccountRepository users,
-                               IAdminAccess access, JdbcTemplate jdbc, PasswordEncoder passwordEncoder,
-                               IPasswordResetService passwordReset) {
+                               AdminAccess access, JdbcTemplate jdbc, PasswordEncoder passwordEncoder,
+                               AuthService auth) {
         this.requests = requests;
         this.users = users;
         this.access = access;
         this.jdbc = jdbc;
         this.passwordEncoder = passwordEncoder;
-        this.passwordReset = passwordReset;
+        this.auth = auth;
     }
 
     @PostConstruct
@@ -156,7 +155,7 @@ public class AdminAccountService implements IAdminAccountService {
 
         request.approve(reviewer, account, notes == null || notes.isBlank() ? null : notes.trim());
         if (request.getPasswordHash() == null) {
-            passwordReset.issuePasswordSetupCode(account.getId());
+            auth.issuePasswordSetupCode(account.getId());
         }
         return toRow(request);
     }

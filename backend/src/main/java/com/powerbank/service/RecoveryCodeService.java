@@ -17,7 +17,7 @@ import java.util.List;
  */
 @Service
 @Transactional
-public class RecoveryCodeService implements IRecoveryCodeService {
+public class RecoveryCodeService {
 
     private static final int COUNT = 8;
     private static final String ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";

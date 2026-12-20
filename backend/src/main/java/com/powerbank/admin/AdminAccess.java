@@ -8,7 +8,7 @@ import com.powerbank.repository.AdminRoleRepository;
 
 /** Every admin action calls requireStaff first. The check is on the server, not only in the page. */
 @Component
-public class AdminAccess implements IAdminAccess {
+public class AdminAccess {
 
     private final AdminRoleRepository roles;
 

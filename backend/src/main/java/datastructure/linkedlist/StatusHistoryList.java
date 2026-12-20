@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
-public class StatusHistoryList implements IStatusHistoryList {
+public class StatusHistoryList {
     private static final DateTimeFormatter[] DATE_FORMATS = {
             DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss"),
             DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm"),

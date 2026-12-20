@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class AuditQueryService implements IAuditQueryService {
+public class AuditQueryService {
     private final JdbcTemplate jdbc;
     public AuditQueryService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
     @Transactional(readOnly = true)

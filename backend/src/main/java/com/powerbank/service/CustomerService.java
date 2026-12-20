@@ -13,13 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-public class CustomerService implements ICustomerService {
+public class CustomerService {
 
     private final UserAccountRepository users;
     private final PasswordEncoder encoder;
-    private final IAvatarService avatars;
+    private final AvatarService avatars;
 
-    public CustomerService(UserAccountRepository users, PasswordEncoder encoder, IAvatarService avatars) {
+    public CustomerService(UserAccountRepository users, PasswordEncoder encoder, AvatarService avatars) {
         this.users = users;
         this.encoder = encoder;
         this.avatars = avatars;

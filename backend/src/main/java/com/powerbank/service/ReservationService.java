@@ -20,7 +20,7 @@ import java.util.UUID;
 
 @Service
 @Transactional
-public class ReservationService implements IReservationService {
+public class ReservationService {
 
     public static final int HOLD_MINUTES = 15;
     static final int MIN_MINUTES = 5;
@@ -29,16 +29,15 @@ public class ReservationService implements IReservationService {
     private final StationRepository stations;
     private final PowerBankRepository powerBanks;
     private final UserAccountRepository users;
-    private final IWaitingListService waitingList;
+    private final WaitingListService waitingList;
     private final RentalRepository rentals;
-    private final IWalletLedger wallet;
-    private final IWalletSettlement walletSettlement;
-    private final IWalletSettings walletSettings;
+    private final WalletService wallet;
+    private final WalletSettings walletSettings;
 
     public ReservationService(ReservationRepository reservations, StationRepository stations,
                               PowerBankRepository powerBanks,
-                              UserAccountRepository users, IWaitingListService waitingList,
-                              RentalRepository rentals, IWalletLedger wallet, IWalletSettlement walletSettlement, IWalletSettings walletSettings) {
+                              UserAccountRepository users, WaitingListService waitingList,
+                              RentalRepository rentals, WalletService wallet, WalletSettings walletSettings) {
         this.reservations = reservations;
         this.stations = stations;
         this.powerBanks = powerBanks;
@@ -46,7 +45,6 @@ public class ReservationService implements IReservationService {
         this.waitingList = waitingList;
         this.rentals = rentals;
         this.wallet = wallet;
-        this.walletSettlement = walletSettlement;
         this.walletSettings = walletSettings;
     }
 
@@ -66,7 +64,7 @@ public class ReservationService implements IReservationService {
 
         // Money first: a hold costs the reserve fee, and nobody reserves with an empty wallet.
         WalletSettings.Settings money = walletSettings.current();
-        BigDecimal owed = walletSettlement.outstanding(userId);
+        BigDecimal owed = wallet.outstanding(userId);
         if (owed.signum() > 0) {
             throw conflict("OUTSTANDING_BALANCE",
                     "You still owe EGP " + owed.toPlainString()
@@ -165,7 +163,7 @@ public class ReservationService implements IReservationService {
         r.setStatus(ReservationStatus.CANCELLED);
         r.setCancelledAt(Instant.now());
         releaseBank(r);
-        walletSettlement.refundReservationFee(userId, r.getId());
+        wallet.refundReservationFee(userId, r.getId());
         return toResponse(r);
     }
 
@@ -214,7 +212,7 @@ public class ReservationService implements IReservationService {
         r.setStatus(ReservationStatus.EXPIRED);
         releaseBank(r);
         if (r.getUser() != null) {
-            walletSettlement.refundReservationFee(r.getUser().getId(), r.getId());
+            wallet.refundReservationFee(r.getUser().getId(), r.getId());
         }
     }
 

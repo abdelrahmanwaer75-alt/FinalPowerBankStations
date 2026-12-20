@@ -2,7 +2,7 @@ package datastructure.queue;
 
 import datastructure.models.Reservation;
 
-public class ReservationQueue implements IReservationQueue {
+public class ReservationQueue {
     private QueueNode front;
     private QueueNode rear;
     private int size;

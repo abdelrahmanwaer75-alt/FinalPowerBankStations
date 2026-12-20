@@ -2,7 +2,7 @@ package datastructure.queue;
 
 import java.util.NoSuchElementException;
 
-public class LinkedQueue<E> implements IQueue<E> {
+public class LinkedQueue<E> {
     private static final class Node<E> {
         E data;
         Node<E> next;

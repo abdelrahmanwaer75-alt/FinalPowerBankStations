@@ -6,12 +6,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AuthCodeDeliveryService implements IAuthCodeDeliveryService {
+public class AuthCodeDeliveryService {
 
-    private final IEmailDeliveryService email;
+    private final EmailDeliveryService email;
     private final boolean devConsoleFallback;
 
-    public AuthCodeDeliveryService(IEmailDeliveryService email,
+    public AuthCodeDeliveryService(EmailDeliveryService email,
                                    @Value("${app.mail.dev-console-fallback:false}") boolean devConsoleFallback) {
         this.email = email;
         this.devConsoleFallback = devConsoleFallback;

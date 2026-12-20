@@ -1,5 +1,4 @@
 package com.powerbank.security;
-import com.powerbank.service.ISessionService;
 
 import java.io.IOException;
 import java.util.List;
@@ -21,11 +20,11 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
-    private final IJwtService jwtService;
+    private final JwtService jwtService;
     private final UserAccountRepository users;
-    private final ISessionService sessions;
+    private final SessionService sessions;
 
-    public JwtAuthFilter(IJwtService jwtService, UserAccountRepository users, ISessionService sessions) {
+    public JwtAuthFilter(JwtService jwtService, UserAccountRepository users, SessionService sessions) {
         this.jwtService = jwtService;
         this.users = users;
         this.sessions = sessions;
