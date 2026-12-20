@@ -32,12 +32,12 @@ public class ReturnService implements IReturnService {
     private final RentalReturnRepository returns;
     private final InspectionImageRepository images;
     private final ILoyaltyService loyalty;
-    private final IWalletService wallet;
+    private final IWalletSettlement wallet;
     private final IWalletSettings walletSettings;
 
     public ReturnService(RentalRepository rentals, StationRepository stations, PowerBankRepository powerBanks,
                          RentalPricingSnapshotRepository snapshots, RentalReturnRepository returns,
-                         InspectionImageRepository images, ILoyaltyService loyalty, IWalletService wallet, IWalletSettings walletSettings) {
+                         InspectionImageRepository images, ILoyaltyService loyalty, IWalletSettlement wallet, IWalletSettings walletSettings) {
         this.rentals = rentals;
         this.stations = stations;
         this.powerBanks = powerBanks;

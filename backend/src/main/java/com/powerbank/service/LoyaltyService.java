@@ -36,9 +36,9 @@ public class LoyaltyService implements ILoyaltyService {
     private final SecureRandom random = new SecureRandom();
     private final JdbcTemplate jdbc;
     private final ISettingsService settings;
-    private final IWalletService wallet;
+    private final IWalletLedger wallet;
 
-    public LoyaltyService(JdbcTemplate jdbc, ISettingsService settings, IWalletService wallet) {
+    public LoyaltyService(JdbcTemplate jdbc, ISettingsService settings, IWalletLedger wallet) {
         this.jdbc = jdbc;
         this.settings = settings;
         this.wallet = wallet;

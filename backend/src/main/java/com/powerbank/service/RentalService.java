@@ -31,19 +31,21 @@ public class RentalService implements IRentalService {
     private final RentalRepository rentals;
     private final PricingPlanRepository plans;
     private final RentalPricingSnapshotRepository snapshots;
-    private final IWalletService wallet;
+    private final IWalletLedger wallet;
+    private final IWalletSettlement walletSettlement;
     private final IWalletSettings walletSettings;
     private final JdbcTemplate jdbc;
 
     public RentalService(ReservationRepository reservations, RentalRepository rentals,
                          PricingPlanRepository plans, RentalPricingSnapshotRepository snapshots,
-                         IWalletService wallet, IWalletSettings walletSettings, JdbcTemplate jdbc) {
+                         IWalletLedger wallet, IWalletSettlement walletSettlement, IWalletSettings walletSettings, JdbcTemplate jdbc) {
         this.jdbc = jdbc;
         this.reservations = reservations;
         this.rentals = rentals;
         this.plans = plans;
         this.snapshots = snapshots;
         this.wallet = wallet;
+        this.walletSettlement = walletSettlement;
         this.walletSettings = walletSettings;
     }
 
@@ -62,7 +64,7 @@ public class RentalService implements IRentalService {
         if (r.getStatus() != ReservationStatus.PENDING) {
             throw conflict("RESERVATION_NOT_ACTIVE", "This reservation can no longer be started");
         }
-        BigDecimal owed = wallet.outstanding(userId);
+        BigDecimal owed = walletSettlement.outstanding(userId);
         if (owed.signum() > 0) {
             throw conflict("OUTSTANDING_BALANCE",
                     "You still owe " + owed.toPlainString() + " from an earlier rental. Clear it first.");

@@ -35,6 +35,17 @@ public class WalletSettlement implements IWalletSettlement {
         return take;
     }
 
+
+    /** What the customer still owes from an earlier late fee, if anything. */
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal outstanding(long userId) {
+        BigDecimal sum = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(outstanding_amount), 0) FROM rentals WHERE user_id = ? AND outstanding_amount > 0",
+                BigDecimal.class, userId);
+        return WalletService.money(sum);
+    }
+
     /**
      * A hold that expired or was cancelled before pickup gives the reserve fee back,
      * once: the ledger is the record of whether it was taken and whether it was returned.

@@ -7,5 +7,7 @@ public interface IWalletSettlement {
 
     BigDecimal chargeUpTo(long userId, BigDecimal amount, String kind, Long rentalId, String note);
 
+    BigDecimal outstanding(long userId);
+
     void refundReservationFee(long userId, long reservationId);
 }

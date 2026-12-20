@@ -23,5 +23,4 @@ public interface ITopUpDesk {
 
     BigDecimal adjust(long adminId, long userId, BigDecimal amount, String note);
 
-    BigDecimal outstanding(long userId);
 }

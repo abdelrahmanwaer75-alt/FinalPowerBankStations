@@ -123,7 +123,7 @@ public class WalletService implements IWalletService {
 
     @Override
     public BigDecimal outstanding(long userId) {
-        return topUps.outstanding(userId);
+        return settlement.outstanding(userId);
     }
 
     @Override

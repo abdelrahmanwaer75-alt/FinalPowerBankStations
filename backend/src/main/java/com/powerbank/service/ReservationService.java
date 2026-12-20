@@ -31,13 +31,14 @@ public class ReservationService implements IReservationService {
     private final UserAccountRepository users;
     private final IWaitingListService waitingList;
     private final RentalRepository rentals;
-    private final IWalletService wallet;
+    private final IWalletLedger wallet;
+    private final IWalletSettlement walletSettlement;
     private final IWalletSettings walletSettings;
 
     public ReservationService(ReservationRepository reservations, StationRepository stations,
                               PowerBankRepository powerBanks,
                               UserAccountRepository users, IWaitingListService waitingList,
-                              RentalRepository rentals, IWalletService wallet, IWalletSettings walletSettings) {
+                              RentalRepository rentals, IWalletLedger wallet, IWalletSettlement walletSettlement, IWalletSettings walletSettings) {
         this.reservations = reservations;
         this.stations = stations;
         this.powerBanks = powerBanks;
@@ -45,6 +46,7 @@ public class ReservationService implements IReservationService {
         this.waitingList = waitingList;
         this.rentals = rentals;
         this.wallet = wallet;
+        this.walletSettlement = walletSettlement;
         this.walletSettings = walletSettings;
     }
 
@@ -64,7 +66,7 @@ public class ReservationService implements IReservationService {
 
         // Money first: a hold costs the reserve fee, and nobody reserves with an empty wallet.
         WalletSettings.Settings money = walletSettings.current();
-        BigDecimal owed = wallet.outstanding(userId);
+        BigDecimal owed = walletSettlement.outstanding(userId);
         if (owed.signum() > 0) {
             throw conflict("OUTSTANDING_BALANCE",
                     "You still owe EGP " + owed.toPlainString()
@@ -163,7 +165,7 @@ public class ReservationService implements IReservationService {
         r.setStatus(ReservationStatus.CANCELLED);
         r.setCancelledAt(Instant.now());
         releaseBank(r);
-        wallet.refundReservationFee(userId, r.getId());
+        walletSettlement.refundReservationFee(userId, r.getId());
         return toResponse(r);
     }
 
@@ -212,7 +214,7 @@ public class ReservationService implements IReservationService {
         r.setStatus(ReservationStatus.EXPIRED);
         releaseBank(r);
         if (r.getUser() != null) {
-            wallet.refundReservationFee(r.getUser().getId(), r.getId());
+            walletSettlement.refundReservationFee(r.getUser().getId(), r.getId());
         }
     }
 

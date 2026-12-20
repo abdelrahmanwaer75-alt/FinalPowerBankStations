@@ -166,15 +166,6 @@ public class TopUpDesk implements ITopUpDesk {
                 WalletService.trim(note, 200), adminId);
     }
 
-    /** What the customer still owes from an earlier late fee, if anything. */
-    @Override
-    @Transactional(readOnly = true)
-    public BigDecimal outstanding(long userId) {
-        BigDecimal sum = jdbc.queryForObject(
-                "SELECT COALESCE(SUM(outstanding_amount), 0) FROM rentals WHERE user_id = ? AND outstanding_amount > 0",
-                BigDecimal.class, userId);
-        return WalletService.money(sum);
-    }
 
     private WalletService.TopUp mapTopUp(ResultSet rs) throws SQLException {
         return new WalletService.TopUp(rs.getLong("id"), rs.getLong("user_id"),
