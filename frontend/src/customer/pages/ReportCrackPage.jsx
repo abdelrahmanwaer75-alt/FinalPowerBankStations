@@ -3,6 +3,7 @@ import "../styles/details.css";
 import "../styles/auth.css";
 import { api } from "../../shared/services/api.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { stationText } from "../../shared/utils/station.js";
 import {
   analyzePixels,
   getEngine,
@@ -79,7 +80,7 @@ function imageDataToBlob(imageData) {
  * server only stores the photos and opens a maintenance ticket.
  */
 export default function ReportCrackPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [stations, setStations] = useState([]);
   const [values, setValues] = useState({
     stationId: "",
@@ -327,7 +328,7 @@ export default function ReportCrackPage() {
               <option value="">{t("Choose the station")}</option>
               {stations.map((station) => (
                 <option key={station.id} value={station.id}>
-                  {`${station.id} · ${station.name}`}
+                  {`${station.id} · ${stationText(station, lang).name}`}
                 </option>
               ))}
             </select>

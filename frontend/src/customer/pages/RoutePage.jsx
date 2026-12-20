@@ -7,6 +7,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { observeLeafletSize } from "../../shared/utils/observeLeafletSize.js";
 import { useI18n } from "../../shared/i18n/index.jsx";
+import { stationText } from "../../shared/utils/station.js";
 import { planRoute as planRouteOverStreets, stationHasUnits } from "../../shared/routing/streetGraph.js";
 
 function polylineMetres(points) {
@@ -38,7 +39,7 @@ function escapeHtml(value) {
  * and a starting point, and the search draws the streets between them.
  */
 export default function RoutePage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [searchParams] = useSearchParams();
   const initialStation = Number(searchParams.get("station")) || null;
 
@@ -153,7 +154,7 @@ export default function RoutePage() {
       );
       marker.bindPopup(
         `<div style="min-width:200px;line-height:1.5">` +
-          `<strong style="font-size:14px">${escapeHtml(station.name)}</strong><br/>` +
+          `<strong style="font-size:14px">${escapeHtml(stationText(station, lang).name)}</strong><br/>` +
           `<span style="opacity:.75">${t("Station number")}: ${escapeHtml(station.id)}</span><br/>` +
           `<span style="opacity:.75">${escapeHtml([station.address, station.city].filter(Boolean).join(", ") || "—")}</span><hr style="margin:6px 0;opacity:.2"/>` +
           `<b>${t("Available PowerBanks")}:</b> ${escapeHtml(station.availableCount ?? 0)} / ${escapeHtml(station.totalCapacity ?? 0)}<br/>` +
@@ -358,7 +359,7 @@ export default function RoutePage() {
           <div className="data-banner is-info" role="status">
             {t("No PowerBank is available at the stations near you right now.")}{" "}
             {t("The nearest station is {name}, with {count} units available.", {
-              name: route.station.name,
+              name: stationText(route.station, lang).name,
               count: Number(route.station.availableCount || 0),
             })}
           </div>
