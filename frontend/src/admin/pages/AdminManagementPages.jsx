@@ -1332,10 +1332,14 @@ function DashboardPage() {
   // 500 rows made the dashboard page tens of thousands of pixels tall.
   const HEALTH_ROWS = 15;
   const healthRows = [...stations]
-    .sort(
-      (a, b) =>
-        Number(a.availableCount || 0) - Number(b.availableCount || 0),
-    )
+    .sort((a, b) => {
+      // Live stations first: an inactive station with no units is not a
+      // station anyone needs to restock today.
+      const aLive = a.status === "ACTIVE" ? 0 : 1;
+      const bLive = b.status === "ACTIVE" ? 0 : 1;
+      if (aLive !== bLive) return aLive - bLive;
+      return Number(a.availableCount || 0) - Number(b.availableCount || 0);
+    })
     .slice(0, HEALTH_ROWS);
   const lowStock = stations
     .filter((station) => station.status === "ACTIVE" && Number(station.availableCount || 0) <= threshold)
