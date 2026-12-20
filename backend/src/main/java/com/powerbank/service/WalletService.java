@@ -201,6 +201,17 @@ public class WalletService {
                     "The largest top-up is EGP " + s.maxTopUp().toPlainString() + ". Enter that or less.");
         }
         String cleaned = method == null || method.isBlank() ? "OTHER" : method.trim().toUpperCase();
+        // The same request twice is one request. A customer who taps twice, or a form
+        // that submits twice, must not put two identical rows in the queue and leave a
+        // person to reject one of them by hand.
+        Integer waiting = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM wallet_topups WHERE user_id = ? AND amount = ? AND status = 'PENDING'",
+                Integer.class, userId, value);
+        if (waiting != null && waiting > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "TOPUP_ALREADY_WAITING",
+                    "You already have a top-up of EGP " + value.toPlainString()
+                            + " waiting for approval. It is answered before another one is needed.");
+        }
         jdbc.update("INSERT INTO wallet_topups (user_id, amount, method, reference, note) VALUES (?, ?, ?, ?, ?)",
                 userId, value, cleaned, trim(reference, 120), trim(note, 300));
         Long id = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);

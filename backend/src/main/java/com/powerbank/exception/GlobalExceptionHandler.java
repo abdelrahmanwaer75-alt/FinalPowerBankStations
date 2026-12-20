@@ -62,6 +62,19 @@ public class GlobalExceptionHandler {
         return body(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "The request could not be read. Check the values you sent.", null);
     }
 
+    /** The wrong content type is a 415, not a server fault: a multipart form posted as JSON. */
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    ResponseEntity<Map<String, Object>> handleMediaType(Exception ex) {
+        return body(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE",
+                "This action expects a different kind of request.", null);
+    }
+
+    /** A multipart request that arrived broken or without its parts. */
+    @ExceptionHandler(org.springframework.web.multipart.MultipartException.class)
+    ResponseEntity<Map<String, Object>> handleMultipart(Exception ex) {
+        return body(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "The request could not be read. Check the values you sent.", null);
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     ResponseEntity<Map<String, Object>> handleMethod(HttpRequestMethodNotSupportedException ex) {
         return body(HttpStatus.METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED", "This action does not accept that method.", null);

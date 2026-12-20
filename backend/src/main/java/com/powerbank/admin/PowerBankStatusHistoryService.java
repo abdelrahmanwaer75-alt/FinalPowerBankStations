@@ -32,8 +32,11 @@ public class PowerBankStatusHistoryService {
     }
 
     public List<PowerBankStatusEventResponse> list(Long powerBankId) {
+        // One row is written for every unit that is created, so the all-devices view reads
+        // the newest two hundred rather than the whole table: loading all of it took the
+        // endpoint past a minute and never returned.
         List<PowerBankStatusEvent> rows = powerBankId == null
-                ? events.findAll()
+                ? events.findTop200ByOrderByChangedAtDescIdDesc()
                 : events.findByPowerBankId(powerBankId);
         StatusHistoryList history = new StatusHistoryList();
         for (PowerBankStatusEvent row : rows) {
