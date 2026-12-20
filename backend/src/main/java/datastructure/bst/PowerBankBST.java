@@ -4,7 +4,7 @@ import datastructure.models.PowerBank;
 import datastructure.queue.LinkedQueue;
 import datastructure.stack.LinkedStack;
 
-public class PowerBankBST {
+public class PowerBankBST implements IPowerBankBST {
     private TreeNode root;
 
     // Adds a power bank.

@@ -1,6 +1,6 @@
 package datastructure.hashtable;
 
-public class HashTable<K, V> {
+public class HashTable<K, V> implements IHashTable<K, V> {
     private static final double DEFAULT_LOAD_FACTOR = 0.75;
 
     private HashNode<K, V>[] buckets;

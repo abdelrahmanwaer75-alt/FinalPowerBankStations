@@ -2,7 +2,7 @@ package datastructure.stack;
 
 import java.util.NoSuchElementException;
 
-public class LinkedStack<E> {
+public class LinkedStack<E> implements IStack<E> {
     private static final class Node<E> {
         E data;
         Node<E> next;
