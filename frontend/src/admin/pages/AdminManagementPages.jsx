@@ -3243,6 +3243,11 @@ function ContactAndRoleEditor() {
   // The profile the page loads is the customer profile and carries no staff role, so the
   // role comes from the staff list, by the same id the console already knows.
   const [isOwner, setIsOwner] = useState(false);
+  const [phone, setPhone] = useState(profile?.phone || "");
+  const [role, setRole] = useState(profile?.role || "");
+  // The role shown in the list is the role the account really holds: starting the
+  // select on ADMIN while the reader is the Super Admin is one click away from
+  // demoting the only owner of the console.
   useEffect(() => {
     let alive = true;
     api.admin
@@ -3252,15 +3257,15 @@ function ContactAndRoleEditor() {
         const me = (Array.isArray(rows) ? rows : []).find(
           (row) => Number(row.id) === Number(profile?.id),
         );
-        setIsOwner(me?.role === "SUPER_ADMIN");
+        if (!me) return;
+        setIsOwner(me.role === "SUPER_ADMIN");
+        setRole(me.role);
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
   }, [profile?.id]);
-  const [phone, setPhone] = useState(profile?.phone || "");
-  const [role, setRole] = useState(profile?.role || "ADMIN");
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
   const [failed, setFailed] = useState("");
