@@ -14,7 +14,7 @@ import "../styles/workflow.css";
 import { api } from "../../shared/services/api.js";
 import { useApp } from "../../shared/context/AppContext.jsx";
 import { useI18n } from "../../shared/i18n/index.jsx";
-import { returnStationName } from "../../shared/utils/station.js";
+import { returnStationName, stationText } from "../../shared/utils/station.js";
 import ReviewBanner from "../../shared/components/ReviewBanner.jsx";
 import ConfirmDialog from "../../shared/components/ConfirmDialog.jsx";
 import {
@@ -82,15 +82,16 @@ function distanceKm(from, station) {
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-async function getStations() {
+async function getStations(lang) {
   const [rows, pricing] = await Promise.all([
     api.stations.list(),
     api.pricing.active().catch(() => null),
   ]);
   return rows.map((station) => ({
     id: station.id,
-    name: station.name,
-    address: station.address,
+    // The name and address follow the language the page is in, not the raw record.
+    name: stationText(station, lang).name,
+    address: stationText(station, lang).address,
     returnSlots: Number(station.returnSlotsLeft ?? station.returnSlots ?? 0),
     lat: Number(station.latitude ?? station.lat),
     lng: Number(station.longitude ?? station.lng),
@@ -99,7 +100,7 @@ async function getStations() {
 }
 
 export function ReturnPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { signedIn } = useApp();
@@ -168,7 +169,7 @@ export function ReturnPage() {
           if (active) setEmpty(true);
           return;
         }
-        const availableStations = await getStations();
+        const availableStations = await getStations(lang);
         if (active) {
           setRental(current);
           setStations(availableStations);

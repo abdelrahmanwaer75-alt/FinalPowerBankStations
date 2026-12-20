@@ -209,6 +209,29 @@ public class AdminController {
         return updated;
     }
 
+    /** Deletes a station and its units, or says what is still using it. */
+    @DeleteMapping("/stations/{id}")
+    AdminStationService.StationDeletion deleteStation(Authentication auth, @PathVariable Long id) {
+        long actor = staff(auth);
+        var result = stations.delete(id);
+        audit.success(actor, "STATION_DELETED", "station", id, result.units() + " unit(s)");
+        return result;
+    }
+
+    /** Deletes several at once, refusing each one that is still in use and saying why. */
+    @PostMapping("/stations/bulk-delete")
+    List<AdminStationService.StationDeletion> deleteStations(Authentication auth,
+                                                             @RequestBody BulkDeleteRequest req) {
+        long actor = staff(auth);
+        List<AdminStationService.StationDeletion> results = stations.deleteAll(req.ids());
+        long deleted = results.stream().filter(r -> r.skippedBecause() == null).count();
+        audit.success(actor, "STATIONS_DELETED", "station", null,
+                deleted + " deleted, " + (results.size() - deleted) + " skipped");
+        return results;
+    }
+
+    public record BulkDeleteRequest(List<Long> ids) {}
+
     @PostMapping("/stations/{id}/powerbanks")
     StationResponse addPowerBanks(Authentication auth, @PathVariable Long id,
                                   @Valid @RequestBody AddPowerBanksRequest req) {

@@ -347,6 +347,11 @@ export const api = {
       put(`/admin/stations/${id}`, body),
     addBanks: (id, count) =>
       post(`/admin/stations/${id}/powerbanks`, { count }),
+    /** Deletes one station and its units, or refuses and says what is still using it. */
+    deleteStation: (id) => del(`/admin/stations/${id}`),
+    /** Deletes several; the answer lists what went and what was skipped, with the reason. */
+    bulkDeleteStations: (ids) =>
+      post("/admin/stations/bulk-delete", { ids }),
     /** The 500-station demo network: what it would create, what exists now, and one action each way. */
     /** The wallet: the numbers in force, the switch, the requests, and putting balance on an account. */
     /** The customer book: everyone registered, what they spent, what they hold, their points. */

@@ -2270,6 +2270,11 @@ function StationManagementPage() {
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
+  // Deleting a station cannot be undone, so the page keeps the picks, the confirm and the answer.
+  const [selected, setSelected] = useState([]);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteReport, setDeleteReport] = useState(null);
   const [dialog, setDialog] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [addBanksStation, setAddBanksStation] =
@@ -2424,6 +2429,41 @@ function StationManagementPage() {
     }
   }
 
+  const toggleSelected = (id) =>
+    setSelected((current) =>
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id],
+    );
+
+  const runDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleteBusy(true);
+    setDeleteReport(null);
+    try {
+      const results = deleteTarget.single
+        ? [await api.admin.deleteStation(deleteTarget.ids[0])]
+        : await api.admin.bulkDeleteStations(deleteTarget.ids);
+      const deleted = results.filter((row) => !row.skippedBecause);
+      const skipped = results.filter((row) => row.skippedBecause);
+      setDeleteReport({
+        deleted,
+        skipped,
+        text: t("{count} station(s) deleted.", { count: deleted.length }),
+      });
+      setSelected((current) =>
+        current.filter((id) => !deleted.some((row) => String(row.id) === String(id))),
+      );
+      setDeleteTarget(null);
+      refresh();
+    } catch (err) {
+      setDeleteReport({ deleted: [], skipped: [], error: err?.message || t("The station was not deleted.") });
+      setDeleteTarget(null);
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
   return (
     <Shell kind="admin">
       <main id="main-content" className="admin-content">
@@ -2482,6 +2522,54 @@ function StationManagementPage() {
                   />
                 </label>
               </div>
+              <div className="admin-row-actions" style={{ marginBottom: "14px" }}>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={!filtered.length}
+                  onClick={() =>
+                    setSelected(
+                      selected.length === filtered.length
+                        ? []
+                        : filtered.map((station) => station.id),
+                    )
+                  }
+                >{selected.length === filtered.length && filtered.length
+                    ? t("Clear selection")
+                    : t("Select all {count}", { count: filtered.length })}</button>
+                <button
+                  type="button"
+                  className="danger"
+                  disabled={!selected.length}
+                  onClick={() =>
+                    setDeleteTarget({
+                      single: false,
+                      ids: selected,
+                      names: filtered
+                        .filter((station) => selected.includes(station.id))
+                        .map((station) => stationText(station, lang).name),
+                      units: filtered
+                        .filter((station) => selected.includes(station.id))
+                        .reduce(
+                          (sum, station) => sum + Number(station.totalCapacity || 0),
+                          0,
+                        ),
+                    })
+                  }
+                >{t("Delete selected ({count})", { count: selected.length })}</button>
+              </div>
+              {deleteReport ? (
+                <Notice error={Boolean(deleteReport.error)}>
+                  {deleteReport.error
+                    ? deleteReport.error
+                    : [
+                        deleteReport.text,
+                        ...deleteReport.skipped.map(
+                          (row) => `${row.name}: ${row.skippedBecause}`,
+                        ),
+                      ].join(" ")}
+                </Notice>
+              ) : null}
               {loading ? (
                 <Notice>{t("Loading station records…")}</Notice>
               ) : (
@@ -2491,6 +2579,20 @@ function StationManagementPage() {
                     page={page}
                     setPage={setPage}
                     columns={[
+                      {
+                        key: "select",
+                        label: t("Select"),
+                        render: (station) => (
+                          <input
+                            type="checkbox"
+                            aria-label={t("Select {station}", {
+                              station: stationText(station, lang).name,
+                            })}
+                            checked={selected.includes(station.id)}
+                            onChange={() => toggleSelected(station.id)}
+                          />
+                        ),
+                      },
                       {
                         key: "name",
                         label: t("Station"),
@@ -2538,6 +2640,18 @@ function StationManagementPage() {
                             >
                               + Power bank
                             </button>
+                            <button
+                              type="button"
+                              className="danger"
+                              onClick={() =>
+                                setDeleteTarget({
+                                  single: true,
+                                  ids: [station.id],
+                                  names: [stationText(station, lang).name],
+                                  units: Number(station.totalCapacity || 0),
+                                })
+                              }
+                            >{t("Delete")}</button>
                           </div>
                         ),
                       },
@@ -2729,6 +2843,23 @@ function StationManagementPage() {
           onCancel={() =>
             !saving && setAddBanksStation(null)
           }
+        />
+
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title={
+            deleteTarget?.single
+              ? t("Delete {station}?", { station: deleteTarget.names[0] || "" })
+              : t("Delete {count} stations?", { count: deleteTarget?.ids.length || 0 })
+          }
+          message={t(
+            "This deletes the station together with {units} PowerBank unit(s), and it cannot be undone. Rentals and returns already recorded keep their own copy of the station name.",
+            { units: deleteTarget?.units || 0 },
+          )}
+          confirmLabel={t("Delete")}
+          busy={deleteBusy}
+          onConfirm={runDelete}
+          onCancel={() => !deleteBusy && setDeleteTarget(null)}
         />
 
       </main>

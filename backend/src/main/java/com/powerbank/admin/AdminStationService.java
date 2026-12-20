@@ -32,13 +32,71 @@ public class AdminStationService {
     private final StationRepository stations;
     private final PowerBankRepository powerBanks;
     private final WaitingListService waitingList;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public AdminStationService(StationRepository stations, PowerBankRepository powerBanks,
-                               WaitingListService waitingList) {
+                               WaitingListService waitingList,
+                               org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this.stations = stations;
         this.powerBanks = powerBanks;
         this.waitingList = waitingList;
+        this.jdbc = jdbc;
     }
+
+    /**
+     * Deletes a station and the PowerBanks inside it. Refused while anything is still using
+     * the station: an open rental, an open reservation or a return waiting for review.
+     * Rentals and returns that already happened keep their own copy of the station name.
+     */
+    public StationDeletion delete(long id) {
+        Station station = stations.findById(id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "STATION_NOT_FOUND", "Station not found"));
+        List<String> blockers = blockers(id);
+        if (!blockers.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "STATION_IN_USE",
+                    "This station still has " + String.join(", ", blockers)
+                            + ". Finish those first, then delete it.");
+        }
+        int units = powerBanks.findByStationId(id).size();
+        powerBanks.deleteAll(powerBanks.findByStationId(id));
+        stations.delete(station);
+        return new StationDeletion(station.getId(), station.getName(), units, null);
+    }
+
+    /** Bulk delete: the same rule per station, and a line for each one either way. */
+    public List<StationDeletion> deleteAll(List<Long> ids) {
+        List<StationDeletion> results = new java.util.ArrayList<>();
+        for (Long id : ids == null ? List.<Long>of() : ids) {
+            try {
+                results.add(delete(id));
+            } catch (ApiException refused) {
+                String name = stations.findById(id).map(Station::getName).orElse("Station " + id);
+                results.add(new StationDeletion(id, name, 0, refused.getMessage()));
+            }
+        }
+        return results;
+    }
+
+    List<String> blockers(long stationId) {
+        List<String> found = new java.util.ArrayList<>();
+        Integer rentals = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM rentals WHERE pickup_station_id = ? AND status = 'ACTIVE'",
+                Integer.class, stationId);
+        if (rentals != null && rentals > 0) found.add(rentals + " active rental(s)");
+        Integer holds = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM reservations WHERE station_id = ? AND status IN ('PENDING','ACTIVE')",
+                Integer.class, stationId);
+        if (holds != null && holds > 0) found.add(holds + " open reservation(s)");
+        Integer returns = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM returns WHERE return_station_id = ? "
+                        + "AND status IN ('AWAITING_PHOTOS','PENDING_REVIEW','REQUIRES_MANUAL_REVIEW')",
+                Integer.class, stationId);
+        if (returns != null && returns > 0) found.add(returns + " return(s) waiting for review");
+        return found;
+    }
+
+    /** What one delete did: the station, how many units went with it, and why it was skipped. */
+    public record StationDeletion(Long id, String name, int units, String skippedBecause) {}
 
     @Transactional(readOnly = true)
     public List<StationResponse> all() {
