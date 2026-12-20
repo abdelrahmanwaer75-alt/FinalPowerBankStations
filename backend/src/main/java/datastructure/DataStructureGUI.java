@@ -19,6 +19,7 @@ import datastructure.queue.ReservationQueue;
 import datastructure.stack.ArrayStack;
 import datastructure.sorting.Sorting;
 import datastructure.services.PowerBankService;
+import datastructure.services.ReservationHousekeeping;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -542,7 +543,7 @@ public final class DataStructureGUI {
     // Reads the snapshot.
     private Snapshot readSnapshot(Connection db, Consumer<String> progress) throws SQLException {
         Snapshot s = new Snapshot();
-        expireDueReservations(db);
+        ReservationHousekeeping.expireDueReservations(db);
         progress.accept("Loading stations..."); loadStations(db, s);
         progress.accept("Loading PowerBanks and building the BST..."); loadPowerBanks(db, s);
         progress.accept("Loading reservations..."); loadReservations(db, s);
@@ -555,51 +556,8 @@ public final class DataStructureGUI {
     }
 
     // Expires the due reservations.
-    private static void expireDueReservations(Connection db)throws SQLException {
-        boolean ownsTransaction=db.getAutoCommit();
-        if(ownsTransaction)db.setAutoCommit(false);
-        try {
-            List<long[]> expired=new ArrayList<>();
-            try(Statement q=db.createStatement();ResultSet r=q.executeQuery("SELECT r.id,r.station_id,r.powerbank_id,COALESCE(p.status,'') bank_status FROM reservations r LEFT JOIN powerbanks p ON p.id=r.powerbank_id WHERE r.status IN ('PENDING','CONFIRMED') AND r.expires_at<=CURRENT_TIMESTAMP FOR UPDATE")) {
-                while(r.next())expired.add(new long[]{r.getLong("id"),r.getLong("station_id"),r.getLong("powerbank_id"),"RESERVED".equals(r.getString("bank_status"))?1:0});
-            }
-            for(long[] reservation:expired) {
-                try(PreparedStatement u=db.prepareStatement("UPDATE reservations SET status='EXPIRED' WHERE id=? AND status IN ('PENDING','CONFIRMED')")) {u.setLong(1,reservation[0]);u.executeUpdate();}
-                if(reservation[2]>0&&reservation[3]==1) {
-                    setPowerBankStatus(db,reservation[2],"AVAILABLE");
-                    promoteWaitingForStation(db,reservation[1],reservation[2]);
-                }
-            }
-            if(ownsTransaction)db.commit();
-        } catch(SQLException exception) {
-            if(ownsTransaction)db.rollback();
-            throw exception;
-        } finally {
-            if(ownsTransaction)db.setAutoCommit(true);
-        }
-    }
 
     // Promotes the waiting for station.
-    private static boolean promoteWaitingForStation(Connection db,long stationId,long bankId)throws SQLException {
-        GlobalWaitingQueue queue=new GlobalWaitingQueue();
-        try(PreparedStatement q=db.prepareStatement("SELECT id,user_id,station_id,created_at,status FROM waiting_list WHERE status='WAITING' ORDER BY created_at,id FOR UPDATE")) {
-            try(ResultSet r=q.executeQuery()) {
-                while(r.next())queue.enqueue(new WaitingRequest(r.getLong("id"),r.getLong("user_id"),r.getLong("station_id"),r.getString("created_at"),r.getString("status")));
-            }
-        }
-        PowerBank available=new PowerBank(bankId,"AVAILABLE",stationId);
-        WaitingRequest next=PowerBankService.assignNextWaitingRequest(queue,available);
-        if(next==null)return false;
-        try(PreparedStatement update=db.prepareStatement("UPDATE waiting_list SET status='FULFILLED' WHERE id=? AND status='WAITING'")) {
-            update.setLong(1,next.getRequestId());
-            if(update.executeUpdate()!=1)throw new SQLException("The selected waiting request changed before it could be assigned.");
-        }
-        try(PreparedStatement reservation=db.prepareStatement("INSERT INTO reservations (user_id,station_id,powerbank_id,status,expires_at) VALUES (?,?,?,'PENDING',DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 15 MINUTE))")) {
-            reservation.setLong(1,next.getCustomerId());reservation.setLong(2,stationId);reservation.setLong(3,bankId);reservation.executeUpdate();
-        }
-        setPowerBankStatus(db,bankId,"RESERVED");
-        return true;
-    }
 
     // Loads the stations.
     private void loadStations(Connection db, Snapshot s) throws SQLException {
@@ -837,9 +795,9 @@ public final class DataStructureGUI {
                     if(expiry!=null && expiry.before(new Timestamp(System.currentTimeMillis()))) {
                         long bank=r.getLong("powerbank_id"),station=r.getLong("station_id");
                         boolean wasReserved="RESERVED".equals(powerBankStatus(db,bank));
-                        if(wasReserved)setPowerBankStatus(db,bank,"AVAILABLE");
+                        if(wasReserved)ReservationHousekeeping.setPowerBankStatus(db,bank,"AVAILABLE");
                         try(PreparedStatement u=db.prepareStatement("UPDATE reservations SET status='EXPIRED' WHERE id=?")){u.setObject(1,id);u.executeUpdate();}
-                        boolean promoted=wasReserved&&promoteWaitingForStation(db,station,bank);
+                        boolean promoted=wasReserved&&ReservationHousekeeping.promoteWaitingForStation(db,station,bank);
                         if(!wasReserved)return "Reservation expired, but its PowerBank was already in another state and was left unchanged.";
                         return promoted?"Reservation expired; its PowerBank was assigned to the next waiting customer.":"Reservation expired; its PowerBank was released. Reserve again to continue.";
                     }
@@ -847,7 +805,7 @@ public final class DataStructureGUI {
                     if(r.wasNull())throw new FriendlyOperationException("This reservation has no PowerBank assigned. Cancel it and reserve again.");
                     if(!"RESERVED".equals(powerBankStatus(db,bank)))throw new FriendlyOperationException("The PowerBank assigned to this reservation is no longer reserved. Refresh the list before continuing.");
                     insertRentalFromReservation(db,((Number)id).longValue(),user,station,bank);
-                    setPowerBankStatus(db,bank,"RENTED");
+                    ReservationHousekeeping.setPowerBankStatus(db,bank,"RENTED");
                     try(PreparedStatement u=db.prepareStatement("UPDATE reservations SET status='ACTIVE' WHERE id=?")){u.setObject(1,id);u.executeUpdate();}
                     return "Rental started. The timer and per-minute charges begin now.";
                 }
@@ -884,12 +842,12 @@ public final class DataStructureGUI {
                     if(!Set.of("PENDING","CONFIRMED").contains(r.getString("status")))throw new FriendlyOperationException("Only a reservation that has not started can be cancelled.");
                     long bank=r.getLong("powerbank_id");if(!r.wasNull()){
                         if(!"RESERVED".equals(r.getString("bank_status")))throw new FriendlyOperationException("The assigned PowerBank is no longer reserved. Refresh the data before cancelling this hold.");
-                        released[0]=bank;released[1]=r.getLong("station_id");setPowerBankStatus(db,bank,"AVAILABLE");
+                        released[0]=bank;released[1]=r.getLong("station_id");ReservationHousekeeping.setPowerBankStatus(db,bank,"AVAILABLE");
                     }
                 }
             }
             try(PreparedStatement u=db.prepareStatement("UPDATE reservations SET status='CANCELLED' WHERE id=?")){u.setObject(1,id);u.executeUpdate();}
-            boolean promoted=released[0]>0&&promoteWaitingForStation(db,released[1],released[0]);
+            boolean promoted=released[0]>0&&ReservationHousekeeping.promoteWaitingForStation(db,released[1],released[0]);
             return promoted?"Reservation cancelled. The PowerBank was assigned to the oldest eligible waiting customer.":"Reservation cancelled. The PowerBank is available again.";
         });
     }
@@ -927,7 +885,7 @@ public final class DataStructureGUI {
                         throw new FriendlyOperationException("This PowerBank cannot be retired while it is " + state.toLowerCase(Locale.ROOT).replace('_',' ') + ". Finish or cancel that workflow first.");
                 }
             }
-            setPowerBankStatus(db,((Number)id).longValue(),"RETIRED");
+            ReservationHousekeeping.setPowerBankStatus(db,((Number)id).longValue(),"RETIRED");
             return "PowerBank retired. Its status history is preserved.";
         });
     }
@@ -986,7 +944,7 @@ public final class DataStructureGUI {
                             id=keys.getLong(1);
                         }
                     }
-                    if(promoteWaitingForStation(db,stationId,id))promotedCount++;
+                    if(ReservationHousekeeping.promoteWaitingForStation(db,stationId,id))promotedCount++;
                 }
             } else {
                 try(PreparedStatement insert=db.prepareStatement("INSERT INTO powerbanks (station_id,status) VALUES (?,?)")) {
@@ -1046,7 +1004,7 @@ public final class DataStructureGUI {
             try(PreparedStatement update=db.prepareStatement("UPDATE powerbanks SET station_id=?,status=? WHERE id=?")) {
                 update.setLong(1,newStation);update.setString(2,newStatus);update.setLong(3,id);update.executeUpdate();
             }
-            boolean promoted=newStatus.equals("AVAILABLE")&&promoteWaitingForStation(db,newStation,id);
+            boolean promoted=newStatus.equals("AVAILABLE")&&ReservationHousekeeping.promoteWaitingForStation(db,newStation,id);
             return promoted?"PowerBank updated and reserved for the oldest eligible waiting customer.":"PowerBank updated successfully.";
         });
     }
@@ -1137,7 +1095,7 @@ public final class DataStructureGUI {
             try(PreparedStatement update=db.prepareStatement("UPDATE rentals SET status='COMPLETED',end_time=?,duration_minutes=?,final_cost=? WHERE id=?")) {
                 update.setTimestamp(1,now);update.setInt(2,minutes);update.setBigDecimal(3,cost);update.setObject(4,rentalId);update.executeUpdate();
             }
-            setPowerBankStatus(db,bankId,"RETURNED_PENDING_REVIEW");
+            ReservationHousekeeping.setPowerBankStatus(db,bankId,"RETURNED_PENDING_REVIEW");
             try(PreparedStatement update=db.prepareStatement("UPDATE powerbanks SET station_id=? WHERE id=?")) {
                 update.setLong(1,stationId);update.setLong(2,bankId);update.executeUpdate();
             }
@@ -1169,12 +1127,12 @@ public final class DataStructureGUI {
             }
             boolean promoted=false;
             if(decision.equals("APPROVED")) {
-                setPowerBankStatus(db,bank,"AVAILABLE");
+                ReservationHousekeeping.setPowerBankStatus(db,bank,"AVAILABLE");
                 long station;
                 try(PreparedStatement q=db.prepareStatement("SELECT return_station_id FROM ds_returns WHERE id=?")){q.setObject(1,returnId);try(ResultSet r=q.executeQuery()){r.next();station=r.getLong(1);}}
-                promoted=promoteWaitingForStation(db,station,bank);
+                promoted=ReservationHousekeeping.promoteWaitingForStation(db,station,bank);
             }
-            if(decision.equals("REJECTED"))setPowerBankStatus(db,bank,"UNAVAILABLE");
+            if(decision.equals("REJECTED"))ReservationHousekeeping.setPowerBankStatus(db,bank,"UNAVAILABLE");
             if(decision.equals("REQUIRES_MANUAL_REVIEW"))return "Return flagged for manual review; the PowerBank remains unavailable.";
             if(decision.equals("REJECTED"))return "Return rejected. The PowerBank was marked unavailable until repair.";
             return promoted?"Inspection approved. The PowerBank was reserved for the oldest eligible waiting customer.":"Inspection approved. The PowerBank is available at its return station.";
@@ -1205,12 +1163,12 @@ public final class DataStructureGUI {
                                 insert.setLong(1, userId); insert.setLong(2, stationId); insert.executeUpdate();
                             }
                             long availableBank = findAvailablePowerBank(db, stationId);
-                            if (availableBank >= 0) promoteWaitingForStation(db, stationId, availableBank);
+                            if (availableBank >= 0) ReservationHousekeeping.promoteWaitingForStation(db, stationId, availableBank);
                             db.commit();
                             return "Customer " + userId + " joined the global waiting queue for " + stationChoices.stream().filter(s->s.id==stationId).map(StationChoice::name).findFirst().orElse("station " + stationId) + ". Any available unit was assigned to the oldest eligible request.";
                         } else {
                             long bankId = findAvailablePowerBank(db, stationId);
-                            if(bankId>=0 && promoteWaitingForStation(db,stationId,bankId)) bankId=-1;
+                            if(bankId>=0 && ReservationHousekeeping.promoteWaitingForStation(db,stationId,bankId)) bankId=-1;
                             if (bankId < 0) {
                                 try(PreparedStatement waiting=db.prepareStatement("INSERT INTO waiting_list (user_id,station_id,status) VALUES (?,?,'WAITING')")) {
                                     waiting.setLong(1,userId);waiting.setLong(2,stationId);waiting.executeUpdate();
@@ -1222,7 +1180,7 @@ public final class DataStructureGUI {
                                 try (PreparedStatement insert = db.prepareStatement("INSERT INTO reservations (user_id,station_id,powerbank_id,status,expires_at) VALUES (?,?,?,'PENDING',DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 15 MINUTE))")) {
                                     insert.setLong(1,userId); insert.setLong(2,stationId); insert.setLong(3,bankId); insert.executeUpdate();
                                 }
-                                setPowerBankStatus(db, bankId, "RESERVED");
+                                ReservationHousekeeping.setPowerBankStatus(db, bankId, "RESERVED");
                                 db.commit();
                                 return "Reservation created for customer " + userId + ". Start the rental within 15 minutes.";
                             }
@@ -1270,23 +1228,6 @@ public final class DataStructureGUI {
     }
 
     // Sets the power bank status.
-    private static void setPowerBankStatus(Connection db,long bankId,String status)throws SQLException {
-        String current;
-        try(PreparedStatement query=db.prepareStatement("SELECT status FROM powerbanks WHERE id=? FOR UPDATE")) {
-            query.setLong(1,bankId);
-            try(ResultSet row=query.executeQuery()) {
-                if(!row.next()) throw new SQLException("The assigned PowerBank no longer exists.");
-                current=row.getString(1);
-            }
-        }
-        if(!PowerBankService.canTransitionPowerBankStatus(current,status))
-            throw new SQLException("Invalid PowerBank status transition from " + current + " to " + status + ".");
-        if(current.equals(status)) return;
-        try(PreparedStatement update=db.prepareStatement("UPDATE powerbanks SET status=? WHERE id=? AND status=?")) {
-            update.setString(1,status); update.setLong(2,bankId); update.setString(3,current);
-            if(update.executeUpdate()!=1) throw new SQLException("The PowerBank status changed before the update could be saved.");
-        }
-    }
 
     // Returns the power bank status.
     private static String powerBankStatus(Connection db,long bankId)throws SQLException {
