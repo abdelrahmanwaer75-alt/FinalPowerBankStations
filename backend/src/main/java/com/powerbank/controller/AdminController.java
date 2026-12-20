@@ -121,7 +121,7 @@ public class AdminController {
 
     @GetMapping("/returns")
     List<AdminReturnRow> returnQueue(Authentication auth,
-                                     @RequestParam(defaultValue = "PENDING_REVIEW") ReturnStatus status) {
+                                     @RequestParam(required = false) ReturnStatus status) {
         staff(auth);
         return reviews.queue(status);
     }

@@ -1761,7 +1761,9 @@ function InventoryPage() {
 function ReturnsPage() {
   const { t } = useI18n();
   const [zoom, setZoom] = useState(null);
-  const [status, setStatus] = useState("PENDING_REVIEW");
+  // Empty means everything still waiting on staff, photo or no photo: a return the
+  // customer never sent a photo for used to be hidden here and stuck for good.
+  const [status, setStatus] = useState("");
   const { data, loading, error, forbidden, refresh } =
     useAdminData(() => api.admin.returns(status), [status]);
   const [pendingId, setPendingId] = useState(null);
@@ -1878,6 +1880,7 @@ function ReturnsPage() {
                     setStatus(event.target.value)
                   }
                 >
+                  <option value="">{t("Open returns (with or without photos)")}</option>
                   <option value="PENDING_REVIEW">{t("Pending review")}</option>
                   <option value="AWAITING_PHOTOS">{t("Waiting for photos")}</option>
                   <option value="REQUIRES_MANUAL_REVIEW">{t("Manual review")}</option>
@@ -1967,6 +1970,7 @@ function ReturnsPage() {
                       label: t("Review"),
                       render: (row) =>
                         [
+                          "AWAITING_PHOTOS",
                           "PENDING_REVIEW",
                           "REQUIRES_MANUAL_REVIEW",
                         ].includes(row.status) ? (

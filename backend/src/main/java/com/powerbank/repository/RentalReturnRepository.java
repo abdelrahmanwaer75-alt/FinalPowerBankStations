@@ -15,4 +15,6 @@ public interface RentalReturnRepository extends JpaRepository<RentalReturn, Long
 
     /** Unordered: the priority heap puts the review queue in arrival order. */
     List<RentalReturn> findByStatus(ReturnStatus status);
+
+    List<RentalReturn> findByStatusInOrderByReturnedAtAsc(java.util.Collection<ReturnStatus> statuses);
 }

@@ -381,10 +381,10 @@ export const api = {
       get(`/admin/stations/seed/thin/preview?target=${target}`),
     thinApply: (target = 500) =>
       post(`/admin/stations/seed/thin?target=${target}&confirm=true`),
+    // No status asks for the whole open queue: waiting for a photo, waiting for a
+    // review, or needing a manual look.
     returns: (status) =>
-      get(
-        `/admin/returns?status=${status || "PENDING_REVIEW"}`,
-      ),
+      get(status ? `/admin/returns?status=${status}` : "/admin/returns"),
     topUpReceipt: (id, opts) =>
       fetchBlob(`/admin/wallet/topups/${id}/receipt`, opts),
     returnImageBlob: (returnId, imageId, opts) =>

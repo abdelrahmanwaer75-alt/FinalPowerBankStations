@@ -36,8 +36,13 @@ import com.powerbank.service.NotificationService;
 @Transactional
 public class ReturnReviewService {
 
+    /** A return waiting for a photo still needs a person: the customer may never send one. */
     static final Set<ReturnStatus> REVIEWABLE = EnumSet.of(
-            ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
+            ReturnStatus.AWAITING_PHOTOS, ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
+
+    /** Everything that is still waiting on a staff decision, photo or no photo. */
+    static final List<ReturnStatus> OPEN = List.of(
+            ReturnStatus.AWAITING_PHOTOS, ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
 
     private final RentalReturnRepository returns;
     private final ManualReviewRepository reviews;
@@ -76,7 +81,11 @@ public class ReturnReviewService {
 
     @Transactional(readOnly = true)
     public List<AdminReturnRow> queue(ReturnStatus status) {
-        List<RentalReturn> queue = inArrivalOrder(returns.findByStatus(status));
+        // No status means the whole open queue: a return the customer never sent a
+        // photo for used to be invisible here and stuck for good.
+        List<RentalReturn> queue = inArrivalOrder(status == null
+                ? returns.findByStatusInOrderByReturnedAtAsc(OPEN)
+                : returns.findByStatus(status));
         if (queue.isEmpty()) return List.of();
 
         List<Long> returnIds = queue.stream().map(RentalReturn::getId).toList();
