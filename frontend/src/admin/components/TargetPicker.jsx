@@ -37,6 +37,18 @@ export default function TargetPicker({
       : "";
   }, [value, stations, banks]);
 
+  // The station comes first: until one is chosen the list holds stations only, and after
+  // that it holds just that station's PowerBanks. Nobody scrolls every unit in the network.
+  const chosenStationId = useMemo(() => {
+    const [kind, rawId] = String(value || "").split(":");
+    if (kind === "station") return rawId;
+    if (kind === "bank") {
+      const bank = banks.find((b) => String(b.id) === rawId);
+      return bank ? String(bank.stationId) : "";
+    }
+    return "";
+  }, [value, banks]);
+
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const matches = (text) =>
@@ -44,7 +56,10 @@ export default function TargetPicker({
     const result = [];
 
     stations.forEach((station) => {
-      const stationMatches = matches(`${station.name} ${station.city || ""}`);
+      const isChosen = String(station.id) === chosenStationId;
+      const stationMatches = matches(
+        `${station.name} ${station.nameEn || ""} ${station.city || ""}`,
+      );
       const own = banks.filter(
         (bank) => String(bank.stationId) === String(station.id),
       );
@@ -53,9 +68,13 @@ export default function TargetPicker({
           `${bank.serialNumber || bank.serial || ""} ${bank.status || ""} ${bank.model || ""}`,
         ),
       );
-      if (!stationMatches && !bankMatches.length) return;
-      // A station that matches the search shows all of its PowerBanks, so "central" still
-      // lists the units under Central Station instead of only the station row.
+      if (!isChosen) {
+        // Before a station is picked, only stations are offered, filtered by the search.
+        if (!stationMatches) return;
+        result.push({ key: `s${station.id}`, station, banks: [] });
+        return;
+      }
+      // The chosen station stays visible with only its own units under it.
       result.push({
         key: `s${station.id}`,
         station,
@@ -63,16 +82,18 @@ export default function TargetPicker({
       });
     });
 
-    const loose = banks.filter(
-      (bank) =>
-        !bank.stationId &&
-        matches(`${bank.serialNumber || bank.serial || ""} ${bank.status || ""}`),
-    );
-    if (loose.length) {
-      result.push({ key: "loose", station: null, banks: loose });
+    if (!chosenStationId) {
+      const loose = banks.filter(
+        (bank) =>
+          !bank.stationId &&
+          matches(`${bank.serialNumber || bank.serial || ""} ${bank.status || ""}`),
+      );
+      if (loose.length) {
+        result.push({ key: "loose", station: null, banks: loose });
+      }
     }
     return result;
-  }, [stations, banks, query]);
+  }, [stations, banks, query, chosenStationId]);
 
   const shown = groups.reduce(
     (count, group) => count + group.banks.length + (group.station ? 1 : 0),
