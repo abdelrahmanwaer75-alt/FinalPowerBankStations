@@ -1,5 +1,5 @@
 package com.powerbank.controller;
-import com.powerbank.service.ITopUpProvider;
+import com.powerbank.service.TopUpProvider;
 import com.powerbank.service.IWalletReceiptService;
 import com.powerbank.service.IWalletService;
 import com.powerbank.service.IWalletSettings;
@@ -39,10 +39,10 @@ public class WalletController {
 
     private final IWalletService wallet;
     private final IWalletSettings settings;
-    private final ITopUpProvider topUps;
+    private final TopUpProvider topUps;
     private final IWalletReceiptService receipts;
 
-    public WalletController(IWalletService wallet, IWalletSettings settings, ITopUpProvider topUps,
+    public WalletController(IWalletService wallet, IWalletSettings settings, TopUpProvider topUps,
                             IWalletReceiptService receipts) {
         this.wallet = wallet;
         this.settings = settings;
