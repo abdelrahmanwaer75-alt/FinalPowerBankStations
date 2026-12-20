@@ -2,6 +2,33 @@ import { tStatic } from "../i18n/index.jsx";
 
 const base = `${(import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "")}/api`;
 
+/**
+ * Money errors come from the server in English with the amount inside the
+ * sentence. The amount is kept and the wording is ours, so the Arabic page
+ * reads in Arabic and the sentence says what to do next.
+ */
+const WALLET_ERROR_COPY = {
+  INSUFFICIENT_BALANCE:
+    "Your wallet balance is too low for this. You need at least {amount} in the wallet. Top up, then try again.",
+  OUTSTANDING_BALANCE:
+    "You still owe {amount} from an earlier rental. Settle it in your wallet, then try again.",
+  TOPUP_TOO_SMALL: "The smallest top-up is {amount}. Enter that or more.",
+  TOPUP_TOO_LARGE: "The largest top-up is {amount}. Enter that or less.",
+  INVALID_AMOUNT: "Enter an amount in EGP greater than zero.",
+};
+
+function walletMessage(code, message) {
+  const template = WALLET_ERROR_COPY[code];
+  if (!template) return message;
+  const found = /EGP\s*([0-9]+(?:[.,][0-9]+)?)/i.exec(message || "");
+  const amount = found ? `EGP ${found[1]}` : null;
+  if (template.includes("{amount}")) {
+    if (!amount) return message;
+    return tStatic(template, { amount });
+  }
+  return tStatic(template);
+}
+
 const AUTH_EVENT = "pb:auth-change";
 const WARM_UP_INTERVAL_MS = 10 * 60 * 1000;
 let lastWarmUpAt = 0;
@@ -131,8 +158,11 @@ export async function request(
     // drop the stale token so the page can show a clean signed-out state.
     if (response.status === 403 && !data && token()) setToken(null);
     const error = new Error(
-      data?.message ||
-        tStatic("Something went wrong. Please try again in a moment."),
+      walletMessage(
+        data?.code,
+        data?.message ||
+          tStatic("Something went wrong. Please try again in a moment."),
+      ),
     );
     error.status = response.status;
     error.code = data?.code;
@@ -368,14 +398,6 @@ export const api = {
       fetchBlob(`/admin/maintenance/${id}/images/${imageId}`, opts),
     review: (id, action, notes) =>
       post(`/admin/returns/${id}/${action}`, { notes }),
-    pricing: () => get("/admin/pricing"),
-    createPricing: (body) => post("/admin/pricing", body),
-    updatePricing: (id, body) =>
-      put(`/admin/pricing/${id}`, body),
-    deletePricing: (id) =>
-      request(`/admin/pricing/${id}`, { method: "DELETE" }),
-    activatePricing: (id) =>
-      post(`/admin/pricing/${id}/activate`),
     requests: () => get("/admin/account-requests"),
     submitRequest: (body) =>
       post("/admin/account-requests", body),

@@ -194,7 +194,13 @@ public class StationThinningService {
         for (int from = 0; from < ids.size(); from += 500) {
             List<Long> batch = ids.subList(from, Math.min(from + 500, ids.size()));
             String placeholders = String.join(",", java.util.Collections.nCopies(batch.size(), "?"));
-            units += jdbc.update("DELETE FROM powerbanks WHERE station_id IN (" + placeholders + ")",
+            // Belt and braces: never remove a unit that a record still points at,
+            // even if the protection above missed a table.
+            units += jdbc.update("DELETE FROM powerbanks p WHERE p.station_id IN (" + placeholders + ") "
+                    + "AND NOT EXISTS (SELECT 1 FROM powerbank_status_history h WHERE h.powerbank_id = p.id) "
+                    + "AND NOT EXISTS (SELECT 1 FROM rentals r WHERE r.powerbank_id = p.id) "
+                    + "AND NOT EXISTS (SELECT 1 FROM reservations s WHERE s.powerbank_id = p.id) "
+                    + "AND NOT EXISTS (SELECT 1 FROM maintenance_requests m WHERE m.powerbank_id = p.id)",
                     batch.toArray());
             jdbc.update("DELETE FROM stations WHERE id IN (" + placeholders + ")", batch.toArray());
         }
@@ -206,11 +212,32 @@ public class StationThinningService {
                 "SELECT id, city, seed_key FROM stations ORDER BY id",
                 (rs, i) -> new Row(rs.getLong("id"), rs.getString("city"), rs.getString("seed_key") != null));
         Set<Long> protectedIds = new HashSet<>();
+        // Every table that points at a station, or at a power bank in one, holds
+        // a foreign key that refuses the delete. Protecting only the obvious ones
+        // left the cut failing half way through with a constraint error.
         protectedIds.addAll(ids("SELECT DISTINCT pickup_station_id FROM rentals"));
         protectedIds.addAll(ids("SELECT DISTINCT station_id FROM reservations"));
         protectedIds.addAll(ids("SELECT DISTINCT station_id FROM waiting_list"));
         protectedIds.addAll(ids("SELECT DISTINCT return_station_id FROM returns WHERE return_station_id IS NOT NULL"));
+        protectedIds.addAll(ids("SELECT DISTINCT station_id FROM maintenance_requests WHERE station_id IS NOT NULL"));
+        protectedIds.addAll(ids("SELECT DISTINCT source_station_id FROM inventory_transfers WHERE source_station_id IS NOT NULL"));
+        protectedIds.addAll(ids("SELECT DISTINCT destination_station_id FROM inventory_transfers WHERE destination_station_id IS NOT NULL"));
         protectedIds.addAll(ids("SELECT DISTINCT station_id FROM powerbanks WHERE station_id IS NOT NULL AND status <> 'AVAILABLE'"));
+        // A power bank that any record points at cannot be deleted, so its station
+        // stays as well, even when the unit itself is sitting available.
+        protectedIds.addAll(ids("SELECT DISTINCT p.station_id FROM powerbanks p "
+                + "WHERE p.station_id IS NOT NULL AND EXISTS "
+                + "(SELECT 1 FROM powerbank_status_history h WHERE h.powerbank_id = p.id)"));
+        protectedIds.addAll(ids("SELECT DISTINCT p.station_id FROM powerbanks p "
+                + "WHERE p.station_id IS NOT NULL AND EXISTS "
+                + "(SELECT 1 FROM rentals r WHERE r.powerbank_id = p.id)"));
+        protectedIds.addAll(ids("SELECT DISTINCT p.station_id FROM powerbanks p "
+                + "WHERE p.station_id IS NOT NULL AND EXISTS "
+                + "(SELECT 1 FROM reservations s WHERE s.powerbank_id = p.id)"));
+        protectedIds.addAll(ids("SELECT DISTINCT p.station_id FROM powerbanks p "
+                + "WHERE p.station_id IS NOT NULL AND EXISTS "
+                + "(SELECT 1 FROM maintenance_requests m WHERE m.powerbank_id = p.id)"));
+        protectedIds.remove(null);
         return allocate(rows, protectedIds, target);
     }
 

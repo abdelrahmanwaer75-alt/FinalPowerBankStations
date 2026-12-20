@@ -246,10 +246,6 @@ const ADMIN_KINDS = {
     "admin-inventory",
     "Inventory | PowerBank Stations",
   ],
-  "/admin/pricing": [
-    "admin-pricing",
-    "Pricing plans | PowerBank Stations",
-  ],
   "/admin/returns": [
     "admin-returns",
     "Returns review | PowerBank Stations",
@@ -655,7 +651,6 @@ export default function App() {
     "/pages/admin/admin-maintenance.html":
       "/admin/maintenance",
     "/pages/admin/admin-returns.html": "/admin/returns",
-    "/pages/admin/admin-pricing.html": "/admin/pricing",
     "/pages/admin/admin-users.html": "/admin/users",
     "/pages/admin/admin-wallet.html": "/admin/wallet",
     "/pages/admin/admin-customers.html": "/admin/customers",

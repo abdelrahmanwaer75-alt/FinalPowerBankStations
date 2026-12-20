@@ -83,7 +83,8 @@ public class RentalService {
         BigDecimal prepaid = PricingCalculator.money(money.hourlyPrice().multiply(BigDecimal.valueOf(bought)));
         if (walletOn && wallet.balance(userId).compareTo(prepaid) < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
-                    "Your balance does not cover " + bought + " hours. Top up or choose fewer hours.");
+                    "Your wallet does not cover EGP " + prepaid.toPlainString() + " for " + bought
+                            + " hours. Top up in your wallet, or choose fewer hours.");
         }
 
         // The reservation becomes "ACTIVE" (in use). The device moves from RESERVED to RENTED.

@@ -94,7 +94,8 @@ public class WalletService {
                             Long topUpId, String note, Long createdBy) {
         BigDecimal value = money(amount);
         if (value.signum() <= 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT", "The amount must be more than zero");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
+                    "Enter an amount in EGP greater than zero.");
         }
         ensureAccount(userId);
         BigDecimal[] held = lockBoth(userId);
@@ -102,7 +103,9 @@ public class WalletService {
         BigDecimal gift = held[1];
         if (paid.add(gift).compareTo(value) < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
-                    "Your balance is not enough for this. Top up your wallet first.");
+                    "Your wallet balance is EGP " + paid.add(gift).toPlainString() + " and this costs EGP "
+                            + value.toPlainString() + ". Top up EGP "
+                            + value.subtract(paid.add(gift)).toPlainString() + " and try again.");
         }
         BigDecimal fromGift = gift.min(value);
         BigDecimal fromPaid = value.subtract(fromGift);
@@ -134,7 +137,8 @@ public class WalletService {
                              Long topUpId, String note, Long createdBy) {
         BigDecimal value = money(amount);
         if (value.signum() <= 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT", "The amount must be more than zero");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
+                    "Enter an amount in EGP greater than zero.");
         }
         ensureAccount(userId);
         BigDecimal current = lockBalance(userId);
@@ -190,11 +194,11 @@ public class WalletService {
         BigDecimal value = money(amount);
         if (value.compareTo(s.minTopUp()) < 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "TOPUP_TOO_SMALL",
-                    "The smallest top-up is " + s.minTopUp().toPlainString());
+                    "The smallest top-up is EGP " + s.minTopUp().toPlainString() + ". Enter that or more.");
         }
         if (value.compareTo(s.maxTopUp()) > 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "TOPUP_TOO_LARGE",
-                    "The largest top-up is " + s.maxTopUp().toPlainString());
+                    "The largest top-up is EGP " + s.maxTopUp().toPlainString() + ". Enter that or less.");
         }
         String cleaned = method == null || method.isBlank() ? "OTHER" : method.trim().toUpperCase();
         jdbc.update("INSERT INTO wallet_topups (user_id, amount, method, reference, note) VALUES (?, ?, ?, ?, ?)",
@@ -298,7 +302,8 @@ public class WalletService {
     public BigDecimal adjust(long adminId, long userId, BigDecimal amount, String note) {
         BigDecimal value = money(amount);
         if (value.signum() == 0) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT", "Enter an amount");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
+                    "Enter the amount you want to top up, in EGP.");
         }
         if (value.signum() > 0) {
             return credit(userId, value, ADMIN_ADJUST, null, null, null, trim(note, 200), adminId);

@@ -41,7 +41,6 @@ test("App.jsx routes all customer, admin, and redirect paths directly without bi
     "admin",
     "admin-dashboard",
     "admin-inventory",
-    "admin-pricing",
     "admin-returns",
     "admin-users",
     "admin-audit",

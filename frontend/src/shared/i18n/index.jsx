@@ -73,14 +73,14 @@ function translate(lang, key, vars) {
  * The language the page is in, for text built outside a component (an API
  * error, for example). Reads the same stored preference the provider does.
  */
-export function tStatic(key) {
+export function tStatic(key, vars) {
   let lang = "en";
   try {
     if (localStorage.getItem(STORAGE_KEY) === "ar") lang = "ar";
   } catch (error) {
     /* storage can be blocked; English is the default */
   }
-  return translate(lang, key, null);
+  return translate(lang, key, vars);
 }
 
 export function LanguageProvider({ children }) {

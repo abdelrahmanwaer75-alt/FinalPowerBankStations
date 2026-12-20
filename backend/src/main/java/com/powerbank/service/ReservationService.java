@@ -67,14 +67,16 @@ public class ReservationService {
         BigDecimal owed = wallet.outstanding(userId);
         if (owed.signum() > 0) {
             throw conflict("OUTSTANDING_BALANCE",
-                    "You still owe " + owed.toPlainString() + " from an earlier rental. Clear it first.");
+                    "You still owe EGP " + owed.toPlainString()
+                            + " from an earlier rental. Settle it in your wallet, then reserve.");
         }
         // While the wallet is switched off nobody has a balance to check: reserving works as before.
         if (walletSettings.enabled()) {
             BigDecimal needed = walletSettings.requiredToReserve();
             if (wallet.balance(userId).compareTo(needed) < 0) {
                 throw conflict("INSUFFICIENT_BALANCE",
-                        "Top up your wallet before reserving. You need at least " + needed.toPlainString() + ".");
+                        "Your wallet needs at least EGP " + needed.toPlainString()
+                                + " before you can reserve. Top up in your wallet, then try again.");
             }
         }
 
