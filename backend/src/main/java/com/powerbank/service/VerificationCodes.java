@@ -23,9 +23,9 @@ import java.time.Instant;
 public class VerificationCodes implements IVerificationCodes {
 
     private final AuthTokenRepository authTokens;
-    private final AuthCodeDeliveryService codeDelivery;
+    private final IAuthCodeDeliveryService codeDelivery;
 
-    public VerificationCodes(AuthTokenRepository authTokens, AuthCodeDeliveryService codeDelivery) {
+    public VerificationCodes(AuthTokenRepository authTokens, IAuthCodeDeliveryService codeDelivery) {
         this.authTokens = authTokens;
         this.codeDelivery = codeDelivery;
     }

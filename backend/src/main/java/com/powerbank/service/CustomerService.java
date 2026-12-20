@@ -17,9 +17,9 @@ public class CustomerService implements ICustomerService {
 
     private final UserAccountRepository users;
     private final PasswordEncoder encoder;
-    private final AvatarService avatars;
+    private final IAvatarService avatars;
 
-    public CustomerService(UserAccountRepository users, PasswordEncoder encoder, AvatarService avatars) {
+    public CustomerService(UserAccountRepository users, PasswordEncoder encoder, IAvatarService avatars) {
         this.users = users;
         this.encoder = encoder;
         this.avatars = avatars;

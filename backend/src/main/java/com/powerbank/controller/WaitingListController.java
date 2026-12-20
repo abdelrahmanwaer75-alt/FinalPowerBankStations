@@ -1,4 +1,5 @@
 package com.powerbank.controller;
+import com.powerbank.service.IWaitingListService;
 
 import java.util.List;
 
@@ -24,9 +25,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/waitlist")
 public class WaitingListController {
 
-    private final WaitingListService waitingList;
+    private final IWaitingListService waitingList;
 
-    public WaitingListController(WaitingListService waitingList) {
+    public WaitingListController(IWaitingListService waitingList) {
         this.waitingList = waitingList;
     }
 

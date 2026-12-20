@@ -16,8 +16,8 @@ import java.util.List;
 public class NotificationService implements INotificationService {
     private final UserNotificationRepository notifications;
     private final UserAccountRepository users;
-    private final EmailDeliveryService email;
-    public NotificationService(UserNotificationRepository notifications, UserAccountRepository users, EmailDeliveryService email) {
+    private final IEmailDeliveryService email;
+    public NotificationService(UserNotificationRepository notifications, UserAccountRepository users, IEmailDeliveryService email) {
         this.notifications = notifications; this.users = users; this.email = email;
     }
     @Transactional(readOnly = true)

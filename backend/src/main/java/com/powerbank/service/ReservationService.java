@@ -29,15 +29,15 @@ public class ReservationService implements IReservationService {
     private final StationRepository stations;
     private final PowerBankRepository powerBanks;
     private final UserAccountRepository users;
-    private final WaitingListService waitingList;
+    private final IWaitingListService waitingList;
     private final RentalRepository rentals;
-    private final WalletService wallet;
-    private final WalletSettings walletSettings;
+    private final IWalletService wallet;
+    private final IWalletSettings walletSettings;
 
     public ReservationService(ReservationRepository reservations, StationRepository stations,
                               PowerBankRepository powerBanks,
-                              UserAccountRepository users, WaitingListService waitingList,
-                              RentalRepository rentals, WalletService wallet, WalletSettings walletSettings) {
+                              UserAccountRepository users, IWaitingListService waitingList,
+                              RentalRepository rentals, IWalletService wallet, IWalletSettings walletSettings) {
         this.reservations = reservations;
         this.stations = stations;
         this.powerBanks = powerBanks;

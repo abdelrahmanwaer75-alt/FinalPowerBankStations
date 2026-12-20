@@ -1,4 +1,7 @@
 package com.powerbank.admin;
+import com.powerbank.service.IWalletReceiptService;
+import com.powerbank.service.IWalletService;
+import com.powerbank.service.IWalletSettings;
 
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.security.CurrentUser;
@@ -28,13 +31,13 @@ import java.util.Map;
 @RequestMapping("/api/admin/wallet")
 public class AdminWalletController implements IAdminWalletController {
 
-    private final AdminAccess access;
-    private final WalletService wallet;
-    private final WalletSettings settings;
-    private final WalletReceiptService receipts;
+    private final IAdminAccess access;
+    private final IWalletService wallet;
+    private final IWalletSettings settings;
+    private final IWalletReceiptService receipts;
 
-    public AdminWalletController(AdminAccess access, WalletService wallet, WalletSettings settings,
-                                 WalletReceiptService receipts) {
+    public AdminWalletController(IAdminAccess access, IWalletService wallet, IWalletSettings settings,
+                                 IWalletReceiptService receipts) {
         this.receipts = receipts;
         this.access = access;
         this.wallet = wallet;

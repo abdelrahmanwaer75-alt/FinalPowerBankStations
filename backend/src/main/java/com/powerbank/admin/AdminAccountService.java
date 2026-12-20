@@ -1,4 +1,5 @@
 package com.powerbank.admin;
+import com.powerbank.service.IPasswordResetService;
 
 import java.time.Instant;
 import java.util.List;
@@ -29,14 +30,14 @@ public class AdminAccountService implements IAdminAccountService {
 
     private final AdminAccountRequestRepository requests;
     private final UserAccountRepository users;
-    private final AdminAccess access;
+    private final IAdminAccess access;
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
-    private final PasswordResetService passwordReset;
+    private final IPasswordResetService passwordReset;
 
     public AdminAccountService(AdminAccountRequestRepository requests, UserAccountRepository users,
-                               AdminAccess access, JdbcTemplate jdbc, PasswordEncoder passwordEncoder,
-                               PasswordResetService passwordReset) {
+                               IAdminAccess access, JdbcTemplate jdbc, PasswordEncoder passwordEncoder,
+                               IPasswordResetService passwordReset) {
         this.requests = requests;
         this.users = users;
         this.access = access;

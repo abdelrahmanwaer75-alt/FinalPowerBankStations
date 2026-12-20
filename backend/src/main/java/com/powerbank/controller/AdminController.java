@@ -1,4 +1,11 @@
 package com.powerbank.controller;
+import com.powerbank.admin.IAdminAccess;
+import com.powerbank.admin.IAdminAccountService;
+import com.powerbank.admin.IAdminStationService;
+import com.powerbank.admin.IAuditService;
+import com.powerbank.admin.IPowerBankStatusHistoryService;
+import com.powerbank.admin.IPricingAdminService;
+import com.powerbank.admin.IReturnReviewService;
 
 import java.util.List;
 
@@ -45,19 +52,19 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin")
 public class AdminController {
 
-    private final AdminAccess access;
-    private final ReturnReviewService reviews;
-    private final AdminStationService stations;
-    private final PricingAdminService pricing;
-    private final AuditService audit;
-    private final AdminAccountService adminAccounts;
-    private final PowerBankStatusHistoryService statusHistory;
+    private final IAdminAccess access;
+    private final IReturnReviewService reviews;
+    private final IAdminStationService stations;
+    private final IPricingAdminService pricing;
+    private final IAuditService audit;
+    private final IAdminAccountService adminAccounts;
+    private final IPowerBankStatusHistoryService statusHistory;
     private final com.powerbank.service.ReturnImageService returnImages;
     private final com.powerbank.admin.ReportsService reports;
 
-    public AdminController(AdminAccess access, ReturnReviewService reviews, AdminStationService stations,
-                           PricingAdminService pricing, AuditService audit, AdminAccountService adminAccounts,
-                           PowerBankStatusHistoryService statusHistory,
+    public AdminController(IAdminAccess access, IReturnReviewService reviews, IAdminStationService stations,
+                           IPricingAdminService pricing, IAuditService audit, IAdminAccountService adminAccounts,
+                           IPowerBankStatusHistoryService statusHistory,
                            com.powerbank.service.ReturnImageService returnImages,
                            com.powerbank.admin.ReportsService reports) {
         this.access = access;

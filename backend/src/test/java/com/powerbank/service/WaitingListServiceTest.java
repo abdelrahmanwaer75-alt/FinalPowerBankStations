@@ -21,7 +21,7 @@ class WaitingListServiceTest {
         StationRepository stations = mock(StationRepository.class);
         PowerBankRepository powerBanks = mock(PowerBankRepository.class);
         UserAccountRepository users = mock(UserAccountRepository.class);
-        NotificationService notifications = mock(NotificationService.class);
+        INotificationService notifications = mock(INotificationService.class);
         WaitingListService service = new WaitingListService(entries, stations, powerBanks, users, notifications);
 
         Station firstStation = station(10L, "First");

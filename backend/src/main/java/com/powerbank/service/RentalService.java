@@ -31,13 +31,13 @@ public class RentalService implements IRentalService {
     private final RentalRepository rentals;
     private final PricingPlanRepository plans;
     private final RentalPricingSnapshotRepository snapshots;
-    private final WalletService wallet;
-    private final WalletSettings walletSettings;
+    private final IWalletService wallet;
+    private final IWalletSettings walletSettings;
     private final JdbcTemplate jdbc;
 
     public RentalService(ReservationRepository reservations, RentalRepository rentals,
                          PricingPlanRepository plans, RentalPricingSnapshotRepository snapshots,
-                         WalletService wallet, WalletSettings walletSettings, JdbcTemplate jdbc) {
+                         IWalletService wallet, IWalletSettings walletSettings, JdbcTemplate jdbc) {
         this.jdbc = jdbc;
         this.reservations = reservations;
         this.rentals = rentals;

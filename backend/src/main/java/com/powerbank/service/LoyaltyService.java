@@ -1,4 +1,5 @@
 package com.powerbank.service;
+import com.powerbank.admin.ISettingsService;
 
 import com.powerbank.admin.SettingsService;
 import com.powerbank.entity.Rental;
@@ -34,10 +35,10 @@ public class LoyaltyService implements ILoyaltyService {
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private final SecureRandom random = new SecureRandom();
     private final JdbcTemplate jdbc;
-    private final SettingsService settings;
-    private final WalletService wallet;
+    private final ISettingsService settings;
+    private final IWalletService wallet;
 
-    public LoyaltyService(JdbcTemplate jdbc, SettingsService settings, WalletService wallet) {
+    public LoyaltyService(JdbcTemplate jdbc, ISettingsService settings, IWalletService wallet) {
         this.jdbc = jdbc;
         this.settings = settings;
         this.wallet = wallet;

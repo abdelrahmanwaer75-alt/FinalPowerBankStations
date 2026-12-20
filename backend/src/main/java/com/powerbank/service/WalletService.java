@@ -37,10 +37,10 @@ public class WalletService implements IWalletService {
     public static final String GIFT_SPENT = "GIFT_SPENT";
 
     private final JdbcTemplate jdbc;
-    private final WalletSettings settings;
-    private final NotificationService notifications;
+    private final IWalletSettings settings;
+    private final INotificationService notifications;
 
-    public WalletService(JdbcTemplate jdbc, WalletSettings settings, NotificationService notifications) {
+    public WalletService(JdbcTemplate jdbc, IWalletSettings settings, INotificationService notifications) {
         this.jdbc = jdbc;
         this.settings = settings;
         this.notifications = notifications;

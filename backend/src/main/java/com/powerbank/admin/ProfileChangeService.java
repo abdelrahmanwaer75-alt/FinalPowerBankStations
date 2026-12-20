@@ -1,4 +1,6 @@
 package com.powerbank.admin;
+import com.powerbank.service.IAuthCodeDeliveryService;
+import com.powerbank.service.INotificationService;
 
 import com.powerbank.entity.UserAccount;
 import com.powerbank.exception.ApiException;
@@ -40,12 +42,12 @@ public class ProfileChangeService implements IProfileChangeService {
 
     private final JdbcTemplate jdbc;
     private final UserAccountRepository users;
-    private final AdminAccess access;
-    private final AuthCodeDeliveryService codes;
-    private final NotificationService notifications;
+    private final IAdminAccess access;
+    private final IAuthCodeDeliveryService codes;
+    private final INotificationService notifications;
 
-    public ProfileChangeService(JdbcTemplate jdbc, UserAccountRepository users, AdminAccess access,
-                                AuthCodeDeliveryService codes, NotificationService notifications) {
+    public ProfileChangeService(JdbcTemplate jdbc, UserAccountRepository users, IAdminAccess access,
+                                IAuthCodeDeliveryService codes, INotificationService notifications) {
         this.jdbc = jdbc;
         this.users = users;
         this.access = access;

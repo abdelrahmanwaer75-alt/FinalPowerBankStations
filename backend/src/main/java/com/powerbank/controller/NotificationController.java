@@ -1,4 +1,5 @@
 package com.powerbank.controller;
+import com.powerbank.service.INotificationService;
 
 import com.powerbank.dto.NotificationResponse;
 import com.powerbank.security.CurrentUser;
@@ -12,8 +13,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/notifications")
 public class NotificationController {
-    private final NotificationService notifications;
-    public NotificationController(NotificationService notifications) { this.notifications = notifications; }
+    private final INotificationService notifications;
+    public NotificationController(INotificationService notifications) { this.notifications = notifications; }
     @GetMapping
     List<NotificationResponse> list(Authentication auth) { return notifications.list(CurrentUser.id(auth)); }
     @GetMapping("/unread-count")

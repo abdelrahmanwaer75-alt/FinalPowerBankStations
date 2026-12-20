@@ -19,12 +19,12 @@ import java.util.Map;
 @RequestMapping("/api/admin/stations/seed")
 public class AdminStationSeedController implements IAdminStationSeedController {
 
-    private final AdminAccess access;
-    private final StationSeedService seed;
-    private final StationThinningService thinning;
+    private final IAdminAccess access;
+    private final IStationSeedService seed;
+    private final IStationThinningService thinning;
 
-    public AdminStationSeedController(AdminAccess access, StationSeedService seed,
-                                      StationThinningService thinning) {
+    public AdminStationSeedController(IAdminAccess access, IStationSeedService seed,
+                                      IStationThinningService thinning) {
         this.access = access;
         this.seed = seed;
         this.thinning = thinning;

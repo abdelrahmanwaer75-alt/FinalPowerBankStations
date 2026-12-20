@@ -17,10 +17,10 @@ import java.util.Map;
 @RequestMapping("/api/admin/stations/languages")
 public class AdminStationLanguageController implements IAdminStationLanguageController {
 
-    private final AdminAccess access;
-    private final StationLanguageService languages;
+    private final IAdminAccess access;
+    private final IStationLanguageService languages;
 
-    public AdminStationLanguageController(AdminAccess access, StationLanguageService languages) {
+    public AdminStationLanguageController(IAdminAccess access, IStationLanguageService languages) {
         this.access = access;
         this.languages = languages;
     }

@@ -31,13 +31,13 @@ public class ReturnService implements IReturnService {
     private final RentalPricingSnapshotRepository snapshots;
     private final RentalReturnRepository returns;
     private final InspectionImageRepository images;
-    private final LoyaltyService loyalty;
-    private final WalletService wallet;
-    private final WalletSettings walletSettings;
+    private final ILoyaltyService loyalty;
+    private final IWalletService wallet;
+    private final IWalletSettings walletSettings;
 
     public ReturnService(RentalRepository rentals, StationRepository stations, PowerBankRepository powerBanks,
                          RentalPricingSnapshotRepository snapshots, RentalReturnRepository returns,
-                         InspectionImageRepository images, LoyaltyService loyalty, WalletService wallet, WalletSettings walletSettings) {
+                         InspectionImageRepository images, ILoyaltyService loyalty, IWalletService wallet, IWalletSettings walletSettings) {
         this.rentals = rentals;
         this.stations = stations;
         this.powerBanks = powerBanks;
@@ -138,7 +138,7 @@ public class ReturnService implements IReturnService {
         return owned(userId, id).getStatus().name();
     }
 
-    RentalReturn owned(long userId, long id) {
+    public RentalReturn owned(long userId, long id) {
         return returns.findByIdAndRentalUserId(id, userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RETURN_NOT_FOUND", "Return not found"));
     }

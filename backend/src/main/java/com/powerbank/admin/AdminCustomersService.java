@@ -37,9 +37,9 @@ public class AdminCustomersService implements IAdminCustomersService {
             """;
 
     private final JdbcTemplate jdbc;
-    private final AdminAccess access;
+    private final IAdminAccess access;
 
-    public AdminCustomersService(JdbcTemplate jdbc, AdminAccess access) {
+    public AdminCustomersService(JdbcTemplate jdbc, IAdminAccess access) {
         this.jdbc = jdbc;
         this.access = access;
     }

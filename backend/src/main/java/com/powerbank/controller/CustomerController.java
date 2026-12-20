@@ -1,4 +1,11 @@
 package com.powerbank.controller;
+import com.powerbank.service.IAvatarService;
+import com.powerbank.service.ICustomerService;
+import com.powerbank.security.IJwtService;
+import com.powerbank.service.ILoyaltyService;
+import com.powerbank.service.INotificationService;
+import com.powerbank.service.ISessionService;
+import com.powerbank.service.ITwoFactorService;
 
 import java.time.Duration;
 import java.util.List;
@@ -42,18 +49,18 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/customers/me")
 public class CustomerController {
 
-    private final CustomerService customers;
-    private final SessionService sessions;
-    private final TwoFactorService twoFactor;
-    private final JwtService jwt;
-    private final NotificationService notifications;
-    private final LoyaltyService loyalty;
-    private final AvatarService avatars;
+    private final ICustomerService customers;
+    private final ISessionService sessions;
+    private final ITwoFactorService twoFactor;
+    private final IJwtService jwt;
+    private final INotificationService notifications;
+    private final ILoyaltyService loyalty;
+    private final IAvatarService avatars;
 
-    public CustomerController(CustomerService customers, SessionService sessions,
-                              TwoFactorService twoFactor, JwtService jwt,
-                              NotificationService notifications, LoyaltyService loyalty,
-                              AvatarService avatars) {
+    public CustomerController(ICustomerService customers, ISessionService sessions,
+                              ITwoFactorService twoFactor, IJwtService jwt,
+                              INotificationService notifications, ILoyaltyService loyalty,
+                              IAvatarService avatars) {
         this.customers = customers;
         this.sessions = sessions;
         this.twoFactor = twoFactor;

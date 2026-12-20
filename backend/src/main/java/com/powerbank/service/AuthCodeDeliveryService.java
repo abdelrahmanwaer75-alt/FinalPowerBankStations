@@ -8,10 +8,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthCodeDeliveryService implements IAuthCodeDeliveryService {
 
-    private final EmailDeliveryService email;
+    private final IEmailDeliveryService email;
     private final boolean devConsoleFallback;
 
-    public AuthCodeDeliveryService(EmailDeliveryService email,
+    public AuthCodeDeliveryService(IEmailDeliveryService email,
                                    @Value("${app.mail.dev-console-fallback:false}") boolean devConsoleFallback) {
         this.email = email;
         this.devConsoleFallback = devConsoleFallback;

@@ -1,4 +1,10 @@
 package com.powerbank.controller;
+import com.powerbank.admin.IAdminAccountService;
+import com.powerbank.security.IAuthRateLimitService;
+import com.powerbank.service.IPasswordResetService;
+import com.powerbank.service.IRegistrationService;
+import com.powerbank.service.ISessionService;
+import com.powerbank.service.ISignInService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,17 +41,17 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final RegistrationService registration;
-    private final SignInService signIn;
-    private final PasswordResetService passwordReset;
-    private final AuthRateLimitService limiter;
-    private final AdminAccountService adminAccounts;
-    private final SessionService sessions;
+    private final IRegistrationService registration;
+    private final ISignInService signIn;
+    private final IPasswordResetService passwordReset;
+    private final IAuthRateLimitService limiter;
+    private final IAdminAccountService adminAccounts;
+    private final ISessionService sessions;
     private final com.powerbank.security.JwtService jwt;
 
-    public AuthController(RegistrationService registration, SignInService signIn, PasswordResetService passwordReset,
-                          AuthRateLimitService limiter, AdminAccountService adminAccounts,
-                          SessionService sessions, com.powerbank.security.JwtService jwt) {
+    public AuthController(IRegistrationService registration, ISignInService signIn, IPasswordResetService passwordReset,
+                          IAuthRateLimitService limiter, IAdminAccountService adminAccounts,
+                          ISessionService sessions, com.powerbank.security.JwtService jwt) {
         this.registration = registration;
         this.signIn = signIn;
         this.passwordReset = passwordReset;

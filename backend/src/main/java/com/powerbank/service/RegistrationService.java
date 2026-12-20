@@ -33,17 +33,17 @@ public class RegistrationService implements IRegistrationService {
     private final UserAccountRepository users;
     private final PendingRegistrationRepository pendings;
     private final AuthTokenRepository authTokens;
-    private final AuthCodeDeliveryService codeDelivery;
+    private final IAuthCodeDeliveryService codeDelivery;
     private final PasswordEncoder encoder;
-    private final LoyaltyService loyalty;
-    private final VerificationCodes codes;
-    private final CustomerLookup lookup;
-    private final SignInService signIn;
+    private final ILoyaltyService loyalty;
+    private final IVerificationCodes codes;
+    private final ICustomerLookup lookup;
+    private final ISignInService signIn;
 
     public RegistrationService(UserAccountRepository users, PendingRegistrationRepository pendings,
-                               AuthTokenRepository authTokens, AuthCodeDeliveryService codeDelivery,
-                               PasswordEncoder encoder, LoyaltyService loyalty, VerificationCodes codes,
-                               CustomerLookup lookup, SignInService signIn) {
+                               AuthTokenRepository authTokens, IAuthCodeDeliveryService codeDelivery,
+                               PasswordEncoder encoder, ILoyaltyService loyalty, IVerificationCodes codes,
+                               ICustomerLookup lookup, ISignInService signIn) {
         this.users = users;
         this.pendings = pendings;
         this.authTokens = authTokens;

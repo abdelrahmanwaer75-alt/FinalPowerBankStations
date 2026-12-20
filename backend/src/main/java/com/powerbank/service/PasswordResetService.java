@@ -21,11 +21,11 @@ public class PasswordResetService implements IPasswordResetService {
 
     private final UserAccountRepository users;
     private final PasswordEncoder encoder;
-    private final VerificationCodes codes;
-    private final CustomerLookup lookup;
+    private final IVerificationCodes codes;
+    private final ICustomerLookup lookup;
 
     public PasswordResetService(UserAccountRepository users, PasswordEncoder encoder,
-                                VerificationCodes codes, CustomerLookup lookup) {
+                                IVerificationCodes codes, ICustomerLookup lookup) {
         this.users = users;
         this.encoder = encoder;
         this.codes = codes;

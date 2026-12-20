@@ -1,4 +1,5 @@
 package com.powerbank.admin;
+import com.powerbank.service.IWaitingListService;
 
 import java.util.HashMap;
 import java.util.List;
@@ -31,10 +32,10 @@ public class AdminStationService implements IAdminStationService {
 
     private final StationRepository stations;
     private final PowerBankRepository powerBanks;
-    private final WaitingListService waitingList;
+    private final IWaitingListService waitingList;
 
     public AdminStationService(StationRepository stations, PowerBankRepository powerBanks,
-                               WaitingListService waitingList) {
+                               IWaitingListService waitingList) {
         this.stations = stations;
         this.powerBanks = powerBanks;
         this.waitingList = waitingList;

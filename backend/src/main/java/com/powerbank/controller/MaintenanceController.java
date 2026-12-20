@@ -1,4 +1,8 @@
 package com.powerbank.controller;
+import com.powerbank.admin.IAdminAccess;
+import com.powerbank.admin.IAuditService;
+import com.powerbank.service.IComplaintService;
+import com.powerbank.admin.IMaintenanceService;
 
 import com.powerbank.admin.AdminAccess;
 import com.powerbank.admin.AuditService;
@@ -17,9 +21,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/admin/maintenance")
 public class MaintenanceController {
-    private final AdminAccess access; private final MaintenanceService maintenance; private final AuditService audit;
-    private final ComplaintService complaints;
-    public MaintenanceController(AdminAccess access,MaintenanceService maintenance,AuditService audit,ComplaintService complaints){
+    private final IAdminAccess access; private final IMaintenanceService maintenance; private final IAuditService audit;
+    private final IComplaintService complaints;
+    public MaintenanceController(IAdminAccess access,IMaintenanceService maintenance,IAuditService audit,IComplaintService complaints){
         this.access=access;this.maintenance=maintenance;this.audit=audit;this.complaints=complaints;}
     @GetMapping
     PageResponse<MaintenanceResponse> list(Authentication auth,@RequestParam(required=false) String status,

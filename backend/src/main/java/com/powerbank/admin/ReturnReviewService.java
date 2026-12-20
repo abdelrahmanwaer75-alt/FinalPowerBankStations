@@ -1,4 +1,6 @@
 package com.powerbank.admin;
+import com.powerbank.service.INotificationService;
+import com.powerbank.service.IWaitingListService;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -42,12 +44,12 @@ public class ReturnReviewService implements IReturnReviewService {
     private final RentalReturnRepository returns;
     private final ManualReviewRepository reviews;
     private final InspectionImageRepository images;
-    private final WaitingListService waitingList;
-    private final NotificationService notifications;
+    private final IWaitingListService waitingList;
+    private final INotificationService notifications;
 
     public ReturnReviewService(RentalReturnRepository returns, ManualReviewRepository reviews,
-                               InspectionImageRepository images, WaitingListService waitingList,
-                               NotificationService notifications) {
+                               InspectionImageRepository images, IWaitingListService waitingList,
+                               INotificationService notifications) {
         this.returns = returns;
         this.reviews = reviews;
         this.images = images;

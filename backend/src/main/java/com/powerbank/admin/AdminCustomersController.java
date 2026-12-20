@@ -19,9 +19,9 @@ import java.util.Map;
 @RequestMapping("/api/admin/customers")
 public class AdminCustomersController implements IAdminCustomersController {
 
-    private final AdminCustomersService customers;
+    private final IAdminCustomersService customers;
 
-    public AdminCustomersController(AdminCustomersService customers) {
+    public AdminCustomersController(IAdminCustomersService customers) {
         this.customers = customers;
     }
 

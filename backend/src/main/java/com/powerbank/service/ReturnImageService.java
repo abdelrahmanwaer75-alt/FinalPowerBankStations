@@ -38,12 +38,12 @@ public class ReturnImageService implements IReturnImageService {
     static final Set<ReturnStatus> OPEN_FOR_UPLOAD = Set.of(ReturnStatus.AWAITING_PHOTOS,
             ReturnStatus.PENDING_REVIEW, ReturnStatus.REQUIRES_MANUAL_REVIEW);
 
-    private final ReturnService returns;
+    private final IReturnService returns;
     private final InspectionImageRepository images;
     private final InspectionImageDataRepository blobs;
     private final Path root;
 
-    public ReturnImageService(ReturnService returns, InspectionImageRepository images,
+    public ReturnImageService(IReturnService returns, InspectionImageRepository images,
                               InspectionImageDataRepository blobs,
                               @Value("${app.uploads.dir}") String uploadDir) {
         this.returns = returns;

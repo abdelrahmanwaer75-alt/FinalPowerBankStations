@@ -1,4 +1,6 @@
 package com.powerbank.service;
+import com.powerbank.security.IJwtService;
+import com.powerbank.security.ITotpService;
 
 import com.powerbank.dto.AuthResponse;
 import com.powerbank.dto.LoginRequest;
@@ -26,13 +28,13 @@ public class SignInService implements ISignInService {
 
     private final UserAccountRepository users;
     private final PasswordEncoder encoder;
-    private final JwtService jwt;
-    private final SessionService sessions;
-    private final TotpService totp;
-    private final RecoveryCodeService recoveryCodes;
+    private final IJwtService jwt;
+    private final ISessionService sessions;
+    private final ITotpService totp;
+    private final IRecoveryCodeService recoveryCodes;
 
-    public SignInService(UserAccountRepository users, PasswordEncoder encoder, JwtService jwt,
-                         SessionService sessions, TotpService totp, RecoveryCodeService recoveryCodes) {
+    public SignInService(UserAccountRepository users, PasswordEncoder encoder, IJwtService jwt,
+                         ISessionService sessions, ITotpService totp, IRecoveryCodeService recoveryCodes) {
         this.users = users;
         this.encoder = encoder;
         this.jwt = jwt;

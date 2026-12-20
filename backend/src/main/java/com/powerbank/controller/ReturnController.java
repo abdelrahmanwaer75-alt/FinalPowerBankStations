@@ -1,4 +1,6 @@
 package com.powerbank.controller;
+import com.powerbank.service.IReturnImageService;
+import com.powerbank.service.IReturnService;
 
 import java.util.List;
 import java.util.Map;
@@ -28,10 +30,10 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/returns")
 public class ReturnController {
 
-    private final ReturnService returns;
-    private final ReturnImageService images;
+    private final IReturnService returns;
+    private final IReturnImageService images;
 
-    public ReturnController(ReturnService returns, ReturnImageService images) {
+    public ReturnController(IReturnService returns, IReturnImageService images) {
         this.returns = returns;
         this.images = images;
     }

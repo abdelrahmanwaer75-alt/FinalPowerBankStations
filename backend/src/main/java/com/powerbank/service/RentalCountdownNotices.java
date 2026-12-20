@@ -22,10 +22,10 @@ public class RentalCountdownNotices implements IRentalCountdownNotices {
     private static final Logger log = LoggerFactory.getLogger(RentalCountdownNotices.class);
 
     private final JdbcTemplate jdbc;
-    private final WalletSettings settings;
-    private final NotificationService notifications;
+    private final IWalletSettings settings;
+    private final INotificationService notifications;
 
-    public RentalCountdownNotices(JdbcTemplate jdbc, WalletSettings settings, NotificationService notifications) {
+    public RentalCountdownNotices(JdbcTemplate jdbc, IWalletSettings settings, INotificationService notifications) {
         this.jdbc = jdbc;
         this.settings = settings;
         this.notifications = notifications;

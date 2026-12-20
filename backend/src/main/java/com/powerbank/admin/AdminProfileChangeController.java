@@ -20,10 +20,10 @@ import java.util.Map;
 @RequestMapping("/api/admin/profile")
 public class AdminProfileChangeController implements IAdminProfileChangeController {
 
-    private final AdminAccess access;
-    private final ProfileChangeService changes;
+    private final IAdminAccess access;
+    private final IProfileChangeService changes;
 
-    public AdminProfileChangeController(AdminAccess access, ProfileChangeService changes) {
+    public AdminProfileChangeController(IAdminAccess access, IProfileChangeService changes) {
         this.access = access;
         this.changes = changes;
     }
