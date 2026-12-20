@@ -21,11 +21,14 @@ import java.util.Map;
 public class AdminProfileChangeController implements IAdminProfileChangeController {
 
     private final IAdminAccess access;
-    private final IProfileChangeService changes;
+    private final IProfileChangeRequests requests;
+    private final IProfileChangeApprovals approvals;
 
-    public AdminProfileChangeController(IAdminAccess access, IProfileChangeService changes) {
+    public AdminProfileChangeController(IAdminAccess access, IProfileChangeRequests requests,
+                                       IProfileChangeApprovals approvals) {
         this.access = access;
-        this.changes = changes;
+        this.requests = requests;
+        this.approvals = approvals;
     }
 
     private long staff(Authentication auth) {
@@ -37,50 +40,50 @@ public class AdminProfileChangeController implements IAdminProfileChangeControll
     /** My own requests, newest first. */
     @GetMapping("/changes")
     public List<Map<String, Object>> mine(Authentication auth) {
-        return changes.mine(staff(auth));
+        return requests.mine(staff(auth));
     }
 
     @PostMapping("/email/start")
     public Map<String, Object> startEmail(Authentication auth, @RequestBody Map<String, String> body) {
-        return changes.startEmailChange(staff(auth), body.get("email"));
+        return requests.startEmailChange(staff(auth), body.get("email"));
     }
 
     @PostMapping("/email/verify")
     public Map<String, Object> verifyEmail(Authentication auth, @RequestBody Map<String, String> body) {
-        return changes.verifyEmailChange(staff(auth), body.get("code"));
+        return requests.verifyEmailChange(staff(auth), body.get("code"));
     }
 
     @PostMapping("/mobile")
     public Map<String, Object> mobile(Authentication auth, @RequestBody Map<String, String> body) {
-        return changes.changeMobile(staff(auth), body.get("phone"));
+        return requests.changeMobile(staff(auth), body.get("phone"));
     }
 
     /** Only the owner's own account: the service refuses anyone else. */
     @PostMapping("/role")
     public Map<String, Object> role(Authentication auth, @RequestBody Map<String, String> body) {
-        return changes.changeRole(CurrentUser.id(auth), body.get("role"));
+        return requests.changeRole(CurrentUser.id(auth), body.get("role"));
     }
 
     @PostMapping("/name")
     public Map<String, Object> name(Authentication auth, @RequestBody Map<String, String> body) {
-        return changes.changeName(staff(auth), body.get("fullName"));
+        return requests.changeName(staff(auth), body.get("fullName"));
     }
 
     /** The owner's queue. */
     @GetMapping("/changes/pending")
     public List<Map<String, Object>> pending(Authentication auth) {
-        return changes.pending(CurrentUser.id(auth));
+        return approvals.pending(CurrentUser.id(auth));
     }
 
     @PostMapping("/changes/{id}/approve")
     public Map<String, Object> approve(Authentication auth, @PathVariable long id,
                                 @RequestBody(required = false) Map<String, String> body) {
-        return changes.decide(CurrentUser.id(auth), id, true, body == null ? null : body.get("note"));
+        return approvals.decide(CurrentUser.id(auth), id, true, body == null ? null : body.get("note"));
     }
 
     @PostMapping("/changes/{id}/reject")
     public Map<String, Object> reject(Authentication auth, @PathVariable long id,
                                @RequestBody(required = false) Map<String, String> body) {
-        return changes.decide(CurrentUser.id(auth), id, false, body == null ? null : body.get("note"));
+        return approvals.decide(CurrentUser.id(auth), id, false, body == null ? null : body.get("note"));
     }
 }
