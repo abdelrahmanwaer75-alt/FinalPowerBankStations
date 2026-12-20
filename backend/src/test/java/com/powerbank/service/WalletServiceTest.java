@@ -128,4 +128,47 @@ class WalletServiceTest {
         assertEquals("TOPUP_TOO_SMALL", refused.getCode());
         assertEquals(0, rows("wallet_topups"));
     }
+
+    @Test
+    void aCancelledReservationReturnsTheGiftPartAsWell() {
+        long user = 7L;
+        wallet.credit(user, new BigDecimal("10.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        wallet.creditGiftForPoints(user, 20, "RENTAL_COMPLETED");
+        assertEquals(0, new BigDecimal("1.00").compareTo(wallet.giftBalance(user)));
+
+        // The fee comes gift-first and then from the paid balance.
+        wallet.debit(user, new BigDecimal("5.00"), WalletService.RESERVATION_FEE, null, 77L, null,
+                "Reservation fee for RSV-TEST", null);
+        // 1.00 of it came out of the gift balance, 4.00 out of the paid balance.
+        assertEquals(0, new BigDecimal("6.00").compareTo(wallet.balance(user)));
+        assertEquals(0, BigDecimal.ZERO.compareTo(wallet.giftBalance(user)));
+
+        wallet.refundReservationFee(user, 77L);
+
+        assertEquals(0, new BigDecimal("10.00").compareTo(wallet.balance(user)));
+        assertEquals(0, new BigDecimal("1.00").compareTo(wallet.giftBalance(user)));
+    }
+
+    @Test
+    void theReservationFeeIsReturnedOnlyOnce() {
+        long user = 8L;
+        wallet.credit(user, new BigDecimal("10.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        wallet.debit(user, new BigDecimal("5.00"), WalletService.RESERVATION_FEE, null, 88L, null,
+                "Reservation fee for RSV-ONCE", null);
+
+        wallet.refundReservationFee(user, 88L);
+        wallet.refundReservationFee(user, 88L);
+
+        assertEquals(0, new BigDecimal("10.00").compareTo(wallet.balance(user)));
+    }
+
+    @Test
+    void aReservationThatWasNeverChargedRefundsNothing() {
+        long user = 9L;
+        wallet.credit(user, new BigDecimal("10.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+
+        wallet.refundReservationFee(user, 999L);
+
+        assertEquals(0, new BigDecimal("10.00").compareTo(wallet.balance(user)));
+    }
 }

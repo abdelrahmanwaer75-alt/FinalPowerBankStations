@@ -35,6 +35,7 @@ public class WalletService {
     /** Gift balance: money earned from points, spent before the paid balance. */
     public static final String GIFT_EARNED = "GIFT_EARNED";
     public static final String GIFT_SPENT = "GIFT_SPENT";
+    public static final String GIFT_REFUND = "GIFT_REFUND";
 
     private final JdbcTemplate jdbc;
     private final WalletSettings settings;
@@ -348,20 +349,38 @@ public class WalletService {
      * once: the ledger is the record of whether it was taken and whether it was returned.
      */
     public void refundReservationFee(long userId, long reservationId) {
-        Integer taken = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ?",
-                Integer.class, userId, RESERVATION_FEE, reservationId);
-        if (taken == null || taken == 0) return;
+        BigDecimal fromPaid = taken(userId, reservationId, RESERVATION_FEE);
+        BigDecimal fromGift = taken(userId, reservationId, GIFT_SPENT);
+        if (fromPaid.signum() <= 0 && fromGift.signum() <= 0) return;
         Integer returned = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ?",
-                Integer.class, userId, REFUND, reservationId);
+                "SELECT COUNT(*) FROM wallet_entries WHERE user_id = ? AND reservation_id = ? "
+                        + "AND kind IN (?, ?)",
+                Integer.class, userId, reservationId, REFUND, GIFT_REFUND);
         if (returned != null && returned > 0) return;
-        BigDecimal amount = jdbc.queryForObject(
-                "SELECT -amount FROM wallet_entries WHERE user_id = ? AND kind = ? AND reservation_id = ? "
-                        + "ORDER BY id DESC LIMIT 1",
-                BigDecimal.class, userId, RESERVATION_FEE, reservationId);
-        if (amount == null || amount.signum() <= 0) return;
-        credit(userId, amount, REFUND, null, reservationId, null, "Reservation fee returned", null);
+        // The fee is taken gift-first and then from the paid balance, so each part goes
+        // back to the pot it came from. Paying back only the last row kept the gift part.
+        if (fromGift.signum() > 0) {
+            ensureAccount(userId);
+            BigDecimal paid = lockBalance(userId);
+            jdbc.update("UPDATE wallet_accounts SET gift_balance = gift_balance + ? WHERE user_id = ?",
+                    fromGift, userId);
+            jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                            + "topup_id, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    userId, GIFT_REFUND, fromGift, paid, null, reservationId, null,
+                    "Reservation fee returned to gift balance", null);
+        }
+        if (fromPaid.signum() > 0) {
+            credit(userId, fromPaid, REFUND, null, reservationId, null, "Reservation fee returned", null);
+        }
+    }
+
+    /** How much of one ledger kind was taken for a single reservation, as a positive amount. */
+    private BigDecimal taken(long userId, long reservationId, String kind) {
+        BigDecimal sum = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(-amount), 0) FROM wallet_entries "
+                        + "WHERE user_id = ? AND reservation_id = ? AND kind = ?",
+                BigDecimal.class, userId, reservationId, kind);
+        return money(sum == null ? BigDecimal.ZERO : sum);
     }
 
     public static BigDecimal money(BigDecimal value) {

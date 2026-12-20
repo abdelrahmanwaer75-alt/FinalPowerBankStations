@@ -94,8 +94,12 @@ public class RentalService {
 
         Instant now = Instant.now();
         Rental rental = new Rental(ref("RNT"), r.getUser(), bank, r.getStation(), r, plan, now);
-        // The reservation fee is charged once, when the device is actually taken.
-        rental.setReservationFee(PricingCalculator.money(plan.getReservationFee()));
+        // The reservation fee is charged once, when the device is actually taken, from the
+        // wallet setting. Recording the plan's fee instead made the rental show a different
+        // number from the one the customer had been charged.
+        rental.setReservationFee(walletOn
+                ? PricingCalculator.money(money.reserveFee())
+                : PricingCalculator.money(plan.getReservationFee()));
         rental.setLateFee(PricingCalculator.money(java.math.BigDecimal.ZERO));
         rental.setPlannedMinutes(bought * 60);
         // Nothing is prepaid while the wallet is off, so the return bills per minute as it always did.
