@@ -3669,10 +3669,16 @@ function WalletPage() {
   function entryKind(kind) {
     const labels = {
       TOPUP: t("Top-up"),
+      RESERVATION_FEE: t("Reservation fee"),
       RESERVE: t("Reservation fee"),
+      RENTAL_PREPAID: t("Rental paid up front"),
       RENT: t("Rental charge"),
+      RENTAL_CHARGE: t("Rental charge"),
       REFUND: t("Refund"),
       LATE_FEE: t("Late fee"),
+      GIFT_EARNED: t("Gift balance earned"),
+      GIFT_SPENT: t("Gift balance used"),
+      ADMIN_ADJUST: t("Adjustment by hand"),
       ADJUSTMENT: t("Adjustment by hand"),
       REVERSAL: t("Reversal"),
     };
