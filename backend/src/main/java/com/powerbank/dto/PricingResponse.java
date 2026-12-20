@@ -19,5 +19,7 @@ public record PricingResponse(
         boolean active,
         BigDecimal hourlyPrice,
         BigDecimal reserveFee,
-        BigDecimal lateFeePerHour
+        BigDecimal lateFeePerHour,
+        /** The share of unused prepaid hours the shop keeps when a rental comes back early. */
+        BigDecimal earlyReturnFeePercent
 ) {}

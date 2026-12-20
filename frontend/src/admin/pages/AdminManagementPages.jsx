@@ -3652,6 +3652,7 @@ function WalletPage() {
         maxTopUp: Number(settings.maxTopUp),
         minBalanceToRent: Number(settings.minBalanceToRent),
         giftPerPoint: Number(settings.giftPerPoint),
+        earlyReturnFeePercent: Number(settings.earlyReturnFeePercent),
       });
       setForm(saved);
       setNotice({ type: "success", text: t("The wallet numbers are saved.") });
@@ -3716,6 +3717,7 @@ function WalletPage() {
     ["maxTopUp", t("Largest top-up")],
     ["minBalanceToRent", t("Balance needed before reserving")],
     ["giftPerPoint", t("Gift balance for each point")],
+    ["earlyReturnFeePercent", t("Share kept when hours are returned unused (%)")],
   ];
 
   return (
@@ -3964,6 +3966,10 @@ function CustomersPage() {
   const [page, setPage] = useState(0);
   const [term, setTerm] = useState("");
   const [toDelete, setToDelete] = useState(null);
+  // Deleting several customers at once: what is picked, what is confirmed, and what happened.
+  const [selected, setSelected] = useState([]);
+  const [bulkTarget, setBulkTarget] = useState(null);
+  const [bulkReport, setBulkReport] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
 
@@ -3987,6 +3993,35 @@ function CustomersPage() {
     } catch (cause) {
       setNotice({ type: "error", text: cause.message });
       setToDelete(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const toggleSelected = (id) =>
+    setSelected((current) =>
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id],
+    );
+
+  async function runBulkDelete() {
+    if (!bulkTarget) return;
+    setBusy(true);
+    setBulkReport(null);
+    try {
+      const results = await api.admin.bulkDeleteCustomers(bulkTarget);
+      const gone = results.filter((row) => !row.skippedBecause);
+      const skipped = results.filter((row) => row.skippedBecause);
+      setBulkReport({ gone, skipped });
+      setSelected((current) =>
+        current.filter((id) => !gone.some((row) => String(row.id) === String(id))),
+      );
+      setBulkTarget(null);
+      await refresh();
+    } catch (cause) {
+      setBulkReport({ gone: [], skipped: [], error: cause.message });
+      setBulkTarget(null);
     } finally {
       setBusy(false);
     }
@@ -4051,12 +4086,56 @@ function CustomersPage() {
                 <button type="submit">{t("Search")}</button>
               </form>
 
+              <div className="admin-row-actions" style={{ marginBottom: "14px" }}>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={!rows.length}
+                  onClick={() =>
+                    setSelected(
+                      selected.length === rows.length ? [] : rows.map((row) => row.id),
+                    )
+                  }
+                >{selected.length === rows.length && rows.length
+                    ? t("Clear selection")
+                    : t("Select this page ({count})", { count: rows.length })}</button>
+                <button
+                  type="button"
+                  className="danger"
+                  disabled={!selected.length}
+                  onClick={() => setBulkTarget(selected)}
+                >{t("Delete selected ({count})", { count: selected.length })}</button>
+              </div>
+              {bulkReport ? (
+                <Notice error={Boolean(bulkReport.error)}>
+                  {bulkReport.error
+                    ? bulkReport.error
+                    : [
+                        t("{count} account(s) deleted.", { count: bulkReport.gone.length }),
+                        ...bulkReport.skipped.map(
+                          (row) => `${row.name}: ${row.skippedBecause}`,
+                        ),
+                      ].join(" ")}
+                </Notice>
+              ) : null}
               {loading ? (
                 <Notice>{t("Loading customers…")}</Notice>
               ) : (
                 <Table
                   rows={rows}
                   columns={[
+                    {
+                      key: "select",
+                      label: t("Select"),
+                      render: (row) => (
+                        <input
+                          type="checkbox"
+                          aria-label={t("Select {name}", { name: row.fullName || row.email || "" })}
+                          checked={selected.includes(row.id)}
+                          onChange={() => toggleSelected(row.id)}
+                        />
+                      ),
+                    },
                     {
                       key: "name",
                       label: t("Customer"),
@@ -4150,6 +4229,18 @@ function CustomersPage() {
             </Card>
           </>
         )}
+        <ConfirmDialog
+          open={Boolean(bulkTarget)}
+          title={t("Delete {count} customer accounts?", { count: bulkTarget?.length || 0 })}
+          message={t(
+            "Their history, rentals and returns stay, and the same email brings them back. An account with an active rental, an open reservation, a return waiting for review or money in the wallet is skipped and named in the result.",
+          )}
+          confirmLabel={t("Delete the accounts")}
+          busy={busy}
+          onConfirm={runBulkDelete}
+          onCancel={() => !busy && setBulkTarget(null)}
+        />
+
         <ConfirmDialog
           open={Boolean(toDelete)}
           title={t("Delete this customer account?")}

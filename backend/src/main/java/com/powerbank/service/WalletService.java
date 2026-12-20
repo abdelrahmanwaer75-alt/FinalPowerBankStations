@@ -374,6 +374,46 @@ public class WalletService {
         }
     }
 
+    /**
+     * Gives back money that was paid up front for a rental, split the way it was taken:
+     * the gift part returns to the gift balance, the rest to the paid balance.
+     */
+    public BigDecimal refundPrepaid(long userId, long rentalId, BigDecimal amount, String note) {
+        BigDecimal value = money(amount);
+        if (value.signum() <= 0) return money(BigDecimal.ZERO);
+        BigDecimal fromGift = takenForRental(userId, rentalId, GIFT_SPENT);
+        BigDecimal fromPaid = takenForRental(userId, rentalId, RENTAL_PREPAID);
+        BigDecimal paid = fromGift.add(fromPaid);
+        // Never give back more than this rental actually took: the ledger is the record.
+        if (paid.signum() <= 0) return money(BigDecimal.ZERO);
+        if (value.compareTo(paid) > 0) value = paid;
+        BigDecimal giftShare = money(value.multiply(fromGift).divide(paid, 4, RoundingMode.HALF_UP));
+        if (giftShare.compareTo(value) > 0) giftShare = value;
+        BigDecimal paidShare = money(value.subtract(giftShare));
+        if (giftShare.signum() > 0) {
+            ensureAccount(userId);
+            BigDecimal balance = lockBalance(userId);
+            jdbc.update("UPDATE wallet_accounts SET gift_balance = gift_balance + ? WHERE user_id = ?",
+                    giftShare, userId);
+            jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                            + "topup_id, note, created_by) VALUES (?, ?, ?, ?, ?, NULL, NULL, ?, NULL)",
+                    userId, GIFT_REFUND, giftShare, balance, rentalId, note + " (gift part)");
+        }
+        if (paidShare.signum() > 0) {
+            credit(userId, paidShare, REFUND, rentalId, null, null, note, null);
+        }
+        return money(value);
+    }
+
+    /** How much of one ledger kind was taken for a single rental, as a positive amount. */
+    private BigDecimal takenForRental(long userId, long rentalId, String kind) {
+        BigDecimal sum = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(-amount), 0) FROM wallet_entries "
+                        + "WHERE user_id = ? AND rental_id = ? AND kind = ?",
+                BigDecimal.class, userId, rentalId, kind);
+        return money(sum == null ? BigDecimal.ZERO : sum);
+    }
+
     /** How much of one ledger kind was taken for a single reservation, as a positive amount. */
     private BigDecimal taken(long userId, long reservationId, String kind) {
         BigDecimal sum = jdbc.queryForObject(

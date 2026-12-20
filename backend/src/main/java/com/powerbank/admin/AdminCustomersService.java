@@ -94,6 +94,12 @@ public class AdminCustomersService {
     @Transactional
     public Map<String, Object> delete(long actorId, long userId) {
         access.requireSuperAdmin(actorId);
+        List<String> blockers = blockers(userId);
+        if (!blockers.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "CUSTOMER_IN_USE",
+                    "This customer still has " + String.join(", ", blockers)
+                            + ". Settle those first, then delete the account.");
+        }
         List<String> spaces = jdbc.queryForList(
                 "SELECT space FROM users WHERE id = ?", String.class, userId);
         if (spaces.isEmpty()) {
@@ -178,4 +184,54 @@ public class AdminCustomersService {
     private static String text(Timestamp value) {
         return value == null ? null : value.toInstant().toString();
     }
+
+    /** Deletes several accounts: the same rule for each, and a line for every one either way. */
+    @Transactional
+    public List<CustomerDeletion> deleteAll(long actorId, List<Long> ids) {
+        access.requireSuperAdmin(actorId);
+        List<CustomerDeletion> results = new java.util.ArrayList<>();
+        for (Long id : ids == null ? List.<Long>of() : ids) {
+            String name = jdbc.query("SELECT full_name FROM users WHERE id = ?",
+                    (rs, i) -> rs.getString(1), id).stream().findFirst().orElse("Customer " + id);
+            try {
+                delete(actorId, id);
+                results.add(new CustomerDeletion(id, name, null));
+            } catch (ApiException refused) {
+                results.add(new CustomerDeletion(id, name, refused.getMessage()));
+            }
+        }
+        return results;
+    }
+
+    /**
+     * Why an account cannot be deleted yet: money or an open booking still attached to it.
+     * The history itself is never a reason, because deleting keeps it.
+     */
+    List<String> blockers(long userId) {
+        List<String> found = new java.util.ArrayList<>();
+        Integer rentals = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM rentals WHERE user_id = ? AND status = 'ACTIVE'",
+                Integer.class, userId);
+        if (rentals != null && rentals > 0) found.add(rentals + " active rental(s)");
+        Integer holds = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM reservations WHERE user_id = ? AND status IN ('PENDING','ACTIVE')",
+                Integer.class, userId);
+        if (holds != null && holds > 0) found.add(holds + " open reservation(s)");
+        Integer returns = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM returns r JOIN rentals t ON t.id = r.rental_id "
+                        + "WHERE t.user_id = ? AND r.status IN "
+                        + "('AWAITING_PHOTOS','PENDING_REVIEW','REQUIRES_MANUAL_REVIEW')",
+                Integer.class, userId);
+        if (returns != null && returns > 0) found.add(returns + " return(s) waiting for review");
+        java.math.BigDecimal money = jdbc.queryForObject(
+                "SELECT COALESCE(balance, 0) + COALESCE(gift_balance, 0) FROM wallet_accounts WHERE user_id = ?",
+                java.math.BigDecimal.class, userId);
+        if (money != null && money.signum() > 0) {
+            found.add("EGP " + money.toPlainString() + " still in the wallet");
+        }
+        return found;
+    }
+
+    /** What one delete did, or why it was skipped. */
+    public record CustomerDeletion(Long id, String name, String skippedBecause) {}
 }

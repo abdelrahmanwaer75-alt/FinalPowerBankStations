@@ -92,6 +92,22 @@ public class ReturnService {
             // Whatever the wallet could not cover stays owed, and blocks the next rental.
             rental.setOutstandingAmount(PricingCalculator.money(owed.subtract(charged)));
             cost = PricingCalculator.money(rental.getPrepaidAmount().add(charged));
+            // Came back early: the hours that were paid for and not used go back, less the
+            // share the owner keeps. A rental that ran past its hours owes money instead,
+            // and the late-fee path above has already dealt with it.
+            if (usedHours < plannedHours) {
+                BigDecimal unused = PricingCalculator.money(
+                        money.hourlyPrice().multiply(BigDecimal.valueOf(plannedHours - usedHours)));
+                BigDecimal kept = PricingCalculator.money(unused
+                        .multiply(money.earlyReturnFeePercent())
+                        .divide(BigDecimal.valueOf(100), 4, java.math.RoundingMode.HALF_UP));
+                BigDecimal back = PricingCalculator.money(unused.subtract(kept));
+                if (back.signum() > 0) {
+                    wallet.refundPrepaid(userId, rental.getId(), back,
+                            "Unused hours refunded (" + money.earlyReturnFeePercent().stripTrailingZeros().toPlainString()
+                                    + "% kept)");
+                }
+            }
         } else {
             // Rentals started before the wallet existed are still billed per minute.
             BigDecimal rentalCost = PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),

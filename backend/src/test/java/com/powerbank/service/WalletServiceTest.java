@@ -53,8 +53,8 @@ class WalletServiceTest {
                 + "id BIGINT PRIMARY KEY, hourly_price DECIMAL(10,2), reserve_fee DECIMAL(10,2), "
                 + "late_fee_per_hour DECIMAL(10,2), warn_minutes_before INT, min_hours INT, max_hours INT, "
                 + "min_topup DECIMAL(10,2), max_topup DECIMAL(10,2), min_balance_to_rent DECIMAL(10,2), "
-                + "gift_per_point DECIMAL(10,4))");
-        jdbc.update("INSERT INTO wallet_settings VALUES (1, 5.00, 5.00, 10.00, 20, 1, 12, 20.00, 500.00, 0.00, 0.0500)");
+                + "gift_per_point DECIMAL(10,4), early_return_fee_percent DECIMAL(5,2))");
+        jdbc.update("INSERT INTO wallet_settings VALUES (1, 5.00, 5.00, 10.00, 20, 1, 12, 20.00, 500.00, 0.00, 0.0500, 15.00)");
         wallet = new WalletService(jdbc, new WalletSettings(jdbc), quietNotifications());
     }
 
@@ -169,6 +169,42 @@ class WalletServiceTest {
 
         wallet.refundReservationFee(user, 999L);
 
+        assertEquals(0, new BigDecimal("10.00").compareTo(wallet.balance(user)));
+    }
+
+    @Test
+    void unusedHoursComeBackLessTheShareTheShopKeeps() {
+        long user = 21L;
+        wallet.credit(user, new BigDecimal("50.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        // Two hours paid up front, 10.00.
+        wallet.debit(user, new BigDecimal("10.00"), WalletService.RENTAL_PREPAID, 500L, null, null,
+                "2 hours paid up front", null);
+        // One hour used, so 5.00 is unused; 15 percent of that is 0.75 kept, 4.25 back.
+        wallet.refundPrepaid(user, 500L, new BigDecimal("4.25"), "Unused hours refunded (15% kept)");
+        assertEquals(0, new BigDecimal("44.25").compareTo(wallet.balance(user)));
+    }
+
+    @Test
+    void aGiftFundedRentalRefundsTheGiftPartToGift() {
+        long user = 22L;
+        wallet.credit(user, new BigDecimal("10.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        wallet.creditGiftForPoints(user, 40, "RENTAL_COMPLETED");
+        // 2.00 of gift, so a 10.00 prepaid takes the 2.00 gift first and 8.00 paid.
+        wallet.debit(user, new BigDecimal("10.00"), WalletService.RENTAL_PREPAID, 501L, null, null,
+                "2 hours paid up front", null);
+        wallet.refundPrepaid(user, 501L, new BigDecimal("4.25"), "Unused hours refunded (15% kept)");
+        // The gift was a fifth of what was paid, so a fifth of the refund goes back to gift.
+        assertEquals(0, new BigDecimal("0.85").compareTo(wallet.giftBalance(user)),
+                "gift now " + wallet.giftBalance(user) + ", balance " + wallet.balance(user));
+        // 10.00 in the wallet, 8.00 of it spent on the prepaid hours, 3.40 back from the refund.
+        assertEquals(0, new BigDecimal("5.40").compareTo(wallet.balance(user)));
+    }
+
+    @Test
+    void nothingIsRefundedWhenNothingWasPaidUpFront() {
+        long user = 23L;
+        wallet.credit(user, new BigDecimal("10.00"), WalletService.TOPUP, null, null, null, "Top-up approved", null);
+        wallet.refundPrepaid(user, 502L, new BigDecimal("5.00"), "Unused hours refunded");
         assertEquals(0, new BigDecimal("10.00").compareTo(wallet.balance(user)));
     }
 }

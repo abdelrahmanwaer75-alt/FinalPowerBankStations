@@ -78,6 +78,7 @@ public class WalletSchema {
             addColumn("rentals", "prepaid_amount", "DECIMAL(10,2) NULL");
             addColumn("rentals", "outstanding_amount", "DECIMAL(10,2) NULL");
             addColumn("rentals", "balance_warned_at", "TIMESTAMP NULL");
+            addColumn("wallet_settings", "early_return_fee_percent", "DECIMAL(5,2) NOT NULL DEFAULT 15.00");
         } catch (Exception e) {
             log.warn("Could not add the wallet columns to rentals: {}", e.getMessage());
         }
@@ -95,6 +96,7 @@ public class WalletSchema {
                     + "min_balance_to_rent DECIMAL(10,2) NOT NULL DEFAULT 0.00, "
                     + "enabled TINYINT(1) NOT NULL DEFAULT 0, "
                     + "gift_per_point DECIMAL(10,4) NOT NULL DEFAULT 0.0500, "
+                    + "early_return_fee_percent DECIMAL(5,2) NOT NULL DEFAULT 15.00, "
                     + "updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
                     + ") ENGINE=InnoDB");
             jdbc.update("INSERT IGNORE INTO wallet_settings (id) VALUES (1)");

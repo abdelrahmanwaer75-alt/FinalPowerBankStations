@@ -349,6 +349,8 @@ export const api = {
       post(`/admin/stations/${id}/powerbanks`, { count }),
     /** Deletes one station and its units, or refuses and says what is still using it. */
     deleteStation: (id) => del(`/admin/stations/${id}`),
+    /** Deletes several customers; the answer lists what went and what was skipped, with the reason. */
+    bulkDeleteCustomers: (ids) => post("/admin/customers/bulk-delete", { ids }),
     /** Deletes several; the answer lists what went and what was skipped, with the reason. */
     bulkDeleteStations: (ids) =>
       post("/admin/stations/bulk-delete", { ids }),

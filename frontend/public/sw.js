@@ -10,7 +10,7 @@
  *    alert still appears when the tab is in the background. Clicking one focuses an open tab
  *    (or opens the page it points at).
  */
-const VERSION = "pb-v1";
+const VERSION = "pb-v2";
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const TILE_CACHE = `${VERSION}-tiles`;
@@ -128,11 +128,17 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const cache = await caches.open(ASSET_CACHE);
-        const hit = await cache.match(request);
-        if (hit) return hit;
-        const response = await fetch(request);
-        if (response && response.ok) cache.put(request, response.clone()).catch(() => undefined);
-        return response;
+        try {
+          // Network first: a cache-first asset is how a new deployment stayed invisible on a
+          // phone that had the old one cached. The cache is only the offline fallback now.
+          const response = await fetch(request);
+          if (response && response.ok) cache.put(request, response.clone()).catch(() => undefined);
+          return response;
+        } catch {
+          const hit = await cache.match(request);
+          if (hit) return hit;
+          throw new Error("offline and not cached");
+        }
       })(),
     );
   }
