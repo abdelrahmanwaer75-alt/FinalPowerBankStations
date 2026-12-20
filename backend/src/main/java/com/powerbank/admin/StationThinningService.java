@@ -194,15 +194,32 @@ public class StationThinningService implements IStationThinningService {
         for (int from = 0; from < ids.size(); from += 500) {
             List<Long> batch = ids.subList(from, Math.min(from + 500, ids.size()));
             String placeholders = String.join(",", java.util.Collections.nCopies(batch.size(), "?"));
-            // Belt and braces: never remove a unit that a record still points at,
-            // even if the protection above missed a table.
-            units += jdbc.update("DELETE FROM powerbanks p WHERE p.station_id IN (" + placeholders + ") "
-                    + "AND NOT EXISTS (SELECT 1 FROM powerbank_status_history h WHERE h.powerbank_id = p.id) "
-                    + "AND NOT EXISTS (SELECT 1 FROM rentals r WHERE r.powerbank_id = p.id) "
-                    + "AND NOT EXISTS (SELECT 1 FROM reservations s WHERE s.powerbank_id = p.id) "
-                    + "AND NOT EXISTS (SELECT 1 FROM maintenance_requests m WHERE m.powerbank_id = p.id)",
-                    batch.toArray());
-            jdbc.update("DELETE FROM stations WHERE id IN (" + placeholders + ")", batch.toArray());
+            Object[] args = batch.toArray();
+            // A unit can go when nothing points at it and it was never used. The row the
+            // database writes when a unit is created is not a record of use, so it goes
+            // with the unit; the history foreign key would otherwise refuse the delete
+            // and the station would be dropped with its units still hanging off it.
+            List<Long> removable = jdbc.queryForList(
+                    "SELECT p.id FROM powerbanks p WHERE p.station_id IN (" + placeholders + ") "
+                            + "AND NOT EXISTS (SELECT 1 FROM powerbank_status_history h "
+                            + "WHERE h.powerbank_id = p.id AND h.old_status IS NOT NULL) "
+                            + "AND NOT EXISTS (SELECT 1 FROM rentals r WHERE r.powerbank_id = p.id) "
+                            + "AND NOT EXISTS (SELECT 1 FROM reservations s WHERE s.powerbank_id = p.id) "
+                            + "AND NOT EXISTS (SELECT 1 FROM maintenance_requests m WHERE m.powerbank_id = p.id)",
+                    Long.class, args);
+            for (int at = 0; at < removable.size(); at += 500) {
+                List<Long> chunk = removable.subList(at, Math.min(at + 500, removable.size()));
+                String unitPlaceholders = String.join(",", java.util.Collections.nCopies(chunk.size(), "?"));
+                Object[] unitArgs = chunk.toArray();
+                jdbc.update("DELETE FROM powerbank_status_history WHERE powerbank_id IN (" + unitPlaceholders + ")",
+                        unitArgs);
+                jdbc.update("DELETE FROM powerbanks WHERE id IN (" + unitPlaceholders + ")", unitArgs);
+            }
+            units += removable.size();
+            // Belt and braces: a station that still holds a unit stays, even if the
+            // protection above missed a table, so no unit is left without a station.
+            jdbc.update("DELETE FROM stations WHERE id IN (" + placeholders + ") "
+                    + "AND NOT EXISTS (SELECT 1 FROM powerbanks p WHERE p.station_id = stations.id)", args);
         }
         return units;
     }
@@ -224,10 +241,14 @@ public class StationThinningService implements IStationThinningService {
         protectedIds.addAll(ids("SELECT DISTINCT destination_station_id FROM inventory_transfers WHERE destination_station_id IS NOT NULL"));
         protectedIds.addAll(ids("SELECT DISTINCT station_id FROM powerbanks WHERE station_id IS NOT NULL AND status <> 'AVAILABLE'"));
         // A power bank that any record points at cannot be deleted, so its station
-        // stays as well, even when the unit itself is sitting available.
+        // stays as well, even when the unit itself is sitting available. A change of
+        // status counts as use; the row written when the unit was created does not,
+        // otherwise every station that ever held a unit would be protected and the
+        // cut could never remove anything.
         protectedIds.addAll(ids("SELECT DISTINCT p.station_id FROM powerbanks p "
                 + "WHERE p.station_id IS NOT NULL AND EXISTS "
-                + "(SELECT 1 FROM powerbank_status_history h WHERE h.powerbank_id = p.id)"));
+                + "(SELECT 1 FROM powerbank_status_history h "
+                + "WHERE h.powerbank_id = p.id AND h.old_status IS NOT NULL)"));
         protectedIds.addAll(ids("SELECT DISTINCT p.station_id FROM powerbanks p "
                 + "WHERE p.station_id IS NOT NULL AND EXISTS "
                 + "(SELECT 1 FROM rentals r WHERE r.powerbank_id = p.id)"));
