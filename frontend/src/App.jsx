@@ -242,10 +242,6 @@ const ADMIN_KINDS = {
     "admin-dashboard",
     "Staff dashboard | PowerBank Stations",
   ],
-  "/admin/inventory": [
-    "admin-inventory",
-    "Inventory | PowerBank Stations",
-  ],
   "/admin/returns": [
     "admin-returns",
     "Returns review | PowerBank Stations",
@@ -646,7 +642,6 @@ export default function App() {
     "/pages/admin/admin.html": "/admin",
     "/pages/admin/admin-dashboard.html": "/admin/dashboard",
     "/pages/admin/admin-map.html": "/admin/map",
-    "/pages/admin/admin-inventory.html": "/admin/inventory",
     "/pages/admin/admin-qr.html": "/admin/qr",
     "/pages/admin/admin-maintenance.html":
       "/admin/maintenance",

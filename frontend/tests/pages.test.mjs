@@ -40,7 +40,6 @@ test("App.jsx routes all customer, admin, and redirect paths directly without bi
   for (const adminKind of [
     "admin",
     "admin-dashboard",
-    "admin-inventory",
     "admin-returns",
     "admin-users",
     "admin-audit",
