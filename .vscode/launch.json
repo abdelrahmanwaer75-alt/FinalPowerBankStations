@@ -6,6 +6,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "PowerBankDataStructureTests",
+      "request": "launch",
+      "mainClass": "datastructure.tests.PowerBankDataStructureTests",
+      "projectName": "powerbank-stations"
+    },
+    {
+      "type": "java",
       "name": "DataStructureGUI",
       "request": "launch",
       "mainClass": "datastructure.DataStructureGUI",
