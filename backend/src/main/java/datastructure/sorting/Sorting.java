@@ -140,7 +140,9 @@ public final class Sorting {
     private static int compareReservations(Reservation left, Reservation right) {
         if (left == null) return right == null ? 0 : 1;
         if (right == null) return -1;
-        return compareDates(left.getReservationDate(), right.getReservationDate());
+        int byDate = compareDates(left.getReservationDate(), right.getReservationDate());
+        if (byDate != 0) return byDate;
+        return Long.compare(left.getId(), right.getId());
     }
 
     // Returns the compare rentals. Equal or unreadable dates fall back to the id, which
@@ -164,7 +166,14 @@ public final class Sorting {
     }
 
     // Parses the date.
-    private static LocalDateTime parseDate(String value) {
+    private static LocalDateTime parseDate(String value) { return parseTimestamp(value); }
+
+    /**
+     * One timestamp reader for every structure. The service builds its records from
+     * Instant.toString(), which ends in Z, so a reader that only knows local date-times
+     * returns null for every row and the ordering silently falls back to the database.
+     */
+    public static LocalDateTime parseTimestamp(String value) {
         if (value == null || value.isBlank()) return null;
         String text = value.trim();
         // The service builds its records from Instant.toString(), which ends in Z, and

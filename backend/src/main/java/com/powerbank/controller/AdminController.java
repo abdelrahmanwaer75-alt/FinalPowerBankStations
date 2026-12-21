@@ -180,12 +180,17 @@ public class AdminController {
         java.util.List<com.powerbank.dto.StationResponse> all = stations.all();
         // A max-heap on the reversed comparator surfaces the stations with the fewest free units
         // first, which is what the dashboard wants to show: where the network is running dry.
+        // A live station outranks a closed one, so a closed station with no units never heads
+        // the list, and the heap owns the order so the page does not sort it again.
         datastructure.heap.PriorityHeap<com.powerbank.dto.StationResponse> attention =
                 new datastructure.heap.PriorityHeap<>(
-                        java.util.Comparator.comparingLong(
-                                com.powerbank.dto.StationResponse::availableCount).reversed());
+                        java.util.Comparator
+                                .comparingInt((com.powerbank.dto.StationResponse station) ->
+                                        "ACTIVE".equals(station.status()) ? 0 : 1)
+                                .thenComparingLong(com.powerbank.dto.StationResponse::availableCount)
+                                .reversed());
         for (com.powerbank.dto.StationResponse station : all) attention.insert(station);
-        Object[] needAttention = attention.top(3);
+        Object[] needAttention = attention.top(15);
         return java.util.Map.of(
                 "stations", all,
                 "summary", reports.summary(),

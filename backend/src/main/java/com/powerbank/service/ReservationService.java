@@ -139,20 +139,21 @@ public class ReservationService {
         List<Reservation> holds = reservations.findByUserIdAndStatusIn(userId,
                 java.util.List.of(ReservationStatus.PENDING));
         HashTable<Long, Reservation> byId = new HashTable<>();
-        ReservationQueue queue = new ReservationQueue();
+        datastructure.models.Reservation[] records = new datastructure.models.Reservation[holds.size()];
+        int at = 0;
         for (Reservation hold : holds) {
             byId.put(hold.getId(), hold);
-            queue.enqueue(new datastructure.models.Reservation(hold.getId(), userId,
+            records[at++] = new datastructure.models.Reservation(hold.getId(), userId,
                     hold.getStation().getId(), hold.getPowerBank() == null ? -1 : hold.getPowerBank().getId(),
-                    hold.getCreatedAt() == null ? "" : hold.getCreatedAt().toString(), hold.getStatus().name()));
+                    hold.getCreatedAt() == null ? "" : hold.getCreatedAt().toString(), hold.getStatus().name());
         }
-        // The queue hands back the oldest hold first, but the page shows the first row,
-        // so the newest hold has to come first: a customer who just reserved must see
-        // that reservation, not the one it replaced.
-        datastructure.models.Reservation[] oldestFirst = queue.toArray();
-        java.util.List<ReservationResponse> newestFirst = new java.util.ArrayList<>(oldestFirst.length);
-        for (int i = oldestFirst.length - 1; i >= 0; i--) {
-            Reservation hold = byId.get(oldestFirst[i].getId());
+        // The order comes from the dates, not from the order the database returned the rows
+        // in: sorted oldest first, then walked backwards so the page's first row is the
+        // newest hold, which is the one the customer is on.
+        datastructure.sorting.Sorting.sortReservationsByDate(records);
+        java.util.List<ReservationResponse> newestFirst = new java.util.ArrayList<>(records.length);
+        for (int i = records.length - 1; i >= 0; i--) {
+            Reservation hold = byId.get(records[i].getId());
             if (hold != null) newestFirst.add(toResponse(hold));
         }
         return newestFirst;

@@ -37,16 +37,17 @@ public class PowerBankStatusHistoryService {
         // endpoint past a minute and never returned.
         List<PowerBankStatusEvent> rows = powerBankId == null
                 ? events.findTop200ByOrderByChangedAtDescIdDesc()
-                : events.findByPowerBankId(powerBankId);
+                : events.findByPowerBankIdOrderByChangedAtAscIdAsc(powerBankId);
         StatusHistoryList history = new StatusHistoryList();
         for (PowerBankStatusEvent row : rows) {
             history.insert(new StatusHistory(row.getId(), row.getPowerBankId(), row.getOldStatus(),
                     row.getNewStatus(), row.getChangedAt().toString()));
         }
+        // The list keeps ascending order and the service reverses at the boundary. One
+        // direction for every view: newest first, whether the caller asked for the whole
+        // network or for one device.
         StatusHistory[] selected = powerBankId == null ? history.toArray() : history.searchByPowerBankId(powerBankId);
-        // The all-devices view stays newest first, as it was before the list owned the order.
-        // The list keeps ascending order and the service reverses at the boundary.
-        if (powerBankId == null) selected = newestFirst(selected);
+        selected = newestFirst(selected);
         return java.util.Arrays.stream(selected).map(item -> new PowerBankStatusEventResponse(
                 item.getEventId(), item.getPowerBankId(), item.getOldStatus(), item.getNewStatus(),
                 java.time.Instant.parse(item.getChangeDate()))).toList();

@@ -97,16 +97,8 @@ public class StatusHistoryList {
         return left.compareTo(right);
     }
 
-    // Parses the date.
+    // Parses the date, through the one reader every structure shares.
     private static LocalDateTime parseDate(String value) {
-        if (value == null) return null;
-        try { return LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME); }
-        catch (DateTimeParseException ignored) { }
-        for (DateTimeFormatter format : DATE_FORMATS) {
-            try { return LocalDateTime.parse(value, format); }
-            catch (DateTimeParseException ignored) { }
-        }
-        try { return LocalDate.parse(value, DateTimeFormatter.ISO_LOCAL_DATE).atStartOfDay(); }
-        catch (DateTimeParseException ignored) { return null; }
+        return datastructure.sorting.Sorting.parseTimestamp(value);
     }
 }

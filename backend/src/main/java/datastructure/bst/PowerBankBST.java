@@ -134,13 +134,26 @@ public class PowerBankBST {
     }
 
     // Finds the available power banks at one station.
+    // An explicit stack walks the tree in order, so a deep tree cannot overflow the call
+    // stack, and the lowest id is still the first one found.
     private PowerBank findAvailable(TreeNode node, Long stationId) {
         if (node == null) return null;
-        PowerBank left = findAvailable(node.left, stationId);
-        if (left != null) return left;
-        PowerBank bank = node.data;
-        if ("AVAILABLE".equals(bank.getStatus()) && (stationId == null || bank.getStationId() == stationId)) return bank;
-        return findAvailable(node.right, stationId);
+        datastructure.stack.ArrayStack<TreeNode> pending = new datastructure.stack.ArrayStack<>(Math.max(1, count(node)));
+        TreeNode current = node;
+        while (current != null || !pending.isEmpty()) {
+            while (current != null) {
+                pending.push(current);
+                current = current.left;
+            }
+            TreeNode next = pending.pop();
+            PowerBank bank = next.data;
+            if ("AVAILABLE".equals(bank.getStatus())
+                    && (stationId == null || bank.getStationId() == stationId)) {
+                return bank;
+            }
+            current = next.right;
+        }
+        return null;
     }
 
     // Displays the values in order.
