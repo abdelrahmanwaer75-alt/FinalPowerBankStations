@@ -221,6 +221,9 @@ body.admin-page {
 @media (max-width: 960px) {
   .admin-layout {
     grid-template-columns: 1fr;
+    /* The drawer parks off the right edge when it is closed, and a parked
+       drawer must not make the page scroll sideways on a phone. */
+    overflow-x: clip;
   }
 
   .admin-topnav,
