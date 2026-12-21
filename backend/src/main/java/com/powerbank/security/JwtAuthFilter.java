@@ -6,9 +6,9 @@ import java.util.List;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import com.powerbank.entity.AccountStatus;
-import com.powerbank.repository.UserAccountRepository;
-import com.powerbank.service.SessionService;
+import com.powerbank.feature.customer.data.AccountStatus;
+import com.powerbank.feature.customer.data.UserAccountRepository;
+import com.powerbank.feature.auth.domain.SessionService;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;

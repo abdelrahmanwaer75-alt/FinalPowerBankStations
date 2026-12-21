@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../services/api.js";
+import { api } from "../../features/api.js";
 import "../styles/avatar.css";
 
 /** Two letters for a name: the first letter of the first two words. */

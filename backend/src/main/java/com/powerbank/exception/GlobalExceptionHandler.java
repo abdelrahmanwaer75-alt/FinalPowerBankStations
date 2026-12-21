@@ -14,6 +14,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.powerbank.feature.station.data.PowerBank;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {

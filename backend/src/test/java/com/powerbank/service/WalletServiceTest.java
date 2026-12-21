@@ -1,6 +1,7 @@
 package com.powerbank.service;
 
 import com.powerbank.exception.ApiException;
+import com.powerbank.feature.notification.domain.NotificationPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -59,10 +60,13 @@ class WalletServiceTest {
     }
 
     /** The customer is told; in the test nothing has to be delivered. */
-    private static NotificationService quietNotifications() {
-        return new NotificationService(null, null, null) {
+    private static NotificationPort quietNotifications() {
+        return new NotificationPort() {
             @Override
             public void notifyInApp(long userId, String title, String body) { }
+
+            @Override
+            public void notifyUser(long userId, String title, String body) { }
         };
     }
 

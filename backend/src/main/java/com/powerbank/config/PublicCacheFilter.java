@@ -9,6 +9,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import com.powerbank.feature.station.data.Station;
 
 /**
  * The catalogue endpoints change slowly and are read on every page, so the browser and any CDN

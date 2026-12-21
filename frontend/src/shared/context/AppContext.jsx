@@ -7,7 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { api, onAuthChange } from "../services/api.js";
+import { api } from "../../features/api.js";
+import { onAuthChange } from "../http/client.js";
 import { forgetAvatars } from "../components/Avatar.jsx";
 
 const AppContext = createContext(null);
