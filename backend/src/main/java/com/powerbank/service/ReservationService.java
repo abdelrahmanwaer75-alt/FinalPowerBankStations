@@ -120,6 +120,10 @@ public class ReservationService {
         Reservation reservation = new Reservation(
                 ref("RSV"), user, station, bank, durationMinutes, now.plus(Duration.ofMinutes(durationMinutes)));
         reservations.save(reservation);
+        // One customer, one live reservation. The new one is saved first, so a failure
+        // above leaves the hold he already had untouched; only then does the hold it
+        // replaces go, with its fee back, so the old card cannot linger beside the new.
+        releaseEarlierHolds(userId, reservation.getId());
         if (walletSettings.enabled() && money.reserveFee().signum() > 0) {
             wallet.debit(userId, money.reserveFee(), WalletService.RESERVATION_FEE, null, reservation.getId(),
                     null, "Reservation fee for " + reservation.getReference(), null);
@@ -142,11 +146,16 @@ public class ReservationService {
                     hold.getStation().getId(), hold.getPowerBank() == null ? -1 : hold.getPowerBank().getId(),
                     hold.getCreatedAt() == null ? "" : hold.getCreatedAt().toString(), hold.getStatus().name()));
         }
-        return java.util.Arrays.stream(queue.toArray())
-                .map(item -> byId.get(item.getId()))
-                .filter(java.util.Objects::nonNull)
-                .map(this::toResponse)
-                .toList();
+        // The queue hands back the oldest hold first, but the page shows the first row,
+        // so the newest hold has to come first: a customer who just reserved must see
+        // that reservation, not the one it replaced.
+        datastructure.models.Reservation[] oldestFirst = queue.toArray();
+        java.util.List<ReservationResponse> newestFirst = new java.util.ArrayList<>(oldestFirst.length);
+        for (int i = oldestFirst.length - 1; i >= 0; i--) {
+            Reservation hold = byId.get(oldestFirst[i].getId());
+            if (hold != null) newestFirst.add(toResponse(hold));
+        }
+        return newestFirst;
     }
 
     public ReservationResponse get(long userId, long id) {
@@ -192,6 +201,18 @@ public class ReservationService {
                     r.setCancelledAt(Instant.now());
                 }
             }
+        }
+    }
+
+    /** Gives up every hold this customer still has, the same way cancelling one does. */
+    private void releaseEarlierHolds(long userId, long keepId) {
+        for (Reservation held : reservations.findByUserIdAndStatusIn(userId,
+                java.util.List.of(ReservationStatus.PENDING))) {
+            if (held.getId() == keepId) continue;
+            held.setStatus(ReservationStatus.CANCELLED);
+            held.setCancelledAt(Instant.now());
+            releaseBank(held);
+            wallet.refundReservationFee(userId, held.getId());
         }
     }
 

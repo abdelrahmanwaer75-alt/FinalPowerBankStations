@@ -143,11 +143,14 @@ public final class Sorting {
         return compareDates(left.getReservationDate(), right.getReservationDate());
     }
 
-    // Returns the compare rentals.
+    // Returns the compare rentals. Equal or unreadable dates fall back to the id, which
+    // grows with every rental, so the order never depends on how the database returned rows.
     private static int compareRentals(RentalRecord left, RentalRecord right) {
         if (left == null) return right == null ? 0 : 1;
         if (right == null) return -1;
-        return compareDates(left.getStartTime(), right.getStartTime());
+        int byDate = compareDates(left.getStartTime(), right.getStartTime());
+        if (byDate != 0) return byDate;
+        return Long.compare(left.getId(), right.getId());
     }
 
     // Returns the compare dates.
@@ -163,7 +166,15 @@ public final class Sorting {
     // Parses the date.
     private static LocalDateTime parseDate(String value) {
         if (value == null || value.isBlank()) return null;
-        try { return LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME); }
+        String text = value.trim();
+        // The service builds its records from Instant.toString(), which ends in Z, and
+        // from offsets like +02:00. Neither is a LocalDateTime, so both used to fall
+        // through to null and every row compared equal.
+        try { return LocalDateTime.ofInstant(java.time.Instant.parse(text), java.time.ZoneOffset.UTC); }
+        catch (DateTimeParseException ignored) { }
+        try { return java.time.OffsetDateTime.parse(text).toLocalDateTime(); }
+        catch (DateTimeParseException ignored) { }
+        try { return LocalDateTime.parse(text, DateTimeFormatter.ISO_LOCAL_DATE_TIME); }
         catch (DateTimeParseException ignored) { }
         for (DateTimeFormatter format : DATE_FORMATS) {
             try { return LocalDateTime.parse(value, format); }

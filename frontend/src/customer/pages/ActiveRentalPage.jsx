@@ -137,12 +137,18 @@ export default function ActiveRentalPage() {
         pricing,
         wallet,
       });
+      // The current reservation is the newest one: the server sends them newest
+      // first and a new reservation replaces the hold before it.
+      const holdsNewestFirst = [...(holds || [])].sort(
+        (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0) || b.id - a.id,
+      );
+      setRecords((current) => ({ ...current, holds: holdsNewestFirst }));
       setHoldId((current) =>
-        (holds || []).some(
+        holdsNewestFirst.some(
           (item) => String(item.id) === String(current),
         )
           ? current
-          : (holds || [])[0]?.id || null,
+          : holdsNewestFirst[0]?.id || null,
       );
       setRentalId((current) =>
         (active || []).some(

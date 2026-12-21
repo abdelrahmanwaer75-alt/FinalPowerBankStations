@@ -138,7 +138,9 @@ export function DashboardPage() {
     );
   }
 
-  const holds = data?.holds || [];
+  const holds = [...(data?.holds || [])].sort(
+    (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0) || b.id - a.id,
+  );
   const rentals = data?.rentals || [];
   const history = data?.history || [];
   const stations = data?.stations || [];
