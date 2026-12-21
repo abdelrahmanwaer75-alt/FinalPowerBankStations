@@ -512,6 +512,24 @@ export function DashboardPage() {
  * owner to add more. Nothing here moves money by itself - a top-up is a request
  * until an administrator approves it.
  */
+/** The wallet ledger in words a customer reads, not the codes the server stores. */
+function walletKindLabel(kind, t) {
+  const labels = {
+    TOPUP: t("Top-up"),
+    RESERVATION_FEE: t("Reservation fee"),
+    RENTAL_PREPAID: t("Hours paid up front"),
+    RENTAL_SETTLEMENT: t("Extra time charged"),
+    LATE_FEE: t("Late fee"),
+    REFUND: t("Refund"),
+    GIFT_REFUND: t("Refund to gift balance"),
+    GIFT_EARNED: t("Gift balance from points"),
+    GIFT_SPENT: t("Gift balance used"),
+    ADMIN_ADJUST: t("Adjustment by the office"),
+    REVERSAL: t("Correction"),
+  };
+  return labels[kind] || t("Wallet movement");
+}
+
 function WalletCard() {
   const { t, lang } = useI18n();
   const [wallet, setWallet] = useState(null);
@@ -803,7 +821,7 @@ function WalletCard() {
               {wallet.entries.slice(0, 6).map((entry) => (
                 <li key={entry.id}>
                   <span className="wallet-entry-label">
-                    <span className="muted-sm">{t(entry.kind)}</span>
+                    <span className="muted-sm">{walletKindLabel(entry.kind, t)}</span>
                     {entry.note ? (
                       <span className="wallet-entry-note">{entry.note}</span>
                     ) : null}

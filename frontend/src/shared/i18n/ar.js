@@ -1599,4 +1599,13 @@ export const ar = {
   "km": "كم",
   "min": "دقيقة",
   "request": "طلب",
+  "Top-up": "شحن الرصيد",
+  "Refund": "استرجاع",
+  "Hours paid up front": "ساعات مدفوعة مقدمًا",
+  "Extra time charged": "وقت إضافي اتخصم",
+  "Refund to gift balance": "استرجاع على رصيد الهدايا",
+  "Gift balance used": "رصيد هدايا مستخدم",
+  "Adjustment by the office": "تعديل من الإدارة",
+  "Correction": "تصحيح",
+  "Wallet movement": "حركة في المحفظة",
 };
