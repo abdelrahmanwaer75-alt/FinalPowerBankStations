@@ -104,7 +104,7 @@ public class AdminWalletController {
     }
 
     @GetMapping("/topups")
-    List<WalletService.TopUp> topUps(Authentication auth) {
+    List<Map<String, Object>> topUps(Authentication auth) {
         staff(auth);
         return wallet.topUpsByStatus("PENDING");
     }

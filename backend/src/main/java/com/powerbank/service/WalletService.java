@@ -228,10 +228,14 @@ public class WalletService {
                 (rs, i) -> mapTopUp(rs), userId);
     }
 
+    /** Waiting requests for the console, with the customer on each row so it is not a bare id. */
     @Transactional(readOnly = true)
-    public List<TopUp> topUpsByStatus(String status) {
-        return jdbc.query("SELECT * FROM wallet_topups WHERE status = ? ORDER BY id ASC LIMIT 200",
-                (rs, i) -> mapTopUp(rs), status);
+    public List<java.util.Map<String, Object>> topUpsByStatus(String status) {
+        return jdbc.query("SELECT t.id, t.user_id, t.amount, t.method, t.reference, t.note, t.status, "
+                        + "t.admin_note, t.created_at, t.decided_at, t.receipt_at, u.full_name, u.email, u.phone "
+                        + "FROM wallet_topups t LEFT JOIN users u ON u.id = t.user_id "
+                        + "WHERE t.status = ? ORDER BY t.id ASC LIMIT 200",
+                (rs, i) -> topUpRow(rs), status);
     }
 
     /** The whole top-up log for the console: every request, newest first, with the customer on it. */
@@ -241,25 +245,7 @@ public class WalletService {
                         + "t.admin_note, t.created_at, t.decided_at, t.receipt_at, u.full_name, u.email, u.phone "
                         + "FROM wallet_topups t LEFT JOIN users u ON u.id = t.user_id "
                         + "ORDER BY t.id DESC LIMIT ?",
-                (rs, i) -> {
-                    java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
-                    row.put("id", rs.getLong("id"));
-                    row.put("userId", rs.getLong("user_id"));
-                    row.put("amount", rs.getBigDecimal("amount"));
-                    row.put("method", rs.getString("method"));
-                    row.put("reference", rs.getString("reference"));
-                    row.put("note", rs.getString("note"));
-                    row.put("status", rs.getString("status"));
-                    row.put("adminNote", rs.getString("admin_note"));
-                    row.put("createdAt", String.valueOf(rs.getTimestamp("created_at")));
-                    row.put("decidedAt", rs.getTimestamp("decided_at") == null
-                            ? null : String.valueOf(rs.getTimestamp("decided_at")));
-                    row.put("customerName", rs.getString("full_name"));
-                    row.put("customerEmail", rs.getString("email"));
-                    row.put("customerPhone", rs.getString("phone"));
-                    row.put("hasReceipt", rs.getTimestamp("receipt_at") != null);
-                    return row;
-                },
+                (rs, i) -> topUpRow(rs),
                 Math.max(1, Math.min(limit, 300)));
     }
 
@@ -500,6 +486,27 @@ public class WalletService {
     private static Instant instant(ResultSet rs, String column) throws SQLException {
         var stamp = rs.getTimestamp(column);
         return stamp == null ? null : stamp.toInstant();
+    }
+
+    /** One row of the console's top-up table: the request and who asked for it. */
+    private java.util.Map<String, Object> topUpRow(ResultSet rs) throws SQLException {
+        java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+        row.put("id", rs.getLong("id"));
+        row.put("userId", rs.getLong("user_id"));
+        row.put("amount", rs.getBigDecimal("amount"));
+        row.put("method", rs.getString("method"));
+        row.put("reference", rs.getString("reference"));
+        row.put("note", rs.getString("note"));
+        row.put("status", rs.getString("status"));
+        row.put("adminNote", rs.getString("admin_note"));
+        row.put("createdAt", String.valueOf(rs.getTimestamp("created_at")));
+        row.put("decidedAt", rs.getTimestamp("decided_at") == null
+                ? null : String.valueOf(rs.getTimestamp("decided_at")));
+        row.put("customerName", rs.getString("full_name"));
+        row.put("customerEmail", rs.getString("email"));
+        row.put("customerPhone", rs.getString("phone"));
+        row.put("hasReceipt", rs.getTimestamp("receipt_at") != null);
+        return row;
     }
 
     private TopUp mapTopUp(ResultSet rs) throws SQLException {

@@ -3839,7 +3839,14 @@ function WalletPage() {
                 <Table
                   rows={pending}
                   columns={[
-                    { key: "user", label: t("Customer"), render: (item) => `#${item.userId}` },
+                    {
+                      key: "user",
+                      label: t("Customer"),
+                      render: (item) =>
+                        item.customerName
+                          ? `${item.customerName} · ${item.customerEmail || item.customerPhone || ""}`
+                          : `#${item.userId}`,
+                    },
                     { key: "amount", label: t("Amount"), render: (item) => money(item.amount) },
                     {
                       key: "method",
