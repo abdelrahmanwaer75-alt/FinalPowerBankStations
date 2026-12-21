@@ -3564,6 +3564,9 @@ function WalletPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
   const [adjust, setAdjust] = useState({ userId: "", amount: "", note: "" });
+  // One request per submit: the busy state alone lets a fast double click through
+  // before React re-renders, and a second adjustment moves real money twice.
+  const adjusting = useRef(false);
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerMatches, setCustomerMatches] = useState([]);
   const [chosenCustomer, setChosenCustomer] = useState(null);
@@ -3757,6 +3760,8 @@ function WalletPage() {
 
   async function submitAdjust(event) {
     event.preventDefault();
+    if (adjusting.current) return;
+    adjusting.current = true;
     setBusy(true);
     setNotice(null);
     try {
@@ -3773,6 +3778,7 @@ function WalletPage() {
     } catch (cause) {
       setNotice({ type: "error", text: cause.message });
     } finally {
+      adjusting.current = false;
       setBusy(false);
     }
   }
@@ -4011,7 +4017,8 @@ function WalletPage() {
                 <div className="admin-row-actions wide" style={{ justifyContent: "flex-end" }}>
                   <button
                     type="submit"
-                    disabled={busy || !(chosenCustomer?.id || adjust.userId)}
+                    disabled={busy || !(chosenCustomer?.id || adjust.userId) || !adjust.amount}
+                    aria-busy={busy}
                   >
                     {busy ? t("Saving…") : t("Adjust the balance")}
                   </button>

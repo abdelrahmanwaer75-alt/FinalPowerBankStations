@@ -214,3 +214,24 @@ test("Admin navigation collapses accessibly on small screens and form text avoid
   assert.match(app, /@media \(max-width: 600px\)/);
   assert.match(app, /font-size: 16px/);
 });
+
+test("Admin wallet adjustment sends one request per submit", () => {
+  const page = read(
+    "src/features/admin/presentation/pages/AdminManagementPages.jsx",
+  );
+  // A double click used to move the balance twice: the guard is a ref, so it
+  // is set before the first await and the second click returns immediately.
+  assert.match(page, /const adjusting = useRef\(false\)/);
+  const submit = page.slice(
+    page.indexOf("async function submitAdjust"),
+    page.indexOf("const fields = ["),
+  );
+  assert.match(submit, /if \(adjusting\.current\) return;/);
+  assert.ok(
+    submit.indexOf("if (adjusting.current) return;") <
+      submit.indexOf("api.admin.adjustWallet"),
+    "the guard runs before the request",
+  );
+  assert.match(submit, /adjusting\.current = false;/);
+  assert.match(page, /disabled=\{busy \|\| !\(chosenCustomer\?\.id \|\| adjust\.userId\) \|\| !adjust\.amount\}/);
+});
