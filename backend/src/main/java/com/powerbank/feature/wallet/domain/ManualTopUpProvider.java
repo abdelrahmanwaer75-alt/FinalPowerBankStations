@@ -1,4 +1,4 @@
-package com.powerbank.service;
+package com.powerbank.feature.wallet.domain;
 
 import org.springframework.stereotype.Service;
 

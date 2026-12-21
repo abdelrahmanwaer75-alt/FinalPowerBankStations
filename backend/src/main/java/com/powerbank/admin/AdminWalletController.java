@@ -2,9 +2,9 @@ package com.powerbank.admin;
 
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.security.CurrentUser;
-import com.powerbank.service.WalletReceiptService;
-import com.powerbank.service.WalletService;
-import com.powerbank.service.WalletSettings;
+import com.powerbank.feature.wallet.domain.WalletReceiptService;
+import com.powerbank.feature.wallet.domain.WalletService;
+import com.powerbank.feature.wallet.domain.WalletSettings;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;

@@ -1,12 +1,12 @@
-package com.powerbank.controller;
+package com.powerbank.feature.wallet.presentation;
 
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.exception.ApiException;
 import com.powerbank.security.CurrentUser;
-import com.powerbank.service.TopUpProvider;
-import com.powerbank.service.WalletReceiptService;
-import com.powerbank.service.WalletService;
-import com.powerbank.service.WalletSettings;
+import com.powerbank.feature.wallet.domain.TopUpProvider;
+import com.powerbank.feature.wallet.domain.WalletReceiptService;
+import com.powerbank.feature.wallet.domain.WalletService;
+import com.powerbank.feature.wallet.domain.WalletSettings;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;

@@ -35,8 +35,8 @@ import com.powerbank.feature.rental.data.RentalStatus;
 import com.powerbank.entity.PricingPlan;
 import com.powerbank.repository.PricingPlanRepository;
 import com.powerbank.service.PricingCalculator;
-import com.powerbank.service.WalletService;
-import com.powerbank.service.WalletSettings;
+import com.powerbank.feature.wallet.domain.WalletService;
+import com.powerbank.feature.wallet.domain.WalletSettings;
 
 @Service
 @Transactional

@@ -9,7 +9,7 @@ import com.powerbank.dto.PricingResponse;
 import com.powerbank.entity.PricingPlan;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.PricingPlanRepository;
-import com.powerbank.service.WalletSettings;
+import com.powerbank.feature.wallet.domain.WalletSettings;
 
 /** Public: the rental price shown to customers before they reserve. */
 @RestController

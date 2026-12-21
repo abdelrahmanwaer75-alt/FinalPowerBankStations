@@ -1,4 +1,4 @@
-package com.powerbank.service;
+package com.powerbank.feature.wallet.domain;
 
 import com.powerbank.feature.notification.domain.NotificationPort;
 import com.powerbank.exception.ApiException;

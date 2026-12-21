@@ -36,8 +36,8 @@ import com.powerbank.feature.returnflow.data.RentalReturnRepository;
 import com.powerbank.feature.returnflow.data.ReturnStatus;
 import com.powerbank.service.LoyaltyService;
 import com.powerbank.service.PricingCalculator;
-import com.powerbank.service.WalletService;
-import com.powerbank.service.WalletSettings;
+import com.powerbank.feature.wallet.domain.WalletService;
+import com.powerbank.feature.wallet.domain.WalletSettings;
 
 @Service
 @Transactional

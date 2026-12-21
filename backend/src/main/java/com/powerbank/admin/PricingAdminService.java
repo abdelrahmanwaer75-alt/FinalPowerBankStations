@@ -12,7 +12,7 @@ import com.powerbank.dto.PricingUpsertRequest;
 import com.powerbank.entity.PricingPlan;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.PricingPlanRepository;
-import com.powerbank.service.WalletSettings;
+import com.powerbank.feature.wallet.domain.WalletSettings;
 
 /** Pricing plans. Old plans are kept, so past rentals still show the price they were charged. */
 @Service
