@@ -1,5 +1,6 @@
 package com.powerbank.service;
 
+import com.powerbank.feature.notification.domain.NotificationPort;
 import com.powerbank.dto.WaitingListResponse;
 import com.powerbank.entity.Station;
 import com.powerbank.entity.WaitingListEntry;
@@ -21,7 +22,7 @@ class WaitingListServiceTest {
         StationRepository stations = mock(StationRepository.class);
         PowerBankRepository powerBanks = mock(PowerBankRepository.class);
         UserAccountRepository users = mock(UserAccountRepository.class);
-        NotificationService notifications = mock(NotificationService.class);
+        NotificationPort notifications = mock(NotificationPort.class);
         WaitingListService service = new WaitingListService(entries, stations, powerBanks, users, notifications);
 
         Station firstStation = station(10L, "First");

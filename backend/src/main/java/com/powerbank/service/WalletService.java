@@ -1,5 +1,6 @@
 package com.powerbank.service;
 
+import com.powerbank.feature.notification.domain.NotificationPort;
 import com.powerbank.exception.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -40,9 +41,9 @@ public class WalletService {
 
     private final JdbcTemplate jdbc;
     private final WalletSettings settings;
-    private final NotificationService notifications;
+    private final NotificationPort notifications;
 
-    public WalletService(JdbcTemplate jdbc, WalletSettings settings, NotificationService notifications) {
+    public WalletService(JdbcTemplate jdbc, WalletSettings settings, NotificationPort notifications) {
         this.jdbc = jdbc;
         this.settings = settings;
         this.notifications = notifications;

@@ -1,5 +1,6 @@
 package com.powerbank.service;
 
+import com.powerbank.feature.notification.domain.NotificationPort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -23,9 +24,9 @@ public class RentalCountdownNotices {
 
     private final JdbcTemplate jdbc;
     private final WalletSettings settings;
-    private final NotificationService notifications;
+    private final NotificationPort notifications;
 
-    public RentalCountdownNotices(JdbcTemplate jdbc, WalletSettings settings, NotificationService notifications) {
+    public RentalCountdownNotices(JdbcTemplate jdbc, WalletSettings settings, NotificationPort notifications) {
         this.jdbc = jdbc;
         this.settings = settings;
         this.notifications = notifications;

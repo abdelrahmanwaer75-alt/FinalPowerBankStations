@@ -4,7 +4,7 @@ import com.powerbank.entity.UserAccount;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.UserAccountRepository;
 import com.powerbank.service.AuthCodeDeliveryService;
-import com.powerbank.service.NotificationService;
+import com.powerbank.feature.notification.domain.NotificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;

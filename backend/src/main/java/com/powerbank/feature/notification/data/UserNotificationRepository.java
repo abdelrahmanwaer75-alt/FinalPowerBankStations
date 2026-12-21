@@ -1,6 +1,6 @@
-package com.powerbank.repository;
+package com.powerbank.feature.notification.data;
 
-import com.powerbank.entity.UserNotification;
+import com.powerbank.feature.notification.data.UserNotification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

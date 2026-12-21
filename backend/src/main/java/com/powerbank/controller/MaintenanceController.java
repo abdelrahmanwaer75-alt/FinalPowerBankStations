@@ -5,7 +5,7 @@ import com.powerbank.admin.AuditService;
 import com.powerbank.admin.MaintenanceService;
 import com.powerbank.dto.*;
 import com.powerbank.security.CurrentUser;
-import com.powerbank.service.ComplaintService;
+import com.powerbank.feature.complaint.domain.ComplaintService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;

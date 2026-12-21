@@ -1,7 +1,7 @@
-package com.powerbank.controller;
+package com.powerbank.feature.complaint.presentation;
 
-import com.powerbank.dto.ComplaintResponse;
-import com.powerbank.service.ComplaintService;
+import com.powerbank.feature.complaint.presentation.ComplaintResponse;
+import com.powerbank.feature.complaint.domain.ComplaintService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

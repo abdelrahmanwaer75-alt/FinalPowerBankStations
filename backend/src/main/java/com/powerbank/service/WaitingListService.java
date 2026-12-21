@@ -1,5 +1,6 @@
 package com.powerbank.service;
 
+import com.powerbank.feature.notification.domain.NotificationPort;
 import com.powerbank.dto.WaitingListResponse;
 import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
@@ -33,11 +34,11 @@ public class WaitingListService {
     private final StationRepository stations;
     private final PowerBankRepository powerBanks;
     private final UserAccountRepository users;
-    private final NotificationService notifications;
+    private final NotificationPort notifications;
 
     public WaitingListService(WaitingListRepository entries, StationRepository stations,
                               PowerBankRepository powerBanks, UserAccountRepository users,
-                              NotificationService notifications) {
+                              NotificationPort notifications) {
         this.entries = entries;
         this.stations = stations;
         this.powerBanks = powerBanks;

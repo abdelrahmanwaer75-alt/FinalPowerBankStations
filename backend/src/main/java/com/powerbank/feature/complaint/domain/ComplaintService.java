@@ -1,6 +1,6 @@
-package com.powerbank.service;
+package com.powerbank.feature.complaint.domain;
 
-import com.powerbank.dto.ComplaintResponse;
+import com.powerbank.feature.complaint.presentation.ComplaintResponse;
 import com.powerbank.dto.ImageResponse;
 import com.powerbank.entity.ImageOwnerType;
 import com.powerbank.entity.InspectionImage;

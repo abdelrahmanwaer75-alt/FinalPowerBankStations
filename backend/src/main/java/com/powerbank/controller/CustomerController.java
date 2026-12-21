@@ -31,7 +31,7 @@ import com.powerbank.security.JwtService;
 import com.powerbank.service.AvatarService;
 import com.powerbank.service.CustomerService;
 import com.powerbank.service.LoyaltyService;
-import com.powerbank.service.NotificationService;
+import com.powerbank.feature.notification.domain.NotificationService;
 import com.powerbank.service.SessionService;
 import com.powerbank.service.TwoFactorService;
 
