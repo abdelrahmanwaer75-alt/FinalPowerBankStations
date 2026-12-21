@@ -1,4 +1,4 @@
-package com.powerbank.entity;
+package com.powerbank.feature.rental.data;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -18,6 +18,8 @@ import jakarta.persistence.Table;
 import com.powerbank.feature.station.data.Station;
 import com.powerbank.feature.station.data.PowerBank;
 import com.powerbank.feature.reservation.data.Reservation;
+import com.powerbank.entity.PricingPlan;
+import com.powerbank.entity.UserAccount;
 
 @Entity
 @Table(name = "rentals")

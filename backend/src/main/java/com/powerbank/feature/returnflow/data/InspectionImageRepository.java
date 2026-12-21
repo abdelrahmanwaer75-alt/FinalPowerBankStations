@@ -1,7 +1,7 @@
-package com.powerbank.repository;
+package com.powerbank.feature.returnflow.data;
 
-import com.powerbank.entity.ImageOwnerType;
-import com.powerbank.entity.InspectionImage;
+import com.powerbank.feature.returnflow.data.ImageOwnerType;
+import com.powerbank.feature.returnflow.data.InspectionImage;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;

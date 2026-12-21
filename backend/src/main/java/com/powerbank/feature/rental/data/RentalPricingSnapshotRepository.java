@@ -1,6 +1,6 @@
-package com.powerbank.repository;
+package com.powerbank.feature.rental.data;
 
-import com.powerbank.entity.RentalPricingSnapshot;
+import com.powerbank.feature.rental.data.RentalPricingSnapshot;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

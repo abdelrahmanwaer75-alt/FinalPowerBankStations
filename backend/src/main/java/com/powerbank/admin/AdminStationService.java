@@ -23,7 +23,7 @@ import com.powerbank.feature.station.data.StationRepository;
 import datastructure.hashtable.HashTable;
 import com.powerbank.feature.reservation.domain.WaitingListService;
 
-import static com.powerbank.service.ReturnService.DOCKED;
+import static com.powerbank.feature.returnflow.domain.ReturnService.DOCKED;
 
 @Service
 @Transactional

@@ -1,4 +1,4 @@
-package com.powerbank.dto;
+package com.powerbank.feature.returnflow.presentation;
 
 import java.math.BigDecimal;
 import java.time.Instant;

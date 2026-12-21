@@ -1,6 +1,6 @@
-package com.powerbank.service;
+package com.powerbank.feature.rental.domain;
 
-import com.powerbank.dto.RentalResponse;
+import com.powerbank.feature.rental.presentation.RentalResponse;
 import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.*;
@@ -27,6 +27,16 @@ import com.powerbank.feature.station.data.PowerBankStatus;
 import com.powerbank.feature.reservation.data.Reservation;
 import com.powerbank.feature.reservation.data.ReservationStatus;
 import com.powerbank.feature.reservation.data.ReservationRepository;
+import com.powerbank.feature.rental.data.Rental;
+import com.powerbank.feature.rental.data.RentalPricingSnapshot;
+import com.powerbank.feature.rental.data.RentalPricingSnapshotRepository;
+import com.powerbank.feature.rental.data.RentalRepository;
+import com.powerbank.feature.rental.data.RentalStatus;
+import com.powerbank.entity.PricingPlan;
+import com.powerbank.repository.PricingPlanRepository;
+import com.powerbank.service.PricingCalculator;
+import com.powerbank.service.WalletService;
+import com.powerbank.service.WalletSettings;
 
 @Service
 @Transactional
@@ -240,7 +250,7 @@ public class RentalService {
     }
 
     /** Whole minutes, rounded up, with a minimum of one. */
-    static long minutesBetween(Instant from, Instant to) {
+    public static long minutesBetween(Instant from, Instant to) {
         long seconds = Math.max(0, Duration.between(from, to).getSeconds());
         return Math.max(1, (seconds + 59) / 60);
     }

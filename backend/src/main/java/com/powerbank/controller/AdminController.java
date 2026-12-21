@@ -35,7 +35,7 @@ import com.powerbank.dto.PricingUpsertRequest;
 import com.powerbank.dto.ReviewRequest;
 import com.powerbank.feature.station.presentation.StationResponse;
 import com.powerbank.feature.station.presentation.StationUpsertRequest;
-import com.powerbank.entity.ReturnStatus;
+import com.powerbank.feature.returnflow.data.ReturnStatus;
 import com.powerbank.security.CurrentUser;
 
 import jakarta.validation.Valid;
@@ -52,13 +52,13 @@ public class AdminController {
     private final AuditService audit;
     private final AdminAccountService adminAccounts;
     private final PowerBankStatusHistoryService statusHistory;
-    private final com.powerbank.service.ReturnImageService returnImages;
+    private final com.powerbank.feature.returnflow.domain.ReturnImageService returnImages;
     private final com.powerbank.admin.ReportsService reports;
 
     public AdminController(AdminAccess access, ReturnReviewService reviews, AdminStationService stations,
                            PricingAdminService pricing, AuditService audit, AdminAccountService adminAccounts,
                            PowerBankStatusHistoryService statusHistory,
-                           com.powerbank.service.ReturnImageService returnImages,
+                           com.powerbank.feature.returnflow.domain.ReturnImageService returnImages,
                            com.powerbank.admin.ReportsService reports) {
         this.access = access;
         this.reviews = reviews;

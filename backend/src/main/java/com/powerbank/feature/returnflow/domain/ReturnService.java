@@ -1,7 +1,7 @@
-package com.powerbank.service;
+package com.powerbank.feature.returnflow.domain;
 
-import com.powerbank.dto.ImageResponse;
-import com.powerbank.dto.ReturnResponse;
+import com.powerbank.feature.returnflow.presentation.ImageResponse;
+import com.powerbank.feature.returnflow.presentation.ReturnResponse;
 import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.*;
@@ -23,6 +23,21 @@ import com.powerbank.feature.station.data.PowerBankStatus;
 import com.powerbank.feature.station.data.StationRepository;
 import com.powerbank.feature.station.data.PowerBankRepository;
 import com.powerbank.feature.reservation.data.ReservationStatus;
+import com.powerbank.feature.rental.data.Rental;
+import com.powerbank.feature.rental.data.RentalPricingSnapshot;
+import com.powerbank.feature.rental.data.RentalPricingSnapshotRepository;
+import com.powerbank.feature.rental.data.RentalRepository;
+import com.powerbank.feature.rental.data.RentalStatus;
+import com.powerbank.feature.rental.domain.RentalService;
+import com.powerbank.feature.returnflow.data.ImageOwnerType;
+import com.powerbank.feature.returnflow.data.InspectionImageRepository;
+import com.powerbank.feature.returnflow.data.RentalReturn;
+import com.powerbank.feature.returnflow.data.RentalReturnRepository;
+import com.powerbank.feature.returnflow.data.ReturnStatus;
+import com.powerbank.service.LoyaltyService;
+import com.powerbank.service.PricingCalculator;
+import com.powerbank.service.WalletService;
+import com.powerbank.service.WalletSettings;
 
 @Service
 @Transactional

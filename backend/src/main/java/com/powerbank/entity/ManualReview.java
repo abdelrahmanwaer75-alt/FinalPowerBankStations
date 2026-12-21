@@ -3,6 +3,7 @@ package com.powerbank.entity;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import com.powerbank.feature.returnflow.data.RentalReturn;
 
 /** One staff decision on a return. Kept as history, one row per decision. */
 @Entity

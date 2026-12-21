@@ -1,4 +1,4 @@
-package com.powerbank.entity;
+package com.powerbank.feature.rental.data;
 
 import java.math.BigDecimal;
 
@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import com.powerbank.entity.PricingPlan;
 
 /** Copy of the pricing used for one rental. Later price changes never change this row. */
 @Entity

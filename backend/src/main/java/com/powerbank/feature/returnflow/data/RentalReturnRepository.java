@@ -1,7 +1,7 @@
-package com.powerbank.repository;
+package com.powerbank.feature.returnflow.data;
 
-import com.powerbank.entity.RentalReturn;
-import com.powerbank.entity.ReturnStatus;
+import com.powerbank.feature.returnflow.data.RentalReturn;
+import com.powerbank.feature.returnflow.data.ReturnStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 

@@ -1,4 +1,4 @@
-package com.powerbank.controller;
+package com.powerbank.feature.returnflow.presentation;
 
 import java.util.List;
 import java.util.Map;
@@ -15,12 +15,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.powerbank.dto.CreateReturnRequest;
-import com.powerbank.dto.ImageResponse;
-import com.powerbank.dto.ReturnResponse;
+import com.powerbank.feature.returnflow.presentation.CreateReturnRequest;
+import com.powerbank.feature.returnflow.presentation.ImageResponse;
+import com.powerbank.feature.returnflow.presentation.ReturnResponse;
 import com.powerbank.security.CurrentUser;
-import com.powerbank.service.ReturnImageService;
-import com.powerbank.service.ReturnService;
+import com.powerbank.feature.returnflow.domain.ReturnImageService;
+import com.powerbank.feature.returnflow.domain.ReturnService;
 
 import jakarta.validation.Valid;
 

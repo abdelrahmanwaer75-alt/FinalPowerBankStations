@@ -15,21 +15,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.powerbank.dto.AdminReturnRow;
-import com.powerbank.dto.ImageResponse;
-import com.powerbank.entity.ImageOwnerType;
-import com.powerbank.entity.InspectionImage;
+import com.powerbank.feature.returnflow.presentation.ImageResponse;
+import com.powerbank.feature.returnflow.data.ImageOwnerType;
+import com.powerbank.feature.returnflow.data.InspectionImage;
 import com.powerbank.entity.ManualReview;
 import com.powerbank.feature.station.data.PowerBank;
 import com.powerbank.feature.station.data.PowerBankStatus;
-import com.powerbank.entity.RentalReturn;
-import com.powerbank.entity.ReturnStatus;
+import com.powerbank.feature.returnflow.data.RentalReturn;
+import com.powerbank.feature.returnflow.data.ReturnStatus;
 import com.powerbank.entity.ReviewDecision;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.InspectionImageRepository;
+import com.powerbank.feature.returnflow.data.InspectionImageRepository;
 import com.powerbank.repository.ManualReviewRepository;
-import com.powerbank.repository.RentalReturnRepository;
+import com.powerbank.feature.returnflow.data.RentalReturnRepository;
 import com.powerbank.feature.reservation.domain.WaitingListService;
 import com.powerbank.feature.notification.domain.NotificationService;
+import com.powerbank.feature.returnflow.data.RentalReturn;
 
 /** Staff decisions on returns. Only an approved return makes its PowerBank available again. */
 @Service

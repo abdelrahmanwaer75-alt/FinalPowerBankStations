@@ -35,6 +35,9 @@ import com.powerbank.entity.UserAccount;
 import com.powerbank.repository.UserAccountRepository;
 import com.powerbank.service.WalletSettings;
 import com.powerbank.service.WalletService;
+import com.powerbank.feature.rental.data.Rental;
+import com.powerbank.feature.rental.data.RentalRepository;
+import com.powerbank.feature.rental.data.RentalStatus;
 
 @Service
 @Transactional

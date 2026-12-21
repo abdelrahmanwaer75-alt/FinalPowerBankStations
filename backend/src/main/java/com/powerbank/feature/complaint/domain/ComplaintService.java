@@ -1,11 +1,11 @@
 package com.powerbank.feature.complaint.domain;
 
 import com.powerbank.feature.complaint.presentation.ComplaintResponse;
-import com.powerbank.dto.ImageResponse;
-import com.powerbank.entity.ImageOwnerType;
-import com.powerbank.entity.InspectionImage;
+import com.powerbank.feature.returnflow.presentation.ImageResponse;
+import com.powerbank.feature.returnflow.data.ImageOwnerType;
+import com.powerbank.feature.returnflow.data.InspectionImage;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.InspectionImageRepository;
+import com.powerbank.feature.returnflow.data.InspectionImageRepository;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

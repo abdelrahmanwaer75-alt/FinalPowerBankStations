@@ -1,4 +1,4 @@
-package com.powerbank.service;
+package com.powerbank.feature.rental.domain;
 
 import com.powerbank.feature.notification.domain.NotificationPort;
 import org.slf4j.Logger;
@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import com.powerbank.feature.station.data.PowerBank;
+import com.powerbank.service.WalletSettings;
 
 /**
  * The countdown notice. A rental is bought in hours, so the customer is warned

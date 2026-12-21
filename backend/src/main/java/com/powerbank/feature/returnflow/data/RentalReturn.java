@@ -1,10 +1,11 @@
-package com.powerbank.entity;
+package com.powerbank.feature.returnflow.data;
 
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.rental.data.Rental;
 
 @Entity
 @Table(name = "returns")

@@ -1,4 +1,4 @@
-package com.powerbank.entity;
+package com.powerbank.feature.returnflow.data;
 
 import jakarta.persistence.*;
 

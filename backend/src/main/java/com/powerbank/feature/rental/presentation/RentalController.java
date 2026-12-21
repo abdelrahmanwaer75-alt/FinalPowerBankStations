@@ -1,4 +1,4 @@
-package com.powerbank.controller;
+package com.powerbank.feature.rental.presentation;
 
 import java.util.List;
 
@@ -12,10 +12,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.powerbank.dto.RentalResponse;
-import com.powerbank.dto.StartRentalRequest;
+import com.powerbank.feature.rental.presentation.RentalResponse;
+import com.powerbank.feature.rental.presentation.StartRentalRequest;
 import com.powerbank.security.CurrentUser;
-import com.powerbank.service.RentalService;
+import com.powerbank.feature.rental.domain.RentalService;
 
 import jakarta.validation.Valid;
 

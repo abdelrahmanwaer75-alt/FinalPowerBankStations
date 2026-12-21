@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.powerbank.feature.returnflow.presentation.ImageResponse;
 
 @RestController
 @RequestMapping("/api/admin/maintenance")

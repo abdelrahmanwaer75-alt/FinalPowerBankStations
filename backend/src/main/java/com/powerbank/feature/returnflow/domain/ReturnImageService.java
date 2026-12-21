@@ -1,13 +1,13 @@
-package com.powerbank.service;
+package com.powerbank.feature.returnflow.domain;
 
-import com.powerbank.dto.ImageResponse;
-import com.powerbank.entity.ImageOwnerType;
-import com.powerbank.entity.InspectionImage;
-import com.powerbank.entity.InspectionImageData;
-import com.powerbank.entity.ReturnStatus;
+import com.powerbank.feature.returnflow.presentation.ImageResponse;
+import com.powerbank.feature.returnflow.data.ImageOwnerType;
+import com.powerbank.feature.returnflow.data.InspectionImage;
+import com.powerbank.feature.returnflow.data.InspectionImageData;
+import com.powerbank.feature.returnflow.data.ReturnStatus;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.InspectionImageDataRepository;
-import com.powerbank.repository.InspectionImageRepository;
+import com.powerbank.feature.returnflow.data.InspectionImageDataRepository;
+import com.powerbank.feature.returnflow.data.InspectionImageRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

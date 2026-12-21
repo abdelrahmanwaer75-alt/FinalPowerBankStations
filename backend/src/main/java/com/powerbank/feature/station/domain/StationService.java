@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.powerbank.service.ReturnService.DOCKED;
+import static com.powerbank.feature.returnflow.domain.ReturnService.DOCKED;
 
 @Service
 @Transactional(readOnly = true)
