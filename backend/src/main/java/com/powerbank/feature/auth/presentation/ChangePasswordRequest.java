@@ -1,4 +1,4 @@
-package com.powerbank.dto;
+package com.powerbank.feature.auth.presentation;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

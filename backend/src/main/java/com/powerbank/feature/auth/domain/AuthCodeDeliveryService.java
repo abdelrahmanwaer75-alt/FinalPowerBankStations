@@ -1,9 +1,11 @@
-package com.powerbank.service;
+package com.powerbank.feature.auth.domain;
 
 import com.powerbank.entity.AuthTokenPurpose;
 import com.powerbank.entity.UserAccount;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import com.powerbank.service.EmailDeliveryService;
+import com.powerbank.service.EmailTemplates;
 
 @Service
 public class AuthCodeDeliveryService {

@@ -1,8 +1,10 @@
-package com.powerbank.entity;
+package com.powerbank.feature.auth.data;
 
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import com.powerbank.entity.AuthTokenPurpose;
+import com.powerbank.entity.UserAccount;
 
 @Entity
 @Table(name = "auth_tokens")

@@ -1,4 +1,4 @@
-package com.powerbank.dto;
+package com.powerbank.feature.auth.presentation;
 
 import java.util.List;
 

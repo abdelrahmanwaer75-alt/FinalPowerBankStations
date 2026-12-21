@@ -5,7 +5,7 @@ package com.powerbank.service;
  * message, an optional large code block, and a quiet footer. Table layout and inline styles only,
  * because that is what mail clients (and Outlook in particular) render reliably.
  */
-final class EmailTemplates {
+final public class EmailTemplates {
 
     private static final String BRAND = "PowerBank Stations";
     private static final String PRIMARY = "#2f6bff";
@@ -16,7 +16,7 @@ final class EmailTemplates {
 
     private EmailTemplates() {}
 
-    static String code(String title, String intro, String code, String expiryNote) {
+    public static String code(String title, String intro, String code, String expiryNote) {
         return shell(title, """
                 <p style="margin:0 0 18px;font-size:15px;line-height:24px;color:%s;">%s</p>
                 <table role="presentation" cellpadding="0" cellspacing="0" width="100%%" style="margin:0 0 18px;">
@@ -31,7 +31,7 @@ final class EmailTemplates {
                 """.formatted(MUTED, escape(intro), SURFACE, BORDER, INK, escape(code), MUTED, MUTED, escape(expiryNote)));
     }
 
-    static String notice(String title, String body) {
+    public static String notice(String title, String body) {
         return shell(title, """
                 <p style="margin:0;font-size:15px;line-height:24px;color:%s;">%s</p>
                 """.formatted(MUTED, escape(body)));

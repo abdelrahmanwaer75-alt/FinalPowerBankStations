@@ -1,6 +1,6 @@
-package com.powerbank.service;
+package com.powerbank.feature.auth.domain;
 
-import com.powerbank.dto.SessionResponse;
+import com.powerbank.feature.auth.presentation.SessionResponse;
 import com.powerbank.entity.AuthSession;
 import com.powerbank.repository.AuthSessionRepository;
 import org.springframework.stereotype.Service;

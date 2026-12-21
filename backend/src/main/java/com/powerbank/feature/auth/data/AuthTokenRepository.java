@@ -1,6 +1,6 @@
-package com.powerbank.repository;
+package com.powerbank.feature.auth.data;
 
-import com.powerbank.entity.AuthToken;
+import com.powerbank.feature.auth.data.AuthToken;
 import com.powerbank.entity.AuthTokenPurpose;
 import com.powerbank.entity.UserAccount;
 import org.springframework.data.jpa.repository.JpaRepository;

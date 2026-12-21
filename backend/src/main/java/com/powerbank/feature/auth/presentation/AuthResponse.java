@@ -1,4 +1,5 @@
-package com.powerbank.dto;
+package com.powerbank.feature.auth.presentation;
+import com.powerbank.dto.UserSummary;
 
 /**
  * A normal sign-in returns a token. When the account has two-factor enabled the token is null and

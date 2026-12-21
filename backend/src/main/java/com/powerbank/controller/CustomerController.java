@@ -20,11 +20,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.dto.BootstrapResponse;
-import com.powerbank.dto.ChangePasswordRequest;
+import com.powerbank.feature.auth.presentation.ChangePasswordRequest;
 import com.powerbank.dto.CustomerProfileResponse;
-import com.powerbank.dto.SessionResponse;
-import com.powerbank.dto.TwoFactorCodeRequest;
-import com.powerbank.dto.TwoFactorSetupResponse;
+import com.powerbank.feature.auth.presentation.SessionResponse;
+import com.powerbank.feature.auth.presentation.TwoFactorCodeRequest;
+import com.powerbank.feature.auth.presentation.TwoFactorSetupResponse;
 import com.powerbank.dto.UpdateProfileRequest;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.security.JwtService;
@@ -32,8 +32,8 @@ import com.powerbank.service.AvatarService;
 import com.powerbank.service.CustomerService;
 import com.powerbank.service.LoyaltyService;
 import com.powerbank.feature.notification.domain.NotificationService;
-import com.powerbank.service.SessionService;
-import com.powerbank.service.TwoFactorService;
+import com.powerbank.feature.auth.domain.SessionService;
+import com.powerbank.feature.auth.domain.TwoFactorService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;

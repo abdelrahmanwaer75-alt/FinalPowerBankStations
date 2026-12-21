@@ -1,6 +1,6 @@
-package com.powerbank.service;
+package com.powerbank.feature.auth.domain;
 
-import com.powerbank.dto.TwoFactorSetupResponse;
+import com.powerbank.feature.auth.presentation.TwoFactorSetupResponse;
 import com.powerbank.entity.UserAccount;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.UserAccountRepository;

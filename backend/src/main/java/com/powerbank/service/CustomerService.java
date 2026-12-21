@@ -1,6 +1,6 @@
 package com.powerbank.service;
 
-import com.powerbank.dto.ChangePasswordRequest;
+import com.powerbank.feature.auth.presentation.ChangePasswordRequest;
 import com.powerbank.dto.CustomerProfileResponse;
 import com.powerbank.dto.UpdateProfileRequest;
 import com.powerbank.entity.UserAccount;

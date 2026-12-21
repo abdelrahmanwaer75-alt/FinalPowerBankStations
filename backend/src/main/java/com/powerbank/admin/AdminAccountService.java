@@ -22,7 +22,7 @@ import com.powerbank.entity.UserAccount;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.AdminAccountRequestRepository;
 import com.powerbank.repository.UserAccountRepository;
-import com.powerbank.service.AuthService;
+import com.powerbank.feature.auth.domain.AuthService;
 
 @Service
 public class AdminAccountService {
