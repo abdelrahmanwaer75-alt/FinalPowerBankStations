@@ -1,8 +1,8 @@
 package com.powerbank.feature.admin.domain;
 
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.customer.data.UserAccount;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.feature.customer.data.UserAccountRepository;
 import com.powerbank.feature.auth.domain.AuthCodeDeliveryService;
 import com.powerbank.feature.notification.domain.NotificationService;
 import org.springframework.http.HttpStatus;

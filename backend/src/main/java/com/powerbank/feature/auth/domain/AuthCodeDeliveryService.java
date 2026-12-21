@@ -1,11 +1,11 @@
 package com.powerbank.feature.auth.domain;
 
-import com.powerbank.entity.AuthTokenPurpose;
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.auth.data.AuthTokenPurpose;
+import com.powerbank.feature.customer.data.UserAccount;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import com.powerbank.service.EmailDeliveryService;
-import com.powerbank.service.EmailTemplates;
+import com.powerbank.shared.email.EmailDeliveryService;
+import com.powerbank.shared.email.EmailTemplates;
 import com.powerbank.feature.station.data.PowerBank;
 
 @Service

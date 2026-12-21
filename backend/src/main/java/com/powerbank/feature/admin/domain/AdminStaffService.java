@@ -1,5 +1,5 @@
 package com.powerbank.feature.admin.domain;
-import com.powerbank.dto.StaffOption;
+import com.powerbank.feature.customer.presentation.StaffOption;
 import com.powerbank.exception.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;

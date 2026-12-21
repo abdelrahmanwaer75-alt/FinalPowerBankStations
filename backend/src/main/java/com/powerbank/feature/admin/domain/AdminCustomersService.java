@@ -1,6 +1,6 @@
 package com.powerbank.feature.admin.domain;
 
-import com.powerbank.dto.PageResponse;
+import com.powerbank.shared.web.PageResponse;
 import com.powerbank.exception.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;

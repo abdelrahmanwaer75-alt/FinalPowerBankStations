@@ -1,6 +1,6 @@
 package com.powerbank.feature.admin.presentation;
 
-import com.powerbank.dto.ActionResponse;
+import com.powerbank.shared.web.ActionResponse;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.feature.wallet.domain.WalletReceiptService;
 import com.powerbank.feature.wallet.domain.WalletService;

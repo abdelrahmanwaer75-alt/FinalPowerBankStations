@@ -1,9 +1,7 @@
 package com.powerbank.feature.rental.domain;
 
 import com.powerbank.feature.rental.presentation.RentalResponse;
-import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.*;
 import datastructure.hashtable.HashTable;
 import datastructure.linkedlist.ActiveRentalList;
 import datastructure.linkedlist.RentalHistoryList;
@@ -32,9 +30,9 @@ import com.powerbank.feature.rental.data.RentalPricingSnapshot;
 import com.powerbank.feature.rental.data.RentalPricingSnapshotRepository;
 import com.powerbank.feature.rental.data.RentalRepository;
 import com.powerbank.feature.rental.data.RentalStatus;
-import com.powerbank.entity.PricingPlan;
-import com.powerbank.repository.PricingPlanRepository;
-import com.powerbank.service.PricingCalculator;
+import com.powerbank.feature.pricing.data.PricingPlan;
+import com.powerbank.feature.pricing.data.PricingPlanRepository;
+import com.powerbank.feature.pricing.domain.PricingCalculator;
 import com.powerbank.feature.wallet.domain.WalletService;
 import com.powerbank.feature.wallet.domain.WalletSettings;
 

@@ -14,7 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.powerbank.dto.AdminReturnRow;
+import com.powerbank.feature.admin.presentation.AdminReturnRow;
 import com.powerbank.feature.returnflow.presentation.ImageResponse;
 import com.powerbank.feature.returnflow.data.ImageOwnerType;
 import com.powerbank.feature.returnflow.data.InspectionImage;

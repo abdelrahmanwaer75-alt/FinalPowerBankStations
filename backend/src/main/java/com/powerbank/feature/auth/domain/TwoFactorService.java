@@ -1,9 +1,9 @@
 package com.powerbank.feature.auth.domain;
 
 import com.powerbank.feature.auth.presentation.TwoFactorSetupResponse;
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.customer.data.UserAccount;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.feature.customer.data.UserAccountRepository;
 import com.powerbank.security.TotpService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.powerbank.feature.admin.domain.AdminAccountService;
-import com.powerbank.dto.ActionResponse;
-import com.powerbank.dto.AdminAccountRequestCreate;
-import com.powerbank.dto.AdminAccountRequestRow;
+import com.powerbank.shared.web.ActionResponse;
+import com.powerbank.feature.admin.presentation.AdminAccountRequestCreate;
+import com.powerbank.feature.admin.presentation.AdminAccountRequestRow;
 import com.powerbank.feature.auth.presentation.AuthResponse;
 import com.powerbank.feature.auth.presentation.IdentifierRequest;
 import com.powerbank.feature.auth.presentation.LoginRequest;

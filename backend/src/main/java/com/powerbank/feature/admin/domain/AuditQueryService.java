@@ -1,7 +1,7 @@
 package com.powerbank.feature.admin.domain;
 
-import com.powerbank.dto.AuditLogResponse;
-import com.powerbank.dto.PageResponse;
+import com.powerbank.feature.admin.presentation.AuditLogResponse;
+import com.powerbank.shared.web.PageResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

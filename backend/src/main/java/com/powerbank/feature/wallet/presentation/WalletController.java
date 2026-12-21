@@ -1,6 +1,6 @@
 package com.powerbank.feature.wallet.presentation;
 
-import com.powerbank.dto.ActionResponse;
+import com.powerbank.shared.web.ActionResponse;
 import com.powerbank.exception.ApiException;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.feature.wallet.domain.TopUpProvider;

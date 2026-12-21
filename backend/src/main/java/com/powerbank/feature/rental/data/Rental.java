@@ -18,8 +18,8 @@ import jakarta.persistence.Table;
 import com.powerbank.feature.station.data.Station;
 import com.powerbank.feature.station.data.PowerBank;
 import com.powerbank.feature.reservation.data.Reservation;
-import com.powerbank.entity.PricingPlan;
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.pricing.data.PricingPlan;
+import com.powerbank.feature.customer.data.UserAccount;
 
 @Entity
 @Table(name = "rentals")

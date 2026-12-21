@@ -2,9 +2,7 @@ package com.powerbank.feature.returnflow.domain;
 
 import com.powerbank.feature.returnflow.presentation.ImageResponse;
 import com.powerbank.feature.returnflow.presentation.ReturnResponse;
-import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,8 +32,8 @@ import com.powerbank.feature.returnflow.data.InspectionImageRepository;
 import com.powerbank.feature.returnflow.data.RentalReturn;
 import com.powerbank.feature.returnflow.data.RentalReturnRepository;
 import com.powerbank.feature.returnflow.data.ReturnStatus;
-import com.powerbank.service.LoyaltyService;
-import com.powerbank.service.PricingCalculator;
+import com.powerbank.shared.loyalty.LoyaltyService;
+import com.powerbank.feature.pricing.domain.PricingCalculator;
 import com.powerbank.feature.wallet.domain.WalletService;
 import com.powerbank.feature.wallet.domain.WalletSettings;
 

@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import com.powerbank.feature.station.data.Station;
 import com.powerbank.feature.station.data.PowerBank;
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.customer.data.UserAccount;
 
 @Entity
 @Table(name = "reservations")

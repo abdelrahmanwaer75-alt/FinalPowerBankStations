@@ -12,16 +12,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.powerbank.dto.AdminAccountRequestCreate;
-import com.powerbank.dto.AdminAccountRequestRow;
-import com.powerbank.dto.AdminAccountRequestsResponse;
-import com.powerbank.entity.AccountStatus;
+import com.powerbank.feature.admin.presentation.AdminAccountRequestCreate;
+import com.powerbank.feature.admin.presentation.AdminAccountRequestRow;
+import com.powerbank.feature.admin.presentation.AdminAccountRequestsResponse;
+import com.powerbank.feature.customer.data.AccountStatus;
 import com.powerbank.feature.admin.data.AdminAccountRequest;
 import com.powerbank.feature.admin.data.AdminAccountRequestStatus;
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.customer.data.UserAccount;
 import com.powerbank.exception.ApiException;
 import com.powerbank.feature.admin.data.AdminAccountRequestRepository;
-import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.feature.customer.data.UserAccountRepository;
 import com.powerbank.feature.auth.domain.AuthService;
 
 @Service

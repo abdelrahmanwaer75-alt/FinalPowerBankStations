@@ -1,11 +1,11 @@
 package com.powerbank.feature.notification.domain;
 
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.customer.data.UserAccount;
 import com.powerbank.feature.notification.data.UserNotification;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.UserAccountRepository;
-import com.powerbank.service.EmailDeliveryService;
-import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.feature.customer.data.UserAccountRepository;
+import com.powerbank.shared.email.EmailDeliveryService;
+import com.powerbank.feature.customer.data.UserAccountRepository;
 import com.powerbank.feature.notification.data.UserNotificationRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

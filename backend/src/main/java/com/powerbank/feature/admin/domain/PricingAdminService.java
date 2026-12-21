@@ -7,11 +7,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.powerbank.dto.PricingResponse;
-import com.powerbank.dto.PricingUpsertRequest;
-import com.powerbank.entity.PricingPlan;
+import com.powerbank.feature.pricing.presentation.PricingResponse;
+import com.powerbank.feature.pricing.presentation.PricingUpsertRequest;
+import com.powerbank.feature.pricing.data.PricingPlan;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.PricingPlanRepository;
+import com.powerbank.feature.pricing.data.PricingPlanRepository;
 import com.powerbank.feature.wallet.domain.WalletSettings;
 
 /** Pricing plans. Old plans are kept, so past rentals still show the price they were charged. */

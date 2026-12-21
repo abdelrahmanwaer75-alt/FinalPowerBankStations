@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import com.powerbank.entity.PricingPlan;
+import com.powerbank.feature.pricing.data.PricingPlan;
 
 /** Copy of the pricing used for one rental. Later price changes never change this row. */
 @Entity

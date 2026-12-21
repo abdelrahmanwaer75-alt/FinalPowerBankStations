@@ -3,7 +3,7 @@ package com.powerbank.feature.admin.data;
 import jakarta.persistence.*;
 
 import java.time.Instant;
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.customer.data.UserAccount;
 
 @Entity
 @Table(name = "admin_account_requests")

@@ -1,23 +1,23 @@
 package com.powerbank.feature.auth.domain;
 
 import com.powerbank.feature.auth.presentation.AuthResponse;
-import com.powerbank.dto.ActionResponse;
+import com.powerbank.shared.web.ActionResponse;
 import com.powerbank.feature.auth.presentation.IdentifierRequest;
 import com.powerbank.feature.auth.presentation.LoginRequest;
 import com.powerbank.feature.auth.presentation.RegisterRequest;
 import com.powerbank.feature.auth.presentation.RegisterStartResponse;
 import com.powerbank.feature.auth.presentation.ResetPasswordRequest;
-import com.powerbank.dto.UserSummary;
+import com.powerbank.feature.customer.presentation.UserSummary;
 import com.powerbank.feature.auth.presentation.VerificationRequest;
-import com.powerbank.entity.AccountStatus;
+import com.powerbank.feature.customer.data.AccountStatus;
 import com.powerbank.feature.auth.data.AuthToken;
-import com.powerbank.entity.AuthTokenPurpose;
-import com.powerbank.entity.PendingRegistration;
-import com.powerbank.entity.UserAccount;
+import com.powerbank.feature.auth.data.AuthTokenPurpose;
+import com.powerbank.feature.auth.data.PendingRegistration;
+import com.powerbank.feature.customer.data.UserAccount;
 import com.powerbank.exception.ApiException;
 import com.powerbank.feature.auth.data.AuthTokenRepository;
-import com.powerbank.repository.PendingRegistrationRepository;
-import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.feature.auth.data.PendingRegistrationRepository;
+import com.powerbank.feature.customer.data.UserAccountRepository;
 import com.powerbank.security.JwtService;
 import com.powerbank.security.TotpService;
 import org.springframework.http.HttpStatus;
@@ -30,7 +30,7 @@ import java.time.Duration;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.nio.charset.StandardCharsets;
-import com.powerbank.service.LoyaltyService;
+import com.powerbank.shared.loyalty.LoyaltyService;
 
 @Service
 public class AuthService {

@@ -1,8 +1,8 @@
 package com.powerbank.feature.auth.domain;
 
 import com.powerbank.feature.auth.presentation.SessionResponse;
-import com.powerbank.entity.AuthSession;
-import com.powerbank.repository.AuthSessionRepository;
+import com.powerbank.feature.auth.data.AuthSession;
+import com.powerbank.feature.auth.data.AuthSessionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

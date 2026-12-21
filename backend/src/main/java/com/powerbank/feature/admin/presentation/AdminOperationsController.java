@@ -1,8 +1,8 @@
 package com.powerbank.feature.admin.presentation;
 
 import com.powerbank.feature.admin.domain.*;
-import com.powerbank.dto.AuditLogResponse;
-import com.powerbank.dto.PageResponse;
+import com.powerbank.feature.admin.presentation.AuditLogResponse;
+import com.powerbank.shared.web.PageResponse;
 import com.powerbank.security.CurrentUser;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -58,7 +58,7 @@ public class AdminOperationsController {
         access.requireStaff(CurrentUser.id(auth)); return inventory.powerBanks();
     }
     @GetMapping("/staff")
-    java.util.List<com.powerbank.dto.StaffOption> staff(Authentication auth) {
+    java.util.List<com.powerbank.feature.customer.presentation.StaffOption> staff(Authentication auth) {
         access.requireStaff(CurrentUser.id(auth)); return staff.list();
     }
     @DeleteMapping("/staff/{id}")
