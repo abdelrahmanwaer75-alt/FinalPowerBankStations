@@ -1,4 +1,4 @@
-package com.powerbank.admin;
+package com.powerbank.feature.admin.domain;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

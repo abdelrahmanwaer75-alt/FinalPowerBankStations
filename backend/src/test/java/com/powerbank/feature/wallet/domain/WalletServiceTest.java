@@ -1,4 +1,4 @@
-package com.powerbank.service;
+package com.powerbank.feature.wallet.domain;
 
 import com.powerbank.exception.ApiException;
 import com.powerbank.feature.notification.domain.NotificationPort;
@@ -10,6 +10,8 @@ import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.powerbank.exception.ApiException;
+import com.powerbank.feature.notification.domain.NotificationPort;
 
 /**
  * The top-up desk against a real (in-memory) table: one request per waiting

@@ -1,4 +1,4 @@
-package com.powerbank.service;
+package com.powerbank.feature.pricing.domain;
 
 import org.junit.jupiter.api.Test;
 

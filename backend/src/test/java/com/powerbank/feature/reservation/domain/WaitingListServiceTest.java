@@ -1,12 +1,7 @@
-package com.powerbank.service;
+package com.powerbank.feature.reservation.domain;
 
 import com.powerbank.feature.notification.domain.NotificationPort;
-import com.powerbank.dto.WaitingListResponse;
 import com.powerbank.feature.station.data.Station;
-import com.powerbank.entity.WaitingListEntry;
-import com.powerbank.entity.WaitingListStatus;
-import com.powerbank.repository.WaitingListRepository;
-import com.powerbank.repository.UserAccountRepository;
 import com.powerbank.feature.station.data.StationRepository;
 import com.powerbank.feature.station.data.PowerBankRepository;
 import org.junit.jupiter.api.Test;
@@ -16,6 +11,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.*;
+import com.powerbank.feature.customer.data.UserAccountRepository;
+import com.powerbank.feature.notification.domain.NotificationPort;
+import com.powerbank.feature.reservation.data.WaitingListEntry;
+import com.powerbank.feature.reservation.data.WaitingListRepository;
+import com.powerbank.feature.reservation.data.WaitingListStatus;
+import com.powerbank.feature.reservation.presentation.WaitingListResponse;
+import com.powerbank.feature.station.data.PowerBankRepository;
+import com.powerbank.feature.station.data.StationRepository;
 
 class WaitingListServiceTest {
 

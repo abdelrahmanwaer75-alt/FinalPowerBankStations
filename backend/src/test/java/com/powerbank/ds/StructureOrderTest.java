@@ -1,4 +1,4 @@
-package com.powerbank.service;
+package com.powerbank.ds;
 
 import datastructure.bst.PowerBankBST;
 import datastructure.linkedlist.StatusHistoryList;
@@ -10,6 +10,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import datastructure.bst.PowerBankBST;
+import datastructure.linkedlist.StatusHistoryList;
+import datastructure.models.StatusHistory;
+import datastructure.sorting.Sorting;
 
 /** The four structure fixes: a deep tree, one history direction, dates over row order. */
 class StructureOrderTest {

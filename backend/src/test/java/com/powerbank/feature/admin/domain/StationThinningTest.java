@@ -1,6 +1,5 @@
-package com.powerbank.service;
+package com.powerbank.feature.admin.domain;
 
-import com.powerbank.admin.StationThinningService;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

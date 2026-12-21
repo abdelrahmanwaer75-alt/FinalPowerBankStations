@@ -1,4 +1,4 @@
-package com.powerbank.service;
+package com.powerbank.ds;
 
 import datastructure.models.RentalRecord;
 import datastructure.sorting.Sorting;
@@ -6,6 +6,10 @@ import datastructure.stack.ArrayStack;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.powerbank.feature.rental.domain.RentalService;
+import datastructure.models.RentalRecord;
+import datastructure.sorting.Sorting;
+import datastructure.stack.ArrayStack;
 
 /**
  * The history the customer reads: newest rental first, whatever order the
