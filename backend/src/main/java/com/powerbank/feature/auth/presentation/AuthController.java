@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.powerbank.admin.AdminAccountService;
+import com.powerbank.feature.admin.domain.AdminAccountService;
 import com.powerbank.dto.ActionResponse;
 import com.powerbank.dto.AdminAccountRequestCreate;
 import com.powerbank.dto.AdminAccountRequestRow;

@@ -1,6 +1,6 @@
 package com.powerbank.service;
 
-import com.powerbank.admin.SettingsService;
+import com.powerbank.feature.admin.domain.SettingsService;
 import com.powerbank.feature.rental.data.Rental;
 import com.powerbank.entity.UserAccount;
 import org.springframework.jdbc.core.JdbcTemplate;

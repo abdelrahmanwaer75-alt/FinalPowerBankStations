@@ -1,8 +1,8 @@
 package com.powerbank.controller;
 
-import com.powerbank.admin.AdminAccess;
-import com.powerbank.admin.AuditService;
-import com.powerbank.admin.MaintenanceService;
+import com.powerbank.feature.admin.domain.AdminAccess;
+import com.powerbank.feature.admin.domain.AuditService;
+import com.powerbank.feature.admin.domain.MaintenanceService;
 import com.powerbank.dto.*;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.feature.complaint.domain.ComplaintService;
