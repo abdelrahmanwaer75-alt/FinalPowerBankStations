@@ -1508,7 +1508,7 @@ function DashboardPage() {
                       {t(
                         "Showing the {shown} of {total} stations with the fewest units available.",
                         {
-                          shown: Math.min(HEALTH_ROWS, stations.length),
+                          shown: healthRows.length,
                           total: stations.length,
                         },
                       )}
