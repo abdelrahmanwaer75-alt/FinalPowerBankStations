@@ -1,4 +1,4 @@
-package com.powerbank.entity;
+package com.powerbank.feature.station.data;
 
 import jakarta.persistence.*;
 import java.time.Instant;

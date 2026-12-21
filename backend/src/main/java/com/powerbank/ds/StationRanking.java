@@ -3,7 +3,7 @@ package com.powerbank.ds;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.powerbank.dto.StationResponse;
+import com.powerbank.feature.station.presentation.StationResponse;
 
 import datastructure.hashtable.HashTable;
 import datastructure.models.Station;

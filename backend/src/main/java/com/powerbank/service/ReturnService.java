@@ -16,6 +16,12 @@ import java.util.Set;
 
 import static com.powerbank.service.ReservationService.conflict;
 import static com.powerbank.service.ReservationService.ref;
+import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.station.data.PowerBank;
+import com.powerbank.feature.station.data.StationStatus;
+import com.powerbank.feature.station.data.PowerBankStatus;
+import com.powerbank.feature.station.data.StationRepository;
+import com.powerbank.feature.station.data.PowerBankRepository;
 
 @Service
 @Transactional

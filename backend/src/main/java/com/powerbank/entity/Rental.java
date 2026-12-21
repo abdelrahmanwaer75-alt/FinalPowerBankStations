@@ -15,6 +15,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.station.data.PowerBank;
 
 @Entity
 @Table(name = "rentals")

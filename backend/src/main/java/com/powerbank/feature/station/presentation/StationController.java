@@ -1,4 +1,4 @@
-package com.powerbank.controller;
+package com.powerbank.feature.station.presentation;
 
 import java.util.List;
 
@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.powerbank.dto.AvailabilityResponse;
-import com.powerbank.dto.StationResponse;
-import com.powerbank.service.StationService;
+import com.powerbank.feature.station.presentation.AvailabilityResponse;
+import com.powerbank.feature.station.presentation.StationResponse;
+import com.powerbank.feature.station.domain.StationService;
 
 @RestController
 @RequestMapping("/api/stations")

@@ -1,7 +1,7 @@
-package com.powerbank.repository;
+package com.powerbank.feature.station.data;
 
-import com.powerbank.entity.Station;
-import com.powerbank.entity.StationStatus;
+import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.station.data.StationStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

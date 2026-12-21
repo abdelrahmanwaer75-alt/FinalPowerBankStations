@@ -47,7 +47,7 @@ public class AdminOperationsController {
         return saved;
     }
     @GetMapping("/powerbanks")
-    java.util.List<com.powerbank.dto.PowerBankRow> powerBanks(Authentication auth) {
+    java.util.List<com.powerbank.feature.station.presentation.PowerBankRow> powerBanks(Authentication auth) {
         access.requireStaff(CurrentUser.id(auth)); return inventory.powerBanks();
     }
     @GetMapping("/staff")

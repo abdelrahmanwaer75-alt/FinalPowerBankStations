@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.powerbank.service.EmailDeliveryService;
 import com.powerbank.service.EmailTemplates;
+import com.powerbank.feature.station.data.PowerBank;
 
 @Service
 public class AuthCodeDeliveryService {

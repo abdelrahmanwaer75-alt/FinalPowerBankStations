@@ -5,9 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.powerbank.dto.PowerBankStatusEventResponse;
-import com.powerbank.entity.PowerBankStatusEvent;
-import com.powerbank.repository.PowerBankStatusEventRepository;
+import com.powerbank.feature.station.presentation.PowerBankStatusEventResponse;
+import com.powerbank.feature.station.data.PowerBankStatusEvent;
+import com.powerbank.feature.station.data.PowerBankStatusEventRepository;
 
 import datastructure.linkedlist.StatusHistoryList;
 import datastructure.models.StatusHistory;

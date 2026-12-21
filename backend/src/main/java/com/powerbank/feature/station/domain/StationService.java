@@ -1,13 +1,13 @@
-package com.powerbank.service;
+package com.powerbank.feature.station.domain;
 
-import com.powerbank.dto.AvailabilityResponse;
-import com.powerbank.dto.StationResponse;
-import com.powerbank.entity.PowerBankStatus;
-import com.powerbank.entity.Station;
-import com.powerbank.entity.StationStatus;
+import com.powerbank.feature.station.presentation.AvailabilityResponse;
+import com.powerbank.feature.station.presentation.StationResponse;
+import com.powerbank.feature.station.data.PowerBankStatus;
+import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.station.data.StationStatus;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.PowerBankRepository;
-import com.powerbank.repository.StationRepository;
+import com.powerbank.feature.station.data.PowerBankRepository;
+import com.powerbank.feature.station.data.StationRepository;
 
 import datastructure.hashtable.HashTable;
 import org.springframework.http.HttpStatus;

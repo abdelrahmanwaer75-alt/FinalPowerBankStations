@@ -1,7 +1,7 @@
-package com.powerbank.repository;
+package com.powerbank.feature.station.data;
 
-import com.powerbank.entity.PowerBank;
-import com.powerbank.entity.PowerBankStatus;
+import com.powerbank.feature.station.data.PowerBank;
+import com.powerbank.feature.station.data.PowerBankStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

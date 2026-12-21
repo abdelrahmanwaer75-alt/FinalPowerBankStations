@@ -2,10 +2,13 @@ package com.powerbank.service;
 
 import com.powerbank.feature.notification.domain.NotificationPort;
 import com.powerbank.dto.WaitingListResponse;
-import com.powerbank.entity.Station;
+import com.powerbank.feature.station.data.Station;
 import com.powerbank.entity.WaitingListEntry;
 import com.powerbank.entity.WaitingListStatus;
-import com.powerbank.repository.*;
+import com.powerbank.repository.WaitingListRepository;
+import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.feature.station.data.StationRepository;
+import com.powerbank.feature.station.data.PowerBankRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

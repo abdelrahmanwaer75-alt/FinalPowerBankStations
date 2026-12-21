@@ -1,10 +1,10 @@
 package com.powerbank.admin;
 
 import com.powerbank.dto.*;
-import com.powerbank.entity.PowerBankStatus;
+import com.powerbank.feature.station.data.PowerBankStatus;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.PowerBankRepository;
-import com.powerbank.repository.StationRepository;
+import com.powerbank.feature.station.data.PowerBankRepository;
+import com.powerbank.feature.station.data.StationRepository;
 import com.powerbank.service.WaitingListService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.station.data.PowerBank;
 
 @Service
 @Transactional

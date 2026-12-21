@@ -10,6 +10,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.util.List;
 import java.util.Map;
+import com.powerbank.feature.station.data.PowerBank;
 
 /** Sends transactional mail through Mailjet's REST API. Secrets come only from environment config. */
 @Service

@@ -9,16 +9,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.powerbank.dto.AddPowerBanksRequest;
-import com.powerbank.dto.StationResponse;
-import com.powerbank.dto.StationUpsertRequest;
-import com.powerbank.entity.PowerBank;
-import com.powerbank.entity.PowerBankStatus;
-import com.powerbank.entity.Station;
-import com.powerbank.entity.StationStatus;
+import com.powerbank.feature.station.presentation.AddPowerBanksRequest;
+import com.powerbank.feature.station.presentation.StationResponse;
+import com.powerbank.feature.station.presentation.StationUpsertRequest;
+import com.powerbank.feature.station.data.PowerBank;
+import com.powerbank.feature.station.data.PowerBankStatus;
+import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.station.data.StationStatus;
 import com.powerbank.exception.ApiException;
-import com.powerbank.repository.PowerBankRepository;
-import com.powerbank.repository.StationRepository;
+import com.powerbank.feature.station.data.PowerBankRepository;
+import com.powerbank.feature.station.data.StationRepository;
 
 import datastructure.hashtable.HashTable;
 import com.powerbank.service.WaitingListService;

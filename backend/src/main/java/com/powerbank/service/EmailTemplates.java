@@ -1,4 +1,5 @@
 package com.powerbank.service;
+import com.powerbank.feature.station.data.PowerBank;
 
 /**
  * The branded shell for every email the site sends: a header with the product name, a card with the

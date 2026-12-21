@@ -24,17 +24,17 @@ import com.powerbank.admin.AuditService;
 import com.powerbank.admin.PowerBankStatusHistoryService;
 import com.powerbank.admin.PricingAdminService;
 import com.powerbank.admin.ReturnReviewService;
-import com.powerbank.dto.AddPowerBanksRequest;
+import com.powerbank.feature.station.presentation.AddPowerBanksRequest;
 import com.powerbank.dto.AdminAccountRequestCreate;
 import com.powerbank.dto.AdminAccountRequestRow;
 import com.powerbank.dto.AdminAccountRequestsResponse;
 import com.powerbank.dto.AdminReturnRow;
-import com.powerbank.dto.PowerBankStatusEventResponse;
+import com.powerbank.feature.station.presentation.PowerBankStatusEventResponse;
 import com.powerbank.dto.PricingResponse;
 import com.powerbank.dto.PricingUpsertRequest;
 import com.powerbank.dto.ReviewRequest;
-import com.powerbank.dto.StationResponse;
-import com.powerbank.dto.StationUpsertRequest;
+import com.powerbank.feature.station.presentation.StationResponse;
+import com.powerbank.feature.station.presentation.StationUpsertRequest;
 import com.powerbank.entity.ReturnStatus;
 import com.powerbank.security.CurrentUser;
 
@@ -177,19 +177,19 @@ public class AdminController {
     @GetMapping("/overview")
     java.util.Map<String, Object> overview(Authentication auth) {
         staff(auth);
-        java.util.List<com.powerbank.dto.StationResponse> all = stations.all();
+        java.util.List<com.powerbank.feature.station.presentation.StationResponse> all = stations.all();
         // A max-heap on the reversed comparator surfaces the stations with the fewest free units
         // first, which is what the dashboard wants to show: where the network is running dry.
         // A live station outranks a closed one, so a closed station with no units never heads
         // the list, and the heap owns the order so the page does not sort it again.
-        datastructure.heap.PriorityHeap<com.powerbank.dto.StationResponse> attention =
+        datastructure.heap.PriorityHeap<com.powerbank.feature.station.presentation.StationResponse> attention =
                 new datastructure.heap.PriorityHeap<>(
                         java.util.Comparator
-                                .comparingInt((com.powerbank.dto.StationResponse station) ->
+                                .comparingInt((com.powerbank.feature.station.presentation.StationResponse station) ->
                                         "ACTIVE".equals(station.status()) ? 0 : 1)
-                                .thenComparingLong(com.powerbank.dto.StationResponse::availableCount)
+                                .thenComparingLong(com.powerbank.feature.station.presentation.StationResponse::availableCount)
                                 .reversed());
-        for (com.powerbank.dto.StationResponse station : all) attention.insert(station);
+        for (com.powerbank.feature.station.presentation.StationResponse station : all) attention.insert(station);
         Object[] needAttention = attention.top(15);
         return java.util.Map.of(
                 "stations", all,

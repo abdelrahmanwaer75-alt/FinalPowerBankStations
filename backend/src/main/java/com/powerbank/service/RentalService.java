@@ -22,6 +22,8 @@ import java.util.List;
 
 import static com.powerbank.service.ReservationService.conflict;
 import static com.powerbank.service.ReservationService.ref;
+import com.powerbank.feature.station.data.PowerBank;
+import com.powerbank.feature.station.data.PowerBankStatus;
 
 @Service
 @Transactional

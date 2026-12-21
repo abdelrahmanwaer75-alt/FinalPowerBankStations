@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import com.powerbank.feature.station.data.Station;
 
 @Entity
 @Table(name = "returns")

@@ -1,4 +1,4 @@
-package com.powerbank.dto;
+package com.powerbank.feature.station.presentation;
 
 import java.time.Instant;
 

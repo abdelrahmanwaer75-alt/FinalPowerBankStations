@@ -3,6 +3,7 @@ package com.powerbank.entity;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import com.powerbank.feature.station.data.Station;
 
 @Entity
 @Table(name = "waiting_list",

@@ -1,6 +1,6 @@
 package com.powerbank.admin;
-import com.powerbank.dto.PowerBankRow;
-import com.powerbank.repository.PowerBankRepository;
+import com.powerbank.feature.station.presentation.PowerBankRow;
+import com.powerbank.feature.station.data.PowerBankRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;

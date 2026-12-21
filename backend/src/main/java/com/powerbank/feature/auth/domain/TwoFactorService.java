@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import com.powerbank.feature.station.data.PowerBank;
 
 /** Enrolling and switching off the authenticator code on an account. */
 @Service

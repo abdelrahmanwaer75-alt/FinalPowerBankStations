@@ -17,6 +17,7 @@ import com.powerbank.security.CurrentUser;
 import com.powerbank.service.ReservationService;
 
 import jakarta.validation.Valid;
+import com.powerbank.feature.station.data.PowerBank;
 
 @RestController
 @RequestMapping("/api/reservations")

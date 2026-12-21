@@ -22,6 +22,12 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.powerbank.service.ReservationService.conflict;
+import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.station.data.PowerBank;
+import com.powerbank.feature.station.data.StationStatus;
+import com.powerbank.feature.station.data.PowerBankStatus;
+import com.powerbank.feature.station.data.StationRepository;
+import com.powerbank.feature.station.data.PowerBankRepository;
 
 @Service
 @Transactional
@@ -111,7 +117,7 @@ public class WaitingListService {
         if (stations.findById(stationId).filter(s -> s.getStatus() == StationStatus.ACTIVE).isEmpty()) return;
         List<WaitingListEntry> notified = inArrivalOrder(entries
                 .findByStationIdAndStatus(stationId, WaitingListStatus.NOTIFIED));
-        List<com.powerbank.entity.PowerBank> available = powerBanks
+        List<com.powerbank.feature.station.data.PowerBank> available = powerBanks
                 .findByStationIdAndStatus(stationId, PowerBankStatus.AVAILABLE);
         int unnotifiedSlots = Math.max(0, available.size() - notified.size());
         int promotionLimit = Math.min(unnotifiedSlots, newUnits);
@@ -129,7 +135,7 @@ public class WaitingListService {
         }
 
         PowerBankBST inventory = new PowerBankBST();
-        for (com.powerbank.entity.PowerBank bank : available) {
+        for (com.powerbank.feature.station.data.PowerBank bank : available) {
             inventory.insert(new datastructure.models.PowerBank(bank.getId(), bank.getStatus().name(), stationId));
         }
         int promoted = 0;

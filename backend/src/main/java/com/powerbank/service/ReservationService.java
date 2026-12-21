@@ -17,6 +17,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import com.powerbank.feature.station.data.Station;
+import com.powerbank.feature.station.data.PowerBank;
+import com.powerbank.feature.station.data.StationStatus;
+import com.powerbank.feature.station.data.PowerBankStatus;
+import com.powerbank.feature.station.data.StationRepository;
+import com.powerbank.feature.station.data.PowerBankRepository;
 
 @Service
 @Transactional
