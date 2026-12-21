@@ -12,111 +12,111 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { api } from "./shared/services/api.js";
+import { api } from "./features/api.js";
 import {
   enableBrowserNotifications,
   notificationPermission,
   notifyNewItems,
   registerWorker,
-} from "./shared/services/browserNotifications.js";
+} from "./features/notification/domain/browserNotifications.js";
 import { useApp } from "./shared/context/AppContext.jsx";
 import { useI18n } from "./shared/i18n/index.jsx";
 import {
   notificationBody,
   notificationTitle,
-} from "./shared/i18n/notificationCopy.js";
-import CustomerHeader from "./customer/components/CustomerHeader.jsx";
+} from "./features/notification/domain/notificationCopy.js";
+import CustomerHeader from "./features/customer/presentation/components/CustomerHeader.jsx";
 import { formatDateTime } from "./shared/utils/locale.js";
 import { LockIcon } from "./shared/components/Icons.jsx";
-import HomePage from "./customer/pages/HomePage.jsx";
+import HomePage from "./features/station/presentation/pages/HomePage.jsx";
 const MapPage = lazy(
-  () => import("./customer/pages/MapPage.jsx"),
+  () => import("./features/station/presentation/pages/MapPage.jsx"),
 );
 const ActiveRentalPage = lazy(
-  () => import("./customer/pages/ActiveRentalPage.jsx"),
+  () => import("./features/rental/presentation/pages/ActiveRentalPage.jsx"),
 );
 const RoutePage = lazy(
-  () => import("./customer/pages/RoutePage.jsx"),
+  () => import("./features/station/presentation/pages/RoutePage.jsx"),
 );
 const StationDetailsPage = lazy(
-  () => import("./customer/pages/StationDetailsPage.jsx"),
+  () => import("./features/station/presentation/pages/StationDetailsPage.jsx"),
 );
 const AuthPage = lazy(() =>
-  import("./customer/pages/AuthPages.jsx").then((module) => ({
+  import("./features/auth/presentation/pages/AuthPages.jsx").then((module) => ({
     default: module.AuthPage,
   })),
 );
 const RentalsPage = lazy(() =>
-  import("./customer/pages/AuthPages.jsx").then((module) => ({
+  import("./features/auth/presentation/pages/AuthPages.jsx").then((module) => ({
     default: module.RentalsPage,
   })),
 );
 const ForgotPasswordPage = lazy(() =>
-  import("./customer/pages/AuthFlowPages.jsx").then((module) => ({
+  import("./features/auth/presentation/pages/AuthFlowPages.jsx").then((module) => ({
     default: module.ForgotPasswordPage,
   })),
 );
 const ResetPasswordPage = lazy(() =>
-  import("./customer/pages/AuthFlowPages.jsx").then((module) => ({
+  import("./features/auth/presentation/pages/AuthFlowPages.jsx").then((module) => ({
     default: module.ResetPasswordPage,
   })),
 );
 const VerifyPage = lazy(() =>
-  import("./customer/pages/AuthFlowPages.jsx").then((module) => ({
+  import("./features/auth/presentation/pages/AuthFlowPages.jsx").then((module) => ({
     default: module.VerifyPage,
   })),
 );
 const DashboardPage = lazy(() =>
-  import("./customer/pages/CustomerAccountPages.jsx").then((module) => ({
+  import("./features/customer/presentation/pages/CustomerAccountPages.jsx").then((module) => ({
     default: module.DashboardPage,
   })),
 );
 const ProfilePage = lazy(() =>
-  import("./customer/pages/CustomerAccountPages.jsx").then((module) => ({
+  import("./features/customer/presentation/pages/CustomerAccountPages.jsx").then((module) => ({
     default: module.ProfilePage,
   })),
 );
 const ReturnPage = lazy(() =>
-  import("./customer/pages/ReturnActionPages.jsx").then((module) => ({
+  import("./features/returnflow/presentation/pages/ReturnActionPages.jsx").then((module) => ({
     default: module.ReturnPage,
   })),
 );
 const ReturnPhotosPage = lazy(() =>
-  import("./customer/pages/ReturnActionPages.jsx").then((module) => ({
+  import("./features/returnflow/presentation/pages/ReturnActionPages.jsx").then((module) => ({
     default: module.ReturnPhotosPage,
   })),
 );
 const ReturnConfirmationPage = lazy(() =>
-  import("./customer/pages/ReturnPages.jsx").then((module) => ({
+  import("./features/returnflow/presentation/pages/ReturnPages.jsx").then((module) => ({
     default: module.ReturnConfirmationPage,
   })),
 );
 const ReturnInspectionPage = lazy(() =>
-  import("./customer/pages/ReturnPages.jsx").then((module) => ({
+  import("./features/returnflow/presentation/pages/ReturnPages.jsx").then((module) => ({
     default: module.ReturnInspectionPage,
   })),
 );
-import "./customer/styles/details.css";
+import "./shared/styles/details.css";
 
 const ReceiptPage = lazy(() =>
-  import("./customer/pages/ReceiptPage.jsx"),
+  import("./features/rental/presentation/pages/ReceiptPage.jsx"),
 );
 
 
 const ScanPage = lazy(() =>
-  import("./customer/pages/ScanPage.jsx"),
+  import("./features/station/presentation/pages/ScanPage.jsx"),
 );
 
 const ReportCrackPage = lazy(() =>
-  import("./customer/pages/ReportCrackPage.jsx"),
+  import("./features/returnflow/presentation/pages/ReportCrackPage.jsx"),
 );
 
 const CrackDemoPage = lazy(() =>
-  import("./customer/pages/CrackDemoPage.jsx"),
+  import("./features/returnflow/presentation/pages/CrackDemoPage.jsx"),
 );
 
 const AdminManagementPage = lazy(
-  () => import("./admin/pages/AdminManagementPages.jsx"),
+  () => import("./features/admin/presentation/pages/AdminManagementPages.jsx"),
 );
 
 const ROUTE_META = {
