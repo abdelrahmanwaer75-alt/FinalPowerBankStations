@@ -1608,4 +1608,9 @@ export const ar = {
   "Adjustment by the office": "تعديل من الإدارة",
   "Correction": "تصحيح",
   "Wallet movement": "حركة في المحفظة",
+  "Open returns (with or without photos)": "الإرجاعات المفتوحة (بصورة أو بدون)",
+  "Share kept when hours are returned unused (%)": "النسبة اللي بتتحجز لما الساعات ترجع مستخدمة (%)",
+  "Select this page ({count})": "اختار الصفحة دي ({count})",
+  "Delete selected ({count})": "امسح المختار ({count})",
+  "Select": "اختار",
 };
