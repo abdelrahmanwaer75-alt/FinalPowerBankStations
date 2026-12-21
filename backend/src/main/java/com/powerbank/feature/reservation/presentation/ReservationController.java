@@ -1,4 +1,4 @@
-package com.powerbank.controller;
+package com.powerbank.feature.reservation.presentation;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.powerbank.dto.CreateReservationRequest;
-import com.powerbank.dto.ReservationResponse;
+import com.powerbank.feature.reservation.presentation.CreateReservationRequest;
+import com.powerbank.feature.reservation.presentation.ReservationResponse;
 import com.powerbank.security.CurrentUser;
-import com.powerbank.service.ReservationService;
+import com.powerbank.feature.reservation.domain.ReservationService;
 
 import jakarta.validation.Valid;
 import com.powerbank.feature.station.data.PowerBank;

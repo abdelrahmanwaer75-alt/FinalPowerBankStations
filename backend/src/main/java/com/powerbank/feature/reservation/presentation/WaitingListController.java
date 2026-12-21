@@ -1,4 +1,4 @@
-package com.powerbank.controller;
+package com.powerbank.feature.reservation.presentation;
 
 import java.util.List;
 
@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.powerbank.dto.JoinWaitlistRequest;
-import com.powerbank.dto.WaitingListResponse;
+import com.powerbank.feature.reservation.presentation.JoinWaitlistRequest;
+import com.powerbank.feature.reservation.presentation.WaitingListResponse;
 import com.powerbank.security.CurrentUser;
-import com.powerbank.service.WaitingListService;
+import com.powerbank.feature.reservation.domain.WaitingListService;
 
 import jakarta.validation.Valid;
 

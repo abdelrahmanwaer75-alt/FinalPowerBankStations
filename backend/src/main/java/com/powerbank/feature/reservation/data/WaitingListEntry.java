@@ -1,9 +1,10 @@
-package com.powerbank.entity;
+package com.powerbank.feature.reservation.data;
 
 import jakarta.persistence.*;
 
 import java.time.Instant;
 import com.powerbank.feature.station.data.Station;
+import com.powerbank.entity.UserAccount;
 
 @Entity
 @Table(name = "waiting_list",

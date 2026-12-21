@@ -1,4 +1,4 @@
-package com.powerbank.dto;
+package com.powerbank.feature.reservation.presentation;
 
 import jakarta.validation.constraints.NotNull;
 

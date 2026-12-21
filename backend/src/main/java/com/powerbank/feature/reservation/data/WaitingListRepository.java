@@ -1,7 +1,7 @@
-package com.powerbank.repository;
+package com.powerbank.feature.reservation.data;
 
-import com.powerbank.entity.WaitingListEntry;
-import com.powerbank.entity.WaitingListStatus;
+import com.powerbank.feature.reservation.data.WaitingListEntry;
+import com.powerbank.feature.reservation.data.WaitingListStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
 

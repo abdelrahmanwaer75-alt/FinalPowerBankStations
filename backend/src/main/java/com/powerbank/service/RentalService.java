@@ -20,10 +20,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
-import static com.powerbank.service.ReservationService.conflict;
-import static com.powerbank.service.ReservationService.ref;
+import static com.powerbank.shared.Errors.conflict;
+import static com.powerbank.shared.References.of;
 import com.powerbank.feature.station.data.PowerBank;
 import com.powerbank.feature.station.data.PowerBankStatus;
+import com.powerbank.feature.reservation.data.Reservation;
+import com.powerbank.feature.reservation.data.ReservationStatus;
+import com.powerbank.feature.reservation.data.ReservationRepository;
 
 @Service
 @Transactional
@@ -95,7 +98,7 @@ public class RentalService {
         bank.setStatus(PowerBankStatus.RENTED);
 
         Instant now = Instant.now();
-        Rental rental = new Rental(ref("RNT"), r.getUser(), bank, r.getStation(), r, plan, now);
+        Rental rental = new Rental(of("RNT"), r.getUser(), bank, r.getStation(), r, plan, now);
         // The reservation fee is charged once, when the device is actually taken, from the
         // wallet setting. Recording the plan's fee instead made the rental show a different
         // number from the one the customer had been charged.

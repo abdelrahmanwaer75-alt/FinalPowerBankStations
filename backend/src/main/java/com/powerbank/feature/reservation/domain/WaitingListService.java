@@ -1,7 +1,7 @@
-package com.powerbank.service;
+package com.powerbank.feature.reservation.domain;
 
 import com.powerbank.feature.notification.domain.NotificationPort;
-import com.powerbank.dto.WaitingListResponse;
+import com.powerbank.feature.reservation.presentation.WaitingListResponse;
 import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
 import com.powerbank.repository.*;
@@ -21,13 +21,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static com.powerbank.service.ReservationService.conflict;
+import static com.powerbank.shared.Errors.conflict;
 import com.powerbank.feature.station.data.Station;
 import com.powerbank.feature.station.data.PowerBank;
 import com.powerbank.feature.station.data.StationStatus;
 import com.powerbank.feature.station.data.PowerBankStatus;
 import com.powerbank.feature.station.data.StationRepository;
 import com.powerbank.feature.station.data.PowerBankRepository;
+import com.powerbank.entity.UserAccount;
+import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.feature.reservation.data.WaitingListEntry;
+import com.powerbank.feature.reservation.data.WaitingListStatus;
+import com.powerbank.feature.reservation.data.WaitingListRepository;
+import com.powerbank.feature.reservation.data.ReservationRepository;
+import com.powerbank.feature.reservation.presentation.WaitingListResponse;
 
 @Service
 @Transactional

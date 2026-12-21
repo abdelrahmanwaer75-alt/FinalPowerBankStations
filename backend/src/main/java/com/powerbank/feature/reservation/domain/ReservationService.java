@@ -1,8 +1,16 @@
-package com.powerbank.service;
+package com.powerbank.feature.reservation.domain;
 
-import com.powerbank.dto.ReservationResponse;
+import com.powerbank.feature.reservation.presentation.ReservationResponse;
+import com.powerbank.feature.reservation.data.Reservation;
+import com.powerbank.feature.reservation.data.ReservationStatus;
+import com.powerbank.feature.reservation.data.WaitingListEntry;
+import com.powerbank.feature.reservation.data.WaitingListStatus;
+import com.powerbank.feature.reservation.data.ReservationRepository;
+import com.powerbank.feature.reservation.data.WaitingListRepository;
 import com.powerbank.entity.*;
 import com.powerbank.exception.ApiException;
+import com.powerbank.shared.Errors;
+import com.powerbank.shared.References;
 import com.powerbank.repository.*;
 import datastructure.bst.PowerBankBST;
 import datastructure.hashtable.HashTable;
@@ -23,6 +31,10 @@ import com.powerbank.feature.station.data.StationStatus;
 import com.powerbank.feature.station.data.PowerBankStatus;
 import com.powerbank.feature.station.data.StationRepository;
 import com.powerbank.feature.station.data.PowerBankRepository;
+import com.powerbank.entity.UserAccount;
+import com.powerbank.repository.UserAccountRepository;
+import com.powerbank.service.WalletSettings;
+import com.powerbank.service.WalletService;
 
 @Service
 @Transactional
@@ -72,7 +84,7 @@ public class ReservationService {
         WalletSettings.Settings money = walletSettings.current();
         BigDecimal owed = wallet.outstanding(userId);
         if (owed.signum() > 0) {
-            throw conflict("OUTSTANDING_BALANCE",
+            throw Errors.conflict("OUTSTANDING_BALANCE",
                     "You still owe EGP " + owed.toPlainString()
                             + " from an earlier rental. Settle it in your wallet, then reserve.");
         }
@@ -80,7 +92,7 @@ public class ReservationService {
         if (walletSettings.enabled()) {
             BigDecimal needed = walletSettings.requiredToReserve();
             if (wallet.balance(userId).compareTo(needed) < 0) {
-                throw conflict("INSUFFICIENT_BALANCE",
+                throw Errors.conflict("INSUFFICIENT_BALANCE",
                         "Your wallet needs at least EGP " + needed.toPlainString()
                                 + " before you can reserve. Top up in your wallet, then try again.");
             }
@@ -88,7 +100,7 @@ public class ReservationService {
 
         Station station = stations.findById(stationId)
                 .filter(s -> s.getStatus() == StationStatus.ACTIVE)
-                .orElseThrow(() -> conflict("STATION_UNAVAILABLE", "This station is not operating right now"));
+                .orElseThrow(() -> Errors.conflict("STATION_UNAVAILABLE", "This station is not operating right now"));
 
         // The row is locked here, so two customers cannot take the same device.
         List<PowerBank> availableBanks = powerBanks
@@ -117,14 +129,14 @@ public class ReservationService {
                 .filter(candidate -> candidate.getId().equals(selected.getId()))
                 .findFirst().orElse(null);
         if (bank == null) {
-            throw conflict("NO_POWER_BANK_AVAILABLE", "No PowerBank is available at this station");
+            throw Errors.conflict("NO_POWER_BANK_AVAILABLE", "No PowerBank is available at this station");
         }
 
         bank.setStatus(PowerBankStatus.RESERVED);
 
         Instant now = Instant.now();
         Reservation reservation = new Reservation(
-                ref("RSV"), user, station, bank, durationMinutes, now.plus(Duration.ofMinutes(durationMinutes)));
+                References.of("RSV"), user, station, bank, durationMinutes, now.plus(Duration.ofMinutes(durationMinutes)));
         reservations.save(reservation);
         // One customer, one live reservation. The new one is saved first, so a failure
         // above leaves the hold he already had untouched; only then does the hold it
@@ -174,7 +186,7 @@ public class ReservationService {
     public ReservationResponse cancel(long userId, long id) {
         Reservation r = ownedOrNotFound(userId, id);
         if (r.getStatus() != ReservationStatus.PENDING && r.getStatus() != ReservationStatus.CONFIRMED) {
-            throw conflict("RESERVATION_NOT_CANCELLABLE", "Only a held reservation can be cancelled");
+            throw Errors.conflict("RESERVATION_NOT_CANCELLABLE", "Only a held reservation can be cancelled");
         }
         r.setStatus(ReservationStatus.CANCELLED);
         r.setCancelledAt(Instant.now());
@@ -269,11 +281,4 @@ public class ReservationService {
                 r.getDurationMinutes(), r.getExpiresAt());
     }
 
-    static ApiException conflict(String code, String message) {
-        return new ApiException(HttpStatus.CONFLICT, code, message);
-    }
-
-    static String ref(String prefix) {
-        return prefix + "-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase();
-    }
 }

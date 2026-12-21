@@ -28,7 +28,7 @@ import com.powerbank.exception.ApiException;
 import com.powerbank.repository.InspectionImageRepository;
 import com.powerbank.repository.ManualReviewRepository;
 import com.powerbank.repository.RentalReturnRepository;
-import com.powerbank.service.WaitingListService;
+import com.powerbank.feature.reservation.domain.WaitingListService;
 import com.powerbank.feature.notification.domain.NotificationService;
 
 /** Staff decisions on returns. Only an approved return makes its PowerBank available again. */

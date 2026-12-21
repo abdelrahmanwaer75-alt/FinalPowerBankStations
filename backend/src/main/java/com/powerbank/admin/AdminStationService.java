@@ -21,7 +21,7 @@ import com.powerbank.feature.station.data.PowerBankRepository;
 import com.powerbank.feature.station.data.StationRepository;
 
 import datastructure.hashtable.HashTable;
-import com.powerbank.service.WaitingListService;
+import com.powerbank.feature.reservation.domain.WaitingListService;
 
 import static com.powerbank.service.ReturnService.DOCKED;
 

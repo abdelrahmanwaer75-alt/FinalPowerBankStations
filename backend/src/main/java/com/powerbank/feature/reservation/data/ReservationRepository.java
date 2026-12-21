@@ -1,7 +1,7 @@
-package com.powerbank.repository;
+package com.powerbank.feature.reservation.data;
 
-import com.powerbank.entity.Reservation;
-import com.powerbank.entity.ReservationStatus;
+import com.powerbank.feature.reservation.data.Reservation;
+import com.powerbank.feature.reservation.data.ReservationStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.Instant;

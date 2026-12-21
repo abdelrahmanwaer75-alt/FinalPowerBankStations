@@ -1,4 +1,4 @@
-package com.powerbank.entity;
+package com.powerbank.feature.reservation.data;
 
 public enum WaitingListStatus {
     WAITING,

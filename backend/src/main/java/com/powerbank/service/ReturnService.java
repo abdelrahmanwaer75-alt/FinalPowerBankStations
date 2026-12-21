@@ -14,14 +14,15 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
-import static com.powerbank.service.ReservationService.conflict;
-import static com.powerbank.service.ReservationService.ref;
+import static com.powerbank.shared.Errors.conflict;
+import static com.powerbank.shared.References.of;
 import com.powerbank.feature.station.data.Station;
 import com.powerbank.feature.station.data.PowerBank;
 import com.powerbank.feature.station.data.StationStatus;
 import com.powerbank.feature.station.data.PowerBankStatus;
 import com.powerbank.feature.station.data.StationRepository;
 import com.powerbank.feature.station.data.PowerBankRepository;
+import com.powerbank.feature.reservation.data.ReservationStatus;
 
 @Service
 @Transactional
@@ -142,7 +143,7 @@ public class ReturnService {
         bank.setStation(station);
         bank.setStatus(PowerBankStatus.RETURNED_PENDING_REVIEW);
 
-        RentalReturn ret = new RentalReturn(ref("RET"), rental, station, now, (int) minutes, cost);
+        RentalReturn ret = new RentalReturn(of("RET"), rental, station, now, (int) minutes, cost);
         // A return is not queued for staff review until the customer adds a photo.
         ret.setStatus(ReturnStatus.AWAITING_PHOTOS);
         returns.save(ret);

@@ -5,7 +5,7 @@ import com.powerbank.feature.station.data.PowerBankStatus;
 import com.powerbank.exception.ApiException;
 import com.powerbank.feature.station.data.PowerBankRepository;
 import com.powerbank.feature.station.data.StationRepository;
-import com.powerbank.service.WaitingListService;
+import com.powerbank.feature.reservation.domain.WaitingListService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;

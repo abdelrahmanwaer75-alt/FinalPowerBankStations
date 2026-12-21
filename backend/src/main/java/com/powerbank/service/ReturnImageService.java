@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.powerbank.service.ReservationService.conflict;
+import static com.powerbank.shared.Errors.conflict;
 
 /**
  * Stores return photos in the database and keeps only their metadata on the image row.
