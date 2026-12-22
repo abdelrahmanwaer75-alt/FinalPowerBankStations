@@ -521,9 +521,8 @@ export function ReturnPhotosPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [empty, setEmpty] = useState(false);
-  /** What the browser measured on the worst of these photos, sent with them. */
-  const [check, setCheck] = useState(null);
-  const [checking, setChecking] = useState(false);
+  /** "check" while the browser measures, "upload" while the files travel. */
+  const [phase, setPhase] = useState("");
 
   const returnId = Number(searchParams.get("return"));
 
@@ -563,51 +562,6 @@ export function ReturnPhotosPage() {
       items.forEach(({ url }) => URL.revokeObjectURL(url));
   }, [files]);
 
-  /**
-   * The photos a customer sends back get the same browser check as a damage
-   * report, so staff see the device condition even when nobody complained. The
-   * numbers only describe the photos; nothing is uploaded until the customer
-   * presses the button.
-   */
-  useEffect(() => {
-    let cancelled = false;
-    if (!files.length) {
-      setCheck(null);
-      setChecking(false);
-      return () => {
-        cancelled = true;
-      };
-    }
-    setChecking(true);
-    (async () => {
-      try {
-        await loadEngine();
-        const cv = getEngine();
-        let worst = null;
-        for (const file of files) {
-          const pixels = await returnPhotoPixels(file);
-          const measured = analyzePixels(cv, pixels, RETURN_CHECK_METHOD);
-          if (!worst || measured.fraction > worst.fraction) worst = measured;
-        }
-        if (!cancelled && worst) {
-          setCheck({
-            percent: Number((worst.fraction * 100).toFixed(2)),
-            regions: worst.objects.length,
-            width: worst.width,
-          });
-        }
-      } catch {
-        // A browser that cannot run the check still uploads the photos.
-        if (!cancelled) setCheck(null);
-      } finally {
-        if (!cancelled) setChecking(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [files]);
-
   function selectFiles(selection) {
     const incoming = [...selection];
     const invalid = incoming.find(
@@ -643,6 +597,28 @@ export function ReturnPhotosPage() {
     setFiles(merged);
   }
 
+  /**
+   * The browser check runs here, on submit, not when the page opens: it costs a
+   * few seconds and an OpenCV download, and a customer who only came to look at
+   * the page should not pay for it.
+   */
+  async function measurePhotos(list) {
+    await loadEngine();
+    const cv = getEngine();
+    let worst = null;
+    for (const file of list) {
+      const pixels = await returnPhotoPixels(file);
+      const measured = analyzePixels(cv, pixels, RETURN_CHECK_METHOD);
+      if (!worst || measured.fraction > worst.fraction) worst = measured;
+    }
+    if (!worst) return null;
+    return {
+      percent: Number((worst.fraction * 100).toFixed(2)),
+      regions: worst.objects.length,
+      width: worst.width,
+    };
+  }
+
   async function upload() {
     if (!record || !files.length || saving) {
       setError(
@@ -652,14 +628,20 @@ export function ReturnPhotosPage() {
     }
     setSaving(true);
     setError("");
+    let measurement = null;
     try {
-      await api.returns.upload(record.id, files, check);
+      setPhase("check");
+      // A browser that cannot run the check still uploads the photos.
+      measurement = await measurePhotos(files).catch(() => null);
+      setPhase("upload");
+      await api.returns.upload(record.id, files, measurement);
       navigate(
         `/return-inspection?return=${record.id}`,
       );
     } catch (cause) {
       setError(cause.message);
       setSaving(false);
+      setPhase("");
     }
   }
 
@@ -742,15 +724,6 @@ export function ReturnPhotosPage() {
                 </span>
               </label>
 
-              {checking ? (
-                <p className="muted small">{t("Checking the photos in your browser…")}</p>
-              ) : null}
-              {check ? (
-                <p className="muted small" id="return-crack-check">
-                  {`${t("Browser check on the darkest photo:")} ${t("Marked regions")}: ${check.regions} · ${t("Dark area")}: ${check.percent.toFixed(2)}%`}
-                </p>
-              ) : null}
-
               <div
                 id="previews"
                 className="preview-grid"
@@ -800,7 +773,11 @@ export function ReturnPhotosPage() {
                   disabled={saving || !files.length}
                   onClick={upload}
                 >
-                  {saving ? t("Uploading…") : t("Submit photos")}
+                  {phase === "check"
+                    ? t("Checking the photos…")
+                    : saving
+                      ? t("Uploading…")
+                      : t("Submit photos")}
                 </button>
                 <Link
                   id="continue"
