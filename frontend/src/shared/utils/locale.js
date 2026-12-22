@@ -1,8 +1,17 @@
-/** The language the page is currently rendered in. */
+/**
+ * The language the page is currently rendered in. The console keeps its own language in
+ * its own key, so an Arabic console prints Arabic money even while the site is in English.
+ */
 export function currentLang() {
+  const admin = typeof window !== "undefined"
+    && window.location
+    && window.location.pathname.startsWith("/admin");
+  const keys = admin ? ["pb_lang_admin", "pb_lang"] : ["pb_lang"];
   try {
-    const saved = localStorage.getItem("pb_lang");
-    if (saved === "ar" || saved === "en") return saved;
+    for (const key of keys) {
+      const saved = localStorage.getItem(key);
+      if (saved === "ar" || saved === "en") return saved;
+    }
   } catch {
     /* ignore storage errors */
   }
