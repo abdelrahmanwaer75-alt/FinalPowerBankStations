@@ -10,7 +10,7 @@
  *    alert still appears when the tab is in the background. Clicking one focuses an open tab
  *    (or opens the page it points at).
  */
-const VERSION = "pb-v2";
+const VERSION = "pb-v3";
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const TILE_CACHE = `${VERSION}-tiles`;

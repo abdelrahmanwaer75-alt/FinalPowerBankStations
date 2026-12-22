@@ -17,6 +17,8 @@ export function readTheme() {
 export function applyTheme(theme) {
   const next = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = next;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", next === "dark" ? "#0b1018" : "#f8f9ff");
   try {
     localStorage.setItem(THEME_KEY, next);
   } catch (error) {

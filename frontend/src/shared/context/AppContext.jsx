@@ -13,12 +13,14 @@ import { forgetAvatars } from "../components/Avatar.jsx";
 
 const AppContext = createContext(null);
 
-/* The site ships one theme: light. The dark palette and its controls are gone. */
+/* The theme is the person's choice and lives in shared/theme; this only keeps the browser
+   chrome colour in step with it, so a dark page does not sit under a white bar. */
 function applyThemeToDom() {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.theme = "light";
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", "#f8f9ff");
+  if (!meta) return;
+  const dark = document.documentElement.dataset.theme === "dark";
+  meta.setAttribute("content", dark ? "#0b1018" : "#f8f9ff");
 }
 
 export function AppProvider({ children }) {

@@ -40,7 +40,8 @@
     <script>
       (function () {
         try {
-          document.documentElement.dataset.theme = "light";
+          document.documentElement.dataset.theme =
+            localStorage.getItem("pb_theme") === "dark" ? "dark" : "light";
           var lang =
             localStorage.getItem("pb_lang") === "ar" ? "ar" : "en";
           document.documentElement.lang = lang;
