@@ -122,6 +122,10 @@ export const ar = {
   Average: "المتوسط",
   "Last complaint": "آخر شكوى",
   "No measured complaints yet.": "لا توجد شكاوى مقيسة بعد.",
+  // Photo viewer
+  "Reset": "إعادة الحجم",
+  "Reset size": "إعادة الحجم",
+  "Wheel or pinch to zoom, drag to move, Esc to close": "عجلة الماوس أو إصبعين للتكبير، واسحب للتحريك، وEsc للإغلاق",
 
   // Shared chrome
   "Skip to main content": "تخطَّ إلى المحتوى الرئيسي",

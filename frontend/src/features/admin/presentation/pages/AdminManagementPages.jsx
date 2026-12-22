@@ -25,6 +25,7 @@ import TargetPicker from "../components/TargetPicker.jsx";
 import { useApp } from "../../../../shared/context/AppContext.jsx";
 import Modal from "../../../../shared/components/Modal.jsx";
 import ConfirmDialog from "../../../../shared/components/ConfirmDialog.jsx";
+import PhotoLightbox from "../../../../shared/components/PhotoLightbox.jsx";
 import {
   BoltIcon,
   CloseIcon,
@@ -101,30 +102,6 @@ const statusLabel = (value, t) => {
 
 const date = (value) =>
   value ? formatDateTime(value) : "—";
-
-/** Full-screen view for a protected photo; click anywhere to close. */
-function PhotoLightbox({ item, onClose }) {
-  if (!item) return null;
-  return (
-    <div
-      className="photo-lightbox"
-      role="dialog"
-      aria-modal="true"
-      aria-label={item.name}
-      onClick={onClose}
-    >
-      <img src={item.url} alt={item.name} />
-      <button
-        type="button"
-        className="photo-lightbox-close"
-        onClick={onClose}
-        aria-label="Close"
-      >
-        ×
-      </button>
-    </div>
-  );
-}
 
 const rowsOf = (value) =>
   Array.isArray(value)

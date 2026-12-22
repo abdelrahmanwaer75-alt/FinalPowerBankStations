@@ -581,20 +581,114 @@ body.admin-page {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(9, 14, 26, 0.88);
-  cursor: zoom-out;
+  background: rgba(9, 14, 26, 0.92);
 }
 
-.photo-lightbox img {
-  max-width: 96vw;
-  max-height: 92vh;
+/*
+ * The stage owns the whole screen and pads itself, so the photo can never be
+ * wider or taller than what is actually visible: 100% of the padded box, with
+ * object-fit keeping its proportions instead of cropping it.
+ */
+.photo-lightbox-stage {
+  position: absolute;
+  inset: 0;
+  padding: 20px 20px 84px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.photo-lightbox-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transform-origin: center center;
+  transition: transform 60ms linear;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.photo-lightbox-stage.is-zoomed img {
+  cursor: grab;
+}
+
+.photo-lightbox-stage.is-zoomed:active img {
+  cursor: grabbing;
+}
+
+.photo-lightbox-tools {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  z-index: 1202;
+}
+
+.photo-lightbox-tools button {
+  min-width: 38px;
+  white-space: nowrap;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #16223a;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.photo-lightbox-tools button:hover:not(:disabled) {
+  background: rgba(16, 41, 35, 0.1);
+}
+
+.photo-lightbox-tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.photo-lightbox-scale {
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: #16223a;
+}
+
+.photo-lightbox-hint {
+  position: fixed;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  z-index: 1202;
+  text-align: center;
+  padding: 0 16px;
+}
+
+@media (max-width: 520px) {
+  .photo-lightbox-stage {
+    padding: 12px 12px 96px;
+  }
+
+  .photo-lightbox-hint {
+    bottom: 74px;
+  }
 }
 
 .photo-lightbox-close {
@@ -610,4 +704,5 @@ body.admin-page {
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
+  z-index: 1202;
 }
