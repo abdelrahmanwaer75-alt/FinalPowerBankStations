@@ -25,5 +25,7 @@ public record PricingResponse(
         /** Giving a hold up is free for this many minutes after it is taken. */
         int cancelGraceMinutes,
         /** What giving it up after that costs. */
-        BigDecimal cancelFee
+        BigDecimal cancelFee,
+        /** False while the owner has the wallet switched off: nothing may be charged from it. */
+        boolean walletEnabled
 ) {}

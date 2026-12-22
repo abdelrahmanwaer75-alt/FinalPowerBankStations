@@ -275,6 +275,8 @@ export default function StationDetailsPage() {
   const available = Number(availability?.available || 0);
   const isOpen = station?.status === "ACTIVE";
   const hasUnits = available > 0;
+  // The owner can switch the wallet off; while it is off nothing may be reserved from it.
+  const walletOff = pricing?.walletEnabled === false;
   const capacity = Number(availability?.totalCapacity || 0);
   const hasCoords =
     station &&
@@ -443,20 +445,27 @@ export default function StationDetailsPage() {
                 </select>
               </label>
 
+              {walletOff && (
+                <p className="data-banner is-warning" id="wallet-off-banner">
+                  {t("The wallet is switched off right now, so reserving and renting are on hold. Nothing has been charged. Try again later.")}
+                </p>
+              )}
               <button
                 className="btn-primary"
                 type="button"
                 id="reserve-btn"
-                disabled={busy || !isOpen || !hasUnits}
+                disabled={busy || !isOpen || !hasUnits || walletOff}
                 onClick={reserve}
               >
                 {busy
                   ? t("Please wait…")
-                  : !isOpen
-                    ? t("Station closed")
-                    : hasUnits
-                      ? t("Reserve a PowerBank")
-                      : t("No units available")}
+                  : walletOff
+                    ? t("Wallet switched off")
+                    : !isOpen
+                      ? t("Station closed")
+                      : hasUnits
+                        ? t("Reserve a PowerBank")
+                        : t("No units available")}
               </button>
 
               {isOpen && !hasUnits && !entry && (
