@@ -29,7 +29,7 @@ public class WalletSettings {
     public Settings current() {
         List<Settings> rows = jdbc.query("SELECT hourly_price, reserve_fee, late_fee_per_hour, warn_minutes_before, "
                         + "min_hours, max_hours, min_topup, max_topup, min_balance_to_rent, gift_per_point, "
-                        + "early_return_fee_percent, damage_fee, cancel_fee, cancel_grace_minutes "
+                        + "early_return_fee_percent, damage_fee, cancel_fee, cancel_grace_minutes, late_grace_minutes "
                         + "FROM wallet_settings WHERE id = 1",
                 (rs, i) -> new Settings(
                         WalletService.money(rs.getBigDecimal("hourly_price")),
@@ -49,7 +49,7 @@ public class WalletSettings {
                                 ? new BigDecimal("100.00") : rs.getBigDecimal("damage_fee"),
                         rs.getBigDecimal("cancel_fee") == null
                                 ? BigDecimal.ZERO : WalletService.money(rs.getBigDecimal("cancel_fee")),
-                        rs.getInt("cancel_grace_minutes")));
+                        rs.getInt("cancel_grace_minutes"), rs.getInt("late_grace_minutes")));
         if (rows.isEmpty()) {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "WALLET_SETTINGS_MISSING",
                     "The wallet settings row is missing");
@@ -61,7 +61,8 @@ public class WalletSettings {
                            Integer warnMinutesBefore, Integer minHours, Integer maxHours,
                            BigDecimal minTopUp, BigDecimal maxTopUp, BigDecimal minBalanceToRent,
                            BigDecimal giftPerPoint, BigDecimal earlyReturnFeePercent,
-                           BigDecimal damageFee, BigDecimal cancelFee, Integer cancelGraceMinutes) {
+                           BigDecimal damageFee, BigDecimal cancelFee, Integer cancelGraceMinutes,
+                           Integer lateGraceMinutes) {
         Settings now = current();
         Settings next = new Settings(
                 hourlyPrice == null ? now.hourlyPrice() : WalletService.money(hourlyPrice),
@@ -77,7 +78,8 @@ public class WalletSettings {
                 earlyReturnFeePercent == null ? now.earlyReturnFeePercent() : earlyReturnFeePercent,
                 damageFee == null ? now.damageFee() : WalletService.money(damageFee),
                 cancelFee == null ? now.cancelFee() : WalletService.money(cancelFee),
-                cancelGraceMinutes == null ? now.cancelGraceMinutes() : cancelGraceMinutes);
+                cancelGraceMinutes == null ? now.cancelGraceMinutes() : cancelGraceMinutes,
+                lateGraceMinutes == null ? now.lateGraceMinutes() : lateGraceMinutes);
         if (next.earlyReturnFeePercent().signum() < 0
                 || next.earlyReturnFeePercent().compareTo(new BigDecimal("100")) > 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EARLY_RETURN_FEE",
@@ -89,6 +91,10 @@ public class WalletSettings {
         if (next.cancelFee().signum() < 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CANCEL_FEE",
                     "The cancellation fee cannot be negative");
+        }
+        if (next.lateGraceMinutes() < 0 || next.lateGraceMinutes() > 1440) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_LATE_GRACE",
+                    "The late grace period must be between zero and one thousand four hundred and forty minutes");
         }
         if (next.cancelGraceMinutes() < 0 || next.cancelGraceMinutes() > 10080) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_CANCEL_GRACE",
@@ -113,12 +119,12 @@ public class WalletSettings {
         jdbc.update("UPDATE wallet_settings SET hourly_price = ?, reserve_fee = ?, late_fee_per_hour = ?, "
                         + "warn_minutes_before = ?, min_hours = ?, max_hours = ?, min_topup = ?, max_topup = ?, "
                         + "min_balance_to_rent = ?, gift_per_point = ?, early_return_fee_percent = ?, "
-                        + "damage_fee = ?, cancel_fee = ?, cancel_grace_minutes = ?, "
+                        + "damage_fee = ?, cancel_fee = ?, cancel_grace_minutes = ?, late_grace_minutes = ?, "
                         + "updated_at = CURRENT_TIMESTAMP WHERE id = 1",
                 next.hourlyPrice(), next.reserveFee(), next.lateFeePerHour(), next.warnMinutesBefore(),
                 next.minHours(), next.maxHours(), next.minTopUp(), next.maxTopUp(), next.minBalanceToRent(),
                 next.giftPerPoint(), next.earlyReturnFeePercent(), next.damageFee(),
-                next.cancelFee(), next.cancelGraceMinutes());
+                next.cancelFee(), next.cancelGraceMinutes(), next.lateGraceMinutes());
         return next;
     }
 
@@ -149,5 +155,5 @@ public class WalletSettings {
                            int warnMinutesBefore, int minHours, int maxHours, BigDecimal minTopUp,
                            BigDecimal maxTopUp, BigDecimal minBalanceToRent, BigDecimal giftPerPoint,
                            BigDecimal earlyReturnFeePercent, BigDecimal damageFee,
-                           BigDecimal cancelFee, int cancelGraceMinutes) {}
+                           BigDecimal cancelFee, int cancelGraceMinutes, int lateGraceMinutes) {}
 }

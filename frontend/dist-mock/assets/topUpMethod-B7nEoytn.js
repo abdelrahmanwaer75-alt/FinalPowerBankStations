@@ -1,0 +1,1 @@
+const o={VODAFONE_CASH:"Vodafone Cash",INSTAPAY:"InstaPay",CASH:"Cash",OTHER:"Other"};function r(t,a){if(!t)return"—";const n=o[t];return n?a(n):String(t).toLowerCase().split("_").filter(Boolean).map(e=>e.charAt(0).toUpperCase()+e.slice(1)).join(" ")}export{r as t};

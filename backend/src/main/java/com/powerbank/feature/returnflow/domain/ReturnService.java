@@ -105,7 +105,12 @@ public class ReturnService {
             WalletSettings.Settings money = walletSettings.current();
             int usedHours = WalletService.billableHours(minutes);
             int plannedHours = rental.getPlannedMinutes() == null ? 0 : rental.getPlannedMinutes() / 60;
-            int lateHours = Math.max(0, usedHours - plannedHours);
+            // Minutes the owner gives away before the late fee starts, counted off the same clock
+            // the running-rental job uses, so the two never disagree about the first late hour.
+            int graceMinutes = money.lateGraceMinutes();
+            int lateMinutes = Math.max(0, (int) minutes - (rental.getPlannedMinutes() == null
+                    ? 0 : rental.getPlannedMinutes()) - graceMinutes);
+            int lateHours = lateMinutes / 60;
             BigDecimal due = PricingCalculator.money(
                     money.hourlyPrice().multiply(BigDecimal.valueOf(usedHours)));
             lateFee = PricingCalculator.money(

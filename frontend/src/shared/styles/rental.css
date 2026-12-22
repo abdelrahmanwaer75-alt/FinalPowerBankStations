@@ -550,3 +550,23 @@
   font-weight: 600;
   line-height: 20px;
 }
+
+/*
+ * The late ring turns with the clock: a quarter arc that sweeps clockwise once a second's
+ * worth of movement is visible, so the red ring is clearly still running.
+ */
+.ring-bar.is-late {
+  stroke: #d92d20;
+  transform-box: view-box;
+  transform-origin: 120px 120px;
+  animation: late-ring-spin 1.8s linear infinite;
+}
+
+@keyframes late-ring-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-bar.is-late { animation: none; }
+}

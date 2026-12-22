@@ -29,6 +29,19 @@ public class LateChargeSchema {
         this.jdbc = jdbc;
     }
 
+    private void addColumn(String table, String column, String definition) {
+        try {
+            Integer present = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() "
+                            + "AND TABLE_NAME=? AND COLUMN_NAME=?", Integer.class, table, column);
+            if (present != null && present > 0) return;
+            jdbc.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
+            log.info("Added column {}.{}", table, column);
+        } catch (Exception e) {
+            log.warn("Could not add column {}.{}: {}", table, column, e.getMessage());
+        }
+    }
+
     @PostConstruct
     void ensureLateHourColumn() {
         try {
@@ -39,6 +52,7 @@ public class LateChargeSchema {
                 jdbc.execute("ALTER TABLE rentals ADD COLUMN late_hours_charged INT NOT NULL DEFAULT 0");
                 log.info("Added column rentals.late_hours_charged");
             }
+            addColumn("wallet_settings", "late_grace_minutes", "INT NOT NULL DEFAULT 0");
             ready = true;
         } catch (Throwable error) {
             ready = false;

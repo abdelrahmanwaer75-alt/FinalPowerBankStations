@@ -46,6 +46,7 @@ public class LateHourCharges {
     public void chargeEachLateHour() {
         if (!LateChargeSchema.ready) return;
         BigDecimal perHour = settings.current().lateFeePerHour();
+        int graceMinutes = settings.current().lateGraceMinutes();
         if (perHour == null || perHour.signum() <= 0) return;
         List<Row> running;
         try {
@@ -63,7 +64,8 @@ public class LateHourCharges {
         }
         Instant now = Instant.now();
         for (Row row : running) {
-            Instant plannedEnd = row.startTime().plus(Duration.ofMinutes(row.plannedMinutes()));
+            // The owner's grace period runs from the booked end before any late hour counts.
+            Instant plannedEnd = row.startTime().plus(Duration.ofMinutes(row.plannedMinutes() + graceMinutes));
             long lateSeconds = Duration.between(plannedEnd, now).getSeconds();
             if (lateSeconds < 3600) continue;
             int dueHours = (int) (lateSeconds / 3600);

@@ -517,12 +517,21 @@ export default function ActiveRentalPage() {
                       cx="120"
                       cy="120"
                       r="108"
-                      className="ring-bar"
+                      className={`ring-bar${isLate ? " is-late" : ""}`}
                       id="ring-bar"
-                      style={{
-                        strokeDasharray: circumference,
-                        strokeDashoffset: circleOffset,
-                      }}
+                      style={
+                        isLate
+                          ? {
+                              // Late: a quarter arc that sweeps clockwise, so the ring reads as
+                              // time still moving instead of a ring that has simply emptied.
+                              strokeDasharray: `${circumference * 0.25} ${circumference * 0.75}`,
+                              strokeDashoffset: 0,
+                            }
+                          : {
+                              strokeDasharray: circumference,
+                              strokeDashoffset: circleOffset,
+                            }
+                      }
                     />
                   </svg>
                   <div className={`ring-text${isLate ? " is-late" : ""}`}>

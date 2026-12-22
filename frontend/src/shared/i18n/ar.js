@@ -1656,4 +1656,29 @@ export const ar = {
   "Damage fee": "غرامة التلف",
   "Returning now gives back {refund} once staff approve your photos: {unused} hour(s) unused, less the {percent}% kept for an early return.": "الإرجاع دلوقتي بيرجّع {refund} بعد ما الموظف يوافق على صورك: {unused} ساعة مش مستخدمة، ناقص {percent}% بتحتفظ بها الشركة للإرجاع المبكر.",
   "Your refund and any damage are settled when staff review your photos.": "الفلوس اللي هترجع وأي خصم تلف بيتحددوا لما الموظف يراجع صورك.",
+
+  // The rejection fee, the late counter, and the hold-cancellation settings.
+  "Damage amount to take (EGP)": "مبلغ التلف اللي هيتخصم (جنيه)",
+  "Taken from the customer's wallet. The balance may go negative.":
+    "بيتخصم من محفظة العميل، والرصيد ممكن يبقى بالسالب.",
+  "Enter an amount in EGP of zero or more.": "اكتب مبلغ بالجنيه صفر أو أكتر.",
+  "Rejection charge": "غرامة الرفض",
+  "Fee for cancelling a hold or never collecting it": "غرامة إلغاء الحجز أو عدم الاستلام",
+  "No fee when a hold is given up within this many minutes":
+    "من غير غرامة لو الحجز اتلغى خلال العدد ده من الدقايق",
+  "Grace minutes before the late fee starts": "دقايق سماح قبل ما غرامة التأخير تبدأ",
+  "Late by": "متأخر بـ",
+  "Charged hour by hour": "بتتحسب ساعة بساعة",
+  "{hours} late hour(s) taken so far, EGP {fee} each.":
+    "اتخصمت {hours} ساعة تأخير لحد دلوقتي، بـ{fee} جنيه للساعة.",
+  "EGP {fee} is taken for every hour the PowerBank stays out.":
+    "بيتخصم {fee} جنيه عن كل ساعة الباور بانك يفضل فيها بره.",
+  "The most a rejection can take is {amount}.": "أقصى مبلغ للرفض هو {amount}.",
+  "The cancellation fee cannot be negative.": "غرامة الإلغاء مش ممكن تكون بالسالب.",
+  "The grace period must be between zero and seven days.":
+    "فترة السماح لازم تكون بين صفر وسبعة أيام.",
+
+  "Rate {price} per hour ({plan})": "السعر {price} في الساعة ({plan})",
+  "Return the PowerBank": "إرجاع الباور بانك",
+  "Hourly billing": "فوترة بالساعة",
 };

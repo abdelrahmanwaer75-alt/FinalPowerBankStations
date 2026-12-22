@@ -3853,6 +3853,7 @@ function WalletPage() {
         damageFee: Number(settings.damageFee),
         cancelFee: Number(settings.cancelFee ?? 0),
         cancelGraceMinutes: Number(settings.cancelGraceMinutes ?? 0),
+        lateGraceMinutes: Number(settings.lateGraceMinutes ?? 0),
       });
       setForm(saved);
       setNotice({ type: "success", text: t("The wallet numbers are saved.") });
@@ -3924,6 +3925,7 @@ function WalletPage() {
     ["earlyReturnFeePercent", t("Share kept when hours are returned unused (%)")],
     ["cancelFee", t("Fee for cancelling a hold or never collecting it")],
     ["cancelGraceMinutes", t("No fee when a hold is given up within this many minutes")],
+    ["lateGraceMinutes", t("Grace minutes before the late fee starts")],
   ];
 
   return (

@@ -170,7 +170,13 @@ export function DashboardPage() {
   const left = rentalEnd
     ? Math.max(0, Math.floor((new Date(rentalEnd).getTime() - now) / 1000))
     : elapsed;
-  const leftFormatted = `${String(Math.floor(left / 3600)).padStart(2, "0")}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`;
+  // Past the booked hours the same clock counts up, so the card never sits on a dead 00:00:00.
+  const lateSeconds = rentalEnd
+    ? Math.max(0, Math.floor((now - new Date(rentalEnd).getTime()) / 1000))
+    : 0;
+  const isLate = lateSeconds > 0;
+  const clock = isLate ? lateSeconds : left;
+  const leftFormatted = `${String(Math.floor(clock / 3600)).padStart(2, "0")}:${String(Math.floor((clock % 3600) / 60)).padStart(2, "0")}:${String(clock % 60).padStart(2, "0")}`;
   const holdSeconds = hold?.expiresAt
     ? Math.max(
         0,
@@ -297,14 +303,18 @@ export function DashboardPage() {
                 <div className="times">
                   <div>
                     <span className="label">
-                      {rentalEnd ? t("Time left") : t("Elapsed")}
+                      {isLate ? t("Late by") : rentalEnd ? t("Time left") : t("Elapsed")}
                     </span>
-                    <strong id="active-elapsed">{leftFormatted}</strong>
+                    <strong id="active-elapsed" className={isLate ? "is-late" : ""}>
+                      {leftFormatted}
+                    </strong>
                     {rentalEnd ? (
                       <small className="muted">
-                        {t("Ends at {time}", {
-                          time: dateTime(rentalEnd),
-                        })}
+                        {isLate
+                          ? t("Charged hour by hour")
+                          : t("Ends at {time}", {
+                              time: dateTime(rentalEnd),
+                            })}
                       </small>
                     ) : null}
                   </div>
