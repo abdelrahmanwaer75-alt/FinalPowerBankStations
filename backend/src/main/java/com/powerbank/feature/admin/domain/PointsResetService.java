@@ -23,11 +23,9 @@ public class PointsResetService {
     public static final String REASON_RESET = "ADMIN_RESET";
 
     private final JdbcTemplate jdbc;
-    private final AuditService audit;
 
-    public PointsResetService(JdbcTemplate jdbc, AuditService audit) {
+    public PointsResetService(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
-        this.audit = audit;
     }
 
     /** Every account's points and the baseline that was already paid out, for keeping a copy first. */
@@ -94,8 +92,12 @@ public class PointsResetService {
         result.put("pointsRemoved", removed);
         result.put("pointsLeft", pointsAfter);
 
-        // audit_logs.details is a JSON column: plain text there fails the whole reset.
-        audit.success(actorId, "POINTS_RESET", "point_entries", null,
+        // Written on this same connection: AuditService opens its own transaction, and its
+        // foreign key to users waits on the rows this one has just updated until it times out.
+        // audit_logs.details is a JSON column, so the text has to be JSON.
+        jdbc.update("INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, result, "
+                        + "ip_address, details, created_at) VALUES (?, ?, ?, NULL, 'SUCCESS', NULL, ?, CURRENT_TIMESTAMP)",
+                actorId, "POINTS_RESET", "point_entries",
                 "{\"accounts\":" + accounts + ",\"pointsRemoved\":" + removed
                         + ",\"baselinesCleared\":" + baselines + "}");
         return result;
