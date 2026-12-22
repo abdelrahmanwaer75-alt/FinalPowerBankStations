@@ -169,7 +169,8 @@
   font-size: 34px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-ink);
+  /* Blue while the time is still running, red once it is late: the colour says which it is. */
+  color: var(--color-primary);
   font-variant-numeric: tabular-nums;
 }
 
