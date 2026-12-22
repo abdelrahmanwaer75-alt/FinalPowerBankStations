@@ -3697,6 +3697,7 @@ function WalletPage() {
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerMatches, setCustomerMatches] = useState([]);
   const [chosenCustomer, setChosenCustomer] = useState(null);
+  const [pointsAsk, setPointsAsk] = useState(false);
   const [receiptView, setReceiptView] = useState(null);
   const [ledger, setLedger] = useState(null);
   const [reversing, setReversing] = useState({ id: null, note: "" });
@@ -3914,6 +3915,41 @@ function WalletPage() {
     }
   }
 
+  async function downloadPointsSnapshot() {
+    try {
+      const blob = await api.admin.pointsSnapshot();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "points-before-reset.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setNotice({ type: "success", text: t("The copy of the points is downloaded.") });
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    }
+  }
+
+  async function clearEveryPoint() {
+    try {
+      const result = await api.admin.resetPoints();
+      setNotice({
+        type: "success",
+        text: t("{accounts} accounts cleared, {points} points removed.", {
+          accounts: result?.accounts ?? 0,
+          points: result?.pointsRemoved ?? 0,
+        }),
+      });
+      await refresh();
+    } catch (cause) {
+      setNotice({ type: "error", text: cause.message });
+    } finally {
+      setPointsAsk(false);
+    }
+  }
+
   const fields = [
     ["hourlyPrice", t("Price per hour")],
     ["reserveFee", t("Reservation fee")],
@@ -3972,6 +4008,30 @@ function WalletPage() {
                 </div>
               </form>
             </Card>
+
+            <Card title={t("Points")}>
+              <p className="muted">
+                {t("Clearing points puts every account's points back to zero. Wallet balances, the ledger and top-ups are not touched.")}
+              </p>
+              <div className="admin-row-actions">
+                <button type="button" className="btn-secondary" onClick={downloadPointsSnapshot}>
+                  {t("Download the points before clearing")}
+                </button>
+                <button type="button" className="danger" onClick={() => setPointsAsk(true)}>
+                  {t("Clear every account's points")}
+                </button>
+              </div>
+            </Card>
+
+            <ConfirmDialog
+              open={pointsAsk}
+              title={t("Clear every account's points")}
+              message={t("Every customer's points go back to zero. Points already turned into wallet balance stay in the wallet, and the ledger keeps its history. This cannot be undone without the copy you downloaded.")}
+              danger
+              confirmLabel={t("Clear the points")}
+              onConfirm={clearEveryPoint}
+              onCancel={() => setPointsAsk(false)}
+            />
 
             <Card title={t("Top-up requests waiting")}>
               {pending.length === 0 ? (

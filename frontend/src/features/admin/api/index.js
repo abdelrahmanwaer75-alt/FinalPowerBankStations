@@ -46,6 +46,10 @@ export const adminApi = {
   adjustWallet: (userId, amount, note) =>
     post(`/admin/wallet/accounts/${userId}/adjust`, { amount, note }),
   walletAccount: (userId) => get(`/admin/wallet/accounts/${userId}`),
+  /** Every account's points as CSV, kept before the owner clears them. */
+  pointsSnapshot: () => fetchBlob("/admin/wallet/points/snapshot"),
+  /** Puts every account's points back to zero; the wallet is not touched. */
+  resetPoints: () => post("/admin/wallet/points/reset", {}),
   reverseWalletEntry: (entryId, note) =>
     post(`/admin/wallet/entries/${entryId}/reverse`, { note }),
   topUpReceipt: (id, opts) =>

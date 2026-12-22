@@ -1681,6 +1681,15 @@ export const ar = {
   "Rate {price} per hour ({plan})": "السعر {price} في الساعة ({plan})",
   "Return the PowerBank": "إرجاع الباور بانك",
   "Hourly billing": "فوترة بالساعة",
+  // Clearing every account's points from the wallet page.
+  "Points": "النقط",
+  "Clearing points puts every account's points back to zero. Wallet balances, the ledger and top-ups are not touched.": "تصفير النقط بيرجّع نقط كل الحسابات لصفر. أرصدة المحافظ وكشف الحركات وطلبات الشحن مش بتتلمس.",
+  "Download the points before clearing": "نزّل نسخة من النقط قبل التصفير",
+  "Clear every account's points": "صفّر نقط كل الحسابات",
+  "Clear the points": "صفّر النقط",
+  "Every customer's points go back to zero. Points already turned into wallet balance stay in the wallet, and the ledger keeps its history. This cannot be undone without the copy you downloaded.": "نقط كل العملاء هترجع صفر. النقط اللي اتحوّلت لرصيد في المحفظة هتفضل في المحفظة، والسجل هيفضل زي ما هو. مفيش رجوع بعد التنفيذ إلا بالنسخة اللي نزّلتها.",
+  "The copy of the points is downloaded.": "نسخة النقط اتنزّلت.",
+  "{accounts} accounts cleared, {points} points removed.": "اتصفّر {accounts} حساب، واتشال {points} نقطة.",
   // Page titles that were still falling back to English in the browser tab.
   "Your dashboard | PowerBank Stations": "لوحة حسابك | PowerBank Stations",
   "Report a damaged PowerBank | PowerBank Stations": "الإبلاغ عن باور بانك تالف | PowerBank Stations",

@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import com.powerbank.feature.admin.domain.AdminAccess;
+import com.powerbank.feature.admin.domain.PointsResetService;
 
 /**
  * The owner's side of the wallet: the numbers in force, the top-up requests
@@ -33,10 +34,12 @@ public class AdminWalletController {
     private final WalletService wallet;
     private final WalletSettings settings;
     private final WalletReceiptService receipts;
+    private final PointsResetService pointsReset;
 
     public AdminWalletController(AdminAccess access, WalletService wallet, WalletSettings settings,
-                                 WalletReceiptService receipts) {
+                                 WalletReceiptService receipts, PointsResetService pointsReset) {
         this.receipts = receipts;
+        this.pointsReset = pointsReset;
         this.access = access;
         this.wallet = wallet;
         this.settings = settings;
@@ -162,4 +165,21 @@ public class AdminWalletController {
     public record DecisionRequest(String note) {}
 
     public record AdjustRequest(BigDecimal amount, String note) {}
+
+    /** A copy of every account's points, so the numbers can be kept before anything is cleared. */
+    @GetMapping("/points/snapshot")
+    ResponseEntity<String> pointsSnapshot(Authentication auth) {
+        superAdmin(auth);
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=\"points-before-reset.csv\"")
+                .contentType(MediaType.TEXT_PLAIN)
+                .body(pointsReset.snapshotCsv());
+    }
+
+    /** Puts every account's points back to zero. Points only: no wallet table is touched. */
+    @PostMapping("/points/reset")
+    Map<String, Object> resetPoints(Authentication auth) {
+        long actor = superAdmin(auth);
+        return pointsReset.resetAll(actor);
+    }
 }
