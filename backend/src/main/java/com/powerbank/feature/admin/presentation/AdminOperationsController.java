@@ -42,6 +42,8 @@ public class AdminOperationsController {
     java.util.List<Map<String,Object>> monthly(Authentication auth,@RequestParam(defaultValue="12") int months) {
         access.requireStaff(CurrentUser.id(auth)); return reports.monthly(months);
     }
+    @GetMapping("/reports/crack-stations")
+    java.util.List<Map<String,Object>> crackStations(Authentication auth) { access.requireStaff(CurrentUser.id(auth)); return reports.crackByStation(); }
     @GetMapping("/reports/stations")
     java.util.List<Map<String,Object>> stationUsage(Authentication auth) { access.requireStaff(CurrentUser.id(auth)); return reports.stationUsage(); }
     @GetMapping("/settings")

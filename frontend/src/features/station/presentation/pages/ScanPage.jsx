@@ -178,6 +178,15 @@ export default function ScanPage() {
             <MapPinIcon size={16} />
             <span>{t("Open the map")}</span>
           </Link>
+
+          {station ? (
+            <Link
+              className="home-button home-button-secondary"
+              to={`/report-crack?station=${station.id}`}
+            >
+              <span>{t("Report damage")}</span>
+            </Link>
+          ) : null}
         </div>
 
         {active ? (

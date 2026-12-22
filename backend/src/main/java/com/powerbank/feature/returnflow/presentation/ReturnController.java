@@ -54,8 +54,25 @@ public class ReturnController {
 
     @PostMapping(value = "/{id}/images", consumes = "multipart/form-data")
     ResponseEntity<List<ImageResponse>> upload(Authentication auth, @PathVariable Long id,
-                                               @RequestParam("files") List<MultipartFile> files) {
+                                               @RequestParam("files") List<MultipartFile> files,
+                                               @RequestParam(required = false) String crackPercent,
+                                               @RequestParam(required = false) String crackRegions) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(images.upload(CurrentUser.id(auth), id, files));
+                .body(images.upload(CurrentUser.id(auth), id, files,
+                        number(crackPercent), integer(crackRegions)));
+    }
+
+    private static Integer integer(String raw) {
+        Double value = number(raw);
+        return value == null ? null : (int) Math.round(value);
+    }
+
+    private static Double number(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            return Double.parseDouble(raw.trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

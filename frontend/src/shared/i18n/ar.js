@@ -91,6 +91,37 @@ export const ar = {
   "Complaint photos": "صور الشكوى",
   "Loading complaint photos…": "جارٍ تحميل صور الشكوى…",
   "No complaint photos on this request.": "لا توجد صور شكوى على هذا الطلب.",
+  // Crack measurement: what the browser found, shown to the customer and to staff
+  "Marked regions": "المناطق المحددة",
+  "Dark area": "المساحة الغامقة",
+  "Regions": "المناطق",
+  "What the check found": "نتيجة الفحص",
+  "On the photo with the most damage:": "في الصورة الأكثر تلفًا:",
+  "What the check marked": "ما حدده الفحص",
+  "These numbers come from your photos and are kept with the complaint. A staff member still reviews them.":
+    "هذه الأرقام مأخوذة من صورك وتُحفظ مع الشكوى، ويراجعها موظف الصيانة.",
+  "No dark areas were found in this photo. Move closer to the crack and keep the light even.":
+    "لم تُعثر على مناطق غامقة في هذه الصورة. اقترب من الشرخ واجعل الإضاءة متساوية.",
+  "Most of this photo reads as dark. Put the PowerBank on a light background and take it again.":
+    "معظم هذه الصورة غامق. ضع الباور بانك على خلفية فاتحة والتقط الصورة مرة أخرى.",
+  "Browser check on the darkest photo:": "فحص المتصفح على أغمق صورة:",
+  "Checking the photos in your browser…": "جارٍ فحص الصور في متصفحك…",
+  "Damage check": "فحص التلف",
+  "Minimum crack %": "أقل نسبة شرخ %",
+  Order: "الترتيب",
+  "Newest first": "الأحدث أولًا",
+  "Worst damage first": "الأشد تلفًا أولًا",
+  Any: "الكل",
+  "last complaint {percent}%": "آخر شكوى {percent}%",
+  "Damage complaints by station": "شكاوى التلف حسب المحطة",
+  "From the check the customer's browser runs on the photos. A station with several complaints, or a rising worst percentage, is a place to look at.":
+    "من الفحص الذي يجريه متصفح العميل على الصور. المحطة التي تتكرر فيها الشكاوى أو ترتفع فيها أعلى نسبة تستحق نظرة.",
+  Complaints: "الشكاوى",
+  "Still open": "لا تزال مفتوحة",
+  "Worst measured": "أعلى قياس",
+  Average: "المتوسط",
+  "Last complaint": "آخر شكوى",
+  "No measured complaints yet.": "لا توجد شكاوى مقيسة بعد.",
 
   // Shared chrome
   "Skip to main content": "تخطَّ إلى المحتوى الرئيسي",

@@ -1,5 +1,6 @@
 package com.powerbank.feature.admin.domain;
 
+import com.powerbank.config.CrackMeasureSchema;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,29 @@ public class ReportsService {
                 GROUP BY DATE_FORMAT(start_time, '%Y-%m') ORDER BY month
                 """, bounded);
     }
+    /**
+     * Damage complaints per station, from the numbers the browser measured on the
+     * customer's photos. A station with several complaints and a rising worst
+     * percentage is a place to look at, not just a row in the maintenance list.
+     */
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> crackByStation() {
+        if (!CrackMeasureSchema.ready) return List.of();
+        return jdbc.queryForList("""
+                SELECT s.id AS station_id, s.name, s.city,
+                       COUNT(m.id) AS complaint_count,
+                       SUM(CASE WHEN m.status IN ('OPEN','ASSIGNED','IN_PROGRESS') THEN 1 ELSE 0 END) AS open_count,
+                       MAX(m.crack_percent) AS worst_percent,
+                       ROUND(AVG(m.crack_percent), 2) AS average_percent,
+                       MAX(m.created_at) AS last_complaint
+                FROM maintenance_requests m JOIN stations s ON s.id = m.station_id
+                WHERE m.crack_percent IS NOT NULL
+                GROUP BY s.id, s.name, s.city
+                ORDER BY complaint_count DESC, worst_percent DESC, s.name
+                LIMIT 100
+                """);
+    }
+
     @Transactional(readOnly = true)
     public List<Map<String, Object>> stationUsage() {
         return jdbc.queryForList("""

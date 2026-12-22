@@ -8,7 +8,9 @@ import com.powerbank.feature.returnflow.data.ReturnStatus;
 import com.powerbank.exception.ApiException;
 import com.powerbank.feature.returnflow.data.InspectionImageDataRepository;
 import com.powerbank.feature.returnflow.data.InspectionImageRepository;
+import com.powerbank.config.CrackMeasureSchema;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,18 +43,29 @@ public class ReturnImageService {
     private final ReturnService returns;
     private final InspectionImageRepository images;
     private final InspectionImageDataRepository blobs;
+    private final JdbcTemplate jdbc;
     private final Path root;
 
     public ReturnImageService(ReturnService returns, InspectionImageRepository images,
-                              InspectionImageDataRepository blobs,
+                              InspectionImageDataRepository blobs, JdbcTemplate jdbc,
                               @Value("${app.uploads.dir}") String uploadDir) {
         this.returns = returns;
         this.images = images;
         this.blobs = blobs;
+        this.jdbc = jdbc;
         this.root = Path.of(uploadDir).toAbsolutePath().normalize();
     }
 
     public List<ImageResponse> upload(long userId, long returnId, List<MultipartFile> files) {
+        return upload(userId, returnId, files, null, null);
+    }
+
+    /**
+     * @param crackPercent what the browser measured on the worst photo, or null when it did not run
+     * @param crackRegions number of regions in that same photo
+     */
+    public List<ImageResponse> upload(long userId, long returnId, List<MultipartFile> files,
+                                      Double crackPercent, Integer crackRegions) {
         var ret = returns.owned(userId, returnId);
         if (!OPEN_FOR_UPLOAD.contains(ret.getStatus())) {
             throw conflict("RETURN_NOT_OPEN", "Photos can no longer be added to this return");
@@ -91,7 +104,24 @@ public class ReturnImageService {
         if (ret.getStatus() == ReturnStatus.AWAITING_PHOTOS) {
             ret.setStatus(ReturnStatus.PENDING_REVIEW);
         }
+        storeCrackCheck(returnId, crackPercent, crackRegions, saved.size());
         return saved;
+    }
+
+    /**
+     * Keeps the browser's measurement on the return, so staff see the device
+     * condition next to the photos instead of judging them by eye alone. A null
+     * percent means the customer's browser did not run the check.
+     */
+    private void storeCrackCheck(long returnId, Double crackPercent, Integer crackRegions, int photos) {
+        if (crackPercent == null || !CrackMeasureSchema.ready) return;
+        try {
+            double bounded = Math.max(0d, Math.min(100d, crackPercent));
+            jdbc.update("UPDATE returns SET crack_percent=?,crack_regions=?,crack_photos=? WHERE id=?",
+                    Math.round(bounded * 100d) / 100d, crackRegions, photos, returnId);
+        } catch (Exception e) {
+            // The photos are already saved; a missing measurement must not fail the upload.
+        }
     }
 
     public StoredImage readForStaff(long returnId, long imageId) {

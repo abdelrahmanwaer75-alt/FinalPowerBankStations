@@ -31,12 +31,14 @@ public class ComplaintController {
             @RequestParam(required = false) String method,
             @RequestParam(required = false) String crackPercent,
             @RequestParam(required = false) String objectCount,
+            @RequestParam(required = false) String largestRegionPercent,
             @RequestParam(required = false) String pixels,
             @RequestParam(required = false) java.util.List<MultipartFile> photo,
             @RequestParam(required = false) java.util.List<MultipartFile> overlay) {
         Long userId = auth != null && auth.getPrincipal() instanceof Long id ? id : null;
         ComplaintService.Form form = new ComplaintService.Form(stationId, serial, reporterName, reporterPhone,
-                note, method, number(crackPercent), (int) number(objectCount), (long) number(pixels));
+                note, method, number(crackPercent), (int) number(objectCount),
+                number(largestRegionPercent), (long) number(pixels));
         var row = complaints.create(http.getRemoteAddr(), userId, form, photo, overlay);
         return ResponseEntity.status(HttpStatus.CREATED).body(row);
     }

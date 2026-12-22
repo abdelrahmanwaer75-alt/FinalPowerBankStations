@@ -43,7 +43,8 @@ class ReturnSettlementTest {
         service = new ReturnReviewService(
                 mock(RentalReturnRepository.class), mock(ManualReviewRepository.class),
                 mock(InspectionImageRepository.class), mock(WaitingListService.class),
-                mock(NotificationService.class), wallet, settings);
+                mock(NotificationService.class), wallet, settings,
+                mock(org.springframework.jdbc.core.JdbcTemplate.class));
 
         UserAccount user = mock(UserAccount.class);
         when(user.getId()).thenReturn(USER);

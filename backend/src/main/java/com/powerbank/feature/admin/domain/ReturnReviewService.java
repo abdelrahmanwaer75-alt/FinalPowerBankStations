@@ -11,9 +11,11 @@ import datastructure.queue.LinkedQueue;
 import java.util.Set;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.powerbank.config.CrackMeasureSchema;
 import com.powerbank.feature.admin.presentation.AdminReturnRow;
 import com.powerbank.feature.returnflow.presentation.ImageResponse;
 import com.powerbank.feature.returnflow.data.ImageOwnerType;
@@ -56,11 +58,12 @@ public class ReturnReviewService {
     private final NotificationService notifications;
     private final WalletService wallet;
     private final WalletSettings walletSettings;
+    private final JdbcTemplate jdbc;
 
     public ReturnReviewService(RentalReturnRepository returns, ManualReviewRepository reviews,
                                InspectionImageRepository images, WaitingListService waitingList,
                                NotificationService notifications, WalletService wallet,
-                               WalletSettings walletSettings) {
+                               WalletSettings walletSettings, JdbcTemplate jdbc) {
         this.returns = returns;
         this.reviews = reviews;
         this.images = images;
@@ -68,6 +71,7 @@ public class ReturnReviewService {
         this.notifications = notifications;
         this.wallet = wallet;
         this.walletSettings = walletSettings;
+        this.jdbc = jdbc;
     }
 
     /** Arrival order owned by the structure: the priority heap pops the return that waited longest. */
@@ -113,13 +117,42 @@ public class ReturnReviewService {
         // The staff queue is FIFO: the return that has waited longest is reviewed first.
         LinkedQueue<RentalReturn> fifo = new LinkedQueue<>();
         for (RentalReturn ret : queue) fifo.enqueue(ret);
+        java.util.Map<Long, CrackCheck> checks = crackChecks(returnIds);
         List<AdminReturnRow> rows = new ArrayList<>();
         while (!fifo.isEmpty()) {
             RentalReturn ret = fifo.dequeue();
             List<ImageResponse> imagesForReturn = imagesByReturn.get(ret.getId());
-            rows.add(row(ret, imagesForReturn == null ? List.of() : imagesForReturn));
+            rows.add(row(ret, imagesForReturn == null ? List.of() : imagesForReturn, checks.get(ret.getId())));
         }
         return rows;
+    }
+
+    /** What the browser measured on this return, and what the last complaint for the same unit measured. */
+    record CrackCheck(Double percent, Integer regions, Double previousPercent) {}
+
+    private java.util.Map<Long, CrackCheck> crackChecks(List<Long> returnIds) {
+        if (returnIds.isEmpty() || !CrackMeasureSchema.ready) return java.util.Map.of();
+        String placeholders = String.join(",", java.util.Collections.nCopies(returnIds.size(), "?"));
+        java.util.Map<Long, CrackCheck> found = new java.util.HashMap<>();
+        try {
+            jdbc.query("SELECT r.id AS return_id, r.crack_percent, r.crack_regions, "
+                            + "(SELECT MAX(m.crack_percent) FROM maintenance_requests m "
+                            + "WHERE m.powerbank_id = rt.powerbank_id AND m.crack_percent IS NOT NULL) AS previous_percent "
+                            + "FROM returns r JOIN rentals rt ON rt.id = r.rental_id WHERE r.id IN (" + placeholders + ")",
+                    rs -> {
+                        Object percent = rs.getObject("crack_percent");
+                        Object regions = rs.getObject("crack_regions");
+                        Object previous = rs.getObject("previous_percent");
+                        found.put(rs.getLong("return_id"), new CrackCheck(
+                                percent instanceof Number p ? p.doubleValue() : null,
+                                regions instanceof Number n ? n.intValue() : null,
+                                previous instanceof Number q ? q.doubleValue() : null));
+                    },
+                    returnIds.toArray());
+        } catch (Exception e) {
+            return java.util.Map.of();
+        }
+        return found;
     }
 
     public void approve(long reviewerId, long returnId, String notes) {
@@ -212,12 +245,15 @@ public class ReturnReviewService {
         }
     }
 
-    private AdminReturnRow row(RentalReturn r, List<ImageResponse> returnImages) {
+    private AdminReturnRow row(RentalReturn r, List<ImageResponse> returnImages, CrackCheck check) {
         return new AdminReturnRow(
                 r.getId(), r.getReference(), r.getStatus().name(), r.getRental().getId(),
                 r.getRental().getPowerBank().getSerialNumber(), r.getReturnStation().getName(),
                 r.getReturnedAt(), r.getFinalDurationMinutes(),
                 r.getFinalCost() == null ? null : r.getFinalCost().toPlainString(),
-                returnImages.size(), returnImages);
+                returnImages.size(), returnImages,
+                check == null ? null : check.percent(),
+                check == null ? null : check.regions(),
+                check == null ? null : check.previousPercent());
     }
 }

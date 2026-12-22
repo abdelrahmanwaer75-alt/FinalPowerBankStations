@@ -442,6 +442,48 @@ export function paintOverlay(result, sourcePixels) {
   return new ImageData(data, result.width, result.height);
 }
 
+/**
+ * The same red overlay, with the measured regions boxed and numbered, largest
+ * first. The boxes and their order come from the connected-component measurement
+ * the pipeline already returns, so this only draws what was measured: a staff
+ * note can point at "region 3" instead of describing a spot in words.
+ *
+ * Regions smaller than minArea are left unboxed (they are usually single dark
+ * pixels), and at most maxRegions are numbered so the picture stays readable.
+ */
+export function paintNumberedOverlay(result, sourcePixels, options = {}) {
+  const { maxRegions = 10, minArea = 40 } = options;
+  const canvas = document.createElement("canvas");
+  canvas.width = result.width;
+  canvas.height = result.height;
+  const context = canvas.getContext("2d");
+  context.putImageData(paintOverlay(result, sourcePixels), 0, 0);
+
+  const fontPx = Math.max(11, Math.round(result.height / 45));
+  const line = Math.max(1, Math.round(Math.max(result.width, result.height) / 600));
+  context.lineWidth = line;
+  context.font = `600 ${fontPx}px system-ui, sans-serif`;
+  context.textBaseline = "top";
+
+  const regions = result.objects
+    .filter((item) => item.area >= minArea)
+    .slice(0, maxRegions);
+
+  regions.forEach((region, index) => {
+    context.strokeStyle = "rgba(255,255,255,0.9)";
+    context.strokeRect(region.x, region.y, region.width, region.height);
+    const label = String(index + 1);
+    const labelWidth = context.measureText(label).width + 8;
+    const labelHeight = fontPx + 6;
+    context.fillStyle = "rgba(180,0,0,0.92)";
+    context.fillRect(region.x, region.y, labelWidth, labelHeight);
+    context.fillStyle = "#ffffff";
+    context.fillText(label, region.x + 4, region.y + 3);
+  });
+
+  return canvas;
+}
+
 function decodeImage(url) {
   return new Promise((resolve, reject) => {
     const image = new Image();

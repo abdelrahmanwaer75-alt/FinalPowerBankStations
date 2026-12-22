@@ -730,6 +730,8 @@ function MaintenancePage() {
   const [filters, setFilters] = useState({
     status: "",
     query: "",
+    minCrack: "",
+    sort: "newest",
     page: 0,
     size: 50,
   });
@@ -935,6 +937,8 @@ function MaintenancePage() {
                   setFilters({
                     status: fd.get("status"),
                     query: fd.get("query"),
+                    minCrack: fd.get("minCrack"),
+                    sort: fd.get("sort") || "newest",
                     page: 0,
                     size: 50,
                   });
@@ -959,6 +963,21 @@ function MaintenancePage() {
                     name="query"
                     placeholder={t("Reference, issue or asset…")}
                   />
+                </label>
+                <label>{t("Minimum crack %")}<input
+                    name="minCrack"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    defaultValue={filters.minCrack}
+                    placeholder={t("Any")}
+                  />
+                </label>
+                <label>{t("Order")}<select name="sort" defaultValue={filters.sort}>
+                    <option value="newest">{t("Newest first")}</option>
+                    <option value="severity">{t("Worst damage first")}</option>
+                  </select>
                 </label>
                 <button type="submit">{t("Filter")}</button>
               </form>
@@ -992,6 +1011,21 @@ function MaintenancePage() {
                     {
                       key: "issueDescription",
                       label: t("Issue"),
+                    },
+                    {
+                      key: "crackPercent",
+                      label: t("Damage check"),
+                      render: (r) =>
+                        r.crackPercent == null ? (
+                          "—"
+                        ) : (
+                          <>
+                            <strong>{Number(r.crackPercent).toFixed(2)}%</strong>
+                            <small>
+                              {t("Regions")}: {r.crackRegions ?? 0}
+                            </small>
+                          </>
+                        ),
                     },
                     { key: "priority", label: t("Priority") },
                     { key: "status", label: t("Status") },
@@ -1112,6 +1146,7 @@ function ReportsPage() {
   const summary = data?.[0] || {};
   const monthly = rowsOf(data?.[1]);
   const stations = rowsOf(data?.[2]);
+  const complaints = rowsOf(data?.[3]);
 
   // Two groups, because "how many stations" and "how much money" are different questions.
   const networkMetrics = [
@@ -1214,6 +1249,50 @@ function ReportsPage() {
                   },
                 ]}
               />
+            </Card>
+            <Card title={t("Damage complaints by station")}>
+              <p className="muted small">
+                {t(
+                  "From the check the customer's browser runs on the photos. A station with several complaints, or a rising worst percentage, is a place to look at.",
+                )}
+              </p>
+              {complaints.length ? (
+                <Table
+                  rows={complaints}
+                  columns={[
+                    { key: "name", label: t("Station") },
+                    { key: "city", label: t("City") },
+                    {
+                      key: "complaint_count",
+                      label: t("Complaints"),
+                    },
+                    { key: "open_count", label: t("Still open") },
+                    {
+                      key: "worst_percent",
+                      label: t("Worst measured"),
+                      render: (r) =>
+                        r.worst_percent == null
+                          ? "—"
+                          : `${Number(r.worst_percent).toFixed(2)}%`,
+                    },
+                    {
+                      key: "average_percent",
+                      label: t("Average"),
+                      render: (r) =>
+                        r.average_percent == null
+                          ? "—"
+                          : `${Number(r.average_percent).toFixed(2)}%`,
+                    },
+                    {
+                      key: "last_complaint",
+                      label: t("Last complaint"),
+                      render: (r) => date(r.last_complaint),
+                    },
+                  ]}
+                />
+              ) : (
+                <Notice>{t("No measured complaints yet.")}</Notice>
+              )}
             </Card>
           </>
         )}
@@ -1724,6 +1803,29 @@ function ReturnsPage() {
                           "0"
                         );
                       },
+                    },
+                    {
+                      key: "crackPercent",
+                      label: t("Damage check"),
+                      render: (row) =>
+                        row.crackPercent == null ? (
+                          "—"
+                        ) : (
+                          <>
+                            <strong>
+                              {Number(row.crackPercent).toFixed(2)}%
+                            </strong>
+                            {row.previousCrackPercent != null ? (
+                              <small>
+                                {t("last complaint {percent}%", {
+                                  percent: Number(
+                                    row.previousCrackPercent,
+                                  ).toFixed(2),
+                                })}
+                              </small>
+                            ) : null}
+                          </>
+                        ),
                     },
                     {
                       key: "durationMinutes",

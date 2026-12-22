@@ -473,6 +473,14 @@ export default function StationDetailsPage() {
                   to={`/route?station=${station.id}`}
                 >{t("Plan route")}</Link>
               )}
+
+              {station && (
+                <Link
+                  className="btn-secondary"
+                  id="report-damage-link"
+                  to={`/report-crack?station=${station.id}`}
+                >{t("Report damage")}</Link>
+              )}
             </div>
           </div>
         </section>

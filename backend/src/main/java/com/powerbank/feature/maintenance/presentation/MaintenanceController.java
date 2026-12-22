@@ -24,8 +24,11 @@ public class MaintenanceController {
         this.access=access;this.maintenance=maintenance;this.audit=audit;this.complaints=complaints;}
     @GetMapping
     PageResponse<MaintenanceResponse> list(Authentication auth,@RequestParam(required=false) String status,
-            @RequestParam(required=false) String q,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="25") int size){
-        access.requireStaff(CurrentUser.id(auth));return maintenance.list(status,q,page,size);
+            @RequestParam(required=false) String q,
+            @RequestParam(required=false) Double minCrack,
+            @RequestParam(required=false) String sort,
+            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="25") int size){
+        access.requireStaff(CurrentUser.id(auth));return maintenance.list(status,q,minCrack,sort,page,size);
     }
     @PostMapping
     ResponseEntity<MaintenanceResponse> create(Authentication auth,@Valid @RequestBody MaintenanceCreateRequest request){

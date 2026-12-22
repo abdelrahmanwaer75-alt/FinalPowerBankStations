@@ -23,6 +23,48 @@ import {
   UploadIcon,
 } from "../../../../shared/components/Icons.jsx";
 import { currencyLabel, formatDateTime } from "../../../../shared/utils/locale.js";
+import {
+  analyzePixels,
+  getEngine,
+  loadEngine,
+} from "../../domain/crackDetection.js";
+
+/** The same measurement the damage report uses: Baseline 1, the method the project's report pins. */
+const RETURN_CHECK_METHOD = "Baseline 1";
+/** Longest side the browser measures; a phone photo is far bigger than needed. */
+const RETURN_CHECK_MAX_SIDE = 1400;
+
+/** Decode one picked file into pixels at the analysis size. */
+function returnPhotoPixels(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const width = image.naturalWidth || image.width;
+        const height = image.naturalHeight || image.height;
+        if (!width || !height) {
+          reject(new Error("decode"));
+          return;
+        }
+        const scale = Math.min(1, RETURN_CHECK_MAX_SIDE / Math.max(width, height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(context.getImageData(0, 0, canvas.width, canvas.height));
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("decode"));
+    };
+    image.src = url;
+  });
+}
 
 const text = (value) =>
   value == null || value === "" ? "—" : String(value);
@@ -479,6 +521,9 @@ export function ReturnPhotosPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [empty, setEmpty] = useState(false);
+  /** What the browser measured on the worst of these photos, sent with them. */
+  const [check, setCheck] = useState(null);
+  const [checking, setChecking] = useState(false);
 
   const returnId = Number(searchParams.get("return"));
 
@@ -516,6 +561,51 @@ export function ReturnPhotosPage() {
     setPreviews(items);
     return () =>
       items.forEach(({ url }) => URL.revokeObjectURL(url));
+  }, [files]);
+
+  /**
+   * The photos a customer sends back get the same browser check as a damage
+   * report, so staff see the device condition even when nobody complained. The
+   * numbers only describe the photos; nothing is uploaded until the customer
+   * presses the button.
+   */
+  useEffect(() => {
+    let cancelled = false;
+    if (!files.length) {
+      setCheck(null);
+      setChecking(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+    setChecking(true);
+    (async () => {
+      try {
+        await loadEngine();
+        const cv = getEngine();
+        let worst = null;
+        for (const file of files) {
+          const pixels = await returnPhotoPixels(file);
+          const measured = analyzePixels(cv, pixels, RETURN_CHECK_METHOD);
+          if (!worst || measured.fraction > worst.fraction) worst = measured;
+        }
+        if (!cancelled && worst) {
+          setCheck({
+            percent: Number((worst.fraction * 100).toFixed(2)),
+            regions: worst.objects.length,
+            width: worst.width,
+          });
+        }
+      } catch {
+        // A browser that cannot run the check still uploads the photos.
+        if (!cancelled) setCheck(null);
+      } finally {
+        if (!cancelled) setChecking(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [files]);
 
   function selectFiles(selection) {
@@ -563,7 +653,7 @@ export function ReturnPhotosPage() {
     setSaving(true);
     setError("");
     try {
-      await api.returns.upload(record.id, files);
+      await api.returns.upload(record.id, files, check);
       navigate(
         `/return-inspection?return=${record.id}`,
       );
@@ -651,6 +741,15 @@ export function ReturnPhotosPage() {
                   </small>
                 </span>
               </label>
+
+              {checking ? (
+                <p className="muted small">{t("Checking the photos in your browser…")}</p>
+              ) : null}
+              {check ? (
+                <p className="muted small" id="return-crack-check">
+                  {`${t("Browser check on the darkest photo:")} ${t("Marked regions")}: ${check.regions} · ${t("Dark area")}: ${check.percent.toFixed(2)}%`}
+                </p>
+              ) : null}
 
               <div
                 id="previews"

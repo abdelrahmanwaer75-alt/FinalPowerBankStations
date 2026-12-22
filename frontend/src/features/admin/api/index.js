@@ -84,6 +84,8 @@ export const adminApi = {
       get("/admin/reports/summary"),
       get("/admin/reports/monthly"),
       get("/admin/reports/stations"),
+      // Damage complaints per station, from the numbers the browser measured.
+      get("/admin/reports/crack-stations"),
     ]),
   settings: () => get("/admin/settings"),
   saveSettings: (body) => put("/admin/settings", body),

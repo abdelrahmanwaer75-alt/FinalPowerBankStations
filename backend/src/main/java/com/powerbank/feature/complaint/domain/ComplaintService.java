@@ -4,6 +4,8 @@ import com.powerbank.feature.complaint.presentation.ComplaintResponse;
 import com.powerbank.feature.returnflow.presentation.ImageResponse;
 import com.powerbank.feature.returnflow.data.ImageOwnerType;
 import com.powerbank.feature.returnflow.data.InspectionImage;
+import com.powerbank.feature.returnflow.data.InspectionImageData;
+import com.powerbank.feature.returnflow.data.InspectionImageDataRepository;
 import com.powerbank.exception.ApiException;
 import com.powerbank.feature.returnflow.data.InspectionImageRepository;
 import jakarta.annotation.PostConstruct;
@@ -11,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,8 +36,12 @@ import com.powerbank.feature.admin.domain.AdminAccountService;
 
 /**
  * Customer crack complaints. The browser runs the crack measurement itself, so
- * this service only stores the two photos it receives and opens a maintenance
+ * this service only stores the photos it receives and opens a maintenance
  * ticket for the staff. Nothing is measured or resized here.
+ *
+ * The measured numbers are kept in their own columns (see CrackMeasureSchema)
+ * so staff can sort and report on them; they are also written into the ticket
+ * description, which is what a person reads first.
  */
 @Service
 @Transactional
@@ -48,13 +55,16 @@ public class ComplaintService {
 
     private final JdbcTemplate jdbc;
     private final InspectionImageRepository images;
+    private final InspectionImageDataRepository blobs;
     private final Path root;
     private final Map<String, Deque<Long>> recentByAddress = new ConcurrentHashMap<>();
 
     public ComplaintService(JdbcTemplate jdbc, InspectionImageRepository images,
+                            InspectionImageDataRepository blobs,
                             @Value("${app.uploads.dir}") String uploadDir) {
         this.jdbc = jdbc;
         this.images = images;
+        this.blobs = blobs;
         this.root = Path.of(uploadDir).toAbsolutePath().normalize();
     }
 
@@ -80,8 +90,15 @@ public class ComplaintService {
         }
     }
 
+    /**
+     * @param crackPercent percent of the worst photo marked as crack
+     * @param largestRegionPercent percent of that same photo covered by its largest region
+     * @param objectCount number of regions found in that same photo
+     * @param pixels width of the analysed photo, in pixels
+     */
     public record Form(Long stationId, String serial, String reporterName, String reporterPhone,
-                       String note, String method, double crackPercent, int objectCount, long pixels) {}
+                       String note, String method, double crackPercent, int objectCount,
+                       double largestRegionPercent, long pixels) {}
 
     public ComplaintResponse create(String address, Long userId, Form form,
                                     List<MultipartFile> photos, List<MultipartFile> overlays) {
@@ -129,11 +146,10 @@ public class ComplaintService {
             }
         }
 
-        String priority = form.crackPercent() >= 0.5 || form.objectCount() > 0 ? "HIGH" : "MEDIUM";
+        String priority = CrackSeverity.of(form.crackPercent(), form.largestRegionPercent(), form.objectCount());
         String reference = "CMP-" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
-        jdbc.update("INSERT INTO maintenance_requests(reference,station_id,powerbank_id,issue_description,priority,status,created_by) "
-                        + "VALUES(?,?,?,?,?,'OPEN',?)",
-                reference, stationId, powerBankId, describe(form, serial), priority, userId);
+        insertRequest(reference, stationId, powerBankId, describe(form, serial), priority, userId,
+                form, photoBytes.size());
         Long requestId = jdbc.queryForObject("SELECT id FROM maintenance_requests WHERE reference=?", Long.class, reference);
         if (requestId == null) {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "COMPLAINT_FAILED", "The complaint could not be saved.");
@@ -172,6 +188,11 @@ public class ComplaintService {
         requireRequest(requestId);
         InspectionImage image = images.findByIdAndOwnerTypeAndOwnerId(imageId, ImageOwnerType.COMPLAINT, requestId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "IMAGE_NOT_FOUND", "Photo not found"));
+        var stored = blobs.findById(imageId);
+        if (stored.isPresent()) {
+            return new StoredImage(image.getMimeType(), image.getOriginalName(), stored.get().getContent());
+        }
+        // Complaints sent before the photos moved into the database still sit on the disk.
         Path file = root.resolve(image.getFilePath()).normalize();
         if (!file.startsWith(root)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "IMAGE_NOT_FOUND", "Photo not found");
@@ -192,6 +213,40 @@ public class ComplaintService {
         }
     }
 
+    /**
+     * Stores the ticket with the measured numbers when the columns exist, and falls
+     * back to the plain ticket when the schema fix could not add them. A customer's
+     * complaint must never fail because a reporting column is missing.
+     */
+    private void insertRequest(String reference, Long stationId, Long powerBankId, String description,
+                               String priority, Long userId, Form form, int photoCount) {
+        try {
+            jdbc.update("INSERT INTO maintenance_requests(reference,station_id,powerbank_id,issue_description,"
+                            + "priority,status,created_by,crack_percent,crack_regions,crack_largest_area_pct,"
+                            + "crack_photos,analysis_width,crack_method) VALUES(?,?,?,?,?,'OPEN',?,?,?,?,?,?,?)",
+                    reference, stationId, powerBankId, description, priority, userId,
+                    percent(form.crackPercent()), form.objectCount(), percent(form.largestRegionPercent()),
+                    photoCount, form.pixels() > 0 ? form.pixels() : null, method(form));
+        } catch (DataAccessException e) {
+            log.warn("Could not store the crack numbers, keeping the plain ticket: {}", e.getMessage());
+            jdbc.update("INSERT INTO maintenance_requests(reference,station_id,powerbank_id,issue_description,"
+                            + "priority,status,created_by) VALUES(?,?,?,?,?,'OPEN',?)",
+                    reference, stationId, powerBankId, description, priority, userId);
+        }
+    }
+
+    /** The column is DECIMAL(5,2); the browser sends a long float. */
+    private static double percent(double value) {
+        double bounded = Math.max(0d, Math.min(100d, value));
+        return Math.round(bounded * 100d) / 100d;
+    }
+
+    private static String method(Form form) {
+        String raw = form.method() == null ? "" : form.method().trim();
+        if (raw.isEmpty()) return null;
+        return raw.length() > 40 ? raw.substring(0, 40) : raw;
+    }
+
     private String describe(Form form, String serial) {
         StringBuilder text = new StringBuilder("شكوى تلف من العميل عبر الموقع");
         if (serial != null && !serial.isEmpty()) text.append("\nالرقم التسلسلي: ").append(serial);
@@ -200,6 +255,9 @@ public class ComplaintService {
         }
         text.append("\nنسبة التشققات: ").append(String.format(Locale.ROOT, "%.2f", form.crackPercent())).append("%");
         text.append(" — الأجسام المكتشفة: ").append(form.objectCount());
+        if (form.largestRegionPercent() > 0) {
+            text.append(" — أكبر منطقة: ").append(String.format(Locale.ROOT, "%.2f", form.largestRegionPercent())).append("%");
+        }
         if (form.pixels() > 0) text.append(" — عرض التحليل: ").append(form.pixels()).append(" بكسل");
         if (form.note() != null && !form.note().isBlank()) {
             text.append("\nملاحظة العميل: ").append(trim(form.note(), 1500));
@@ -219,23 +277,19 @@ public class ComplaintService {
         return clean.length() > max ? clean.substring(0, max) : clean;
     }
 
+    /**
+     * The photo goes into the database, not onto the container disk: Railway
+     * replaces the disk on every deploy, and a complaint photo that outlives its
+     * row is the one thing staff cannot recover. The row keeps a logical path,
+     * the same way return photos do.
+     */
     private void savePhoto(long requestId, byte[] bytes, String baseName, Long userId) {
         boolean png = isPng(bytes);
         String ext = png ? "png" : "jpg";
-        Path dir = root.resolve("complaints").resolve(String.valueOf(requestId));
-        Path target = dir.resolve(UUID.randomUUID() + "." + ext).normalize();
-        if (!target.startsWith(root)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PATH", "Invalid file path");
-        }
-        try {
-            Files.createDirectories(dir);
-            Files.write(target, bytes);
-        } catch (IOException e) {
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "UPLOAD_FAILED", "The photo could not be saved");
-        }
-        String relative = "complaints/" + requestId + "/" + target.getFileName();
-        images.save(new InspectionImage(ImageOwnerType.COMPLAINT, requestId, relative,
+        String relative = "db/complaints/" + requestId + "/" + UUID.randomUUID() + "." + ext;
+        InspectionImage image = images.save(new InspectionImage(ImageOwnerType.COMPLAINT, requestId, relative,
                 baseName + "." + ext, png ? "image/png" : "image/jpeg", bytes.length, userId));
+        blobs.save(new InspectionImageData(image.getId(), bytes));
     }
 
     private byte[] read(MultipartFile file) {
