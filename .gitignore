@@ -14,3 +14,4 @@
 .agents/skills/
 .impeccable/
 skills-lock.json
+frontend/dist-mock/

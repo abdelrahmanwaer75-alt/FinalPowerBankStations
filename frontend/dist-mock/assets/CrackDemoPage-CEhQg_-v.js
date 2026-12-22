@@ -1,1 +1,0 @@
-import{r as a,j as e}from"./react-vendor-BgWCUZd2.js";import{u as n}from"./index-BP8T3Cjd.js";function s(){const{t}=n();return a.useEffect(()=>{window.location.replace("/crack/index.html")},[]),e.jsx("main",{id:"main-content",className:"crack-embed",children:e.jsx("p",{className:"muted",children:t("Opening the inspection page…")})})}export{s as default};

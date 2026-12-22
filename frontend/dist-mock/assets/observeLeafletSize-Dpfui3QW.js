@@ -1,1 +1,0 @@
-function s(i,t){const n=()=>i.invalidateSize({pan:!1,debounceMoveend:!0}),e=typeof ResizeObserver>"u"?null:new ResizeObserver(n);e==null||e.observe(t);const o=[0,80,250,600].map(a=>window.setTimeout(n,a));return()=>{e==null||e.disconnect(),o.forEach(window.clearTimeout)}}export{s as o};
