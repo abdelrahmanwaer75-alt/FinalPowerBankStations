@@ -84,7 +84,7 @@ class ReturnSettlementTest {
     }
 
     @Test
-    void rejectingKeepsTheRefundAndChargesTheDamage() {
+    void rejectingChargesTheTimeOwedAndTheDamageAndKeepsTheRefund() {
         ret.hold(new BigDecimal("4.00"), new BigDecimal("3.00"));
         when(wallet.chargeUpTo(eq(USER), eq(new BigDecimal("3.00")), eq(WalletService.RENTAL_SETTLEMENT),
                 eq(RENTAL), anyString())).thenReturn(new BigDecimal("3.00"));
@@ -93,6 +93,11 @@ class ReturnSettlementTest {
 
         service.settleOnRejection(ret);
 
+        // The owner's decision: a rejected return pays for the damage and for the time it ran over.
+        verify(wallet).chargeUpTo(eq(USER), eq(new BigDecimal("3.00")), eq(WalletService.RENTAL_SETTLEMENT),
+                eq(RENTAL), anyString());
+        verify(wallet).chargeUpTo(eq(USER), eq(new BigDecimal("100.00")), eq(WalletService.DAMAGE),
+                eq(RENTAL), anyString());
         verify(wallet, never()).refundPrepaid(anyLong(), anyLong(), any(), anyString());
         verify(rental).setOutstandingAmount(new BigDecimal("60.00"));
     }
