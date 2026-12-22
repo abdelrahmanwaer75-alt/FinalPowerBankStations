@@ -31,20 +31,32 @@ public class CrackMeasureSchema {
         this.jdbc = jdbc;
     }
 
+    /**
+     * Never throws: a start-up schema step that fails must leave the application
+     * running on the columns it already has, not stop it. Everything that uses
+     * these columns checks {@link #ready} first.
+     */
     @PostConstruct
     void ensureCrackMeasureColumns() {
-        boolean ok = true;
-        ok &= addColumn("maintenance_requests", "crack_percent", "DECIMAL(5,2) NULL");
-        ok &= addColumn("maintenance_requests", "crack_regions", "INT NULL");
-        ok &= addColumn("maintenance_requests", "crack_largest_area_pct", "DECIMAL(5,2) NULL");
-        ok &= addColumn("maintenance_requests", "crack_photos", "INT NULL");
-        ok &= addColumn("maintenance_requests", "analysis_width", "INT NULL");
-        ok &= addColumn("maintenance_requests", "crack_method", "VARCHAR(40) NULL");
-        ok &= addColumn("returns", "crack_percent", "DECIMAL(5,2) NULL");
-        ok &= addColumn("returns", "crack_regions", "INT NULL");
-        ok &= addColumn("returns", "crack_photos", "INT NULL");
-        ready = ok;
-        if (!ok) log.warn("Crack measurement columns are incomplete; complaints keep their plain ticket.");
+        try {
+            boolean ok = true;
+            ok &= addColumn("maintenance_requests", "crack_percent", "DECIMAL(5,2) NULL");
+            ok &= addColumn("maintenance_requests", "crack_regions", "INT NULL");
+            ok &= addColumn("maintenance_requests", "crack_largest_area_pct", "DECIMAL(5,2) NULL");
+            ok &= addColumn("maintenance_requests", "crack_photos", "INT NULL");
+            ok &= addColumn("maintenance_requests", "analysis_width", "INT NULL");
+            ok &= addColumn("maintenance_requests", "crack_method", "VARCHAR(40) NULL");
+            ok &= addColumn("returns", "crack_percent", "DECIMAL(5,2) NULL");
+            ok &= addColumn("returns", "crack_regions", "INT NULL");
+            ok &= addColumn("returns", "crack_photos", "INT NULL");
+            ready = ok;
+            if (!ok) log.warn("Crack measurement columns are incomplete; complaints keep their plain ticket.");
+        } catch (Throwable error) {
+            // A missing grant, a locked table, a driver surprise: the site keeps working.
+            ready = false;
+            log.warn("Crack measurement columns could not be prepared; the site runs without them: {}",
+                    error.getMessage());
+        }
     }
 
     private boolean addColumn(String table, String column, String definition) {
