@@ -1845,7 +1845,9 @@ function ReturnsPage() {
                       label: t("Duration / cost"),
                       render: (row) => (
                         <>
-                          {row.durationMinutes ?? "—"} min
+                          {row.durationMinutes == null
+                            ? "—"
+                            : t("{count} min", { count: row.durationMinutes })}
                           <small>
                             {money(row.finalCost)}
                           </small>
