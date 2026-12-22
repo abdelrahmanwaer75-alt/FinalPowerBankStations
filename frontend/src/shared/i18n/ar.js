@@ -890,6 +890,14 @@ export const ar = {
     "لو مش عايز تكمل، تقدر تلغي قبل {time} من غير ما تدفع، وبعد الوقت ده بتتحسب غرامة {fee}.",
   "If you change your mind, cancel before {time} and pay nothing.":
     "لو مش عايز تكمل، تقدر تلغي قبل {time} من غير ما تدفع.",
+  "What was taken from your wallet": "اللي اتخصم من محفظتك",
+  "No money has been taken from your wallet yet.": "لسه ماتخصمش أي مبلغ من محفظتك.",
+  "Total taken": "إجمالي اللي اتخصم",
+  "Cancellation fee": "غرامة إلغاء الحجز",
+  "Damage charge": "غرامة تلف",
+  "Wallet switched off": "المحفظة متوقفة",
+  "The wallet is switched off right now, so reserving and renting are on hold. Nothing has been charged. Try again later.":
+    "المحفظة متوقفة دلوقتي، فالحجز والإيجار موقوفين مؤقتًا. ماتخصمش أي مبلغ. جرّب تاني بعدين.",
   "Switch to dark mode": "حوّل للوضع الداكن",
   "Switch to light mode": "حوّل للوضع الفاتح",
   "Dark mode": "الوضع الداكن",

@@ -531,6 +531,10 @@ function walletKindLabel(kind, t) {
     RENTAL_PREPAID: t("Hours paid up front"),
     RENTAL_SETTLEMENT: t("Extra time charged"),
     LATE_FEE: t("Late fee"),
+    CANCEL_FEE: t("Cancellation fee"),
+    DAMAGE_FEE: t("Damage charge"),
+    CANCEL_FEE: t("Cancellation fee"),
+    DAMAGE_FEE: t("Damage charge"),
     REFUND: t("Refund"),
     GIFT_REFUND: t("Refund to gift balance"),
     GIFT_EARNED: t("Gift balance from points"),
@@ -542,6 +546,63 @@ function walletKindLabel(kind, t) {
   return labels[kind] || t("Wallet movement");
 }
 
+/**
+ * Everything the wallet has paid out, with the date and the reason, taken from the ledger the
+ * server keeps — never from a number worked out here.
+ */
+function WalletDeductions({ entries, t, lang }) {
+  const out = (entries || []).filter((entry) => Number(entry.amount) < 0);
+  const total = out.reduce((sum, entry) => sum + Math.abs(Number(entry.amount)), 0);
+  return (
+    <div className="wallet-deductions" id="wallet-deductions">
+      <h3>{t("What was taken from your wallet")}</h3>
+      {out.length === 0 ? (
+        <p className="muted-sm" id="wallet-deductions-empty">
+          {t("No money has been taken from your wallet yet.")}
+        </p>
+      ) : (
+        <>
+          <ul className="wallet-entries">
+            {out.map((entry) => (
+              <li key={`deduction-${entry.id}`}>
+                <span className="wallet-entry-label">
+                  <span className="muted-sm">{walletKindLabel(entry.kind, t)}</span>
+                  <span className="wallet-entry-note">
+                    {entry.createdAt
+                      ? new Date(entry.createdAt).toLocaleString(
+                          lang === "ar" ? "ar-EG" : "en-GB",
+                          {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          },
+                        )
+                      : ""}
+                    {entry.note ? ` · ${translateServerText(entry.note)}` : ""}
+                  </span>
+                </span>
+                <strong className="is-out">
+                  {Math.abs(Number(entry.amount)).toFixed(2)}
+                </strong>
+              </li>
+            ))}
+          </ul>
+          <p className="wallet-deductions-total">
+            <span>{t("Total taken")}</span>
+            <strong className="is-out">{total.toFixed(2)}</strong>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Everything the wallet has paid out, with the date and the reason, taken from the ledger the
+ * server keeps — never from a number worked out here.
+ */
 function WalletCard() {
   const { t, lang } = useI18n();
   const [wallet, setWallet] = useState(null);
@@ -826,6 +887,12 @@ function WalletCard() {
               })}
             </ul>
           )}
+
+          <WalletDeductions
+            entries={wallet.entries}
+            t={t}
+            lang={lang}
+          />
 
           {wallet.entries?.length > 0 && (
             <ul className="wallet-entries">
