@@ -76,7 +76,7 @@ body.admin-page {
 .admin-sidebar {
   display: none;
   background: #0f172a;
-  color: var(--color-border);
+  color: var(--color-on-dark-soft);
   border-right: 1px solid #1e293b;
   padding: 20px 14px;
   flex-direction: column;
@@ -124,7 +124,7 @@ body.admin-page {
 .admin-sidebar nav a {
   border-radius: 8px;
   padding: 10px 12px;
-  color: var(--color-border);
+  color: var(--color-on-dark-soft);
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 600;
@@ -307,13 +307,13 @@ body.admin-page {
     border: 1px solid var(--color-muted);
     border-radius: 10px;
     background: #172033;
-    color: var(--color-border);
+    color: var(--color-on-dark-soft);
     font-size: 14px;
   }
 
   .admin-sidebar-footer .admin-sidebar-action:hover {
     background: #1e293b;
-    color: var(--color-surface-low);
+    color: var(--color-on-dark);
   }
 
   .admin-sidebar nav a {
