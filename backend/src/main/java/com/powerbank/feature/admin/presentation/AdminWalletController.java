@@ -5,6 +5,7 @@ import com.powerbank.security.CurrentUser;
 import com.powerbank.feature.wallet.domain.WalletReceiptService;
 import com.powerbank.feature.wallet.domain.WalletService;
 import com.powerbank.feature.wallet.domain.WalletSettings;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import com.powerbank.exception.ApiException;
 import com.powerbank.feature.admin.domain.AdminAccess;
 import com.powerbank.feature.admin.domain.PointsResetService;
 
@@ -180,6 +182,14 @@ public class AdminWalletController {
     @PostMapping("/points/reset")
     Map<String, Object> resetPoints(Authentication auth) {
         long actor = superAdmin(auth);
-        return pointsReset.resetAll(actor);
+        try {
+            return pointsReset.resetAll(actor);
+        } catch (RuntimeException ex) {
+            // Nothing moved: the reset runs in one transaction. Say so plainly instead of
+            // letting the database's own wording reach the screen.
+            ex.printStackTrace();
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "POINTS_RESET_FAILED",
+                    "Points were not cleared. Nothing changed. Try again.");
+        }
     }
 }

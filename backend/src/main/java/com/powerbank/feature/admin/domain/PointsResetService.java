@@ -71,10 +71,14 @@ public class PointsResetService {
                 "SELECT COALESCE(SUM(points), 0) FROM point_entries", Long.class);
         long pointsBefore = totalBefore == null ? 0 : totalBefore;
 
+        // The totals are read through a derived table: MySQL will not take an INSERT that selects
+        // straight out of the table it is writing to.
         int accounts = jdbc.update(
                 "INSERT INTO point_entries (user_id, points, reason, rental_id, created_at) "
-                        + "SELECT user_id, -SUM(points), ?, NULL, CURRENT_TIMESTAMP FROM point_entries "
-                        + "GROUP BY user_id HAVING SUM(points) <> 0",
+                        + "SELECT owed.user_id, -owed.total, ?, NULL, CURRENT_TIMESTAMP FROM ("
+                        + "SELECT user_id, SUM(points) AS total FROM point_entries "
+                        + "GROUP BY user_id HAVING SUM(points) <> 0"
+                        + ") owed",
                 REASON_RESET);
         int baselines = jdbc.update(
                 "UPDATE users SET points_converted_baseline = 0 WHERE points_converted_baseline <> 0");
@@ -90,8 +94,10 @@ public class PointsResetService {
         result.put("pointsRemoved", removed);
         result.put("pointsLeft", pointsAfter);
 
+        // audit_logs.details is a JSON column: plain text there fails the whole reset.
         audit.success(actorId, "POINTS_RESET", "point_entries", null,
-                accounts + " accounts, " + removed + " points removed");
+                "{\"accounts\":" + accounts + ",\"pointsRemoved\":" + removed
+                        + ",\"baselinesCleared\":" + baselines + "}");
         return result;
     }
 }

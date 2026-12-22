@@ -9,6 +9,11 @@ import { currentLang } from "../utils/locale.js";
  * A sentence with no rule comes back unchanged, which is what the leftover list is for.
  */
 const RULES = [
+  // The points reset failing: it changes nothing, so the screen says that plainly.
+  [
+    /^Points were not cleared\. Nothing changed\. Try again\.$/i,
+    "التصفير محصلش، والنقط زي ما هي. جرّب تاني.",
+  ],
   // Notifications.
   [/^Your balance is running low$/i, "رصيدك قرّب يخلص"],
   [
