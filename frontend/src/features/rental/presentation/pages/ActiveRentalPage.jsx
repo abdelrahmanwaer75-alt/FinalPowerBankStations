@@ -180,6 +180,11 @@ export default function ActiveRentalPage() {
   const minHours = Number(walletSettings?.minHours || 1);
   const maxHours = Number(walletSettings?.maxHours || 12);
   const hourlyPrice = Number(walletSettings?.hourlyPrice || 0);
+  // Hours added to a running rental are priced by their own setting, which the owner can move
+  // without touching what a new rental costs.
+  const extraHourPrice = Number(
+    walletSettings?.extensionHourPrice ?? walletSettings?.hourlyPrice ?? 0,
+  );
   const [hours, setHours] = useState(minHours);
 
   const [extendHours, setExtendHours] = useState(1);
@@ -607,7 +612,7 @@ export default function ActiveRentalPage() {
                         <option key={value} value={value}>
                           {t("{n} hour(s) · {price}", {
                             n: value,
-                            price: `${(hourlyPrice * value).toFixed(2)} ${t("EGP")}`,
+                            price: `${(extraHourPrice * value).toFixed(2)} ${t("EGP")}`,
                           })}
                         </option>
                       ))}
