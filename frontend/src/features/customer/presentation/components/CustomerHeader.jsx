@@ -162,7 +162,7 @@ export default function CustomerHeader({ pathname }) {
 
         <a
           className="customer-eduos-link"
-          href="https://eduos.powerpanks.store"
+          href="https://eduos-1zdr.onrender.com"
           target="_blank"
           rel="noopener noreferrer"
           title={t("EduOS — manage a school or a teaching center")}
