@@ -3859,6 +3859,7 @@ function WalletPage() {
         cancelFee: Number(settings.cancelFee ?? 0),
         cancelGraceMinutes: Number(settings.cancelGraceMinutes ?? 0),
         lateGraceMinutes: Number(settings.lateGraceMinutes ?? 0),
+        extensionHourPrice: Number(settings.extensionHourPrice ?? settings.hourlyPrice),
       });
       setForm(saved);
       setNotice({ type: "success", text: t("The wallet numbers are saved.") });
@@ -3952,6 +3953,7 @@ function WalletPage() {
 
   const fields = [
     ["hourlyPrice", t("Price per hour")],
+    ["extensionHourPrice", t("Price per extra hour")],
     ["reserveFee", t("Reservation fee")],
     ["lateFeePerHour", t("Late fee per hour")],
     ["warnMinutesBefore", t("Warn this many minutes before the time runs out")],

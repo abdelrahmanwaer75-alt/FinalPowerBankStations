@@ -160,7 +160,7 @@ public class RentalService {
             throw conflict("POWERBANK_RESERVED",
                     "This PowerBank is held for another customer, so it cannot be extended.");
         }
-        BigDecimal price = PricingCalculator.money(money.hourlyPrice().multiply(BigDecimal.valueOf(hours)));
+        BigDecimal price = PricingCalculator.money(money.extensionHourPrice().multiply(BigDecimal.valueOf(hours)));
         if (wallet.balance(userId).compareTo(price) < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
                     "Your wallet does not cover EGP " + price.toPlainString() + " for " + hours

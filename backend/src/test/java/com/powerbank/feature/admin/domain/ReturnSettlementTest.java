@@ -57,7 +57,7 @@ class ReturnSettlementTest {
                 new BigDecimal("5.00"), new BigDecimal("2.00"), new BigDecimal("15.00"),
                 10, 1, 12, new BigDecimal("20.00"), new BigDecimal("500.00"),
                 new BigDecimal("5.00"), new BigDecimal("0.05"), new BigDecimal("15.00"),
-                new BigDecimal("100.00"), BigDecimal.ZERO, 0, 0));
+                new BigDecimal("100.00"), BigDecimal.ZERO, 0, 0, new BigDecimal("5.00")));
     }
 
     @Test

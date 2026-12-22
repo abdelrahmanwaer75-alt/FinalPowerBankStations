@@ -1056,3 +1056,16 @@
     padding: 0 14px;
   }
 }
+
+/* The browser's number steppers sat inside the field on top of the value in the Arabic
+   layout. The numbers are typed here, so the steppers go. */
+.admin-form-grid input[type="number"]::-webkit-outer-spin-button,
+.admin-form-grid input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.admin-form-grid input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

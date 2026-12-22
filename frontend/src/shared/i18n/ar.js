@@ -885,6 +885,7 @@ export const ar = {
   "The wallet is off. Nothing is charged.": "المحفظة مقفولة. محدش بيتحاسب.",
   "Prices and limits": "الأسعار والحدود",
   "Price per hour": "سعر الساعة",
+  "Price per extra hour": "سعر الساعة الإضافية",
   "Reservation fee": "رسوم الحجز",
   "Late fee per hour": "غرامة التأخير في الساعة",
   "Warn this many minutes before the time runs out": "نبّه قبل نهاية الوقت بكام دقيقة",
