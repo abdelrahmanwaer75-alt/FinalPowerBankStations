@@ -73,7 +73,7 @@ public class MaintenanceService {
                 SELECT m.id,m.reference,m.station_id,s.name station_name,m.powerbank_id,p.serial_number,
                        m.issue_description,m.priority,m.status,m.assigned_to,u.full_name assignee_name,
                        n.note latest_note,m.created_at,
-                """+crackColumns()+from+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",
+                """+crackColumns()+" "+from.trim()+where+" ORDER BY "+order+" LIMIT ? OFFSET ?",
                 (rs,i)->map(rs),args.toArray());
         long count=total==null?0:total;
         return new PageResponse<>(rows,page,size,count,(int)Math.ceil(count/(double)size));
@@ -120,13 +120,15 @@ public class MaintenanceService {
     }
     private void addNote(long id,long authorId,String note){jdbc.update("INSERT INTO maintenance_notes(maintenance_request_id,author_id,note) VALUES(?,?,?)",id,authorId,note.trim());}
     private MaintenanceResponse byId(long id){
-        List<MaintenanceResponse> rows=jdbc.query("""
-                SELECT m.id,m.reference,m.station_id,s.name station_name,m.powerbank_id,p.serial_number,
-                       m.issue_description,m.priority,m.status,m.assigned_to,u.full_name assignee_name,
-                       (SELECT n.note FROM maintenance_notes n WHERE n.maintenance_request_id=m.id ORDER BY n.id DESC LIMIT 1) latest_note,m.created_at,
-                """+crackColumns()+"""
-                FROM maintenance_requests m LEFT JOIN stations s ON s.id=m.station_id LEFT JOIN powerbanks p ON p.id=m.powerbank_id LEFT JOIN users u ON u.id=m.assigned_to WHERE m.id=?
-                """,(rs,i)->map(rs),id);
+        // Built as one string on purpose: a text block drops the newline before its
+        // closing delimiter, which once glued the last column to FROM.
+        String sql = "SELECT m.id,m.reference,m.station_id,s.name station_name,m.powerbank_id,p.serial_number,"
+                + "m.issue_description,m.priority,m.status,m.assigned_to,u.full_name assignee_name,"
+                + "(SELECT n.note FROM maintenance_notes n WHERE n.maintenance_request_id=m.id ORDER BY n.id DESC LIMIT 1) latest_note,"
+                + "m.created_at," + crackColumns() + " "
+                + "FROM maintenance_requests m LEFT JOIN stations s ON s.id=m.station_id "
+                + "LEFT JOIN powerbanks p ON p.id=m.powerbank_id LEFT JOIN users u ON u.id=m.assigned_to WHERE m.id=?";
+        List<MaintenanceResponse> rows=jdbc.query(sql,(rs,i)->map(rs),id);
         if(rows.isEmpty())throw new ApiException(HttpStatus.NOT_FOUND,"MAINTENANCE_NOT_FOUND","Maintenance request not found.");return rows.get(0);
     }
     private static String crackColumns(){
