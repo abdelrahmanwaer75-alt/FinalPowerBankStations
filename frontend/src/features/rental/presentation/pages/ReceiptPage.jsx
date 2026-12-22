@@ -6,14 +6,9 @@ import { useApp } from "../../../../shared/context/AppContext.jsx";
 import { useI18n } from "../../../../shared/i18n/index.jsx";
 import { rentalStationName } from "../../../station/domain/station.js";
 import { BoltIcon } from "../../../../shared/components/Icons.jsx";
-import { formatDateTime } from "../../../../shared/utils/locale.js";
+import { formatDateTime, formatMoney } from "../../../../shared/utils/locale.js";
 
-const money = (value, lang) =>
-  new Intl.NumberFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0));
+const money = (value) => formatMoney(value);
 
 const rate = (value) => {
   const number = Number(value || 0);

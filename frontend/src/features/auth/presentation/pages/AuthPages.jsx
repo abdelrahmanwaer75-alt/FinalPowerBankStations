@@ -25,14 +25,10 @@ import {
   currencyLabel,
   currencyLocale,
   formatDateTime,
+  formatMoney,
 } from "../../../../shared/utils/locale.js";
 
-const money = (value) =>
-  new Intl.NumberFormat(currencyLocale(), {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0));
+const money = (value) => formatMoney(value);
 
 const dateTime = (value) =>
   value ? formatDateTime(value) : "—";

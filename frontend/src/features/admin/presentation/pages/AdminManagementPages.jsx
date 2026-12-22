@@ -36,7 +36,7 @@ import {
   MoonIcon,
   SunIcon,
 } from "../../../../shared/components/Icons.jsx";
-import { currencyLabel, currencyLocale, currentLang, formatDateTime } from "../../../../shared/utils/locale.js";
+import { currencyLocale, currentLang, formatDateTime, formatMoney } from "../../../../shared/utils/locale.js";
 
 const adminHref = (slug) =>
   slug === "admin"
@@ -69,13 +69,8 @@ const navLinks = (t) => [
   { slug: "admin-settings", label: t("Settings") },
 ];
 
-/* The amount first, then the currency word, the way every other screen prints money.
-   Intl's currency style puts the currency first in Arabic, which reads as "ج.م 1,280.50". */
-const money = (value) =>
-  `${currencyLabel()} ${new Intl.NumberFormat(currencyLocale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0))}`;
+/* One formatter for money on every screen: the amount, then the currency word. */
+const money = (value) => formatMoney(value);
 
 /** The day without the clock, for columns that only need the date. */
 const dayOnly = (value) =>

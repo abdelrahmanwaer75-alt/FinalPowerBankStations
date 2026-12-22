@@ -22,10 +22,9 @@ import {
 import Avatar from "../../../../shared/components/Avatar.jsx";
 import ConfirmDialog from "../../../../shared/components/ConfirmDialog.jsx";
 import { squareAvatar } from "../../domain/image.js";
-import { currencyLabel, formatDateTime, formatDate } from "../../../../shared/utils/locale.js";
+import { currencyLabel, formatDateTime, formatDate, formatMoney } from "../../../../shared/utils/locale.js";
 
-const money = (value) =>
-  `${currencyLabel()} ${Number(value || 0).toFixed(2)}`;
+const money = (value) => formatMoney(value);
 const dateTime = (value) =>
   value ? formatDateTime(value) : "—";
 function SignedOutCard({ title, description, nextPath }) {
@@ -582,8 +581,7 @@ function WalletCard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const money = (value) =>
-    `${Number(value || 0).toFixed(2)} ${t("EGP")}`;
+  const money = (value) => formatMoney(value);
 
   async function submit(event) {
     event.preventDefault();
@@ -1434,9 +1432,7 @@ export function ProfilePage() {
                   />
                   <span className="points-redeem-value" id="redeem-value">
                     {t("Worth {amount}", {
-                      amount: `${currencyLabel()} ${(
-                        (Number(redeemPoints) || 0) * (Number(points.valuePerPoint) || 0)
-                      ).toFixed(2)}`,
+                      amount: formatMoney((Number(redeemPoints) || 0) * (Number(points.valuePerPoint) || 0)),
                     })}
                   </span>
                   <button
@@ -1456,7 +1452,7 @@ export function ProfilePage() {
                   {t("You can turn {n} points into balance now.", { n: points.redeemable ?? 0 })}
                   {" "}
                   {t("Each point is worth {amount}.", {
-                    amount: `${currencyLabel()} ${Number(points.valuePerPoint || 0).toFixed(2)}`,
+                    amount: formatMoney(points.valuePerPoint || 0),
                   })}
                 </p>
                 {points.convertedBaseline > 0 ? (
@@ -1473,9 +1469,7 @@ export function ProfilePage() {
                 title={t("Turn points into balance")}
                 message={t("Turn {n} points into {amount} in your wallet?", {
                   n: Number(redeemPoints) || 0,
-                  amount: `${currencyLabel()} ${(
-                    (Number(redeemPoints) || 0) * (Number(points.valuePerPoint) || 0)
-                  ).toFixed(2)}`,
+                  amount: formatMoney((Number(redeemPoints) || 0) * (Number(points.valuePerPoint) || 0)),
                 })}
                 confirmLabel={t("Turn them into balance")}
                 busy={redeemBusy}
@@ -1488,7 +1482,7 @@ export function ProfilePage() {
                     setRedeemDone(
                       t("{n} points became {amount} in your wallet.", {
                         n: result?.points ?? Number(redeemPoints),
-                        amount: `${currencyLabel()} ${Number(result?.amount || 0).toFixed(2)}`,
+                        amount: formatMoney(result?.amount || 0),
                       }),
                     );
                     setRedeemPoints("");

@@ -13,7 +13,7 @@ import {
   LockIcon,
 } from "../../../../shared/components/Icons.jsx";
 import ReviewBanner from "../../../../shared/components/ReviewBanner.jsx";
-import { currencyLabel, currentLang, formatDateTime } from "../../../../shared/utils/locale.js";
+import { formatMoney, currencyLabel, currentLang, formatDateTime } from "../../../../shared/utils/locale.js";
 
 const text = (value) =>
   value == null || value === "" ? "—" : String(value);
@@ -24,9 +24,7 @@ const titleStatus = (value) => {
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
 const money = (value) =>
-  Number.isFinite(Number(value))
-    ? `${currencyLabel()} ${Number(value).toFixed(2)}`
-    : "—";
+  Number.isFinite(Number(value)) ? formatMoney(value) : "—";
 const rate = (value) =>
   Number.isFinite(Number(value))
     ? `${currencyLabel()} ${Number(value).toFixed(6).replace(/0+$/, "").replace(/\.$/, "")}`

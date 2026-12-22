@@ -14,6 +14,19 @@ export function currencyLocale() {
   return currentLang() === "ar" ? "ar-EG-u-nu-latn" : "en-EG";
 }
 
+/**
+ * An amount as one piece of text: the number first, then the currency word, in either
+ * language. The isolate around it stops an Arabic sentence from moving the currency to the
+ * other side of the number, so every screen reads "12.50 ج.م" the same way.
+ */
+export function formatMoney(value) {
+  const amount = new Intl.NumberFormat(currencyLocale(), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value || 0));
+  return `\u2066${amount} ${currencyLabel()}\u2069`;
+}
+
 /** Currency word used where a number is printed by hand. */
 export function currencyLabel() {
   return currentLang() === "ar" ? "ج.م" : "EGP";
