@@ -21,6 +21,7 @@ import {
 } from "../../../../shared/components/Icons.jsx";
 import Avatar from "../../../../shared/components/Avatar.jsx";
 import ConfirmDialog from "../../../../shared/components/ConfirmDialog.jsx";
+import { translateServerText } from "../../../../shared/i18n/serverText.js";
 import { squareAvatar } from "../../domain/image.js";
 import { currencyLabel, formatDateTime, formatDate, formatMoney } from "../../../../shared/utils/locale.js";
 
@@ -833,7 +834,7 @@ function WalletCard() {
                   <span className="wallet-entry-label">
                     <span className="muted-sm">{walletKindLabel(entry.kind, t)}</span>
                     {entry.note ? (
-                      <span className="wallet-entry-note">{entry.note}</span>
+                      <span className="wallet-entry-note">{translateServerText(entry.note)}</span>
                     ) : null}
                   </span>
                   <strong

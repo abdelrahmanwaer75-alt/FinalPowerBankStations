@@ -6,6 +6,8 @@
  * rebuilt in Arabic; anything else keeps the text the API sent.
  */
 
+import { translateServerText } from "../../../shared/i18n/serverText.js";
+
 const TITLES = {
   "A PowerBank is available": "باور بانك متاح",
   "Return approved": "تمت الموافقة على الإرجاع",
@@ -30,7 +32,7 @@ const PATTERNS = [
 
 export function notificationTitle(title, lang) {
   if (lang !== "ar" || !title) return title;
-  return TITLES[title] || title;
+  return TITLES[title] || translateServerText(title);
 }
 
 export function notificationBody(message, lang) {
@@ -39,5 +41,6 @@ export function notificationBody(message, lang) {
     const match = String(message).match(pattern);
     if (match) return build(match);
   }
-  return message;
+  // Everything else the server writes: the wallet, the countdown, the top-up answers.
+  return translateServerText(message);
 }
