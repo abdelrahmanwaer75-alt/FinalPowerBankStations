@@ -29,7 +29,7 @@ public class WalletSettings {
     public Settings current() {
         List<Settings> rows = jdbc.query("SELECT hourly_price, reserve_fee, late_fee_per_hour, warn_minutes_before, "
                         + "min_hours, max_hours, min_topup, max_topup, min_balance_to_rent, gift_per_point, "
-                        + "early_return_fee_percent FROM wallet_settings WHERE id = 1",
+                        + "early_return_fee_percent, damage_fee FROM wallet_settings WHERE id = 1",
                 (rs, i) -> new Settings(
                         WalletService.money(rs.getBigDecimal("hourly_price")),
                         WalletService.money(rs.getBigDecimal("reserve_fee")),
@@ -43,7 +43,9 @@ public class WalletSettings {
                         rs.getBigDecimal("gift_per_point") == null
                                 ? new BigDecimal("0.0500") : rs.getBigDecimal("gift_per_point"),
                         rs.getBigDecimal("early_return_fee_percent") == null
-                                ? new BigDecimal("15.00") : rs.getBigDecimal("early_return_fee_percent")));
+                                ? new BigDecimal("15.00") : rs.getBigDecimal("early_return_fee_percent"),
+                        rs.getBigDecimal("damage_fee") == null
+                                ? new BigDecimal("100.00") : rs.getBigDecimal("damage_fee")));
         if (rows.isEmpty()) {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "WALLET_SETTINGS_MISSING",
                     "The wallet settings row is missing");
@@ -54,7 +56,8 @@ public class WalletSettings {
     public Settings update(BigDecimal hourlyPrice, BigDecimal reserveFee, BigDecimal lateFeePerHour,
                            Integer warnMinutesBefore, Integer minHours, Integer maxHours,
                            BigDecimal minTopUp, BigDecimal maxTopUp, BigDecimal minBalanceToRent,
-                           BigDecimal giftPerPoint, BigDecimal earlyReturnFeePercent) {
+                           BigDecimal giftPerPoint, BigDecimal earlyReturnFeePercent,
+                           BigDecimal damageFee) {
         Settings now = current();
         Settings next = new Settings(
                 hourlyPrice == null ? now.hourlyPrice() : WalletService.money(hourlyPrice),
@@ -67,7 +70,8 @@ public class WalletSettings {
                 maxTopUp == null ? now.maxTopUp() : WalletService.money(maxTopUp),
                 minBalanceToRent == null ? now.minBalanceToRent() : WalletService.money(minBalanceToRent),
                 giftPerPoint == null ? now.giftPerPoint() : giftPerPoint,
-                earlyReturnFeePercent == null ? now.earlyReturnFeePercent() : earlyReturnFeePercent);
+                earlyReturnFeePercent == null ? now.earlyReturnFeePercent() : earlyReturnFeePercent,
+                damageFee == null ? now.damageFee() : WalletService.money(damageFee));
         if (next.earlyReturnFeePercent().signum() < 0
                 || next.earlyReturnFeePercent().compareTo(new BigDecimal("100")) > 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EARLY_RETURN_FEE",
@@ -75,6 +79,10 @@ public class WalletSettings {
         }
         if (next.hourlyPrice().signum() <= 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PRICE", "The price per hour must be more than zero");
+        }
+        if (next.damageFee().signum() < 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_DAMAGE_FEE",
+                    "The damage fee cannot be negative");
         }
         if (next.minHours() < 1 || next.maxHours() < next.minHours() || next.maxHours() > 24) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_HOURS",
@@ -91,10 +99,10 @@ public class WalletSettings {
         jdbc.update("UPDATE wallet_settings SET hourly_price = ?, reserve_fee = ?, late_fee_per_hour = ?, "
                         + "warn_minutes_before = ?, min_hours = ?, max_hours = ?, min_topup = ?, max_topup = ?, "
                         + "min_balance_to_rent = ?, gift_per_point = ?, early_return_fee_percent = ?, "
-                        + "updated_at = CURRENT_TIMESTAMP WHERE id = 1",
+                        + "damage_fee = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1",
                 next.hourlyPrice(), next.reserveFee(), next.lateFeePerHour(), next.warnMinutesBefore(),
                 next.minHours(), next.maxHours(), next.minTopUp(), next.maxTopUp(), next.minBalanceToRent(),
-                next.giftPerPoint(), next.earlyReturnFeePercent());
+                next.giftPerPoint(), next.earlyReturnFeePercent(), next.damageFee());
         return next;
     }
 
@@ -124,5 +132,5 @@ public class WalletSettings {
     public record Settings(BigDecimal hourlyPrice, BigDecimal reserveFee, BigDecimal lateFeePerHour,
                            int warnMinutesBefore, int minHours, int maxHours, BigDecimal minTopUp,
                            BigDecimal maxTopUp, BigDecimal minBalanceToRent, BigDecimal giftPerPoint,
-                           BigDecimal earlyReturnFeePercent) {}
+                           BigDecimal earlyReturnFeePercent, BigDecimal damageFee) {}
 }

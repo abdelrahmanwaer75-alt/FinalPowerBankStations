@@ -56,8 +56,9 @@ class WalletServiceTest {
                 + "id BIGINT PRIMARY KEY, hourly_price DECIMAL(10,2), reserve_fee DECIMAL(10,2), "
                 + "late_fee_per_hour DECIMAL(10,2), warn_minutes_before INT, min_hours INT, max_hours INT, "
                 + "min_topup DECIMAL(10,2), max_topup DECIMAL(10,2), min_balance_to_rent DECIMAL(10,2), "
-                + "gift_per_point DECIMAL(10,4), early_return_fee_percent DECIMAL(5,2))");
-        jdbc.update("INSERT INTO wallet_settings VALUES (1, 5.00, 5.00, 10.00, 20, 1, 12, 20.00, 500.00, 0.00, 0.0500, 15.00)");
+                + "gift_per_point DECIMAL(10,4), early_return_fee_percent DECIMAL(5,2), "
+                + "damage_fee DECIMAL(10,2) NOT NULL DEFAULT 100.00)");
+        jdbc.update("INSERT INTO wallet_settings VALUES (1, 5.00, 5.00, 10.00, 20, 1, 12, 20.00, 500.00, 0.00, 0.0500, 15.00, 100.00)");
         wallet = new WalletService(jdbc, new WalletSettings(jdbc), quietNotifications());
     }
 

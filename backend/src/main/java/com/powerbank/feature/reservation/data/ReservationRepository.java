@@ -16,5 +16,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         List<Reservation> findByStatusAndExpiresAtBefore(ReservationStatus status, Instant before);
     List<Reservation> findByStatusInAndPowerBankIdIn(Collection<ReservationStatus> statuses, Collection<Long> powerBankIds);
     List<Reservation> findByStatus(ReservationStatus status);
+    List<Reservation> findByPowerBankIdAndStatus(Long powerBankId, ReservationStatus status);
     List<Reservation> findByUserIdAndStatusAndExpiresAtBefore(Long userId, ReservationStatus status, Instant before);
 }

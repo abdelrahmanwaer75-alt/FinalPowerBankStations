@@ -32,6 +32,7 @@ public class WalletService {
     public static final String RENTAL_PREPAID = "RENTAL_PREPAID";
     public static final String RENTAL_SETTLEMENT = "RENTAL_SETTLEMENT";
     public static final String LATE_FEE = "LATE_FEE";
+    public static final String DAMAGE = "DAMAGE";
     public static final String REFUND = "REFUND";
     public static final String ADMIN_ADJUST = "ADMIN_ADJUST";
     public static final String REVERSAL = "REVERSAL";

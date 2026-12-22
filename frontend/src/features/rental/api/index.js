@@ -6,4 +6,6 @@ export const rentalApi = {
   active: (opts) => get("/rentals/active", opts),
   history: (opts) => get("/rentals", opts),
   get: (id, opts) => get(`/rentals/${id}`, opts),
+  /** Buys more hours on a running rental, at the hourly price in force. */
+  extend: (id, hours) => post(`/rentals/${id}/extend`, { hours }),
 };

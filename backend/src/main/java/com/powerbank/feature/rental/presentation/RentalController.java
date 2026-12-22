@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.powerbank.feature.rental.presentation.RentalResponse;
+import com.powerbank.feature.rental.presentation.ExtendRentalRequest;
 import com.powerbank.feature.rental.presentation.StartRentalRequest;
 import com.powerbank.security.CurrentUser;
 import com.powerbank.feature.rental.domain.RentalService;
@@ -32,6 +33,12 @@ public class RentalController {
     @PostMapping("/start")
     ResponseEntity<RentalResponse> start(Authentication auth, @Valid @RequestBody StartRentalRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(rentals.start(CurrentUser.id(auth), req.reservationId(), req.hours()));
+    }
+
+    /** Buys more hours on a rental that is still running, at the same hourly price. */
+    @PostMapping("/{id}/extend")
+    RentalResponse extend(Authentication auth, @PathVariable Long id, @Valid @RequestBody ExtendRentalRequest req) {
+        return rentals.extend(CurrentUser.id(auth), id, req.hours());
     }
 
     @GetMapping

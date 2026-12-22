@@ -39,6 +39,14 @@ public class RentalReturn {
     @Column(name = "final_cost", precision = 10, scale = 2)
     private BigDecimal finalCost;
 
+    /** Money the return earns back, held until a person approves the photos. */
+    @Column(name = "held_refund", precision = 10, scale = 2)
+    private BigDecimal heldRefund;
+
+    /** Money the return still owes for time used, taken when the return is decided. */
+    @Column(name = "held_charge", precision = 10, scale = 2)
+    private BigDecimal heldCharge;
+
     protected RentalReturn() {}
 
     public RentalReturn(String reference, Rental rental, Station returnStation, Instant returnedAt,
@@ -52,6 +60,14 @@ public class RentalReturn {
     }
 
     public void setStatus(ReturnStatus status) { this.status = status; }
+
+    public void hold(BigDecimal refund, BigDecimal charge) {
+        this.heldRefund = refund;
+        this.heldCharge = charge;
+    }
+
+    public BigDecimal getHeldRefund() { return heldRefund; }
+    public BigDecimal getHeldCharge() { return heldCharge; }
 
     public Long getId() { return id; }
     public String getReference() { return reference; }

@@ -86,7 +86,7 @@ public class AdminWalletController {
         return settings.update(body.hourlyPrice(), body.reserveFee(), body.lateFeePerHour(),
                 body.warnMinutesBefore(), body.minHours(), body.maxHours(), body.minTopUp(),
                 body.maxTopUp(), body.minBalanceToRent(), body.giftPerPoint(),
-                body.earlyReturnFeePercent());
+                body.earlyReturnFeePercent(), body.damageFee());
     }
 
     /** The master switch. It ships off, and nothing is charged until it is on. */
@@ -154,7 +154,8 @@ public class AdminWalletController {
     public record SettingsRequest(BigDecimal hourlyPrice, BigDecimal reserveFee, BigDecimal lateFeePerHour,
                                   Integer warnMinutesBefore, Integer minHours, Integer maxHours,
                                   BigDecimal minTopUp, BigDecimal maxTopUp, BigDecimal minBalanceToRent,
-                                  BigDecimal giftPerPoint, BigDecimal earlyReturnFeePercent) {}
+                                  BigDecimal giftPerPoint, BigDecimal earlyReturnFeePercent,
+                                  BigDecimal damageFee) {}
 
     public record DecisionRequest(String note) {}
 
