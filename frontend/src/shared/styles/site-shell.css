@@ -82,6 +82,23 @@
   background: var(--color-chip-blue);
 }
 
+/* A quiet, always-visible door to EduOS: the school/center product that runs
+   on its own host, one click away from the power bank site. */
+.customer-navigation > a.customer-eduos-link {
+  margin-inline-start: 4px;
+  border: 1px solid var(--color-border);
+  background: var(--color-chip-blue);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.customer-navigation > a.customer-eduos-link:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface-low);
+  color: var(--color-primary);
+}
+
+
 .customer-toolbar-actions {
   display: flex;
   align-items: center;

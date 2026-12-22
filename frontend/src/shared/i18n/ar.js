@@ -6,6 +6,7 @@
  * falls back to the English text instead of showing a raw key.
  */
 export const ar = {
+  "EduOS — manage a school or a teaching center": "EduOS — إدارة مدرسة أو سنتر تعليمي",
   "Update {reference}": "تحديث {reference}",
   "Change status to {status}?": "تغيير الحالة إلى {status}؟",
   request: "الطلب",

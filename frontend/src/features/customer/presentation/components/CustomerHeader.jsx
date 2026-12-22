@@ -160,6 +160,17 @@ export default function CustomerHeader({ pathname }) {
           );
         })}
 
+        <a
+          className="customer-eduos-link"
+          href="https://eduos.powerpanks.store"
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t("EduOS — manage a school or a teaching center")}
+          onClick={() => setOpen(false)}
+        >
+          <span translate="no">EduOS</span>
+        </a>
+
         <div className="customer-drawer-footer">
           {signedIn ? (
             <div className="customer-drawer-auth-links">
