@@ -577,10 +577,15 @@ body.admin-page {
   cursor: zoom-in;
 }
 
+/*
+ * Staff open these photos from inside a modal, and the shared modal backdrop
+ * sits at 14000: the viewer has to paint above it or it opens behind the grid
+ * that started it. 14500 keeps it under the skip link (15000).
+ */
 .photo-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  z-index: 14500;
   background: rgba(9, 14, 26, 0.92);
 }
 
