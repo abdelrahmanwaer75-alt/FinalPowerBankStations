@@ -21,5 +21,9 @@ public record PricingResponse(
         BigDecimal reserveFee,
         BigDecimal lateFeePerHour,
         /** The share of unused prepaid hours the shop keeps when a rental comes back early. */
-        BigDecimal earlyReturnFeePercent
+        BigDecimal earlyReturnFeePercent,
+        /** Giving a hold up is free for this many minutes after it is taken. */
+        int cancelGraceMinutes,
+        /** What giving it up after that costs. */
+        BigDecimal cancelFee
 ) {}

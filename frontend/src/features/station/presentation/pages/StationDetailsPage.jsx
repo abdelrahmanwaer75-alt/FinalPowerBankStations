@@ -27,6 +27,13 @@ import {
 
 const cash = (value) => formatMoney(value);
 
+/** The time of day the free cancellation window closes, counted from now. */
+const holdFreeUntilText = (graceMinutes) => {
+  const until = new Date(Date.now() + (Number(graceMinutes) || 0) * 60000);
+  const lang = document.documentElement.lang === "ar" ? "ar-EG" : "en-GB";
+  return until.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+};
+
 export default function StationDetailsPage() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -565,6 +572,22 @@ export default function StationDetailsPage() {
               <small>
                 {t("Selected hold: {duration} minutes", { duration })}
               </small>
+              {pricing && (
+                <small id="hold-cancel-terms">
+                  {Number(pricing.cancelFee) > 0
+                    ? t(
+                        "If you change your mind, cancel before {time} and pay nothing. After that a fee of {fee} applies.",
+                        {
+                          time: holdFreeUntilText(pricing.cancelGraceMinutes),
+                          fee: cash(pricing.cancelFee),
+                        },
+                      )
+                    : t(
+                        "If you change your mind, cancel before {time} and pay nothing.",
+                        { time: holdFreeUntilText(pricing.cancelGraceMinutes) },
+                      )}
+                </small>
+              )}
             </div>
           </div>
         </section>

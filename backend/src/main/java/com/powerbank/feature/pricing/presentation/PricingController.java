@@ -33,6 +33,6 @@ public class PricingController {
         return new PricingResponse(p.getId(), p.getName(), p.getBaseFee(), p.getPricePerMinute(), p.getDailyMaxFee(),
                 p.getFreeMinutes(), p.getLateFee(), p.getReservationFee(), p.isActive(),
                 money.hourlyPrice(), money.reserveFee(), money.lateFeePerHour(),
-                money.earlyReturnFeePercent());
+                money.earlyReturnFeePercent(), money.cancelGraceMinutes(), money.cancelFee());
     }
 }

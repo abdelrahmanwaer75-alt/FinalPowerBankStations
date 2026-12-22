@@ -886,6 +886,10 @@ export const ar = {
   "Prices and limits": "الأسعار والحدود",
   "Price per hour": "سعر الساعة",
   "Price per extra hour": "سعر الساعة الإضافية",
+  "If you change your mind, cancel before {time} and pay nothing. After that a fee of {fee} applies.":
+    "لو مش عايز تكمل، تقدر تلغي قبل {time} من غير ما تدفع، وبعد الوقت ده بتتحسب غرامة {fee}.",
+  "If you change your mind, cancel before {time} and pay nothing.":
+    "لو مش عايز تكمل، تقدر تلغي قبل {time} من غير ما تدفع.",
   "Switch to dark mode": "حوّل للوضع الداكن",
   "Switch to light mode": "حوّل للوضع الفاتح",
   "Dark mode": "الوضع الداكن",

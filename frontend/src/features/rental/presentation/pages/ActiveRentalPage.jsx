@@ -286,6 +286,24 @@ export default function ActiveRentalPage() {
         ),
       )
     : 0;
+  // Giving a hold up is free inside the owner's grace window, counted from the moment the hold
+  // was taken. The hold ends durationMinutes after it began, so the start is that back from the
+  // expiry, and the free window is the grace on top of it.
+  const cancelFee = Number(walletSettings?.cancelFee ?? 0);
+  const cancelGraceMinutes = Number(walletSettings?.cancelGraceMinutes ?? 0);
+  const holdFreeUntil = currentHold?.expiresAt
+    ? new Date(
+        new Date(currentHold.expiresAt).getTime() -
+          (Number(currentHold.durationMinutes) || 0) * 60000 +
+          cancelGraceMinutes * 60000,
+      )
+    : null;
+  const holdFreeUntilText = holdFreeUntil
+    ? holdFreeUntil.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
   const minutesSec = seconds % 60;
   // The ring drains as the bought hours are used: full at the start, empty when the time is up.
   const rentalEnd = active?.plannedEndTime || active?.endTime || null;
@@ -383,6 +401,19 @@ export default function ActiveRentalPage() {
                   {holdStationAddress(currentHold, lang)}
                 </span>
               </p>
+              {holdFreeUntil && (
+                <p className="data-banner is-info" id="hold-cancel-terms">
+                  {cancelFee > 0
+                    ? t(
+                        "If you change your mind, cancel before {time} and pay nothing. After that a fee of {fee} applies.",
+                        { time: holdFreeUntilText, fee: cash(cancelFee) },
+                      )
+                    : t(
+                        "If you change your mind, cancel before {time} and pay nothing.",
+                        { time: holdFreeUntilText },
+                      )}
+                </p>
+              )}
             </div>
 
             <div className="reservation-panel__actions">

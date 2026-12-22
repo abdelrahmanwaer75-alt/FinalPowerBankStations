@@ -40,8 +40,11 @@
     <script>
       (function () {
         try {
+          var themeKey = location.pathname.indexOf("/admin") === 0
+            ? "pb_theme_admin"
+            : "pb_theme_customer";
           document.documentElement.dataset.theme =
-            localStorage.getItem("pb_theme") === "dark" ? "dark" : "light";
+            localStorage.getItem(themeKey) === "dark" ? "dark" : "light";
           var lang =
             localStorage.getItem("pb_lang") === "ar" ? "ar" : "en";
           document.documentElement.lang = lang;
