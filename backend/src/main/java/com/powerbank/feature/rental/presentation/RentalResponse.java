@@ -32,5 +32,9 @@ public record RentalResponse(
         /** When the bought hours run out: the countdown reads this, not the return time. */
         Instant plannedEndTime,
         /** The hours that were paid for, so the return page can show what comes back unused. */
-        Integer plannedMinutes
+        Integer plannedMinutes,
+        /** Minutes past the booked end, counting up while the PowerBank is still out. */
+        Long lateMinutes,
+        /** Whole late hours the server has already taken from the wallet. */
+        Integer lateHoursCharged
 ) {}

@@ -21,7 +21,7 @@ public class AuthCodeDeliveryService {
     }
 
     public void deliver(UserAccount user, AuthTokenPurpose purpose, String code) {
-        String action = purpose == AuthTokenPurpose.RESET_PASSWORD ? "password recovery" : "account verification";
+        String action = purpose == AuthTokenPurpose.RESET_PASSWORD ? "استرجاع كلمة السر" : "تأكيد الحساب";
         deliverTo(user.getEmail(), user.getFullName(), action, code);
     }
 
@@ -31,14 +31,14 @@ public class AuthCodeDeliveryService {
             System.out.printf("[DEV OTP] purpose=%s code=%s expiresIn=10m%n", action, code);
             return;
         }
-        String subject = "PowerBank Stations " + action + " code";
-        String text = "Your " + action + " code is: " + code
-                + "\n\nThe code expires in 10 minutes. If you did not request it, you can ignore this email.";
+        String subject = "محطات الباور بانك — كود " + action;
+        String text = "كود " + action + " هو: " + code
+                + "\n\nالكود صالح 10 دقايق. لو مطلبتوش، تجاهل الرسالة.";
         String html = EmailTemplates.code(
-                "Your " + action + " code",
-                "Enter this code to finish your " + action + ". It works once and expires in 10 minutes.",
+                "كود " + action,
+                "اكتب الكود ده عشان تكمّل " + action + ". الكود بيشتغل مرة واحدة ومدته 10 دقايق.",
                 code,
-                "If you did not ask for this, you can ignore the email. Your account stays as it is.");
+                "لو مطلبتش الكود، تجاهل الرسالة. حسابك هيفضل زي ما هو.");
         email.send(address, name, subject, text, html);
     }
 }

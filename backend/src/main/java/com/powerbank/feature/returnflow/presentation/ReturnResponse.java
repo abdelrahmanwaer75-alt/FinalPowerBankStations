@@ -18,5 +18,8 @@ public record ReturnResponse(
         BigDecimal finalCost,
         BigDecimal reservationFee,
         BigDecimal lateFee,
+        /** What a rejection took from the wallet, and the reason the customer is shown. */
+        BigDecimal rejectionAmount,
+        String rejectionReason,
         List<ImageResponse> images
 ) {}

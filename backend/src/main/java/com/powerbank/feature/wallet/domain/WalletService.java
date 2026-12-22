@@ -35,6 +35,7 @@ public class WalletService {
     public static final String DAMAGE = "DAMAGE";
     public static final String REFUND = "REFUND";
     public static final String ADMIN_ADJUST = "ADMIN_ADJUST";
+    public static final String CANCELLATION = "CANCELLATION";
     public static final String REVERSAL = "REVERSAL";
     /** Gift balance: money earned from points, spent before the paid balance. */
     public static final String GIFT_EARNED = "GIFT_EARNED";
@@ -129,6 +130,41 @@ public class WalletService {
         return paid;
     }
 
+    /**
+     * Takes money out even when the wallet cannot cover it, leaving the paid balance negative.
+     * Only a decision a person made on purpose uses this: the rejection fee a member of staff
+     * typed. Everything else keeps the rule that a balance never goes below zero on its own.
+     */
+    public BigDecimal chargeBelowZero(long userId, BigDecimal amount, String kind, Long rentalId,
+                                      String note, Long createdBy) {
+        BigDecimal value = money(amount);
+        if (value.signum() <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
+                    "Enter an amount in EGP greater than zero.");
+        }
+        ensureAccount(userId);
+        BigDecimal[] held = lockBoth(userId);
+        BigDecimal paid = held[0];
+        BigDecimal gift = held[1];
+        BigDecimal fromGift = gift.min(value);
+        BigDecimal fromPaid = value.subtract(fromGift);
+        if (fromGift.signum() > 0) {
+            jdbc.update("UPDATE wallet_accounts SET gift_balance = gift_balance - ? WHERE user_id = ?",
+                    fromGift, userId);
+            jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                            + "topup_id, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    userId, GIFT_SPENT, fromGift.negate(), paid, rentalId, null, null,
+                    note == null || note.isBlank() ? "Paid from gift balance" : note + " (from gift balance)",
+                    createdBy);
+        }
+        BigDecimal after = money(lockBalance(userId).subtract(fromPaid));
+        jdbc.update("UPDATE wallet_accounts SET balance = ? WHERE user_id = ?", after, userId);
+        jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                        + "topup_id, note, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                userId, kind, fromPaid.negate(), after, rentalId, null, null, note, createdBy);
+        return after;
+    }
+
     /** The paid balance and the gift balance, locked together so a payment cannot race another. */
     private BigDecimal[] lockBoth(long userId) {
         return jdbc.query("SELECT balance, gift_balance FROM wallet_accounts WHERE user_id = ? FOR UPDATE",
@@ -164,8 +200,8 @@ public class WalletService {
         BigDecimal hourPrice = settings.current().hourlyPrice();
         if (delta.signum() < 0 && before.compareTo(hourPrice) >= 0 && after.compareTo(hourPrice) < 0) {
             try {
-                notifications.notifyInApp(userId, "Your balance is running low",
-                        "You have " + after.toPlainString() + " left, less than an hour costs. Top up before your next rental.");
+                notifications.notifyInApp(userId, "رصيدك قرّب يخلص",
+                        "فاضل في محفظتك " + after.toPlainString() + " جنيه، أقل من تمن ساعة. اشحن قبل الإيجار الجاي.");
             } catch (RuntimeException ignored) {
                 // A missing notice must never fail the payment.
             }

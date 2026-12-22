@@ -28,15 +28,27 @@ public class ManualReview {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
+    /** The money this decision took from the customer; null on decisions that took none. */
+    @Column(name = "amount", precision = 10, scale = 2)
+    private java.math.BigDecimal amount;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
     protected ManualReview() {}
 
     public ManualReview(RentalReturn rentalReturn, Long reviewerId, ReviewDecision decision, String notes) {
+        this(rentalReturn, reviewerId, decision, notes, null);
+    }
+
+    public ManualReview(RentalReturn rentalReturn, Long reviewerId, ReviewDecision decision, String notes,
+                        java.math.BigDecimal amount) {
         this.rentalReturn = rentalReturn;
         this.reviewerId = reviewerId;
         this.decision = decision;
         this.notes = notes;
+        this.amount = amount;
     }
+
+    public java.math.BigDecimal getAmount() { return amount; }
 }

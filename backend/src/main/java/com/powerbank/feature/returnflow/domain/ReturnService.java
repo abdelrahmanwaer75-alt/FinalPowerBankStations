@@ -54,10 +54,12 @@ public class ReturnService {
     private final LoyaltyService loyalty;
     private final WalletService wallet;
     private final WalletSettings walletSettings;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public ReturnService(RentalRepository rentals, StationRepository stations, PowerBankRepository powerBanks,
                          RentalPricingSnapshotRepository snapshots, RentalReturnRepository returns,
-                         InspectionImageRepository images, LoyaltyService loyalty, WalletService wallet, WalletSettings walletSettings) {
+                         InspectionImageRepository images, LoyaltyService loyalty, WalletService wallet,
+                         WalletSettings walletSettings, org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this.rentals = rentals;
         this.stations = stations;
         this.powerBanks = powerBanks;
@@ -67,6 +69,7 @@ public class ReturnService {
         this.loyalty = loyalty;
         this.wallet = wallet;
         this.walletSettings = walletSettings;
+        this.jdbc = jdbc;
     }
 
     public ReturnResponse create(long userId, long rentalId, long returnStationId) {
@@ -107,7 +110,13 @@ public class ReturnService {
                     money.hourlyPrice().multiply(BigDecimal.valueOf(usedHours)));
             lateFee = PricingCalculator.money(
                     money.lateFeePerHour().multiply(BigDecimal.valueOf(lateHours)));
-            BigDecimal owed = due.add(lateFee).subtract(rental.getPrepaidAmount());
+            // The running rental already took whole late hours from the wallet as they passed.
+            // Only the hours it has not taken yet are still owed here.
+            int chargedWhileRunning = lateHoursAlreadyCharged(rental.getId());
+            int lateHoursLeft = Math.max(0, lateHours - chargedWhileRunning);
+            BigDecimal lateFeeStillOwed = PricingCalculator.money(
+                    money.lateFeePerHour().multiply(BigDecimal.valueOf(lateHoursLeft)));
+            BigDecimal owed = due.add(lateFeeStillOwed).subtract(rental.getPrepaidAmount());
             if (owed.signum() < 0) owed = BigDecimal.ZERO;
             // Nothing moves yet: the return is decided by a person first. The extra time it
             // owes is written on the return and taken on approval, so no wallet is charged
@@ -184,6 +193,18 @@ public class ReturnService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RETURN_NOT_FOUND", "Return not found"));
     }
 
+    /** Whole late hours the running-rental job already took; zero when that column is not there. */
+    private int lateHoursAlreadyCharged(Long rentalId) {
+        if (!com.powerbank.config.LateChargeSchema.ready) return 0;
+        try {
+            Integer hours = jdbc.queryForObject(
+                    "SELECT late_hours_charged FROM rentals WHERE id = ?", Integer.class, rentalId);
+            return hours == null ? 0 : hours;
+        } catch (Exception ignored) {
+            return 0;
+        }
+    }
+
     List<ImageResponse> imagesOf(long returnId) {
         return images.findByOwnerTypeAndOwnerIdOrderByIdAsc(ImageOwnerType.RETURN, returnId).stream()
                 .map(i -> new ImageResponse(i.getId(), i.getOriginalName(), i.getMimeType(), i.getFileSize()))
@@ -198,6 +219,7 @@ public class ReturnService {
                 r.getReturnStation().getNameEn(), r.getReturnedAt(),
                 r.getFinalDurationMinutes(), r.getFinalCost(),
                 PricingCalculator.money(rental.getReservationFee()),
-                PricingCalculator.money(rental.getLateFee()), imgs);
+                PricingCalculator.money(rental.getLateFee()),
+                r.getRejectionAmount(), r.getRejectionReason(), imgs);
     }
 }

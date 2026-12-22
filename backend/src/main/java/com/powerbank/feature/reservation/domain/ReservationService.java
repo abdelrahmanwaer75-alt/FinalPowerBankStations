@@ -32,6 +32,7 @@ import com.powerbank.feature.station.data.PowerBankRepository;
 import com.powerbank.feature.customer.data.UserAccount;
 import com.powerbank.feature.customer.data.UserAccountRepository;
 import com.powerbank.feature.wallet.domain.WalletSettings;
+import com.powerbank.config.CancellationFeeSchema;
 import com.powerbank.feature.wallet.domain.WalletService;
 import com.powerbank.feature.rental.data.Rental;
 import com.powerbank.feature.rental.data.RentalRepository;
@@ -52,11 +53,17 @@ public class ReservationService {
     private final RentalRepository rentals;
     private final WalletService wallet;
     private final WalletSettings walletSettings;
+    private final com.powerbank.feature.notification.domain.NotificationPort notifications;
+    private final com.powerbank.feature.admin.domain.AuditService audit;
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(ReservationService.class);
 
     public ReservationService(ReservationRepository reservations, StationRepository stations,
                               PowerBankRepository powerBanks,
                               UserAccountRepository users, WaitingListService waitingList,
-                              RentalRepository rentals, WalletService wallet, WalletSettings walletSettings) {
+                              RentalRepository rentals, WalletService wallet, WalletSettings walletSettings,
+                         com.powerbank.feature.notification.domain.NotificationPort notifications,
+                         com.powerbank.feature.admin.domain.AuditService audit) {
         this.reservations = reservations;
         this.stations = stations;
         this.powerBanks = powerBanks;
@@ -65,6 +72,8 @@ public class ReservationService {
         this.rentals = rentals;
         this.wallet = wallet;
         this.walletSettings = walletSettings;
+        this.notifications = notifications;
+        this.audit = audit;
     }
 
     public ReservationResponse create(long userId, long stationId, int durationMinutes) {
@@ -192,6 +201,7 @@ public class ReservationService {
         r.setStatus(ReservationStatus.CANCELLED);
         r.setCancelledAt(Instant.now());
         releaseBank(r);
+        chargeCancelFee(r, "Gave up the hold");
         wallet.refundReservationFee(userId, r.getId());
         return toResponse(r);
     }
@@ -252,8 +262,57 @@ public class ReservationService {
     private void expire(Reservation r) {
         r.setStatus(ReservationStatus.EXPIRED);
         releaseBank(r);
+        chargeCancelFee(r, "Never collected the hold");
         if (r.getUser() != null) {
             wallet.refundReservationFee(r.getUser().getId(), r.getId());
+        }
+    }
+
+    /**
+     * The owner's fee for giving up a hold or never collecting it. It is taken once per hold:
+     * a hold that already carries an amount is never charged again, whichever path got here.
+     * The wallet covers what it can and the rest is owed, exactly like a late hour, so a hold
+     * with an empty wallet is not silently free. A hold given up inside the grace period costs
+     * nothing, which is what makes the setting harmless at its default of zero.
+     */
+    void chargeCancelFee(Reservation r, String why) {
+        if (!CancellationFeeSchema.ready || r.getUser() == null) return;
+        if (r.getCancelFeeAmount() != null) return;
+        java.math.BigDecimal fee = walletSettings.current().cancelFee();
+        if (fee.signum() <= 0) {
+            r.chargeCancelFee(java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO);
+            return;
+        }
+        int graceMinutes = walletSettings.current().cancelGraceMinutes();
+        if (graceMinutes > 0 && r.getCreatedAt() != null
+                && java.time.Duration.between(r.getCreatedAt(), Instant.now()).toMinutes() < graceMinutes) {
+            r.chargeCancelFee(java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO);
+            return;
+        }
+        long userId = r.getUser().getId();
+        java.math.BigDecimal taken = java.math.BigDecimal.ZERO;
+        try {
+            taken = wallet.chargeUpTo(userId, fee, WalletService.CANCELLATION, null,
+                    why + " (" + r.getReference() + ")");
+        } catch (RuntimeException error) {
+            log.warn("Could not take the cancellation fee for hold {}: {}", r.getId(), error.getMessage());
+        }
+        java.math.BigDecimal unpaid = fee.subtract(taken);
+        r.chargeCancelFee(fee, unpaid);
+        try {
+            audit.success(userId, "RESERVATION_CANCEL_FEE", "reservation", r.getId(),
+                    "{\"amount\":\"" + fee.toPlainString() + "\",\"taken\":\"" + taken.toPlainString()
+                            + "\",\"unpaid\":\"" + unpaid.toPlainString() + "\",\"reason\":\"" + why + "\"}");
+        } catch (RuntimeException ignored) {
+            // The fee stands even if the log write fails.
+        }
+        try {
+            notifications.notifyUser(userId, "غرامة إلغاء الحجز",
+                    "تم خصم " + fee.toPlainString() + " جنيه على الحجز " + r.getReference()
+                            + (unpaid.signum() > 0
+                                    ? ". وفاضل " + unpaid.toPlainString() + " جنيه مستحقة." : "."));
+        } catch (RuntimeException ignored) {
+            // A missing notice must never stop the fee.
         }
     }
 
@@ -279,7 +338,8 @@ public class ReservationService {
                 r.getStation().getNameAr(), r.getStation().getNameEn(), r.getStation().getAddress(),
                 r.getStation().getAddressAr(), r.getStation().getAddressEn(),
                 r.getPowerBank() == null ? null : r.getPowerBank().getSerialNumber(),
-                r.getDurationMinutes(), r.getExpiresAt());
+                r.getDurationMinutes(), r.getExpiresAt(),
+                r.getCancelFeeAmount(), r.getCancelFeeUnpaid());
     }
 
 }

@@ -46,6 +46,14 @@ public class Reservation {
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
+    /** The fee this hold was charged for being given up; null until it is decided. */
+    @Column(name = "cancel_fee_amount", precision = 10, scale = 2)
+    private java.math.BigDecimal cancelFeeAmount;
+
+    /** The part of that fee the wallet could not cover, owed by the customer. */
+    @Column(name = "cancel_fee_unpaid", precision = 10, scale = 2)
+    private java.math.BigDecimal cancelFeeUnpaid;
+
     protected Reservation() {}
 
     public Reservation(String reference, UserAccount user, Station station, PowerBank powerBank,
@@ -70,4 +78,11 @@ public class Reservation {
     public Instant getCancelledAt() { return cancelledAt; }
     public void setCancelledAt(Instant t) { this.cancelledAt = t; }
     public Instant getCreatedAt() { return createdAt; }
+    public java.math.BigDecimal getCancelFeeAmount() { return cancelFeeAmount; }
+    public java.math.BigDecimal getCancelFeeUnpaid() { return cancelFeeUnpaid; }
+
+    public void chargeCancelFee(java.math.BigDecimal amount, java.math.BigDecimal unpaid) {
+        this.cancelFeeAmount = amount;
+        this.cancelFeeUnpaid = unpaid;
+    }
 }

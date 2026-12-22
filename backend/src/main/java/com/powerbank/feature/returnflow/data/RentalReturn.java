@@ -47,6 +47,14 @@ public class RentalReturn {
     @Column(name = "held_charge", precision = 10, scale = 2)
     private BigDecimal heldCharge;
 
+    /** What a rejected return took from the customer, as the person who rejected it set it. */
+    @Column(name = "rejection_amount", precision = 10, scale = 2)
+    private BigDecimal rejectionAmount;
+
+    /** Why the return was rejected, in the words the customer is shown. */
+    @Column(name = "rejection_reason", columnDefinition = "TEXT")
+    private String rejectionReason;
+
     protected RentalReturn() {}
 
     public RentalReturn(String reference, Rental rental, Station returnStation, Instant returnedAt,
@@ -66,6 +74,13 @@ public class RentalReturn {
         this.heldCharge = charge;
     }
 
+    public void reject(BigDecimal amount, String reason) {
+        this.rejectionAmount = amount;
+        this.rejectionReason = reason;
+    }
+
+    public BigDecimal getRejectionAmount() { return rejectionAmount; }
+    public String getRejectionReason() { return rejectionReason; }
     public BigDecimal getHeldRefund() { return heldRefund; }
     public BigDecimal getHeldCharge() { return heldCharge; }
 

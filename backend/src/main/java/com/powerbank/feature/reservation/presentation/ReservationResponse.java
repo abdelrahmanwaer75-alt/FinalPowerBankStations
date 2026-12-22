@@ -16,5 +16,8 @@ public record ReservationResponse(
         String stationAddressEn,
         String powerBankSerial,
         int durationMinutes,
-        Instant expiresAt
+        Instant expiresAt,
+        /** What giving this hold up cost, and how much of it the wallet could not cover. */
+        java.math.BigDecimal cancelFeeAmount,
+        java.math.BigDecimal cancelFeeUnpaid
 ) {}

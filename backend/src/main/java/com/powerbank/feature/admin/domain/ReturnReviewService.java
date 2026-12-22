@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.powerbank.config.CrackMeasureSchema;
+import com.powerbank.config.ReturnMoneySchema;
 import com.powerbank.feature.admin.presentation.AdminReturnRow;
 import com.powerbank.feature.returnflow.presentation.ImageResponse;
 import com.powerbank.feature.returnflow.data.ImageOwnerType;
@@ -164,20 +165,48 @@ public class ReturnReviewService {
         bank.setStatus(PowerBankStatus.AVAILABLE);
         if (bank.getStation() != null) waitingList.promoteForAvailableStock(bank.getStation().getId(), 1);
         reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.APPROVED, notes));
-        notifications.notifyUser(ret.getRental().getUser().getId(), "Return approved",
-                "Your PowerBank return " + ret.getReference() + " was approved.");
+        notifications.notifyUser(ret.getRental().getUser().getId(), "تم قبول الإرجاع",
+                "تم قبول إرجاع الباور بانك " + ret.getReference() + ".");
     }
+
+    /** The most a single rejection may take; a typo should not wipe a wallet out. */
+    static final java.math.BigDecimal MAX_REJECTION_FEE = new java.math.BigDecimal("100000.00");
 
     /** The device is taken out of service until it is repaired. */
     public void reject(long reviewerId, long returnId, String reason) {
+        reject(reviewerId, returnId, reason, null);
+    }
+
+    /**
+     * A rejected return takes the time it still owed, then the damage fee the person who
+     * rejected it typed in place of the flat one in the settings. The typed fee is taken in
+     * full even when the wallet cannot cover it, because a person decided it: the balance is
+     * left negative and the customer can see the amount and the reason on the return.
+     */
+    public void reject(long reviewerId, long returnId, String reason, java.math.BigDecimal amount) {
         RentalReturn ret = load(returnId);
         requireReviewable(ret);
-        settleOnRejection(ret);
+        java.math.BigDecimal fee = amount == null ? java.math.BigDecimal.ZERO : WalletService.money(amount);
+        if (fee.signum() < 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
+                    "The amount to take has to be zero or more.");
+        }
+        if (fee.compareTo(MAX_REJECTION_FEE) > 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "AMOUNT_TOO_LARGE",
+                    "The most a rejection can take is EGP " + MAX_REJECTION_FEE.toPlainString() + ".");
+        }
+        settleOnRejection(ret, fee);
         ret.setStatus(ReturnStatus.REJECTED);
         ret.getRental().getPowerBank().setStatus(PowerBankStatus.UNAVAILABLE);
-        reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.REJECTED, reason));
-        notifications.notifyUser(ret.getRental().getUser().getId(), "Return needs attention",
-                "Your PowerBank return " + ret.getReference() + " was rejected. Please contact support.");
+        if (ReturnMoneySchema.ready) ret.reject(fee, reason);
+        reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.REJECTED, reason, fee));
+        String money = fee.signum() > 0
+                ? " تم خصم " + fee.toPlainString() + " جنيه من محفظتك."
+                : "";
+        String why = reason == null || reason.isBlank() ? "" : " السبب: " + reason;
+        notifications.notifyUser(ret.getRental().getUser().getId(), "إرجاع مرفوض",
+                "تم رفض إرجاع الباور بانك " + ret.getReference() + "." + why + money
+                        + " كلّم الدعم لو محتاج توضيح.");
     }
 
     /**
@@ -209,6 +238,16 @@ public class ReturnReviewService {
      * owed on the rental rather than pushing the balance below zero.
      */
     void settleOnRejection(RentalReturn ret) {
+        settleOnRejection(ret, walletSettings.current().damageFee());
+    }
+
+    /**
+     * The time still owed is taken first, up to what the wallet holds. Then the damage fee:
+     * when it is the flat fee from the settings it is taken up to the balance and the rest is
+     * owed on the rental; when a person typed it, it is taken in full and the balance may go
+     * negative, which is what they asked for when they set the amount.
+     */
+    void settleOnRejection(RentalReturn ret, java.math.BigDecimal damage) {
         var rental = ret.getRental();
         long userId = rental.getUser().getId();
         java.math.BigDecimal owed = ret.getHeldCharge() == null ? java.math.BigDecimal.ZERO : ret.getHeldCharge();
@@ -217,10 +256,10 @@ public class ReturnReviewService {
             unpaid = unpaid.add(owed.subtract(wallet.chargeUpTo(userId, owed, WalletService.RENTAL_SETTLEMENT,
                     rental.getId(), "Settled on a rejected return")));
         }
-        java.math.BigDecimal damage = walletSettings.current().damageFee();
-        if (damage.signum() > 0) {
-            unpaid = unpaid.add(damage.subtract(wallet.chargeUpTo(userId, damage, WalletService.DAMAGE,
-                    rental.getId(), "Damage charge for " + ret.getReference())));
+        java.math.BigDecimal fee = damage == null ? java.math.BigDecimal.ZERO : WalletService.money(damage);
+        if (fee.signum() > 0) {
+            wallet.chargeBelowZero(userId, fee, WalletService.DAMAGE, rental.getId(),
+                    "Damage charge for " + ret.getReference(), null);
         }
         rental.setOutstandingAmount(unpaid);
     }
@@ -254,6 +293,7 @@ public class ReturnReviewService {
                 returnImages.size(), returnImages,
                 check == null ? null : check.percent(),
                 check == null ? null : check.regions(),
-                check == null ? null : check.previousPercent());
+                check == null ? null : check.previousPercent(),
+                r.getRejectionAmount(), r.getRejectionReason());
     }
 }

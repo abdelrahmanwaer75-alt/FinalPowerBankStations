@@ -111,3 +111,12 @@ textarea,
   font-weight: 600;
   text-align: center;
 }
+
+/* The line under the amount field in a confirm dialog: says where the money comes from. */
+.pb-confirm-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-muted);
+}

@@ -69,8 +69,8 @@ export const adminApi = {
       `/admin/returns/${returnId}/images/${imageId}`,
       opts,
     ),
-  review: (id, action, notes) =>
-    post(`/admin/returns/${id}/${action}`, { notes }),
+  review: (id, action, notes, amount) =>
+    post(`/admin/returns/${id}/${action}`, { notes, amount }),
   requests: () => get("/admin/account-requests"),
   submitRequest: (body) =>
     post("/admin/account-requests", body),

@@ -296,6 +296,15 @@ export default function ActiveRentalPage() {
     ? Math.max(0, Math.round((new Date(rentalEnd).getTime() - now) / 1000))
     : 0;
   const remainingFormatted = `${String(Math.floor(secondsLeftRental / 3600)).padStart(2, "0")}:${String(Math.floor((secondsLeftRental % 3600) / 60)).padStart(2, "0")}:${String(secondsLeftRental % 60).padStart(2, "0")}`;
+  // Past the bought hours the same clock counts up: 00:00:01, 00:00:02 ... in red, and the
+  // server takes a late hour from the wallet as each one passes, whether the page is open or not.
+  const lateSeconds = rentalEnd
+    ? Math.max(0, Math.round((now - new Date(rentalEnd).getTime()) / 1000))
+    : 0;
+  const isLate = lateSeconds > 0;
+  const lateFormatted = `${String(Math.floor(lateSeconds / 3600)).padStart(2, "0")}:${String(Math.floor((lateSeconds % 3600) / 60)).padStart(2, "0")}:${String(lateSeconds % 60).padStart(2, "0")}`;
+  const lateFeePerHour = Number(records.wallet?.settings?.lateFeePerHour || 0);
+  const lateHoursCharged = Number(active?.lateHoursCharged || 0);
   const circleOffset = totalSeconds
     ? circumference * (1 - Math.min(1, secondsLeftRental / totalSeconds))
     : circumference;
@@ -516,15 +525,26 @@ export default function ActiveRentalPage() {
                       }}
                     />
                   </svg>
-                  <div className="ring-text">
-                    <span>{t("Time left")}</span>
-                    <strong id="elapsed" className={minutesLeft !== null && minutesLeft <= warnBefore ? "is-warning" : ""}>
-                      {remainingFormatted}
+                  <div className={`ring-text${isLate ? " is-late" : ""}`}>
+                    <span>{isLate ? t("Late by") : t("Time left")}</span>
+                    <strong
+                      id="elapsed"
+                      className={
+                        isLate
+                          ? "is-late"
+                          : minutesLeft !== null && minutesLeft <= warnBefore
+                            ? "is-warning"
+                            : ""
+                      }
+                    >
+                      {isLate ? lateFormatted : remainingFormatted}
                     </strong>
                     <small id="cycle-note">
-                      {rentalEnd
-                        ? t("Ends at {time}", { time: dateTime(rentalEnd) })
-                        : t("In current billing minute")}
+                      {isLate
+                        ? t("Charged hour by hour")
+                        : rentalEnd
+                          ? t("Ends at {time}", { time: dateTime(rentalEnd) })
+                          : t("In current billing minute")}
                     </small>
                   </div>
                 </div>
@@ -549,6 +569,18 @@ export default function ActiveRentalPage() {
                     </div>
                   )}
                 </div>
+                {isLate && (
+                  <p className="late-summary" id="late-summary">
+                    {lateHoursCharged > 0
+                      ? t("{hours} late hour(s) taken so far, EGP {fee} each.", {
+                          hours: lateHoursCharged,
+                          fee: lateFeePerHour.toFixed(2),
+                        })
+                      : t("EGP {fee} is taken for every hour the PowerBank stays out.", {
+                          fee: lateFeePerHour.toFixed(2),
+                        })}
+                  </p>
+                )}
                 {minutesLeft !== null && minutesLeft <= warnBefore && (
                   <p className="data-banner is-warning" id="time-warning">
                     {minutesLeft <= 0

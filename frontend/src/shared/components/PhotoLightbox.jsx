@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "../i18n/index.jsx";
 
 const MIN_SCALE = 1;
@@ -150,8 +151,12 @@ export default function PhotoLightbox({ item, onClose }) {
   }
 
   const zoomed = scale > 1.001;
+  if (!item || typeof document === "undefined") return null;
 
-  return (
+  // Rendered on the body, not where the grid lives: a modal that holds the photos has its
+  // own backdrop and stacking context, and a viewer inside it can end up painted underneath
+  // whatever opened it. On the body it is always the top layer.
+  return createPortal(
     <div
       className="photo-lightbox"
       role="dialog"
@@ -220,6 +225,7 @@ export default function PhotoLightbox({ item, onClose }) {
       <p className="photo-lightbox-hint">
         {t("Wheel or pinch to zoom, drag to move, Esc to close")}
       </p>
-    </div>
+    </div>,
+    document.body,
   );
 }

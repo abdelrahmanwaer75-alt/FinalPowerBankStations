@@ -283,6 +283,20 @@ public class RentalService {
             }
         }
 
+        Long lateMinutes = plannedEnd == null || finished
+                ? 0L
+                : Math.max(0L, Duration.between(plannedEnd, Instant.now()).toMinutes());
+        int lateHoursCharged = 0;
+        if (plannedEnd != null && !finished && com.powerbank.config.LateChargeSchema.ready) {
+            try {
+                Integer charged = jdbc.queryForObject(
+                        "SELECT late_hours_charged FROM rentals WHERE id = ?", Integer.class, r.getId());
+                lateHoursCharged = charged == null ? 0 : charged;
+            } catch (Exception ignored) {
+                lateHoursCharged = 0;
+            }
+        }
+
         return new RentalResponse(
                 r.getId(), r.getReference(), r.getStatus().name(),
                 r.getPickupStation().getName(), r.getPickupStation().getNameAr(),
@@ -291,7 +305,7 @@ public class RentalService {
                 snap.getPlanName(), snap.getPricePerMinute(), walletSettings.current().hourlyPrice(),
                 r.getStartTime(), r.getEndTime(), minutes, cost, finished,
                 rentalCost, reservationFee, lateFee, returnId, returnStatus, plannedEnd,
-                r.getPlannedMinutes());
+                r.getPlannedMinutes(), lateMinutes, lateHoursCharged);
     }
 
     /** Whole minutes, rounded up, with a minimum of one. */

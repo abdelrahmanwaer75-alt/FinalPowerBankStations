@@ -177,6 +177,8 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--color-primary);
+  padding: 0 30px;
+  text-align: center;
 }
 
 .times {
@@ -522,4 +524,29 @@
   .extend-row button {
     width: 100%;
   }
+}
+
+/*
+ * The countdown turns into a late counter: once the bought hours run out the number counts
+ * up instead of down, and it is red so it reads as money being taken, not time left.
+ */
+.ring-text strong.is-late,
+.ring-text strong.is-warning {
+  color: #d92d20;
+}
+
+.ring-text.is-late small {
+  color: #d92d20;
+}
+
+.late-summary {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #fecdca;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
 }

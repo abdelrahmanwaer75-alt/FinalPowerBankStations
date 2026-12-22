@@ -1607,6 +1607,23 @@ function ReturnsPage() {
 
   const returns = rowsOf(data);
 
+  // The damage amount starts at the fee the owner set, and the person rejecting can change it.
+  const [defaultDamageFee, setDefaultDamageFee] = useState("");
+  useEffect(() => {
+    let alive = true;
+    api.admin
+      .wallet()
+      .then((wallet) => {
+        if (!alive) return;
+        const fee = wallet?.settings?.damageFee;
+        setDefaultDamageFee(fee == null ? "" : String(fee));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   useEffect(() => {
     return () => {
       photoModal.items.forEach((item) =>
@@ -1668,17 +1685,21 @@ function ReturnsPage() {
     });
   }
 
-  async function submitReview(notesOrBool) {
+  async function submitReview(notesOrBool, amountText) {
     if (!reviewTarget) return;
     const { item, action } = reviewTarget;
     const notes =
       typeof notesOrBool === "string"
         ? notesOrBool.trim() || null
         : null;
+    const amount =
+      action === "reject" && amountText != null
+        ? Number(amountText)
+        : null;
     setPendingId(item.id);
     setNotice(null);
     try {
-      await api.admin.review(item.id, action, notes);
+      await api.admin.review(item.id, action, notes, amount);
       setReviewTarget(null);
       setNotice({
         type: "success",
@@ -1805,6 +1826,21 @@ function ReturnsPage() {
                         ),
                     },
                     {
+                      key: "rejectionAmount",
+                      label: t("Rejection charge"),
+                      render: (row) =>
+                        row.rejectionAmount == null ? (
+                          "—"
+                        ) : (
+                          <>
+                            <strong>{money(row.rejectionAmount)}</strong>
+                            {row.rejectionReason ? (
+                              <small>{row.rejectionReason}</small>
+                            ) : null}
+                          </>
+                        ),
+                    },
+                    {
                       key: "durationMinutes",
                       label: t("Duration / cost"),
                       render: (row) => (
@@ -1896,6 +1932,14 @@ function ReturnsPage() {
                 : ""
           }
           promptRequired={reviewTarget?.action === "reject"}
+          amountLabel={
+            reviewTarget?.action === "reject"
+              ? t("Damage amount to take (EGP)")
+              : ""
+          }
+          amountDefault={
+            reviewTarget?.action === "reject" ? defaultDamageFee : ""
+          }
           danger={reviewTarget?.action === "reject"}
           confirmLabel={
             reviewTarget?.action === "approve"
@@ -3806,6 +3850,9 @@ function WalletPage() {
         minBalanceToRent: Number(settings.minBalanceToRent),
         giftPerPoint: Number(settings.giftPerPoint),
         earlyReturnFeePercent: Number(settings.earlyReturnFeePercent),
+        damageFee: Number(settings.damageFee),
+        cancelFee: Number(settings.cancelFee ?? 0),
+        cancelGraceMinutes: Number(settings.cancelGraceMinutes ?? 0),
       });
       setForm(saved);
       setNotice({ type: "success", text: t("The wallet numbers are saved.") });
@@ -3875,6 +3922,8 @@ function WalletPage() {
     ["giftPerPoint", t("Gift balance for each point")],
     ["damageFee", t("Damage fee")],
     ["earlyReturnFeePercent", t("Share kept when hours are returned unused (%)")],
+    ["cancelFee", t("Fee for cancelling a hold or never collecting it")],
+    ["cancelGraceMinutes", t("No fee when a hold is given up within this many minutes")],
   ];
 
   return (

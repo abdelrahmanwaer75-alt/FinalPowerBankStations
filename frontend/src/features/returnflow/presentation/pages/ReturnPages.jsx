@@ -196,6 +196,17 @@ export function ReturnConfirmationPage() {
                 </div>
 
                 <div className="rows">
+                  {ret.rejectionAmount != null && Number(ret.rejectionAmount) > 0 && (
+                    <div className="row" id="rejection-charge">
+                      <span>{t("Rejection charge")}</span>
+                      <strong>
+                        {money(ret.rejectionAmount)}
+                        {ret.rejectionReason ? (
+                          <small> — {ret.rejectionReason}</small>
+                        ) : null}
+                      </strong>
+                    </div>
+                  )}
                   <div className="row">
                     <span>{t("Unit")}</span>
                     <strong id="unit">

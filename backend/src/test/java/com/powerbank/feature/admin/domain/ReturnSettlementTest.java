@@ -57,7 +57,7 @@ class ReturnSettlementTest {
                 new BigDecimal("5.00"), new BigDecimal("2.00"), new BigDecimal("15.00"),
                 10, 1, 12, new BigDecimal("20.00"), new BigDecimal("500.00"),
                 new BigDecimal("5.00"), new BigDecimal("0.05"), new BigDecimal("15.00"),
-                new BigDecimal("100.00")));
+                new BigDecimal("100.00"), BigDecimal.ZERO, 0));
     }
 
     @Test
@@ -85,22 +85,34 @@ class ReturnSettlementTest {
     }
 
     @Test
-    void rejectingChargesTheTimeOwedAndTheDamageAndKeepsTheRefund() {
+    void rejectingTakesTheTimeOwedThenTheTypedDamageAmount() {
         ret.hold(new BigDecimal("4.00"), new BigDecimal("3.00"));
         when(wallet.chargeUpTo(eq(USER), eq(new BigDecimal("3.00")), eq(WalletService.RENTAL_SETTLEMENT),
                 eq(RENTAL), anyString())).thenReturn(new BigDecimal("3.00"));
-        when(wallet.chargeUpTo(eq(USER), eq(new BigDecimal("100.00")), eq(WalletService.DAMAGE),
-                eq(RENTAL), anyString())).thenReturn(new BigDecimal("40.00"));
 
-        service.settleOnRejection(ret);
+        service.settleOnRejection(ret, new BigDecimal("250.00"));
 
-        // The owner's decision: a rejected return pays for the damage and for the time it ran over.
+        // The time it ran over first, then the damage amount the person typed, which is taken
+        // in full even when the wallet cannot cover it: the balance is allowed to go negative.
         verify(wallet).chargeUpTo(eq(USER), eq(new BigDecimal("3.00")), eq(WalletService.RENTAL_SETTLEMENT),
                 eq(RENTAL), anyString());
-        verify(wallet).chargeUpTo(eq(USER), eq(new BigDecimal("100.00")), eq(WalletService.DAMAGE),
-                eq(RENTAL), anyString());
+        verify(wallet).chargeBelowZero(eq(USER), eq(new BigDecimal("250.00")), eq(WalletService.DAMAGE),
+                eq(RENTAL), contains("RET-TEST1"), isNull());
         verify(wallet, never()).refundPrepaid(anyLong(), anyLong(), any(), anyString());
-        verify(rental).setOutstandingAmount(new BigDecimal("60.00"));
+        // Only the time the wallet could not cover is left owed; the typed amount is not.
+        verify(rental).setOutstandingAmount(org.mockito.ArgumentMatchers.argThat(
+                value -> value != null && value.compareTo(BigDecimal.ZERO) == 0));
+    }
+
+    @Test
+    void rejectingWithoutAnAmountTakesNoDamageMoney() {
+        ret.hold(BigDecimal.ZERO, BigDecimal.ZERO);
+
+        service.settleOnRejection(ret, BigDecimal.ZERO);
+
+        verify(wallet, never()).chargeBelowZero(anyLong(), any(), anyString(), any(), anyString(), any());
+        verify(rental).setOutstandingAmount(org.mockito.ArgumentMatchers.argThat(
+                value -> value != null && value.compareTo(BigDecimal.ZERO) == 0));
     }
 
     @Test
@@ -112,6 +124,7 @@ class ReturnSettlementTest {
         service.settleOnRejection(ret);
 
         verify(wallet, never()).refundPrepaid(anyLong(), anyLong(), any(), anyString());
-        verify(rental).setOutstandingAmount(new BigDecimal("0.00"));
+        verify(rental).setOutstandingAmount(org.mockito.ArgumentMatchers.argThat(
+                value -> value != null && value.compareTo(BigDecimal.ZERO) == 0));
     }
 }

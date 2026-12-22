@@ -146,10 +146,13 @@ public class AdminController {
     }
 
     @PostMapping("/returns/{id}/reject")
-    ResponseEntity<Void> reject(Authentication auth, @PathVariable Long id, @Valid @RequestBody ReviewRequest req) {
+    ResponseEntity<Void> reject(Authentication auth, @PathVariable Long id,
+                                @Valid @RequestBody RejectReturnRequest req) {
         long actor = staff(auth);
-        reviews.reject(actor, id, req.notes());
-        audit.success(actor, "RETURN_REJECTED", "return", id, "{\"reason\":\"" + safe(req.notes()) + "\"}");
+        reviews.reject(actor, id, req.notes(), req.amount());
+        audit.success(actor, "RETURN_REJECTED", "return", id,
+                "{\"reason\":\"" + safe(req.notes()) + "\",\"amount\":\""
+                        + (req.amount() == null ? "0" : req.amount().toPlainString()) + "\"}");
         return ResponseEntity.noContent().build();
     }
 

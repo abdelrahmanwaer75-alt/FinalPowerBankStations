@@ -12,6 +12,9 @@ export default function ConfirmDialog({
   promptLabel = "",
   promptPlaceholder = "",
   promptRequired = false,
+  amountLabel = "",
+  amountPlaceholder = "",
+  amountDefault = "",
   defaultValue = "",
   busy = false,
   error = "",
@@ -22,15 +25,17 @@ export default function ConfirmDialog({
   const confirmText = confirmLabel ?? t("Confirm");
   const cancelText = cancelLabel ?? t("Cancel");
   const [input, setInput] = useState(defaultValue);
+  const [amount, setAmount] = useState(amountDefault);
   const [validationError, setValidationError] =
     useState("");
 
   useEffect(() => {
     if (open) {
       setInput(defaultValue);
+      setAmount(amountDefault);
       setValidationError("");
     }
-  }, [open, defaultValue]);
+  }, [open, defaultValue, amountDefault]);
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -40,7 +45,20 @@ export default function ConfirmDialog({
       );
       return;
     }
-    onConfirm?.(promptLabel ? input : true);
+    if (amountLabel) {
+      const value = String(amount).trim();
+      const number = Number(value === "" ? 0 : value);
+      if (!Number.isFinite(number) || number < 0) {
+        setValidationError(
+          t("Enter an amount in EGP of zero or more."),
+        );
+        return;
+      }
+    }
+    onConfirm?.(
+      promptLabel ? input : true,
+      amountLabel ? String(amount).trim() || "0" : undefined,
+    );
   }
 
   return (
@@ -56,6 +74,26 @@ export default function ConfirmDialog({
       >
         {message && (
           <p className="pb-confirm-message">{message}</p>
+        )}
+        {amountLabel && (
+          <label className="pb-confirm-field">
+            <span>{amountLabel}</span>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              value={amount}
+              placeholder={amountPlaceholder}
+              onChange={(event) => {
+                setAmount(event.target.value);
+                setValidationError("");
+              }}
+            />
+            <small className="pb-confirm-hint">
+              {t("Taken from the customer's wallet. The balance may go negative.")}
+            </small>
+          </label>
         )}
         {promptLabel && (
           <label className="pb-confirm-field">
