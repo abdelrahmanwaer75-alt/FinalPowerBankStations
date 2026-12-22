@@ -14,17 +14,12 @@ import {
   BatteryIcon,
   LockIcon,
 } from "../../../../shared/components/Icons.jsx";
-import { currencyLocale, formatDateTime } from "../../../../shared/utils/locale.js";
+import { currencyLocale, formatDateTime, formatMoney } from "../../../../shared/utils/locale.js";
 import QRCode from "qrcode";
 
 const circumference = 2 * Math.PI * 108;
 
-const cash = (value) =>
-  new Intl.NumberFormat(currencyLocale(), {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0));
+const cash = (value) => formatMoney(value);
 
 const dateTime = (value) =>
   value ? formatDateTime(value) : "—";

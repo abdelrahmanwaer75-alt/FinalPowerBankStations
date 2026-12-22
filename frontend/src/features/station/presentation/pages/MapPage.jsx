@@ -27,7 +27,7 @@ import {
   PlusIcon,
   SearchIcon,
 } from "../../../../shared/components/Icons.jsx";
-import { currencyLocale, currentLang, formatOpeningHours } from "../../../../shared/utils/locale.js";
+import { currencyLocale, currentLang, formatMoney, formatOpeningHours } from "../../../../shared/utils/locale.js";
 
 const cairo = { lat: 30.0444, lng: 31.2357 };
 const LIST_PAGE = 40;
@@ -52,11 +52,7 @@ const distanceLabel = (km, t) =>
 const formatRate = (value) =>
   value == null
     ? "—"
-    : `${new Intl.NumberFormat(currencyLocale(), {
-        style: "currency",
-        currency: "EGP",
-        maximumFractionDigits: 2,
-      }).format(value)}${currentLang() === "ar" ? " / ساعة" : " / hour"}`;
+    : `${formatMoney(value)}${currentLang() === "ar" ? " / ساعة" : " / hour"}`;
 
 export default function MapPage() {
   const { t, lang } = useI18n();

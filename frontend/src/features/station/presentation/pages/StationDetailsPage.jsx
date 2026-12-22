@@ -20,16 +20,12 @@ import { stationText } from "../../domain/station.js";
 import { observeLeafletSize } from "../../../../shared/utils/observeLeafletSize.js";
 import {
   currencyLocale,
+  formatMoney,
   formatOpeningHours,
   freeMinutesText,
 } from "../../../../shared/utils/locale.js";
 
-const cash = (value) =>
-  new Intl.NumberFormat(currencyLocale(), {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 2,
-  }).format(Number(value || 0));
+const cash = (value) => formatMoney(value);
 
 export default function StationDetailsPage() {
   const { t, lang } = useI18n();
