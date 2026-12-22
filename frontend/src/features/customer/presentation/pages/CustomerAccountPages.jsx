@@ -20,6 +20,7 @@ import {
   UserIcon,
 } from "../../../../shared/components/Icons.jsx";
 import Avatar from "../../../../shared/components/Avatar.jsx";
+import ConfirmDialog from "../../../../shared/components/ConfirmDialog.jsx";
 import { squareAvatar } from "../../domain/image.js";
 import { currencyLabel, formatDateTime, formatDate } from "../../../../shared/utils/locale.js";
 
@@ -536,6 +537,7 @@ function walletKindLabel(kind, t) {
     GIFT_SPENT: t("Gift balance used"),
     ADMIN_ADJUST: t("Adjustment by the office"),
     REVERSAL: t("Correction"),
+    POINTS_REDEEMED: t("Points turned into balance"),
   };
   return labels[kind] || t("Wallet movement");
 }
@@ -866,6 +868,11 @@ export function ProfilePage() {
 
   const [error, setError] = useState("");
   const [points, setPoints] = useState(null);
+  const [redeemPoints, setRedeemPoints] = useState("");
+  const [redeemBusy, setRedeemBusy] = useState(false);
+  const [redeemAsk, setRedeemAsk] = useState(false);
+  const [redeemError, setRedeemError] = useState("");
+  const [redeemDone, setRedeemDone] = useState("");
   const [notice, setNotice] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
   const [passwordMessage, setPasswordMessage] =
@@ -1408,6 +1415,102 @@ export function ProfilePage() {
                   {t("People who joined with your code: {n}.", { n: points.invitedCount ?? 0 })}
                 </span>
               </div>
+              <div className="points-redeem" id="points-redeem">
+                <label htmlFor="redeem-points">{t("How many points do you want to turn into balance?")}</label>
+                <div className="points-redeem-row">
+                  <input
+                    id="redeem-points"
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputMode="numeric"
+                    value={redeemPoints}
+                    onChange={(event) => {
+                      setRedeemPoints(event.target.value);
+                      setRedeemError("");
+                      setRedeemDone("");
+                    }}
+                    placeholder={t("Number of points")}
+                  />
+                  <span className="points-redeem-value" id="redeem-value">
+                    {t("Worth {amount}", {
+                      amount: `${currencyLabel()} ${(
+                        (Number(redeemPoints) || 0) * (Number(points.valuePerPoint) || 0)
+                      ).toFixed(2)}`,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={
+                      redeemBusy ||
+                      !Number.isFinite(Number(redeemPoints)) ||
+                      Number(redeemPoints) <= 0 ||
+                      Number(redeemPoints) > Number(points.redeemable || 0)
+                    }
+                    onClick={() => setRedeemAsk(true)}
+                  >
+                    {t("Turn points into balance")}
+                  </button>
+                </div>
+                <p className="muted small">
+                  {t("You can turn {n} points into balance now.", { n: points.redeemable ?? 0 })}
+                  {" "}
+                  {t("Each point is worth {amount}.", {
+                    amount: `${currencyLabel()} ${Number(points.valuePerPoint || 0).toFixed(2)}`,
+                  })}
+                </p>
+                {points.convertedBaseline > 0 ? (
+                  <p className="muted small" id="points-baseline-note">
+                    {t("Points you earned before this page existed already went into your wallet balance.")}
+                  </p>
+                ) : null}
+                {redeemError ? <p className="points-redeem-error">{redeemError}</p> : null}
+                {redeemDone ? <p className="points-redeem-done">{redeemDone}</p> : null}
+              </div>
+
+              <ConfirmDialog
+                open={redeemAsk}
+                title={t("Turn points into balance")}
+                message={t("Turn {n} points into {amount} in your wallet?", {
+                  n: Number(redeemPoints) || 0,
+                  amount: `${currencyLabel()} ${(
+                    (Number(redeemPoints) || 0) * (Number(points.valuePerPoint) || 0)
+                  ).toFixed(2)}`,
+                })}
+                confirmLabel={t("Turn them into balance")}
+                busy={redeemBusy}
+                onConfirm={async () => {
+                  setRedeemBusy(true);
+                  setRedeemError("");
+                  setRedeemDone("");
+                  try {
+                    const result = await api.customer.redeemPoints(Number(redeemPoints));
+                    setRedeemDone(
+                      t("{n} points became {amount} in your wallet.", {
+                        n: result?.points ?? Number(redeemPoints),
+                        amount: `${currencyLabel()} ${Number(result?.amount || 0).toFixed(2)}`,
+                      }),
+                    );
+                    setRedeemPoints("");
+                    setPoints((current) =>
+                      current
+                        ? {
+                            ...current,
+                            balance: result?.balance ?? current.balance,
+                            redeemable: result?.redeemable ?? current.redeemable,
+                          }
+                        : current,
+                    );
+                  } catch (cause) {
+                    setRedeemError(cause.message);
+                  } finally {
+                    setRedeemBusy(false);
+                    setRedeemAsk(false);
+                  }
+                }}
+                onCancel={() => !redeemBusy && setRedeemAsk(false)}
+              />
+
               {points.history?.length ? (
                 <ul className="points-history">
                   {points.history.slice(0, 8).map((entry, index) => (
@@ -1419,7 +1522,9 @@ export function ProfilePage() {
                             ? t("You invited someone")
                             : entry.reason === "REFERRAL_INVITEE"
                               ? t("You joined with an invite")
-                              : entry.reason}
+                              : entry.reason === "REDEEMED_TO_WALLET"
+                                ? t("Turned into wallet balance")
+                                : entry.reason}
                       </span>
                       <strong>{entry.points > 0 ? `+${entry.points}` : entry.points}</strong>
                       <span className="muted small">{dateTime(entry.at)}</span>

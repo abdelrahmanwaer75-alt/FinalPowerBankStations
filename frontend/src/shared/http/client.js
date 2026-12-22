@@ -15,6 +15,9 @@ const WALLET_ERROR_COPY = {
   TOPUP_TOO_SMALL: "The smallest top-up is {amount}. Enter that or more.",
   TOPUP_TOO_LARGE: "The largest top-up is {amount}. Enter that or less.",
   INVALID_AMOUNT: "Enter an amount in EGP greater than zero.",
+  INVALID_POINTS: "Enter how many points you want to redeem, more than zero.",
+  NOT_ENOUGH_POINTS: "You asked for more points than you can redeem. Enter a smaller number.",
+  POINTS_NOT_REDEEMABLE: "Turning points into balance is switched off right now. Try again later.",
 };
 
 function walletMessage(code, message) {

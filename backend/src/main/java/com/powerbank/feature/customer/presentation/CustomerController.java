@@ -137,6 +137,12 @@ public class CustomerController {
         return loyalty.summary(CurrentUser.id(auth));
     }
 
+    /** Turns points into wallet balance: the points leave and the money arrives together. */
+    @PostMapping("/points/redeem")
+    java.util.Map<String, Object> redeemPoints(Authentication auth, @RequestBody PointsRedeemRequest body) {
+        return loyalty.redeem(CurrentUser.id(auth), body == null ? null : body.points());
+    }
+
     @GetMapping("/2fa")
     TwoFactorSetupResponse twoFactorState(Authentication auth) {
         long userId = CurrentUser.id(auth);

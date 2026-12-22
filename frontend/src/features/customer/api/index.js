@@ -5,6 +5,8 @@ export const customerApi = {
   /** Profile and unread badge in one request: one round trip instead of two on every page. */
   bootstrap: (opts) => get("/customers/me/bootstrap", opts),
   points: (opts) => get("/customers/me/points", opts),
+  /** Turns points into wallet balance; the server takes the points and adds the money together. */
+  redeemPoints: (points) => post("/customers/me/points/redeem", { points }),
   twoFactor: {
     status: (opts) => get("/customers/me/2fa", opts),
     setup: () => post("/customers/me/2fa/setup", {}),

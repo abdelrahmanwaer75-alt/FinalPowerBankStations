@@ -41,6 +41,8 @@ public class WalletService {
     public static final String GIFT_EARNED = "GIFT_EARNED";
     public static final String GIFT_SPENT = "GIFT_SPENT";
     public static final String GIFT_REFUND = "GIFT_REFUND";
+    /** The customer turned points into gift balance by hand. */
+    public static final String POINTS_REDEEMED = "POINTS_REDEEMED";
 
     private final JdbcTemplate jdbc;
     private final WalletSettings settings;
@@ -93,6 +95,34 @@ public class WalletService {
                 userId, GIFT_EARNED, amount, balance(userId),
                 points + " points from " + reason.toLowerCase().replace('_', ' ') + " became gift balance");
         return gift;
+    }
+
+    /** The rate in force for one point, so the points page and the server agree on the value. */
+    @Transactional(readOnly = true)
+    public BigDecimal giftPerPoint() {
+        BigDecimal perPoint = settings.current().giftPerPoint();
+        return perPoint == null ? BigDecimal.ZERO : perPoint;
+    }
+
+    /**
+     * Points the customer redeemed by hand become gift balance. The points are taken off their
+     * total by the caller in the same transaction, so this only moves the money.
+     */
+    public BigDecimal creditPointsRedemption(long userId, int points) {
+        BigDecimal amount = money(giftPerPoint().multiply(BigDecimal.valueOf(points)));
+        if (amount.signum() <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_AMOUNT",
+                    "These points are not worth anything at the current rate.");
+        }
+        ensureAccount(userId);
+        lockBoth(userId);
+        jdbc.update("UPDATE wallet_accounts SET gift_balance = gift_balance + ? WHERE user_id = ?",
+                amount, userId);
+        jdbc.update("INSERT INTO wallet_entries (user_id, kind, amount, balance_after, rental_id, reservation_id, "
+                        + "topup_id, note, created_by) VALUES (?, ?, ?, ?, NULL, NULL, NULL, ?, NULL)",
+                userId, POINTS_REDEEMED, amount, balance(userId),
+                points + " points redeemed into gift balance");
+        return amount;
     }
 
     /** Takes money out. Gift balance goes first, then the paid balance. Refuses when neither covers it. */

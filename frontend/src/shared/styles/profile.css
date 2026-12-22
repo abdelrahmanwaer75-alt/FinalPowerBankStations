@@ -662,3 +662,61 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* Turning points into balance by hand: the field, what it is worth, and the button. */
+.points-redeem {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-low);
+}
+
+.points-redeem label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: start;
+}
+
+.points-redeem-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.points-redeem-row input {
+  flex: 0 0 140px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15px;
+  background: #ffffff;
+  color: var(--color-ink);
+  text-align: start;
+}
+
+.points-redeem-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.points-redeem-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.points-redeem-done {
+  margin: 0;
+  color: #067647;
+  font-size: 13px;
+  font-weight: 600;
+}

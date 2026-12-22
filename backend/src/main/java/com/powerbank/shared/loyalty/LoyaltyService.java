@@ -7,6 +7,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.powerbank.exception.ApiException;
+import org.springframework.http.HttpStatus;
+
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -31,6 +35,7 @@ public class LoyaltyService {
     public static final String REASON_RENTAL = "RENTAL_COMPLETED";
     public static final String REASON_REFERRAL_INVITER = "REFERRAL_INVITER";
     public static final String REASON_REFERRAL_INVITEE = "REFERRAL_INVITEE";
+    public static final String REASON_REDEEMED = "REDEEMED_TO_WALLET";
 
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private final SecureRandom random = new SecureRandom();
@@ -109,14 +114,56 @@ public class LoyaltyService {
             /* the same rental already earned its points */
             return;
         }
-        if (written > 0) {
-            // Points are worth money: they turn into gift balance at the owner's rate.
-            try {
-                wallet.creditGiftForPoints(userId, points, reason);
-            } catch (RuntimeException ignored) {
-                // A points award must never fail a return; the points are already recorded.
-            }
+        // Points stay points. The customer turns them into wallet balance by hand, on the
+        // points page, so nobody is paid twice and the rate in force is the one they see.
+    }
+
+    /** What the customer can still turn into money: new points, not the ones already paid out. */
+    @Transactional(readOnly = true)
+    public long redeemable(long userId) {
+        Long baseline = jdbc.query("SELECT points_converted_baseline FROM users WHERE id = ?",
+                rs -> rs.next() ? rs.getLong(1) : 0L, userId);
+        long already = baseline == null ? 0 : baseline;
+        long left = balance(userId) - already;
+        return Math.max(0, left);
+    }
+
+    /**
+     * Turns points into wallet money: the points leave the account and the money arrives in the
+     * same transaction, at the rate the owner has set right now. The gift balance is where it
+     * lands, because that is the wallet money points have always produced.
+     */
+    public Map<String, Object> redeem(long userId, Integer points) {
+        if (points == null || points <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_POINTS",
+                    "Enter how many points you want to redeem, more than zero.");
         }
+        BigDecimal perPoint = wallet.giftPerPoint();
+        if (perPoint.signum() <= 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "POINTS_NOT_REDEEMABLE",
+                    "Turning points into balance is switched off right now. Try again later.");
+        }
+        long available = redeemable(userId);
+        if (points > available) {
+            throw new ApiException(HttpStatus.CONFLICT, "NOT_ENOUGH_POINTS",
+                    "You can redeem " + available + " points and you asked for " + points + ".");
+        }
+        jdbc.update("INSERT INTO point_entries (user_id, points, reason, rental_id, created_at) "
+                        + "VALUES (?, ?, ?, NULL, ?)",
+                userId, -points, REASON_REDEEMED, Timestamp.from(Instant.now()));
+        BigDecimal amount = wallet.creditPointsRedemption(userId, points);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("points", points);
+        result.put("amount", amount);
+        result.put("balance", balance(userId));
+        result.put("redeemable", redeemable(userId));
+        result.put("valuePerPoint", wallet.giftPerPoint());
+        Long baseline = jdbc.query("SELECT points_converted_baseline FROM users WHERE id = ?",
+                rs -> rs.next() ? rs.getLong(1) : 0L, userId);
+        result.put("convertedBaseline", baseline == null ? 0 : baseline);
+        result.put("redeemable", redeemable(userId));
+        result.put("walletGift", wallet.giftBalance(userId));
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -130,6 +177,11 @@ public class LoyaltyService {
     public Map<String, Object> summary(long userId) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("balance", balance(userId));
+        result.put("redeemable", redeemable(userId));
+        result.put("valuePerPoint", wallet.giftPerPoint());
+        Long baseline = jdbc.query("SELECT points_converted_baseline FROM users WHERE id = ?",
+                rs -> rs.next() ? rs.getLong(1) : 0L, userId);
+        result.put("convertedBaseline", baseline == null ? 0 : baseline);
         result.put("referralCode", referralCode(userId));
         result.put("rules", Map.of(
                 "pointsPerCompletedRental", intSetting("points_per_completed_rental", 10),
