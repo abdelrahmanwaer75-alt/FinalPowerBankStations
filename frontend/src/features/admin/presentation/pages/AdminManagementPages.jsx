@@ -2341,8 +2341,12 @@ function UsersPage() {
           }
           message={
             decisionTarget?.action === "approve"
-              ? `Approve ${decisionTarget?.row?.fullName || "this request"} and create the staff account? A password setup code will be sent to their email.`
-              : `Reject the staff request for ${decisionTarget?.row?.fullName || ""}?`
+              ? t("Approve {name} and create the staff account? A password setup code will be sent to their email.", {
+                  name: decisionTarget?.row?.fullName || t("this request"),
+                })
+              : t("Reject the staff request for {name}?", {
+                  name: decisionTarget?.row?.fullName || "",
+                })
           }
           promptLabel={
             decisionTarget?.action === "reject"
@@ -2364,7 +2368,9 @@ function UsersPage() {
         <ConfirmDialog
           open={Boolean(removeTarget)}
           title={t("Remove staff account")}
-          message={`Remove staff access for ${removeTarget?.fullName || "this account"}? Their account will be suspended, sign-in tokens revoked, and personal details anonymized. Operational history will remain for audit and database integrity.`}
+          message={t("Remove staff access for {name}? Their account will be suspended, sign-in tokens revoked, and personal details anonymized. Operational history will remain for audit and database integrity.", {
+            name: removeTarget?.fullName || t("this account"),
+          })}
           danger
           confirmLabel={t("Remove access")}
           busy={saving}

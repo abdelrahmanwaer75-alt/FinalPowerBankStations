@@ -339,7 +339,7 @@ export default function ActiveRentalPage() {
         <div className="status-bar">
           <span className="pill-blue">{t("My PowerBanks")}</span>
           <span id="rental-ref" className="muted-sm">
-            {active ? `Reference ${active.reference}` : ""}
+            {active ? `${t("Reference")} ${active.reference}` : ""}
           </span>
         </div>
 
@@ -713,7 +713,11 @@ export default function ActiveRentalPage() {
                   <small id="rate-note">
                     {t("Rate {price} per hour ({plan})", {
                       price: cash(active.hourlyPrice ?? active.pricePerMinute * 60),
-                      plan: active.planName || t("current plan"),
+                      // The plan name comes from the server in English; t() translates the
+                      // names we know and leaves anything else as it is.
+                      plan: active.planName
+                        ? t(active.planName)
+                        : t("current plan"),
                     })}
                     {cap
                       ? ` · ${t("capped at {cap} per day", { cap: cash(cap) })}`

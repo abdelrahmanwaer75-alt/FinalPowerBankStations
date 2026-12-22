@@ -1681,4 +1681,17 @@ export const ar = {
   "Rate {price} per hour ({plan})": "السعر {price} في الساعة ({plan})",
   "Return the PowerBank": "إرجاع الباور بانك",
   "Hourly billing": "فوترة بالساعة",
+  // Plan names arrive from the server as free text; the ones the site ships with are here.
+  "Hourly": "بالساعة",
+  "Daily": "باليوم",
+  "Weekly": "بالأسبوع",
+  "Monthly": "بالشهر",
+  "Standard": "الخطة الأساسية",
+  "Default": "الافتراضية",
+  // Staff account dialogs.
+  "Approve {name} and create the staff account? A password setup code will be sent to their email.": "أوافق على {name} وأعمل حساب الموظف؟ هيتبعتله كود لضبط كلمة السر على إيميله.",
+  "Reject the staff request for {name}?": "أرفض طلب الموظف {name}؟",
+  "Remove staff access for {name}? Their account will be suspended, sign-in tokens revoked, and personal details anonymized. Operational history will remain for audit and database integrity.": "أشيل صلاحية الموظف عن {name}؟ الحساب هيتوقف، وجلسات الدخول هتتلغي، وبياناته الشخصية هتتشال. سجل الشغل هيفضل موجود للمراجعة.",
+  "this request": "الطلب ده",
+  "this account": "الحساب ده",
 };
