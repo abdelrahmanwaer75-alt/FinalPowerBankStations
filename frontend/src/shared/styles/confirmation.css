@@ -14,7 +14,7 @@
   height: 72px;
   border-radius: 50%;
   background: var(--color-green);
-  color: #ffffff;
+  color: var(--color-on-green);
   display: grid;
   place-items: center;
   box-shadow: var(--shadow-card);

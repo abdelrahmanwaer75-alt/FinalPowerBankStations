@@ -282,7 +282,7 @@
 .admin-btn.danger,
 .admin-row-actions button.danger {
   background: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-on-danger);
 }
 
 .admin-btn:hover:not(:disabled),
@@ -716,7 +716,7 @@
   padding: 10px 12px;
   border: 1px dashed var(--color-border);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--color-surface);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 13px;
   word-break: break-all;
@@ -735,7 +735,7 @@
   display: block;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 13px;
@@ -771,7 +771,7 @@
 /* Demo network card: a short explanation, the live count, and one button each way. */
 .admin-seed-card p {
   margin: 0 0 8px;
-  color: var(--muted, #5b6472);
+  color: var(--muted, var(--color-faint));
   line-height: 1.6;
 }
 .admin-seed-card p strong {
@@ -782,7 +782,7 @@
 }
 .admin-seed-card small {
   display: block;
-  color: var(--muted, #5b6472);
+  color: var(--muted, var(--color-faint));
   line-height: 1.6;
 }
 
@@ -996,7 +996,7 @@
   .report-metric,
   .report-metric--money {
     border: 1px solid #999 !important;
-    background: #fff !important;
+    background: var(--color-surface) !important;
     color: #000 !important;
     break-inside: avoid;
   }
@@ -1004,7 +1004,7 @@
   .admin-card {
     box-shadow: none !important;
     border: 1px solid #999 !important;
-    background: #fff !important;
+    background: var(--color-surface) !important;
     color: #000 !important;
     break-inside: avoid;
   }
@@ -1037,7 +1037,7 @@
 
   .admin-shell,
   .admin-content {
-    background: #fff !important;
+    background: var(--color-surface) !important;
   }
 }
 

@@ -31,7 +31,7 @@
   background: transparent;
   border: 0;
   box-shadow: none;
-  color: #ffffff;
+  color: var(--color-on-dark);
   font-weight: 700;
   font-size: 12px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -222,7 +222,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--color-surface);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   transition: transform 150ms var(--ease-out);
 }
@@ -699,7 +699,7 @@
   padding: 8px 12px;
   border-radius: 10px;
   background: rgba(15, 23, 42, 0.82);
-  color: #f8fafc;
+  color: var(--color-surface-low);
   font-size: 12.5px;
   line-height: 1.4;
   text-align: center;
@@ -765,7 +765,7 @@
 
 .route-figure {
   flex: 0 0 auto;
-  color: var(--color-muted, #64748b);
+  color: var(--color-muted, var(--color-faint));
   font-variant-numeric: tabular-nums;
 }
 

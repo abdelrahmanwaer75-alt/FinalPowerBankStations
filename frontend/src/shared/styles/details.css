@@ -329,7 +329,7 @@ body.details-page {
 
 .bay.on {
   background: var(--color-green);
-  color: #ffffff;
+  color: var(--color-on-green);
 }
 
 .bay.off {
@@ -484,7 +484,7 @@ body.details-page {
   padding: 12px 14px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
   line-height: 1.4;
@@ -525,9 +525,9 @@ body.details-page {
   margin: 0 0 12px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #fef0c7;
-  color: #7a4b00;
-  border: 1px solid #f7d98a;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid var(--color-warning);
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -538,7 +538,7 @@ body.details-page {
   padding: 18px;
   border: 2px dashed var(--color-border);
   border-radius: 14px;
-  background: repeating-linear-gradient(45deg, #f9fafb, #f9fafb 12px, #f3f4f6 12px, #f3f4f6 24px);
+  background: repeating-linear-gradient(45deg, var(--color-surface-low), var(--color-surface-low) 12px, var(--color-surface-low) 12px, var(--color-surface-low) 24px);
   overflow: hidden;
 }
 

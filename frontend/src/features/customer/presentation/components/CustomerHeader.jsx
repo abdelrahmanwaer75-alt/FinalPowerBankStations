@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../../../../shared/context/AppContext.jsx";
 import { useI18n } from "../../../../shared/i18n/index.jsx";
+import { useTheme } from "../../../../shared/theme/useTheme.js";
 import {
   BellIcon,
   BoltIcon,
@@ -46,6 +47,7 @@ export default function CustomerHeader({ pathname }) {
     logout,
   } = useApp();
   const { lang, toggleLang, t } = useI18n();
+  const { isDark, toggleTheme } = useTheme();
 
   useEffect(() => {
     setOpen(false);
@@ -233,6 +235,17 @@ export default function CustomerHeader({ pathname }) {
             </span>
           </button>
 
+          <button
+            type="button"
+            className="customer-drawer-auth"
+            aria-label={isDark ? t("Switch to light mode") : t("Switch to dark mode")}
+            aria-pressed={isDark}
+            onClick={toggleTheme}
+          >
+            <span aria-hidden="true">{isDark ? "☀" : "☾"}</span>
+            <span>{isDark ? t("Light mode") : t("Dark mode")}</span>
+          </button>
+
           <Link
             to="/admin/login"
             target="_blank"
@@ -266,6 +279,17 @@ export default function CustomerHeader({ pathname }) {
           <span aria-hidden="true">
             {lang === "ar" ? "EN" : "ع"}
           </span>
+        </button>
+
+        <button
+          type="button"
+          className="customer-icon-btn customer-theme-btn"
+          aria-label={isDark ? t("Switch to light mode") : t("Switch to dark mode")}
+          title={isDark ? t("Switch to light mode") : t("Switch to dark mode")}
+          aria-pressed={isDark}
+          onClick={toggleTheme}
+        >
+          <span aria-hidden="true">{isDark ? "☀" : "☾"}</span>
         </button>
 
         {signedIn && (

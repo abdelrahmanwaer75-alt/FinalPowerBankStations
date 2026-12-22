@@ -76,7 +76,7 @@ body.admin-page {
 .admin-sidebar {
   display: none;
   background: #0f172a;
-  color: #e2e8f0;
+  color: var(--color-border);
   border-right: 1px solid #1e293b;
   padding: 20px 14px;
   flex-direction: column;
@@ -87,7 +87,7 @@ body.admin-page {
   display: flex;
   gap: 10px;
   align-items: center;
-  color: #ffffff;
+  color: var(--color-on-dark);
   text-decoration: none;
   font-weight: 700;
   font-size: 15px;
@@ -99,8 +99,8 @@ body.admin-page {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: #1f6feb;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   flex-shrink: 0;
 }
 
@@ -124,7 +124,7 @@ body.admin-page {
 .admin-sidebar nav a {
   border-radius: 8px;
   padding: 10px 12px;
-  color: #cbd5e1;
+  color: var(--color-border);
   text-decoration: none;
   font-size: 13.5px;
   font-weight: 600;
@@ -135,12 +135,12 @@ body.admin-page {
 
 .admin-sidebar nav a:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  color: var(--color-on-dark);
 }
 
 .admin-sidebar nav a.active {
-  background: #1f6feb;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .admin-sidebar .nav-group {
@@ -289,10 +289,10 @@ body.admin-page {
     width: 44px;
     height: 44px;
     place-items: center;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-muted);
     border-radius: 10px;
     background: #172033;
-    color: #f8fafc;
+    color: var(--color-surface-low);
     cursor: pointer;
   }
 
@@ -304,16 +304,16 @@ body.admin-page {
   .admin-sidebar-footer .admin-sidebar-action {
     min-height: 46px;
     padding: 0 12px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-muted);
     border-radius: 10px;
     background: #172033;
-    color: #e2e8f0;
+    color: var(--color-border);
     font-size: 14px;
   }
 
   .admin-sidebar-footer .admin-sidebar-action:hover {
     background: #1e293b;
-    color: #f8fafc;
+    color: var(--color-surface-low);
   }
 
   .admin-sidebar nav a {
@@ -429,10 +429,10 @@ body.admin-page {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-muted);
     border-radius: 10px;
     background: #172033;
-    color: #e2e8f0;
+    color: var(--color-border);
     font: inherit;
     font-size: 14px;
     font-weight: 600;
@@ -442,7 +442,7 @@ body.admin-page {
 
   .admin-drawer-action:hover {
     background: #1e293b;
-    color: #f8fafc;
+    color: var(--color-surface-low);
   }
 
   .admin-drawer-head {
@@ -453,7 +453,7 @@ body.admin-page {
     margin-block-end: 10px;
     padding-block-end: 10px;
     border-block-end: 1px solid #1e293b;
-    color: #e2e8f0;
+    color: var(--color-border);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -465,10 +465,10 @@ body.admin-page {
     width: 44px;
     height: 44px;
     place-items: center;
-    border: 1px solid #334155;
+    border: 1px solid var(--color-muted);
     border-radius: 10px;
     background: #172033;
-    color: #f8fafc;
+    color: var(--color-surface-low);
     cursor: pointer;
   }
 
@@ -504,7 +504,7 @@ body.admin-page {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #cbd5e1;
+  color: var(--color-border);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -515,7 +515,7 @@ body.admin-page {
 
 .admin-sidebar-action:hover {
   background: #172033;
-  color: #f8fafc;
+  color: var(--color-surface-low);
 }
 
 /* Laptop and larger: the console navigation is a fixed rail pinned to the
@@ -611,7 +611,7 @@ body.admin-page {
   height: auto;
   object-fit: contain;
   border-radius: 12px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   transform-origin: center center;
   transition: transform 60ms linear;

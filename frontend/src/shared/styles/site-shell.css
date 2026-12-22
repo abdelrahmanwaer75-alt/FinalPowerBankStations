@@ -516,7 +516,7 @@ body.customer-shell-active
 
 .pb-btn-danger {
   background: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-on-danger);
 }
 
 /* Notifications page */

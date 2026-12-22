@@ -1,4 +1,5 @@
-/* Core design tokens for PowerBank Stations. The site is light-theme only. */
+/* Core design tokens for PowerBank Stations, in a light and a dark palette.
+   Every surface colour in the app comes from here, so the dark theme is one block of overrides. */
 
 :root {
   color-scheme: light;
@@ -9,6 +10,10 @@
   --color-primary: #1f6feb;
   --color-primary-strong: #0f54c4;
   --color-on-primary: #ffffff;
+  --color-on-danger: #ffffff;
+  --color-on-green: #ffffff;
+  /* Text on the console sidebar, which stays dark in both themes. */
+  --color-on-dark: #ffffff;
   --color-green: #006c45;
   --color-mint: #d1fae5;
   --color-on-mint: #064e3b;
@@ -44,6 +49,46 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --focus-ring: #1f6feb;
 }
+
+/* Dark theme. Same names, darker values: the pages themselves never know which one is on.
+   Set by the theme button in the customer header and the console top bar, kept in localStorage. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #4d8dff;
+  --color-primary-strong: #6ea2ff;
+  --color-on-primary: #07101f;
+  --color-on-danger: #1a0607;
+  --color-on-green: #04140e;
+  --color-on-dark: #ffffff;
+  --color-green: #34d399;
+  --color-mint: #0d2f24;
+  --color-on-mint: #a7f3d0;
+  --color-chip-blue: #16304f;
+  --color-on-chip-blue: #bfdbfe;
+
+  --color-bg: #0b1018;
+  --color-surface: #131a25;
+  --color-surface-low: #182130;
+  --color-surface-high: #202b3c;
+  --color-border: #2b3a4f;
+  --color-ink: #e8edf6;
+  --color-muted: #a7b3c6;
+  --color-faint: #8493a8;
+
+  --color-danger: #f87171;
+  --color-danger-bg: #3a1418;
+  --color-warning: #fbbf24;
+  --color-warning-bg: #3a2a08;
+
+  --shadow-card:
+    0 1px 3px rgba(0, 0, 0, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+  --focus-ring: #4d8dff;
+}
+
 
 *,
 *::before,

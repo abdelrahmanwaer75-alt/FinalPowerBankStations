@@ -15,6 +15,7 @@ import { api } from "../../../api.js";
 import { stationLanguages, stationText } from "../../../station/domain/station.js";
 import { topUpMethodLabel } from "../../../wallet/domain/topUpMethod.js";
 import { useI18n } from "../../../../shared/i18n/index.jsx";
+import { useTheme } from "../../../../shared/theme/useTheme.js";
 import {
   actionLabel,
   detailsLabel,
@@ -106,6 +107,7 @@ const rowsOf = (value) =>
 
 function Shell({ kind, children }) {
   const { t, lang, toggleLang } = useI18n();
+  const { isDark, toggleTheme } = useTheme();
   const links = navLinks(t);
   const navigate = useNavigate();
   const { signedIn, logout } = useApp();
@@ -197,6 +199,16 @@ function Shell({ kind, children }) {
             onClick={toggleLang}
           >
             {lang === "ar" ? "EN" : "ع"}
+          </button>
+          <button
+            type="button"
+            className="admin-topbar-action admin-theme-action"
+            aria-label={isDark ? t("Switch to light mode") : t("Switch to dark mode")}
+            title={isDark ? t("Switch to light mode") : t("Switch to dark mode")}
+            aria-pressed={isDark}
+            onClick={toggleTheme}
+          >
+            {isDark ? "☀" : "☾"}
           </button>
           <Link
             className="admin-topbar-action"

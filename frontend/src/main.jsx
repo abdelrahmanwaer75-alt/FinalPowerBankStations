@@ -10,6 +10,10 @@ import "./shared/styles/site-shell.css";
 import "./shared/styles/rtl.css";
 import OfflineBanner from "./shared/components/OfflineBanner.jsx";
 import { registerServiceWorker } from "./shared/services/registerServiceWorker.js";
+import { applyTheme, readTheme } from "./shared/theme/theme.js";
+
+// The theme is on the page before the first paint, so a dark page never flashes white.
+applyTheme(readTheme());
 
 // The worker caches the app shell, the map tiles and the graphs, so the site opens offline.
 registerServiceWorker();
