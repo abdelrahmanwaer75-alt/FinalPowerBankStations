@@ -1,4 +1,5 @@
 import { tStatic } from "../i18n/index.jsx";
+import { formatMoney } from "../utils/locale.js";
 
 const base = `${(import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "")}/api`;
 
@@ -24,7 +25,7 @@ function walletMessage(code, message) {
   const template = WALLET_ERROR_COPY[code];
   if (!template) return message;
   const found = /EGP\s*([0-9]+(?:[.,][0-9]+)?)/i.exec(message || "");
-  const amount = found ? `EGP ${found[1]}` : null;
+  const amount = found ? formatMoney(found[1]) : null;
   if (template.includes("{amount}")) {
     if (!amount) return message;
     return tStatic(template, { amount });

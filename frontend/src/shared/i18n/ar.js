@@ -1681,6 +1681,15 @@ export const ar = {
   "Rate {price} per hour ({plan})": "السعر {price} في الساعة ({plan})",
   "Return the PowerBank": "إرجاع الباور بانك",
   "Hourly billing": "فوترة بالساعة",
+  // Page titles that were still falling back to English in the browser tab.
+  "Your dashboard | PowerBank Stations": "لوحة حسابك | PowerBank Stations",
+  "Report a damaged PowerBank | PowerBank Stations": "الإبلاغ عن باور بانك تالف | PowerBank Stations",
+  "Customers | PowerBank Stations": "العملاء | PowerBank Stations",
+  "Wallet | PowerBank Stations": "المحفظة | PowerBank Stations",
+  // Home page rate and the bulk-select label.
+  "EGP {rate} / hour": "{rate} ج.م / ساعة",
+  "Hourly rate": "سعر الساعة",
+  "Select all {count}": "اختار الكل ({count})",
   // Redeeming points by hand.
   "How many points do you want to turn into balance?": "عايز تحوّل كام نقطة لرصيد؟",
   "Number of points": "عدد النقط",
