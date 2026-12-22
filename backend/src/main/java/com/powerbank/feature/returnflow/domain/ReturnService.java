@@ -94,6 +94,8 @@ public class ReturnService {
         BigDecimal reservationFee = PricingCalculator.money(rental.getReservationFee());
         BigDecimal lateFee;
         BigDecimal cost;
+        BigDecimal heldRefund = PricingCalculator.money(BigDecimal.ZERO);
+        BigDecimal heldCharge = PricingCalculator.money(BigDecimal.ZERO);
         if (rental.getPrepaidAmount() != null) {
             // The hours were bought up front: bill the hours actually used, count the hours
             // beyond the ones bought as late, and leave an early return at the price paid.
@@ -107,11 +109,11 @@ public class ReturnService {
                     money.lateFeePerHour().multiply(BigDecimal.valueOf(lateHours)));
             BigDecimal owed = due.add(lateFee).subtract(rental.getPrepaidAmount());
             if (owed.signum() < 0) owed = BigDecimal.ZERO;
-            BigDecimal charged = wallet.chargeUpTo(userId, owed, WalletService.RENTAL_SETTLEMENT, rental.getId(),
-                    lateHours > 0 ? "Late by " + lateHours + " hour(s)" : "Extra time used");
-            // Whatever the wallet could not cover stays owed, and blocks the next rental.
-            rental.setOutstandingAmount(PricingCalculator.money(owed.subtract(charged)));
-            cost = PricingCalculator.money(rental.getPrepaidAmount().add(charged));
+            // Nothing moves yet: the return is decided by a person first. The extra time it
+            // owes is written on the return and taken on approval, so no wallet is charged
+            // for a return that staff may still reject.
+            heldCharge = PricingCalculator.money(owed);
+            cost = PricingCalculator.money(rental.getPrepaidAmount().add(owed));
             // Came back early: the hours that were paid for and not used go back, less the
             // share the owner keeps. A rental that ran past its hours owes money instead,
             // and the late-fee path above has already dealt with it.
@@ -122,11 +124,8 @@ public class ReturnService {
                         .multiply(money.earlyReturnFeePercent())
                         .divide(BigDecimal.valueOf(100), 4, java.math.RoundingMode.HALF_UP));
                 BigDecimal back = PricingCalculator.money(unused.subtract(kept));
-                if (back.signum() > 0) {
-                    wallet.refundPrepaid(userId, rental.getId(), back,
-                            "Unused hours refunded (" + money.earlyReturnFeePercent().stripTrailingZeros().toPlainString()
-                                    + "% kept)");
-                }
+                // Held, not paid: it reaches the wallet only when the photos are approved.
+                heldRefund = back;
             }
         } else {
             // Rentals started before the wallet existed are still billed per minute.
@@ -159,6 +158,7 @@ public class ReturnService {
         RentalReturn ret = new RentalReturn(of("RET"), rental, station, now, (int) minutes, cost);
         // A return is not queued for staff review until the customer adds a photo.
         ret.setStatus(ReturnStatus.AWAITING_PHOTOS);
+        ret.hold(heldRefund, heldCharge);
         returns.save(ret);
         return toResponse(ret, List.of());
     }

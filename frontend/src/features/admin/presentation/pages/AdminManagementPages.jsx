@@ -3794,6 +3794,7 @@ function WalletPage() {
     ["maxTopUp", t("Largest top-up")],
     ["minBalanceToRent", t("Balance needed before reserving")],
     ["giftPerPoint", t("Gift balance for each point")],
+    ["damageFee", t("Damage fee")],
     ["earlyReturnFeePercent", t("Share kept when hours are returned unused (%)")],
   ];
 

@@ -1613,4 +1613,11 @@ export const ar = {
   "Select this page ({count})": "اختار الصفحة دي ({count})",
   "Delete selected ({count})": "امسح المختار ({count})",
   "Select": "اختار",
+  "Need more time?": "محتاج وقت أكتر؟",
+  "Extend the rental": "مدّد الإيجار",
+  "Extending…": "بيتمدد…",
+  "Extended by {n} hour(s). The countdown now runs to the new end.": "اتمدد {n} ساعة. العدّاد بقى ماشي لحد الوقت الجديد.",
+  "Damage fee": "غرامة التلف",
+  "Returning now gives back {refund} once staff approve your photos: {unused} hour(s) unused, less the {percent}% kept for an early return.": "الإرجاع دلوقتي بيرجّع {refund} بعد ما الموظف يوافق على صورك: {unused} ساعة مش مستخدمة، ناقص {percent}% بتحتفظ بها الشركة للإرجاع المبكر.",
+  "Your refund and any damage are settled when staff review your photos.": "الفلوس اللي هترجع وأي خصم تلف بيتحددوا لما الموظف يراجع صورك.",
 };

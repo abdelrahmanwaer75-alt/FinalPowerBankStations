@@ -138,7 +138,7 @@ public class PowerBankBST {
     // stack, and the lowest id is still the first one found.
     private PowerBank findAvailable(TreeNode node, Long stationId) {
         if (node == null) return null;
-        datastructure.stack.ArrayStack<TreeNode> pending = new datastructure.stack.ArrayStack<>(Math.max(1, count(node)));
+        java.util.ArrayDeque<TreeNode> pending = new java.util.ArrayDeque<>();
         TreeNode current = node;
         while (current != null || !pending.isEmpty()) {
             while (current != null) {
@@ -178,15 +178,20 @@ public class PowerBankBST {
         copyToArray(node.right, array, index);
     }
 
-    // Returns how many records are stored.
+    // Returns how many records are stored. Iterative on purpose: a deep tree built from
+    // sorted ids would overflow the call stack, and the count is asked for on every print.
     public int count() {
-        return count(root);
-    }
-
-    // Counts a tree node.
-    private int count(TreeNode node) {
-        if (node == null) return 0;
-        return 1 + count(node.left) + count(node.right);
+        if (root == null) return 0;
+        int total = 0;
+        java.util.ArrayDeque<TreeNode> pending = new java.util.ArrayDeque<>();
+        pending.push(root);
+        while (!pending.isEmpty()) {
+            TreeNode node = pending.pop();
+            total++;
+            if (node.left != null) pending.push(node.left);
+            if (node.right != null) pending.push(node.right);
+        }
+        return total;
     }
 
     // Recursive insert.

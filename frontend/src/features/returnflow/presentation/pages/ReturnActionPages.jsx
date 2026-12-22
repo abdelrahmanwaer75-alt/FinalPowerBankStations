@@ -406,7 +406,7 @@ export function ReturnPage() {
                 {earlyReturn ? (
                   <p className="note" id="early-refund">
                     {t(
-                      "Returning now gives back {refund}: {unused} hour(s) unused, less the {percent}% kept for an early return.",
+                      "Returning now gives back {refund} once staff approve your photos: {unused} hour(s) unused, less the {percent}% kept for an early return.",
                       {
                         refund: cash(earlyReturn.refund),
                         unused: earlyReturn.unusedHours,

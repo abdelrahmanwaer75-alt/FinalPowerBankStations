@@ -474,3 +474,52 @@
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
+
+/* Buying more hours on a running rental: one row that stays usable on a phone. */
+.extend-box {
+  margin: 16px 0 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border, #e4e7ec);
+  border-radius: 14px;
+  background: var(--color-surface, #fff);
+}
+
+.extend-box > label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.extend-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.extend-row select {
+  min-width: 160px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border, #e4e7ec);
+  font-size: 15px;
+}
+
+.extend-row button {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+@media (max-width: 480px) {
+  .extend-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .extend-row select,
+  .extend-row button {
+    width: 100%;
+  }
+}

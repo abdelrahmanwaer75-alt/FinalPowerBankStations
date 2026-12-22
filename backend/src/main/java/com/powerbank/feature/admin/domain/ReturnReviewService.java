@@ -22,6 +22,8 @@ import com.powerbank.feature.admin.data.ManualReview;
 import com.powerbank.feature.station.data.PowerBank;
 import com.powerbank.feature.station.data.PowerBankStatus;
 import com.powerbank.feature.returnflow.data.RentalReturn;
+import com.powerbank.feature.wallet.domain.WalletService;
+import com.powerbank.feature.wallet.domain.WalletSettings;
 import com.powerbank.feature.returnflow.data.ReturnStatus;
 import com.powerbank.feature.admin.data.ReviewDecision;
 import com.powerbank.exception.ApiException;
@@ -31,6 +33,8 @@ import com.powerbank.feature.returnflow.data.RentalReturnRepository;
 import com.powerbank.feature.reservation.domain.WaitingListService;
 import com.powerbank.feature.notification.domain.NotificationService;
 import com.powerbank.feature.returnflow.data.RentalReturn;
+import com.powerbank.feature.wallet.domain.WalletService;
+import com.powerbank.feature.wallet.domain.WalletSettings;
 
 /** Staff decisions on returns. Only an approved return makes its PowerBank available again. */
 @Service
@@ -50,15 +54,20 @@ public class ReturnReviewService {
     private final InspectionImageRepository images;
     private final WaitingListService waitingList;
     private final NotificationService notifications;
+    private final WalletService wallet;
+    private final WalletSettings walletSettings;
 
     public ReturnReviewService(RentalReturnRepository returns, ManualReviewRepository reviews,
                                InspectionImageRepository images, WaitingListService waitingList,
-                               NotificationService notifications) {
+                               NotificationService notifications, WalletService wallet,
+                               WalletSettings walletSettings) {
         this.returns = returns;
         this.reviews = reviews;
         this.images = images;
         this.waitingList = waitingList;
         this.notifications = notifications;
+        this.wallet = wallet;
+        this.walletSettings = walletSettings;
     }
 
     /** Arrival order owned by the structure: the priority heap pops the return that waited longest. */
@@ -116,6 +125,7 @@ public class ReturnReviewService {
     public void approve(long reviewerId, long returnId, String notes) {
         RentalReturn ret = load(returnId);
         requireReviewable(ret);
+        settleOnApproval(ret);
         ret.setStatus(ReturnStatus.APPROVED);
         PowerBank bank = ret.getRental().getPowerBank();
         bank.setStatus(PowerBankStatus.AVAILABLE);
@@ -129,11 +139,57 @@ public class ReturnReviewService {
     public void reject(long reviewerId, long returnId, String reason) {
         RentalReturn ret = load(returnId);
         requireReviewable(ret);
+        settleOnRejection(ret);
         ret.setStatus(ReturnStatus.REJECTED);
         ret.getRental().getPowerBank().setStatus(PowerBankStatus.UNAVAILABLE);
         reviews.save(new ManualReview(ret, reviewerId, ReviewDecision.REJECTED, reason));
         notifications.notifyUser(ret.getRental().getUser().getId(), "Return needs attention",
                 "Your PowerBank return " + ret.getReference() + " was rejected. Please contact support.");
+    }
+
+    /**
+     * The money a return was holding reaches the wallet now: the time it still owed is
+     * taken, and the unused hours come back. Anything the wallet cannot cover stays owed
+     * on the rental, which is what stops the next rental until it is paid.
+     */
+    void settleOnApproval(RentalReturn ret) {
+        var rental = ret.getRental();
+        long userId = rental.getUser().getId();
+        java.math.BigDecimal owed = ret.getHeldCharge() == null ? java.math.BigDecimal.ZERO : ret.getHeldCharge();
+        java.math.BigDecimal back = ret.getHeldRefund() == null ? java.math.BigDecimal.ZERO : ret.getHeldRefund();
+        if (owed.signum() > 0) {
+            java.math.BigDecimal taken = wallet.chargeUpTo(userId, owed, WalletService.RENTAL_SETTLEMENT,
+                    rental.getId(), "Settled when the return was approved");
+            rental.setOutstandingAmount(owed.subtract(taken));
+        }
+        if (back.signum() > 0) {
+            WalletSettings.Settings money = walletSettings.current();
+            wallet.refundPrepaid(userId, rental.getId(), back,
+                    "Unused hours refunded (" + money.earlyReturnFeePercent().stripTrailingZeros().toPlainString()
+                            + "% kept)");
+        }
+    }
+
+    /**
+     * A rejected return keeps the refund and pays for the damage. The time it still owed is
+     * taken first, then the damage fee the owner set; whatever the wallet cannot cover stays
+     * owed on the rental rather than pushing the balance below zero.
+     */
+    void settleOnRejection(RentalReturn ret) {
+        var rental = ret.getRental();
+        long userId = rental.getUser().getId();
+        java.math.BigDecimal owed = ret.getHeldCharge() == null ? java.math.BigDecimal.ZERO : ret.getHeldCharge();
+        java.math.BigDecimal unpaid = java.math.BigDecimal.ZERO;
+        if (owed.signum() > 0) {
+            unpaid = unpaid.add(owed.subtract(wallet.chargeUpTo(userId, owed, WalletService.RENTAL_SETTLEMENT,
+                    rental.getId(), "Settled on a rejected return")));
+        }
+        java.math.BigDecimal damage = walletSettings.current().damageFee();
+        if (damage.signum() > 0) {
+            unpaid = unpaid.add(damage.subtract(wallet.chargeUpTo(userId, damage, WalletService.DAMAGE,
+                    rental.getId(), "Damage charge for " + ret.getReference())));
+        }
+        rental.setOutstandingAmount(unpaid);
     }
 
     /** Keeps the device out of the pool until a person has looked at the photos. */

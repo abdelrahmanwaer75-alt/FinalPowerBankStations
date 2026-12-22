@@ -129,6 +129,53 @@ public class RentalService {
         return toResponse(rental, snapshotFor(rental));
     }
 
+    /**
+     * Buys more hours on a rental that is already running. The price is the hourly price in
+     * force, taken from the wallet now, and the countdown moves to the new end. A unit that
+     * someone else is already holding cannot be extended past that hold.
+     */
+    public RentalResponse extend(long userId, long rentalId, int hours) {
+        Rental rental = rentals.findByIdAndUserId(rentalId, userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "RENTAL_NOT_FOUND", "Rental not found"));
+        if (rental.getStatus() != RentalStatus.ACTIVE) {
+            throw conflict("RENTAL_NOT_ACTIVE", "This rental is already closed");
+        }
+        if (!walletSettings.enabled()) {
+            throw conflict("WALLET_DISABLED", "Extra hours are bought from the wallet, and the wallet is off.");
+        }
+        WalletSettings.Settings money = walletSettings.current();
+        int planned = rental.getPlannedMinutes() == null ? 0 : rental.getPlannedMinutes() / 60;
+        int total = planned + hours;
+        if (hours < 1 || total > money.maxHours()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_HOURS",
+                    "You can extend up to " + Math.max(0, money.maxHours() - planned)
+                            + " more hour(s) on this rental");
+        }
+        // Someone holding this unit for later means it has to come back on time.
+        var waiting = reservations.findByPowerBankIdAndStatus(
+                rental.getPowerBank().getId(), ReservationStatus.PENDING);
+        boolean held = waiting.stream().anyMatch(r -> r.getUser().getId() != userId
+                && r.getExpiresAt() != null && r.getExpiresAt().isAfter(Instant.now()));
+        if (held) {
+            throw conflict("POWERBANK_RESERVED",
+                    "This PowerBank is held for another customer, so it cannot be extended.");
+        }
+        BigDecimal price = PricingCalculator.money(money.hourlyPrice().multiply(BigDecimal.valueOf(hours)));
+        if (wallet.balance(userId).compareTo(price) < 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "INSUFFICIENT_BALANCE",
+                    "Your wallet does not cover EGP " + price.toPlainString() + " for " + hours
+                            + " more hour(s). Top up in your wallet.");
+        }
+        rental.setPlannedMinutes(total * 60);
+        rental.setPrepaidAmount(PricingCalculator.money(
+                (rental.getPrepaidAmount() == null ? BigDecimal.ZERO : rental.getPrepaidAmount()).add(price)));
+        rentals.save(rental);
+        wallet.debit(userId, price, WalletService.RENTAL_PREPAID, rental.getId(),
+                rental.getReservation() == null ? null : rental.getReservation().getId(), null,
+                hours + " extra hour(s)", null);
+        return toResponse(rental, snapshotFor(rental));
+    }
+
     @Transactional(readOnly = true)
     public List<RentalResponse> active(long userId) {
         List<Rental> rows = rentals.findByUserIdAndStatus(userId, RentalStatus.ACTIVE);

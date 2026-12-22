@@ -187,6 +187,30 @@ export default function ActiveRentalPage() {
   const hourlyPrice = Number(walletSettings?.hourlyPrice || 0);
   const [hours, setHours] = useState(minHours);
 
+  const [extendHours, setExtendHours] = useState(1);
+  const [extending, setExtending] = useState(false);
+  const [extendError, setExtendError] = useState("");
+  const [extendNotice, setExtendNotice] = useState("");
+
+  /** Buys more hours on the running rental. The server takes the money and moves the end. */
+  async function extendRental() {
+    if (!active || extending) return;
+    setExtending(true);
+    setExtendError("");
+    setExtendNotice("");
+    try {
+      await api.rentals.extend(active.id, extendHours);
+      await load();
+      setExtendNotice(
+        t("Extended by {n} hour(s). The countdown now runs to the new end.", { n: extendHours }),
+      );
+    } catch (cause) {
+      setExtendError(cause.message);
+    } finally {
+      setExtending(false);
+    }
+  }
+
   async function holdAction(action) {
     const hold = records.holds.find(
       (item) => String(item.id) === String(holdId),
@@ -532,6 +556,44 @@ export default function ActiveRentalPage() {
                       : t("About {n} minutes left. Return the PowerBank before the time runs out.", { n: minutesLeft })}
                   </p>
                 )}
+
+                <div className="extend-box" id="extend-box">
+                  <label htmlFor="extend-hours">{t("Need more time?")}</label>
+                  <div className="extend-row">
+                    <select
+                      id="extend-hours"
+                      name="extend-hours"
+                      value={extendHours}
+                      onChange={(event) => setExtendHours(Number(event.target.value))}
+                      disabled={extending}
+                    >
+                      {Array.from({ length: 6 }, (_, index) => index + 1).map((value) => (
+                        <option key={value} value={value}>
+                          {t("{n} hour(s) · {price}", {
+                            n: value,
+                            price: `${(hourlyPrice * value).toFixed(2)} ${t("EGP")}`,
+                          })}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      className="btn-primary"
+                      type="button"
+                      id="extend-submit"
+                      onClick={extendRental}
+                      disabled={extending}
+                      aria-busy={extending}
+                    >
+                      {extending ? t("Extending…") : t("Extend the rental")}
+                    </button>
+                  </div>
+                  {extendError && (
+                    <p className="data-banner is-error" role="alert">{extendError}</p>
+                  )}
+                  {extendNotice && (
+                    <p className="data-banner is-info" role="status">{extendNotice}</p>
+                  )}
+                </div>
 
                 <button
                   className="btn-danger"
