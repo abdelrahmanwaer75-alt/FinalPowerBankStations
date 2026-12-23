@@ -1109,3 +1109,22 @@
 .report-metrics--customers .report-metric:not(.is-compact) strong {
   font-size: 30px;
 }
+
+/* On a phone the three counts sit side by side rather than wrapping one onto its own row. */
+@media (max-width: 560px) {
+  .report-metrics-row.is-counts .report-metric {
+    flex: 1 1 30%;
+    min-width: 0;
+  }
+
+  .report-metrics-row.is-counts .report-metric strong {
+    font-size: 18px;
+  }
+
+  /* A filter select never runs past the card it sits in. */
+  .admin-filter select,
+  .admin-filter input {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
