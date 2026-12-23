@@ -56,7 +56,7 @@ const RULES = [
   [/^Paid from gift balance$/i, "اتدفع من رصيد الهدايا"],
   [/^Reservation fee for (.+)$/i, "رسوم حجز $1"],
   [/Never collected the hold (.+)/i, "الحجز $1 ماتستلمش"],
-  [/Settled on a rejected return/i, "اتخصم على إرجاع مرفوض"],
+  [/Settle(?:d|ment) on a rejected return/i, "اتخصم على إرجاع مرفوض"],
   [/\(from gift balance\)/i, "(من رصيد الهدايا)"],
   [/^Rental paid up front for (.+)$/i, "إيجار مدفوع مقدمًا $1"],
   [/extra hour\(s\) ?(\d+)?/i, "ساعات إضافية $1"],
