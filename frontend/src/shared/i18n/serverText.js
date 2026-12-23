@@ -55,12 +55,12 @@ const RULES = [
   [/^Cancelled by the office$/i, "اتلغى من المكتب"],
   [/^Paid from gift balance$/i, "اتدفع من رصيد الهدايا"],
   [/^Reservation fee for (.+)$/i, "رسوم حجز $1"],
-  [/^Never collected the hold (.+)$/i, "الحجز $1 ماتستلمش"],
-  [/^Settled on a rejected return$/i, "اتخصم على إرجاع مرفوض"],
+  [/Never collected the hold (.+)/i, "الحجز $1 ماتستلمش"],
+  [/Settled on a rejected return/i, "اتخصم على إرجاع مرفوض"],
   [/\(from gift balance\)/i, "(من رصيد الهدايا)"],
   [/^Rental paid up front for (.+)$/i, "إيجار مدفوع مقدمًا $1"],
-  [/^(\d+) extra hour\(s\)$/i, "$1 ساعة إضافية"],
-  [/^(\d+) hours? paid up front$/i, "$1 ساعة مدفوعة مقدمًا"],
+  [/extra hour\(s\) ?(\d+)?/i, "ساعات إضافية $1"],
+  [/hours? paid up front ?(\d+)?/i, "ساعات مدفوعة مقدمًا $1"],
   [/^(.*) \(from gift balance\)$/i, "$1 (من رصيد الهدايا)"],
   [/^Damage charge for (.+)$/i, "غرامة تلف للإيجار $1"],
   [/^Refund to gift balance$/i, "استرداد على رصيد الهدايا"],
@@ -83,8 +83,8 @@ export function isStillEnglish(text) {
 }
 
 export function translateServerText(text) {
-  const value = String(text == null ? "" : text);
-  if (!value.trim()) return value;
+  const value = String(text == null ? "" : text).trim();
+  if (!value) return value;
   if (currentLang() !== "ar") return value;
   for (const [pattern, arabic] of RULES) {
     if (pattern.test(value)) return value.replace(pattern, arabic);
