@@ -898,6 +898,9 @@ export const ar = {
   "Wallet switched off": "المحفظة متوقفة",
   "The wallet is switched off right now, so reserving and renting are on hold. Nothing has been charged. Try again later.":
     "المحفظة متوقفة دلوقتي، فالحجز والإيجار موقوفين مؤقتًا. ماتخصمش أي مبلغ. جرّب تاني بعدين.",
+  "Console appearance": "شكل لوحة التحكم",
+  "The console has its own light and dark look, separate from the customer site.":
+    "لوحة التحكم ليها وضع فاتح وداكن خاص بيها، منفصل عن موقع العميل.",
   "Switch to dark mode": "حوّل للوضع الداكن",
   "Switch to light mode": "حوّل للوضع الفاتح",
   "Dark mode": "الوضع الداكن",

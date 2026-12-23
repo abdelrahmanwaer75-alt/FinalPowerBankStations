@@ -1069,3 +1069,28 @@
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* On the customers page the three counts are small numbers and the three money figures are the
+   story, so the counts take less room and the money tiles take the rest. */
+.report-metrics--customers {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.report-metrics--customers .report-metric {
+  flex: 1 1 210px;
+}
+
+.report-metrics--customers .report-metric.is-compact {
+  flex: 0 1 140px;
+  padding: 12px 14px;
+  gap: 6px;
+}
+
+.report-metrics--customers .report-metric.is-compact strong {
+  font-size: 20px;
+}
+
+.report-metrics--customers .report-metric:not(.is-compact) strong {
+  font-size: 30px;
+}

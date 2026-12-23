@@ -3208,29 +3208,6 @@ function IdentityEditor() {
           : t("A new email needs the code first, then the Super Admin's approval.")}
       </p>
 
-      {mine.length > 0 && (
-        <div style={{ marginTop: "16px" }}>
-          <h4>{t("Your recent changes")}</h4>
-          <ul className="admin-list">
-            {mine.slice(0, 5).map((item) => (
-              <li key={item.id}>
-                <strong>{item.kind === "EMAIL" ? t("Email") : t("Name")}</strong>{" "}
-                {item.newValue} ·{" "}
-                <span className="admin-muted">
-                  {item.status === "AWAITING_CODE"
-                    ? t("waiting for the code")
-                    : item.status === "PENDING_APPROVAL"
-                      ? t("waiting for the Super Admin")
-                      : item.status === "APPROVED"
-                        ? t("approved")
-                        : t("rejected")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       {isOwner && pending.length > 0 && (
         <div style={{ marginTop: "20px" }}>
           <h4>{t("Changes waiting for you")}</h4>
@@ -3264,6 +3241,7 @@ function IdentityEditor() {
 
 function AdminProfilePage() {
   const { t } = useI18n();
+  const { isDark, toggleTheme } = useTheme();
   const { profile, logout } = useApp();
   const navigate = useNavigate();
   const fullName = profile?.fullName || t("Staff member");
@@ -3286,6 +3264,21 @@ function AdminProfilePage() {
         <IdentityEditor />
 
         <SecurityCard />
+
+        <Card title={t("Console appearance")}>
+          <p className="admin-muted">
+            {t("The console has its own light and dark look, separate from the customer site.")}
+          </p>
+          <button
+            type="button"
+            className="admin-btn admin-btn--secondary"
+            id="admin-theme-toggle"
+            aria-pressed={isDark}
+            onClick={toggleTheme}
+          >
+            {isDark ? t("Switch to light mode") : t("Switch to dark mode")}
+          </button>
+        </Card>
 
         <Card title={t("Staff identity")}>
           <div
@@ -4412,16 +4405,21 @@ function CustomersPage() {
           <>
             {error && <Notice error>{error}</Notice>}
 
-            <div className="report-metrics">
+            <div className="report-metrics report-metrics--customers">
               {[
-                [t("Customers"), summary.customers ?? "—"],
-                [t("Active accounts"), summary.active ?? "—"],
-                [t("Spent in total"), money(summary.spent)],
-                [t("Held in wallets"), money(summary.balance)],
-                [t("Gift balance held"), money(summary.giftBalance)],
-                [t("Points outstanding"), summary.points ?? "—"],
-              ].map(([label, value]) => (
-                <article className="admin-card report-metric" key={label}>
+                // The three counts are short numbers; the three money figures carry the page,
+                // so the counts sit smaller beside them.
+                [t("Customers"), summary.customers ?? "—", true],
+                [t("Active accounts"), summary.active ?? "—", true],
+                [t("Spent in total"), money(summary.spent), false],
+                [t("Held in wallets"), money(summary.balance), false],
+                [t("Gift balance held"), money(summary.giftBalance), false],
+                [t("Points outstanding"), summary.points ?? "—", true],
+              ].map(([label, value, compact]) => (
+                <article
+                  className={`admin-card report-metric${compact ? " is-compact" : ""}`}
+                  key={label}
+                >
                   <span>{label}</span>
                   <strong>{loading ? "…" : value}</strong>
                 </article>
@@ -4800,51 +4798,6 @@ function SecurityCard() {
         ) : null}
       </Card>
 
-      <Card title={t("Signed-in devices")}>
-        <p className="muted small">{t("Signing a device out ends its session straight away.")}</p>
-        <ul className="session-list">
-          {sessions.map((session) => (
-            <li key={session.id} className="session-row">
-              <div>
-                <strong>{session.device || t("Unknown device")}</strong>
-                <span className="muted small">
-                  {session.current ? ` · ${t("This device")}` : ""}
-                  {session.ip ? ` · ${session.ip}` : ""}
-                  {session.lastSeenAt ? ` · ${new Date(session.lastSeenAt).toLocaleString()}` : ""}
-                </span>
-              </div>
-              {session.current ? null : (
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--secondary"
-                  disabled={Boolean(busy)}
-                  onClick={() =>
-                    run(`revoke-${session.id}`, async () => {
-                      await api.customer.sessions.revoke(session.id);
-                      setNotice(t("That device is signed out."));
-                      await refresh();
-                    })
-                  }
-                >{t("Sign out")}</button>
-              )}
-            </li>
-          ))}
-        </ul>
-        {sessions.filter((session) => !session.current).length ? (
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            disabled={Boolean(busy)}
-            onClick={() =>
-              run("revoke-others", async () => {
-                await api.customer.sessions.revokeOthers();
-                setNotice(t("Every other device is signed out."));
-                await refresh();
-              })
-            }
-          >{t("Sign out other devices")}</button>
-        ) : null}
-      </Card>
     </>
   );
 }
