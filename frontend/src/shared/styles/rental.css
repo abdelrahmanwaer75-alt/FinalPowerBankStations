@@ -1118,3 +1118,46 @@
 .ring-bar.is-late {
   stroke: var(--color-danger);
 }
+
+/* What the rental has cost so far: the reservation fee, the hours bought, the late hours
+   already taken, and the total the server reports. */
+.rental-costs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.rental-costs > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rental-costs span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.rental-costs strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.rental-costs .is-late strong {
+  color: var(--color-danger);
+}
+
+.rental-costs-total {
+  border-inline-start: 1px solid var(--color-border);
+  padding-inline-start: 10px;
+}
+
+.rental-costs-total strong {
+  font-size: 18px;
+  color: var(--color-primary);
+}

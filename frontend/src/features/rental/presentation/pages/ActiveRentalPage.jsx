@@ -611,6 +611,38 @@ export default function ActiveRentalPage() {
                     </div>
                   )}
                 </div>
+
+                {/* What this rental has cost so far, from the server's own figures, so the late
+                    hours appear here the moment they are taken from the wallet. */}
+                <div className="rental-costs" id="rental-costs">
+                  <div>
+                    <span>{t("Reservation fee")}</span>
+                    <strong id="cost-reservation">
+                      {cash(active.reservationFee || 0)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>{t("Hours paid up front")}</span>
+                    <strong id="cost-hours">
+                      {cash(active.rentalCost || 0)}
+                    </strong>
+                  </div>
+                  {Number(active.lateFee) > 0 && (
+                    <div className="is-late">
+                      <span>{t("Late fee")}</span>
+                      <strong id="cost-late">
+                        {cash(active.lateFee)}
+                      </strong>
+                    </div>
+                  )}
+                  <div className="rental-costs-total">
+                    <span>{t("Total so far")}</span>
+                    <strong id="cost-total">
+                      {cash(active.cost || 0)}
+                    </strong>
+                  </div>
+                </div>
+
                 {isLate && (
                   <p className="late-summary" id="late-summary">
                     {lateHoursCharged > 0

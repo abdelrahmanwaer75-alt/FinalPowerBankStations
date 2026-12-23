@@ -940,6 +940,7 @@ export const ar = {
   "While the wallet is off, nothing is charged and nobody can reserve or rent.":
     "طول ما المحفظة متوقفة مفيش أي خصم، ومحدش يقدر يحجز أو يستأجر.",
   "Wallet": "المحفظة",
+  "Total so far": "الإجمالي لحد دلوقتي",
   "Switch to dark mode": "حوّل للوضع الداكن",
   "Switch to light mode": "حوّل للوضع الفاتح",
   "Dark mode": "الوضع الداكن",

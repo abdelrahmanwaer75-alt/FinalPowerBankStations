@@ -254,35 +254,12 @@ public class RentalService {
                 ? r.getDurationMinutes()
                 : minutesBetween(r.getStartTime(), Instant.now());
 
-        // A wallet rental is bought in hours, so the figure shown while it runs is what was
-        // paid up front plus the fee. Only a rental from before the wallet is billed per minute.
-        BigDecimal rentalCost = r.getPrepaidAmount() != null
-                ? PricingCalculator.money(r.getPrepaidAmount())
-                : PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
-                        snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
-        BigDecimal reservationFee = PricingCalculator.money(r.getReservationFee());
-        BigDecimal lateFee = PricingCalculator.money(r.getLateFee());
-        BigDecimal cost = finished
-                ? r.getFinalCost()
-                : rentalCost.add(reservationFee);
-
         // An active rental has no return time yet, so the countdown runs to the hours bought.
         Instant plannedEnd = r.getEndTime() != null
                 ? r.getEndTime()
                 : (r.getPlannedMinutes() != null && r.getStartTime() != null
                         ? r.getStartTime().plus(Duration.ofMinutes(r.getPlannedMinutes()))
                         : null);
-        Long returnId = null;
-        String returnStatus = null;
-        if (finished) {
-            var rows = jdbc.query("SELECT id, status FROM returns WHERE rental_id = ? ORDER BY id DESC LIMIT 1",
-                    (rs, i) -> new Object[] { rs.getLong("id"), rs.getString("status") }, r.getId());
-            if (!rows.isEmpty()) {
-                returnId = (Long) rows.get(0)[0];
-                returnStatus = (String) rows.get(0)[1];
-            }
-        }
-
         Long lateMinutes = plannedEnd == null || finished
                 ? 0L
                 : Math.max(0L, Duration.between(plannedEnd, Instant.now()).toMinutes());
@@ -294,6 +271,37 @@ public class RentalService {
                 lateHoursCharged = charged == null ? 0 : charged;
             } catch (Exception ignored) {
                 lateHoursCharged = 0;
+            }
+        }
+
+        // A wallet rental is bought in hours, so the figure shown while it runs is what was
+        // paid up front plus the fee. Only a rental from before the wallet is billed per minute.
+        BigDecimal rentalCost = r.getPrepaidAmount() != null
+                ? PricingCalculator.money(r.getPrepaidAmount())
+                : PricingCalculator.cost(snap.getBaseFee(), snap.getPricePerMinute(),
+                        snap.getDailyMaxFee(), snap.getFreeMinutes(), minutes);
+        BigDecimal reservationFee = PricingCalculator.money(r.getReservationFee());
+        BigDecimal lateFee = PricingCalculator.money(r.getLateFee());
+        // A running rental has already had its late hours taken from the wallet, and the page's
+        // total has to show them as they are charged rather than only at the return.
+        if (!finished && lateHoursCharged > 0) {
+            BigDecimal chargedLate = PricingCalculator.money(
+                    walletSettings.current().lateFeePerHour()
+                            .multiply(BigDecimal.valueOf(lateHoursCharged)));
+            if (lateFee.compareTo(chargedLate) < 0) lateFee = chargedLate;
+        }
+        BigDecimal cost = finished
+                ? r.getFinalCost()
+                : rentalCost.add(reservationFee).add(lateFee);
+
+        Long returnId = null;
+        String returnStatus = null;
+        if (finished) {
+            var rows = jdbc.query("SELECT id, status FROM returns WHERE rental_id = ? ORDER BY id DESC LIMIT 1",
+                    (rs, i) -> new Object[] { rs.getLong("id"), rs.getString("status") }, r.getId());
+            if (!rows.isEmpty()) {
+                returnId = (Long) rows.get(0)[0];
+                returnStatus = (String) rows.get(0)[1];
             }
         }
 
