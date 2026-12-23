@@ -553,10 +553,12 @@ export default function ActiveRentalPage() {
                       style={
                         isLate
                           ? {
-                              // Late: a quarter arc that sweeps clockwise, so the ring reads as
-                              // time still moving instead of a ring that has simply emptied.
-                              strokeDasharray: `${circumference * 0.25} ${circumference * 0.75}`,
-                              strokeDashoffset: 0,
+                              // Late: the ring is the hour being charged. It fills through the
+                              // hour like a clock hand and starts again with the next one, so the
+                              // red arc moves with the real clock instead of spinning on its own.
+                              strokeDasharray: circumference,
+                              strokeDashoffset:
+                                circumference * (1 - (lateSeconds % 3600) / 3600),
                             }
                           : {
                               strokeDasharray: circumference,

@@ -67,8 +67,10 @@ public class LateHourCharges {
             // The owner's grace period runs from the booked end before any late hour counts.
             Instant plannedEnd = row.startTime().plus(Duration.ofMinutes(row.plannedMinutes() + graceMinutes));
             long lateSeconds = Duration.between(plannedEnd, now).getSeconds();
-            if (lateSeconds < 3600) continue;
-            int dueHours = (int) (lateSeconds / 3600);
+            if (lateSeconds <= 0) continue;
+            // The hour that has just started is due now, not an hour later: the first late hour
+            // is taken the moment the grace ends, and every later one at its own first second.
+            int dueHours = (int) (lateSeconds / 3600) + 1;
             int newHours = dueHours - row.chargedHours();
             if (newHours <= 0) continue;
             for (int hour = 1; hour <= newHours; hour++) {
