@@ -6,6 +6,7 @@ import com.powerbank.feature.customer.presentation.UpdateProfileRequest;
 import com.powerbank.feature.customer.data.UserAccount;
 import com.powerbank.exception.ApiException;
 import com.powerbank.feature.customer.data.UserAccountRepository;
+import com.powerbank.feature.admin.domain.AdminAccess;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,14 @@ public class CustomerService {
     private final UserAccountRepository users;
     private final PasswordEncoder encoder;
     private final AvatarService avatars;
+    private final AdminAccess access;
 
-    public CustomerService(UserAccountRepository users, PasswordEncoder encoder, AvatarService avatars) {
+    public CustomerService(UserAccountRepository users, PasswordEncoder encoder, AvatarService avatars,
+                           AdminAccess access) {
         this.users = users;
         this.encoder = encoder;
         this.avatars = avatars;
+        this.access = access;
     }
 
     @Transactional(readOnly = true)
@@ -71,6 +75,6 @@ public class CustomerService {
         String lang = u.getLanguagePreference() == null ? "EN" : u.getLanguagePreference();
         String theme = u.getThemePreference() == null ? "LIGHT" : u.getThemePreference();
         return new CustomerProfileResponse(u.getId(), u.getFullName(), u.getEmail(), u.getPhone(),
-                lang, theme, u.getCreatedAt(), avatars.version(u.getId()));
+                lang, theme, u.getCreatedAt(), avatars.version(u.getId()), access.isSuperAdmin(u.getId()));
     }
 }

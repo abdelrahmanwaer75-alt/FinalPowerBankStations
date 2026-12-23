@@ -3994,6 +3994,39 @@ function WalletPage() {
           <>
             {notice && <Notice type={notice.type}>{notice.text}</Notice>}
 
+            <Card title={t("Wallet switch")}>
+              <div className="admin-row-actions" style={{ alignItems: "center", gap: "14px" }}>
+                <span
+                  id="wallet-state"
+                  style={{
+                    fontWeight: 700,
+                    color: data?.settings?.enabled
+                      ? "var(--color-green)"
+                      : "var(--color-danger)",
+                  }}
+                >
+                  {data?.settings?.enabled
+                    ? t("The wallet is on")
+                    : t("The wallet is off")}
+                </span>
+                <button
+                  type="button"
+                  id="wallet-toggle"
+                  className="admin-btn"
+                  aria-pressed={Boolean(data?.settings?.enabled)}
+                  disabled={busy}
+                  onClick={toggleEnabled}
+                >
+                  {data?.settings?.enabled
+                    ? t("Switch the wallet off")
+                    : t("Switch the wallet on")}
+                </button>
+              </div>
+              <p className="admin-muted">
+                {t("While the wallet is off, nothing is charged and nobody can reserve or rent.")}
+              </p>
+            </Card>
+
             <Card title={t("Prices and limits")}>
               <form className="admin-form-grid" onSubmit={saveSettings}>
                 {fields.map(([key, label]) => (
