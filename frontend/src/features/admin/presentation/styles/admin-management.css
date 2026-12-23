@@ -95,7 +95,10 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  /* On a phone a long option list made the label and its select wider than the card. */
+  min-width: 0;
+  max-width: 100%;
   white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
@@ -229,6 +232,8 @@
 .admin-filter input,
 .admin-filter select,
 .admin-inline-label select {
+  flex: 1 1 auto;
+  width: 100%;
   /* A native select sizes itself to its longest option, so the long station/PowerBank list
      pushed the form wider than its card and the whole page scrolled sideways on phones. */
   max-width: 100%;
