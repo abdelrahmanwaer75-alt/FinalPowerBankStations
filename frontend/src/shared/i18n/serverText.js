@@ -60,6 +60,7 @@ const RULES = [
   [/\(from gift balance\)/i, "(من رصيد الهدايا)"],
   [/^Rental paid up front for (.+)$/i, "إيجار مدفوع مقدمًا $1"],
   [/extra hour\(s\) ?(\d+)?/i, "ساعات إضافية $1"],
+  [/^Late hour (\d+)$/i, "ساعة تأخير $1"],
   [/hours? paid up front ?(\d+)?/i, "ساعات مدفوعة مقدمًا $1"],
   [/^(.*) \(from gift balance\)$/i, "$1 (من رصيد الهدايا)"],
   [/^Damage charge for (.+)$/i, "غرامة تلف للإيجار $1"],
@@ -87,7 +88,13 @@ export function translateServerText(text) {
   if (!value) return value;
   if (currentLang() !== "ar") return value;
   for (const [pattern, arabic] of RULES) {
-    if (pattern.test(value)) return value.replace(pattern, arabic);
+    if (pattern.test(value)) {
+      // One rule explains the sentence; a trailing tag like "(from gift balance)" is still
+      // English after it, so it is swapped here rather than left half-translated.
+      return value
+        .replace(pattern, arabic)
+        .replace(/\(from gift balance\)/gi, "(من رصيد الهدايا)");
+    }
   }
   return value;
 }
