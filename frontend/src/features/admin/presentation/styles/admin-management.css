@@ -1074,7 +1074,22 @@
    story, so the counts take less room and the money tiles take the rest. */
 .report-metrics--customers {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-metrics-row {
+  display: flex;
   flex-wrap: wrap;
+  gap: 12px;
+}
+
+.report-metrics-row.is-counts .report-metric {
+  flex: 0 1 150px;
+}
+
+.report-metrics-row.is-money .report-metric {
+  flex: 1 1 220px;
 }
 
 .report-metrics--customers .report-metric {

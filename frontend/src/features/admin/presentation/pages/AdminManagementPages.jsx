@@ -4406,24 +4406,31 @@ function CustomersPage() {
             {error && <Notice error>{error}</Notice>}
 
             <div className="report-metrics report-metrics--customers">
-              {[
-                // The three counts are short numbers; the three money figures carry the page,
-                // so the counts sit smaller beside them.
-                [t("Customers"), summary.customers ?? "—", true],
-                [t("Active accounts"), summary.active ?? "—", true],
-                [t("Spent in total"), money(summary.spent), false],
-                [t("Held in wallets"), money(summary.balance), false],
-                [t("Gift balance held"), money(summary.giftBalance), false],
-                [t("Points outstanding"), summary.points ?? "—", true],
-              ].map(([label, value, compact]) => (
-                <article
-                  className={`admin-card report-metric${compact ? " is-compact" : ""}`}
-                  key={label}
-                >
-                  <span>{label}</span>
-                  <strong>{loading ? "…" : value}</strong>
-                </article>
-              ))}
+              {/* The three counts on one short row, the three money figures on a wider one. */}
+              <div className="report-metrics-row is-counts">
+                {[
+                  [t("Customers"), summary.customers ?? "—"],
+                  [t("Active accounts"), summary.active ?? "—"],
+                  [t("Points outstanding"), summary.points ?? "—"],
+                ].map(([label, value]) => (
+                  <article className="admin-card report-metric is-compact" key={label}>
+                    <span>{label}</span>
+                    <strong>{loading ? "…" : value}</strong>
+                  </article>
+                ))}
+              </div>
+              <div className="report-metrics-row is-money">
+                {[
+                  [t("Spent in total"), money(summary.spent)],
+                  [t("Held in wallets"), money(summary.balance)],
+                  [t("Gift balance held"), money(summary.giftBalance)],
+                ].map(([label, value]) => (
+                  <article className="admin-card report-metric" key={label}>
+                    <span>{label}</span>
+                    <strong>{loading ? "…" : value}</strong>
+                  </article>
+                ))}
+              </div>
             </div>
 
             {notice && <Notice type={notice.type}>{notice.text}</Notice>}
