@@ -26,7 +26,7 @@ function FooterWalletSwitch() {
 
   useEffect(() => {
     if (!isSuperAdmin) return;
-    api
+    api.customer
       .wallet()
       .then((wallet) => setOn(wallet?.enabled !== false))
       .catch(() => setOn(null));
