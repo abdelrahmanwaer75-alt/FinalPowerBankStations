@@ -40,7 +40,7 @@ body.admin-page {
 }
 
 .admin-topnav a.active {
-  background: var(--color-primary-soft, #e8f0ff);
+  background: var(--color-chip-blue);
   color: var(--color-primary);
 }
 
@@ -637,7 +637,7 @@ body.admin-page {
   gap: 6px;
   padding: 6px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--color-surface);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   z-index: 1202;
 }
@@ -714,8 +714,8 @@ body.admin-page {
   height: 40px;
   border-radius: 50%;
   border: 0;
-  background: rgba(255, 255, 255, 0.92);
-  color: #16223a;
+  background: var(--color-surface);
+  color: var(--color-ink);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;

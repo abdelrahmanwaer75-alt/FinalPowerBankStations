@@ -507,7 +507,7 @@ button.btn-danger[disabled] {
 
 .route-option.is-selected {
   border-color: var(--color-primary);
-  background: var(--color-primary-soft, #eef4ff);
+  background: var(--color-chip-blue);
 }
 
 .route-option__line {

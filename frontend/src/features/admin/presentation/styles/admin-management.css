@@ -775,7 +775,7 @@
   line-height: 1.6;
 }
 .admin-seed-card p strong {
-  color: var(--ink, #16202c);
+  color: var(--color-ink);
 }
 .admin-seed-card .admin-row-actions {
   margin: 12px 0 8px;

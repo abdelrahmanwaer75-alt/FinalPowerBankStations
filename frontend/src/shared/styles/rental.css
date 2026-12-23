@@ -484,7 +484,7 @@
   padding: 14px;
   border: 1px solid var(--color-border, var(--color-border));
   border-radius: 14px;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface);
 }
 
 .extend-box > label {
@@ -1043,7 +1043,7 @@
   padding: 14px;
   border: 1px solid var(--color-border, var(--color-border));
   border-radius: 14px;
-  background: var(--color-surface, #fff);
+  background: var(--color-surface);
 }
 
 .extend-box > label {
