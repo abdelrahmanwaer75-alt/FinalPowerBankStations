@@ -14,6 +14,10 @@ const RULES = [
     /^Points were not cleared\. Nothing changed\. Try again\.$/i,
     "التصفير محصلش، والنقط زي ما هي. جرّب تاني.",
   ],
+  // Money movements in the wallet.
+  [/^Damage charge for (.+)$/i, "غرامة تلف للإيجار $1"],
+  [/^Late charge for (.+)$/i, "غرامة تأخير للإيجار $1"],
+  [/^Cancellation fee for (.+)$/i, "غرامة إلغاء الحجز $1"],
   // Notifications.
   [/^Your balance is running low$/i, "رصيدك قرّب يخلص"],
   [

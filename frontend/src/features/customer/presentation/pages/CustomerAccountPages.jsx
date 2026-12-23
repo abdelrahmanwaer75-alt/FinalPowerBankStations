@@ -533,6 +533,9 @@ function walletKindLabel(kind, t) {
     LATE_FEE: t("Late fee"),
     CANCEL_FEE: t("Cancellation fee"),
     DAMAGE_FEE: t("Damage charge"),
+    DAMAGE: t("Damage charge"),
+    CANCEL: t("Cancellation fee"),
+    LATE: t("Late fee"),
     CANCEL_FEE: t("Cancellation fee"),
     DAMAGE_FEE: t("Damage charge"),
     REFUND: t("Refund"),
@@ -568,8 +571,8 @@ function WalletDeductions({ entries, t, lang }) {
                 <span className="wallet-entry-label">
                   <span className="muted-sm">{walletKindLabel(entry.kind, t)}</span>
                   <span className="wallet-entry-note">
-                    {entry.createdAt
-                      ? new Date(entry.createdAt).toLocaleString(
+                    {entry.at
+                      ? new Date(entry.at).toLocaleString(
                           lang === "ar" ? "ar-EG" : "en-GB",
                           {
                             day: "2-digit",
