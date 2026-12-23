@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../../../shared/styles/home.css";
 import { useNetworkSummary } from "../../domain/useNetworkSummary.js";
-import { api } from "../../../api.js";
 import { useApp } from "../../../../shared/context/AppContext.jsx";
 import { useI18n } from "../../../../shared/i18n/index.jsx";
 import {
@@ -12,61 +10,6 @@ import {
   MapPinIcon,
   ReturnIcon,
 } from "../../../../shared/components/Icons.jsx";
-
-/**
- * The wallet switch in the site footer. It exists only for the Super Admin: anyone else gets
- * nothing in the page at all, and the endpoint behind it refuses them on the server as well.
- */
-function FooterWalletSwitch() {
-  const { t } = useI18n();
-  const { profile } = useApp();
-  const [on, setOn] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const isSuperAdmin = profile?.superAdmin === true;
-
-  useEffect(() => {
-    if (!isSuperAdmin) return;
-    api.customer
-      .wallet()
-      .then((wallet) => setOn(wallet?.enabled !== false))
-      .catch(() => setOn(null));
-  }, [isSuperAdmin]);
-
-  if (!isSuperAdmin) return null;
-
-  async function flip() {
-    setBusy(true);
-    try {
-      const next = await api.admin.setWalletEnabled(!on);
-      setOn(Boolean(next?.enabled));
-    } catch (error) {
-      /* the server refused; the switch stays where it was */
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="home-footer-wallet" id="footer-wallet-switch">
-      <span className="home-footer-wallet-state">
-        {on === null
-          ? t("Wallet")
-          : on
-            ? t("The wallet is on")
-            : t("The wallet is off")}
-      </span>
-      <button
-        type="button"
-        className="home-footer-wallet-btn"
-        aria-pressed={Boolean(on)}
-        disabled={busy || on === null}
-        onClick={flip}
-      >
-        {on ? t("Switch the wallet off") : t("Switch the wallet on")}
-      </button>
-    </div>
-  );
-}
 
 export default function HomePage() {
   const { signedIn } = useApp();
@@ -338,7 +281,6 @@ export default function HomePage() {
             {t("Rental history")}
           </Link>
         </div>
-        <FooterWalletSwitch />
       </footer>
     </>
   );

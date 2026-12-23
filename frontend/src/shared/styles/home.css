@@ -493,34 +493,3 @@
     width: 100%;
   }
 }
-
-/* The wallet switch in the footer: the Super Admin only, so it sits quietly beside the links. */
-.home-footer-wallet {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.home-footer-wallet-state {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.home-footer-wallet-btn {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  padding: 6px 14px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.home-footer-wallet-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
